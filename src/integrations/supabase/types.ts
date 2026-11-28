@@ -282,6 +282,7 @@ export type Database = {
           evidence: string | null
           gbraid: string | null
           gclid: string | null
+          historical_export_approved_at: string | null
           id: string
           inflight_since: string | null
           is_test: boolean
@@ -316,6 +317,7 @@ export type Database = {
           evidence?: string | null
           gbraid?: string | null
           gclid?: string | null
+          historical_export_approved_at?: string | null
           id?: string
           inflight_since?: string | null
           is_test?: boolean
@@ -350,6 +352,7 @@ export type Database = {
           evidence?: string | null
           gbraid?: string | null
           gclid?: string | null
+          historical_export_approved_at?: string | null
           id?: string
           inflight_since?: string | null
           is_test?: boolean

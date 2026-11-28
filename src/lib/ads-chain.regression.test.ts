@@ -284,3 +284,81 @@ describe('bevinding 3 — het contract van Google', () => {
     expect(event['eventSource']).not.toBe('OFFLINE')
   })
 })
+
+describe('eenmalige historische export', () => {
+  it('beperkt een eenmalige export tot de expliciet gekozen dossiers', async () => {
+    const at = new Date().toISOString()
+    const makeLead = (id: string) => ({
+      id,
+      source: 'website_form',
+      gclid: `klik-${id}`,
+      gbraid: null,
+      wbraid: null,
+      is_test: false,
+      customer_price_cents: 45000,
+      outcome: null,
+      outcome_at: null,
+      created_at: at,
+      claimed_at: null,
+      qualified_at: null,
+      disqualified_at: null,
+      ad_click_evidence: 'form',
+      ad_consent_ad_user_data: 'granted',
+      consent_visitor_hash: `owner-${id}`,
+    })
+    db['leads'] = [makeLead('lead-a'), makeLead('lead-b')]
+    db['ad_consent_subjects_v2'] = [
+      { visitor_hash: 'owner-lead-a', ad_user_data: 'granted', ad_storage: 'granted' },
+      { visitor_hash: 'owner-lead-b', ad_user_data: 'granted', ad_storage: 'granted' },
+    ]
+    db['ads_conversion_outbox'] = ['lead-a', 'lead-b'].map((leadId) => ({
+      id: `event-${leadId}`,
+      lead_id: leadId,
+      phase: 'request_received',
+      account_id: ACCOUNT,
+      status: 'pending',
+      event_time: at,
+      value_cents: 45000,
+      gclid: `klik-${leadId}`,
+      gbraid: null,
+      wbraid: null,
+      attempts: 0,
+      recovered_count: 0,
+      inflight_since: null,
+      next_attempt_at: at,
+      conversion_action_id: '1234567890',
+      event_source: null,
+      currency: null,
+      payload_frozen_at: null,
+      historical_export_approved_at: at,
+    }))
+    claimRpc.mockImplementation(async (_name: string, args: any) => {
+      const row = db['ads_conversion_outbox']!.find((entry) => entry.id === args.p_id)!
+      Object.assign(row, {
+        status: 'in_flight',
+        attempts: 1,
+        conversion_action_id: args.p_action,
+        currency: 'EUR',
+        event_source: 'WEB',
+      })
+      return { data: { claimed: true, row: { ...row } }, error: null }
+    })
+    const sent: any[] = []
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: any) => {
+      sent.push(JSON.parse(init.body))
+      return new Response(JSON.stringify({ requestId: 'scope-check' }), { status: 200 })
+    }))
+    process.env['ADS_EXPORT_ENABLED'] = 'true'
+    process.env['ADS_ACTION_ID_REQUEST_RECEIVED'] = '1234567890'
+
+    const { processAdsOutbox } = await import('./ads-outbox.server')
+    const result = await processAdsOutbox(20, ['lead-a'])
+
+    expect(result.submitted).toBe(1)
+    expect(sent).toHaveLength(1)
+    expect(sent[0].events[0].transactionId).toBe('lead-a:request_received')
+    expect(db['ads_conversion_outbox']!.find((row) => row.lead_id === 'lead-a')!['status']).toBe('submitted')
+    expect(db['ads_conversion_outbox']!.find((row) => row.lead_id === 'lead-b')!['status']).toBe('pending')
+    vi.unstubAllGlobals()
+  })
+})

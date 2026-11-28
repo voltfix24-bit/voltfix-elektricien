@@ -43,6 +43,13 @@
       "when": 1795900990727,
       "tag": "0005_ads_claim_accept_owner_confirmed",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795908899658,
+      "tag": "0006_ads_per_event_historical_approval",
+      "breakpoints": true
     }
   ]
 }

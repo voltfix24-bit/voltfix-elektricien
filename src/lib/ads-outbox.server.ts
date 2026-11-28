@@ -138,10 +138,15 @@ export async function isHistoricalEvent(
   supabaseAdmin: any,
   leadId: string,
   eventTime: string,
+  historicalExportApproved = false,
 ): Promise<boolean> {
   if (await isLegacyLead(supabaseAdmin, leadId)) return true
   const floor = await adsHistoryFloor(supabaseAdmin)
-  return eventTime < floor
+  if (eventTime >= floor) return false
+  if (!historicalExportApproved) return true
+  // Een goedkeuring zet alleen de normale 30-dagengrens opzij voor deze ene
+  // gebeurtenis. Google's harde grens van 90 dagen blijft altijd gelden.
+  return eventTime < new Date(Date.now() - 90 * 86_400_000).toISOString()
 }
 
 /**
@@ -739,10 +744,12 @@ type OutboxRow = {
   event_source: string | null
   currency: string | null
   payload_frozen_at: string | null
+  /** Eenmalige goedkeuring voor juist deze historische gebeurtenis. */
+  historical_export_approved_at: string | null
 }
 
 const OUTBOX_FIELDS =
-  'id, lead_id, phase, status, event_time, value_cents, gclid, gbraid, wbraid, consent_ad_user_data, attempts, inflight_since, recovered_count, conversion_action_id, event_source, currency, payload_frozen_at'
+  'id, lead_id, phase, status, event_time, value_cents, gclid, gbraid, wbraid, consent_ad_user_data, attempts, inflight_since, recovered_count, conversion_action_id, event_source, currency, payload_frozen_at, historical_export_approved_at'
 
 export const DEFAULT_CURRENCY = 'EUR'
 
@@ -789,21 +796,26 @@ export function frozenPayloadFor(
  * gebeurtenistijdstip onveranderlijk zijn, ziet Google exact dezelfde
  * gebeurtenis en telt die niet dubbel.
  */
-export async function processAdsOutbox(limit = 20) {
+export async function processAdsOutbox(limit = 20, onlyLeadIds: string[] | null = null) {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+  const scopedLeadIds = onlyLeadIds && onlyLeadIds.length > 0 ? onlyLeadIds : null
 
   // Ontbrekende gebeurtenissen aanvullen en geblokkeerde opnieuw beoordelen.
   // Dit verzendt niets en kost geen poging, maar zorgt er wel voor dat een
   // gebeurtenis die ooit strandde op een ontbrekende instelling weer meedoet
   // zodra die instelling er is.
-  const reconciled = await reconcileAdsOutbox().catch((err) => {
-    console.error('Aanvullen van ontbrekende conversiegebeurtenissen mislukt', err)
-    return { checked: 0, created: 0, cursor: null }
-  })
-  const revalidated = await revalidateBlockedAdsExports().catch((err) => {
-    console.error('Opnieuw beoordelen van geblokkeerde conversies mislukt', err)
-    return { checked: 0, released: 0, changed: [] }
-  })
+  const reconciled = scopedLeadIds
+    ? { checked: 0, created: 0, cursor: null }
+    : await reconcileAdsOutbox().catch((err) => {
+        console.error('Aanvullen van ontbrekende conversiegebeurtenissen mislukt', err)
+        return { checked: 0, created: 0, cursor: null }
+      })
+  const revalidated = scopedLeadIds
+    ? { checked: 0, released: 0, changed: [] }
+    : await revalidateBlockedAdsExports().catch((err) => {
+        console.error('Opnieuw beoordelen van geblokkeerde conversies mislukt', err)
+        return { checked: 0, released: 0, changed: [] }
+      })
 
   // Diagnostiek (geen geheimen): welke conversieactie deze server per fase
   // gebruikt. Alleen zichtbaar voor de beveiligde geplande taak.
@@ -832,11 +844,13 @@ export async function processAdsOutbox(limit = 20) {
   const nowIso = new Date().toISOString()
 
   // Blijven hangen verzendingen terughalen voordat we nieuwe oppakken.
-  const stale = await supabaseAdmin
+  let staleQuery = supabaseAdmin
     .from('ads_conversion_outbox')
     .select('id, attempts, inflight_since, recovered_count')
     .eq('status', 'in_flight')
     .limit(limit)
+  if (scopedLeadIds) staleQuery = staleQuery.in('lead_id', scopedLeadIds)
+  const stale = await staleQuery
   let recovered = 0
   let abandoned = 0
   for (const row of (stale.data ?? []) as OutboxRow[]) {
@@ -882,13 +896,15 @@ export async function processAdsOutbox(limit = 20) {
     }
   }
 
-  const { data, error } = await supabaseAdmin
+  let pendingQuery = supabaseAdmin
     .from('ads_conversion_outbox')
     .select(OUTBOX_FIELDS)
     .in('status', ['pending', 'failed_temporary'])
     .lte('next_attempt_at', nowIso)
     .order('next_attempt_at', { ascending: true })
     .limit(limit)
+  if (scopedLeadIds) pendingQuery = pendingQuery.in('lead_id', scopedLeadIds)
+  const { data, error } = await pendingQuery
   if (error) throw new Error(error.message)
 
   let submitted = 0
@@ -914,7 +930,12 @@ export async function processAdsOutbox(limit = 20) {
         //     dossier is een kopie die bij een half verwerkte intrekking nog op
         //     "toegestaan" kan staan;
         //  3. een leesfout telt als "niet verzenden", nooit als toestemming.
-        if (await isHistoricalEvent(supabaseAdmin, row.lead_id, row.event_time)) {
+        if (await isHistoricalEvent(
+          supabaseAdmin,
+          row.lead_id,
+          row.event_time,
+          Boolean(row.historical_export_approved_at),
+        )) {
           current = 'skipped_historical'
         } else {
           const { authoritativeConsent } = await import('./ads-consent.server')

@@ -23,3 +23,4 @@
 - [ ] Offertegenerator: technische standaardcomponenten per pakket (wacht op Hassan), PDF in opslag, e-mailverzending
 
 - [x] /admin/advertentiecontacten: contactroutes beoordelen (echt contact, uitkomst, dossier, opbrengst) — geen Google-upload
+- [x] Eenmalig dossiers 1113, 1117 en 1149 naar Google Ads: vijf geldige fasen ingediend; teruggedraaide aanname 1117 niet verzonden

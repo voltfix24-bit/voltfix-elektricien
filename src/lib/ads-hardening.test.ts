@@ -191,6 +191,19 @@ describe('bevinding 5 — volledige momentopname bij herbeoordelen', () => {
   })
 })
 
+describe('historische uitzondering per gebeurtenis', () => {
+  it('laat alleen een expliciet goedgekeurde gebeurtenis door de 30-dagengrens', async () => {
+    const { isHistoricalEvent } = await import('./ads-outbox.server')
+    expect(await isHistoricalEvent(client(), 'lead-oud', dagen(45), false)).toBe(true)
+    expect(await isHistoricalEvent(client(), 'lead-oud', dagen(45), true)).toBe(false)
+  })
+
+  it('houdt ook met goedkeuring de harde grens van 90 dagen vast', async () => {
+    const { isHistoricalEvent } = await import('./ads-outbox.server')
+    expect(await isHistoricalEvent(client(), 'lead-oud', dagen(91), true)).toBe(true)
+  })
+})
+
 describe('bevinding 6 — herstelronde: grens per fase en gegarandeerde voortgang', () => {
   it('vult zonder goedgekeurde startgrens geen fase van vóór het venster aan', async () => {
     const { reconcileAdsOutbox } = await import('./ads-outbox.server')
