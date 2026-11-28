@@ -28,6 +28,11 @@ const base: EligibilityInput = {
 }
 
 describe('conversionEligibility', () => {
+  it('laat een door de eigenaar bevestigde klik door, maar nooit een vermoeden', () => {
+    expect(conversionEligibility({ ...base, evidence: 'owner_confirmed' })).toBe('pending')
+    expect(conversionEligibility({ ...base, evidence: 'manual_guess' })).toBe('no_evidence')
+  })
+
   it('laat een bewezen, toegestane klus door', () => {
     expect(conversionEligibility(base)).toBe('pending')
   })

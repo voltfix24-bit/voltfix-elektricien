@@ -36,6 +36,13 @@
       "when": 1792870714338,
       "tag": "0004_contact_review_historical_import",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795900990727,
+      "tag": "0005_ads_claim_accept_owner_confirmed",
+      "breakpoints": true
     }
   ]
 }
