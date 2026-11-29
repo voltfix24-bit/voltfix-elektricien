@@ -194,42 +194,60 @@ export const linkVerifiedReturningVisit = createServerFn({ method: 'POST' })
     await assertAdmin(context)
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
 
+    // 1) Kandidaat moet exact en uniek gekoppeld zijn aan dit dossier + anker.
+    const { data: candidates, error: candErr } = await supabaseAdmin
+      .from('ads_lead_match_candidates')
+      .select('id, evidence_type, confidence, review_status')
+      .eq('lead_id', data.leadId)
+      .eq('anchor_event_id', data.anchorEventId)
+      .eq('evidence_type', 'same_visitor_event')
+      .eq('confidence', 'hoog')
+      .limit(2)
+    if (candErr) throw new Error('Kandidaatcontrole mislukt.')
+    const candidate = candidates?.length === 1 ? candidates[0] : null
+
     const { data: lead, error: leadErr } = await supabaseAdmin
       .from('leads')
-      .select('id, ref_number, is_test, gclid, ad_click_evidence')
+      .select('id, ref_number, is_test, gclid, ad_click_evidence, customer_first_contact_at, first_contact_at, created_at')
       .eq('id', data.leadId)
       .single()
     if (leadErr || !lead) throw new Error('Dossier niet gevonden.')
-    if (lead.gclid && lead.ad_click_evidence === 'verified_returning_visit') {
-      return { ok: true, alreadyLinked: true, queued: [] }
-    }
 
     const { data: retEv, error: evErr } = await supabaseAdmin
       .from('conversion_events')
-      .select('id, created_at, gclid, consent_visitor_hash, source')
+      .select('id, created_at, event_name, gclid, consent_visitor_hash, source, is_bot, is_internal')
       .eq('id', data.anchorEventId)
       .single()
     if (evErr || !retEv) throw new Error('Ankergebeurtenis niet gevonden.')
 
-    const { data: paidEvents } = await supabaseAdmin
+    // Idempotente herhaal-link alleen bij exact dezelfde gclid; ander klik-ID wordt hieronder geweigerd.
+    if (lead.gclid && retEv.gclid && lead.gclid === retEv.gclid && lead.ad_click_evidence === 'verified_returning_visit') {
+      return { ok: true, alreadyLinked: true, queued: [] }
+    }
+
+    const { data: paidEvents, error: paidErr } = await supabaseAdmin
       .from('conversion_events')
-      .select('id, created_at, gclid, consent_visitor_hash, source')
+      .select('id, created_at, gclid, consent_visitor_hash, source, is_bot, is_internal')
       .eq('gclid', retEv.gclid ?? '')
       .eq('source', 'google-ads')
+      .eq('is_bot', false)
+      .eq('is_internal', false)
       .lt('created_at', retEv.created_at)
       .order('created_at', { ascending: true })
       .limit(1)
+    if (paidErr) throw new Error('Eerdere Ads-gebeurtenis controleren mislukt.')
     const paidEv = paidEvents?.[0] ?? null
 
-    const { data: consentRow } = retEv.consent_visitor_hash
+    const { data: consentRow, error: consentErr } = retEv.consent_visitor_hash
       ? await supabaseAdmin
           .from('ad_consent_subjects_v2')
           .select('ad_user_data, ad_storage')
           .eq('visitor_hash', retEv.consent_visitor_hash)
           .maybeSingle()
-      : { data: null }
+      : { data: null, error: null }
+    if (consentErr) throw new Error('Toestemmingscontrole mislukt.')
 
-    const [{ count: otherLeads }, { count: otherOutbox }] = await Promise.all([
+    const [otherLeadsRes, otherOutboxRes] = await Promise.all([
       supabaseAdmin
         .from('leads')
         .select('id', { count: 'exact', head: true })
@@ -241,19 +259,32 @@ export const linkVerifiedReturningVisit = createServerFn({ method: 'POST' })
         .eq('gclid', retEv.gclid ?? '')
         .neq('lead_id', data.leadId),
     ])
+    if (otherLeadsRes.error || otherOutboxRes.error) {
+      throw new Error('Uniciteitscontrole van klik-ID mislukt.')
+    }
 
     const check = validateVerifiedReturningVisit({
       isTest: Boolean(lead.is_test),
+      candidateMatched: Boolean(candidate),
+      candidateDismissed: candidate?.review_status === 'dismissed',
+      leadExistingGclid: lead.gclid,
+      leadFirstContactAt: lead.customer_first_contact_at ?? lead.first_contact_at ?? lead.created_at,
+      returnEventName: retEv.event_name,
+      returnEventSource: retEv.source,
+      returnEventIsBot: Boolean(retEv.is_bot),
+      returnEventIsInternal: Boolean(retEv.is_internal),
       returnEventGclid: retEv.gclid,
       returnEventVisitorHash: retEv.consent_visitor_hash,
       returnEventAt: retEv.created_at,
       paidEventGclid: paidEv?.gclid ?? null,
       paidEventVisitorHash: paidEv?.consent_visitor_hash ?? null,
       paidEventSource: paidEv?.source ?? null,
+      paidEventIsBot: Boolean(paidEv?.is_bot),
+      paidEventIsInternal: Boolean(paidEv?.is_internal),
       paidEventAt: paidEv?.created_at ?? '',
       consentAdUserData: consentRow?.ad_user_data ?? null,
       consentAdStorage: consentRow?.ad_storage ?? null,
-      gclidUsedElsewhere: (otherLeads ?? 0) > 0 || (otherOutbox ?? 0) > 0,
+      gclidUsedElsewhere: (otherLeadsRes.count ?? 0) > 0 || (otherOutboxRes.count ?? 0) > 0,
     })
     if (!check.ok) throw new Error(check.reason)
 

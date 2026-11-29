@@ -4,12 +4,22 @@ import { validateVerifiedReturningVisit } from './ads-match-candidates'
 
 const BASE_1194 = {
   isTest: false,
+  candidateMatched: true,
+  candidateDismissed: false,
+  leadExistingGclid: null,
+  leadFirstContactAt: '2026-11-19T08:04:00Z',
+  returnEventName: 'contact_call',
+  returnEventSource: 'google-organic',
+  returnEventIsBot: false,
+  returnEventIsInternal: false,
   returnEventGclid: 'gclid-1194-exact',
   returnEventVisitorHash: 'hash-1194-exact',
   returnEventAt: '2026-11-19T08:04:18Z',
   paidEventGclid: 'gclid-1194-exact',
   paidEventVisitorHash: 'hash-1194-exact',
   paidEventSource: 'google-ads',
+  paidEventIsBot: false,
+  paidEventIsInternal: false,
   paidEventAt: '2026-11-18T06:05:31Z',
   consentAdUserData: 'granted',
   consentAdStorage: 'granted',
@@ -34,6 +44,27 @@ describe('verified_returning_visit validatie (#1194 en blokkades)', () => {
   it('weigert bij ontbrekend klik-ID of afwijkende bezoekershash', () => {
     expect(validateVerifiedReturningVisit({ ...BASE_1194, returnEventGclid: null }).ok).toBe(false)
     expect(validateVerifiedReturningVisit({ ...BASE_1194, returnEventVisitorHash: 'ander' }).ok).toBe(false)
+  })
+
+  it('weigert bij verkeerde leadId/onbekende kandidaat of afgewezen kandidaat', () => {
+    expect(validateVerifiedReturningVisit({ ...BASE_1194, candidateMatched: false }).ok).toBe(false)
+    expect(validateVerifiedReturningVisit({ ...BASE_1194, candidateDismissed: true }).ok).toBe(false)
+  })
+
+  it('weigert bij te groot tijdsverschil (>15 min) of ander eventtype', () => {
+    expect(
+      validateVerifiedReturningVisit({ ...BASE_1194, leadFirstContactAt: '2026-11-19T08:25:00Z' }).ok,
+    ).toBe(false)
+    expect(validateVerifiedReturningVisit({ ...BASE_1194, returnEventName: 'quote_sent' }).ok).toBe(false)
+  })
+
+  it('weigert bij bestaande afwijkende GCLID op dossier, bot/intern of toekomsttijd', () => {
+    expect(validateVerifiedReturningVisit({ ...BASE_1194, leadExistingGclid: 'ander-gclid' }).ok).toBe(false)
+    expect(validateVerifiedReturningVisit({ ...BASE_1194, returnEventIsBot: true }).ok).toBe(false)
+    expect(validateVerifiedReturningVisit({ ...BASE_1194, paidEventIsInternal: true }).ok).toBe(false)
+    expect(
+      validateVerifiedReturningVisit({ ...BASE_1194, returnEventAt: '2026-11-29T11:30:00Z' }).ok,
+    ).toBe(false)
   })
 
   it('weigert als klik-ID al gebruikt is, testdossier is, of ouder dan 90 dagen', () => {

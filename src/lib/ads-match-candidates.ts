@@ -43,14 +43,27 @@ export const CONSENT_LABEL: Record<CandidateConsentStatus, string> = {
   unknown: 'Onbekend',
 }
 
+export const ALLOWED_RETURNING_EVENT_NAMES = ['contact_call', 'contact_whatsapp'] as const
+export const MAX_RETURNING_CONTACT_OFFSET_MS = 15 * 60_000
+
 export type ReturningVisitCheckInput = {
   isTest: boolean
+  candidateMatched: boolean
+  candidateDismissed?: boolean
+  leadExistingGclid?: string | null
+  leadFirstContactAt: string
+  returnEventName: string | null
+  returnEventSource: string | null
+  returnEventIsBot: boolean
+  returnEventIsInternal: boolean
   returnEventGclid: string | null
   returnEventVisitorHash: string | null
   returnEventAt: string
   paidEventGclid: string | null
   paidEventVisitorHash: string | null
   paidEventSource: string | null
+  paidEventIsBot: boolean
+  paidEventIsInternal: boolean
   paidEventAt: string
   consentAdUserData: string | null
   consentAdStorage: string | null
@@ -72,11 +85,35 @@ export type ReturningVisitCheckResult =
  */
 export function validateVerifiedReturningVisit(input: ReturningVisitCheckInput): ReturningVisitCheckResult {
   if (input.isTest) return { ok: false, reason: 'Testdossier mag niet worden gekoppeld.' }
+  if (!input.candidateMatched) {
+    return { ok: false, reason: 'Geen geldige, unieke kandidaat (same_visitor_event, hoog) voor dit dossier en anker.' }
+  }
+  if (input.candidateDismissed) {
+    return { ok: false, reason: 'Deze kandidaat is eerder afgewezen.' }
+  }
+  if (input.returnEventIsBot || input.returnEventIsInternal) {
+    return { ok: false, reason: 'Terugkeergebeurtenis is gemarkeerd als bot of intern.' }
+  }
+  if (input.paidEventIsBot || input.paidEventIsInternal) {
+    return { ok: false, reason: 'Eerdere Ads-gebeurtenis is gemarkeerd als bot of intern.' }
+  }
+  if (
+    !input.returnEventName ||
+    !(ALLOWED_RETURNING_EVENT_NAMES as readonly string[]).includes(input.returnEventName)
+  ) {
+    return { ok: false, reason: 'Terugkeergebeurtenis heeft geen geldig contacttype (alleen bellen of WhatsApp).' }
+  }
+  if (!input.returnEventSource || input.returnEventSource === 'google-ads') {
+    return { ok: false, reason: 'Terugkeergebeurtenis is geen terugkerend niet-Ads bezoek.' }
+  }
   if (!input.returnEventGclid || !input.paidEventGclid) {
     return { ok: false, reason: 'Klik-ID ontbreekt op een van de gebeurtenissen.' }
   }
   if (input.returnEventGclid !== input.paidEventGclid) {
     return { ok: false, reason: 'Klik-ID op terugkeer komt niet overeen met de eerdere Ads-klik.' }
+  }
+  if (input.leadExistingGclid && input.leadExistingGclid !== input.returnEventGclid) {
+    return { ok: false, reason: 'Dossier heeft al een ander klik-ID gekoppeld.' }
   }
   if (!input.returnEventVisitorHash || !input.paidEventVisitorHash) {
     return { ok: false, reason: 'Bezoekershash ontbreekt op een van de gebeurtenissen.' }
@@ -95,9 +132,16 @@ export function validateVerifiedReturningVisit(input: ReturningVisitCheckInput):
   }
   const paidMs = Date.parse(input.paidEventAt)
   const retMs = Date.parse(input.returnEventAt)
+  const contactMs = Date.parse(input.leadFirstContactAt)
   const nowMs = Date.parse(input.nowIso ?? new Date().toISOString())
-  if (!Number.isFinite(paidMs) || !Number.isFinite(retMs) || paidMs >= retMs) {
+  if (!Number.isFinite(paidMs) || !Number.isFinite(retMs) || !Number.isFinite(contactMs) || paidMs >= retMs) {
     return { ok: false, reason: 'Eerdere Ads-klik moet vóór het terugkeercontact liggen.' }
+  }
+  if (paidMs > nowMs + 60_000 || retMs > nowMs + 60_000) {
+    return { ok: false, reason: 'Gebeurtenistijdstip ligt in de toekomst.' }
+  }
+  if (Math.abs(contactMs - retMs) > MAX_RETURNING_CONTACT_OFFSET_MS) {
+    return { ok: false, reason: 'Tijdsverschil tussen eerste klantcontact en terugkeergebeurtenis is groter dan 15 minuten.' }
   }
   const ninetyDaysMs = 90 * 86_400_000
   if (nowMs - paidMs > ninetyDaysMs || retMs - paidMs > ninetyDaysMs) {
