@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isProvenEvidence } from './ads-outbox'
-import { validateVerifiedReturningVisit } from './ads-match-candidates'
+import { resolveLeadContactTime, validateVerifiedReturningVisit } from './ads-match-candidates'
 
 const BASE_1194 = {
   isTest: false,
@@ -73,5 +73,37 @@ describe('verified_returning_visit validatie (#1194 en blokkades)', () => {
     expect(
       validateVerifiedReturningVisit({ ...BASE_1194, nowIso: '2027-03-01T00:00:00Z' }).ok,
     ).toBe(false)
+  })
+})
+
+describe('resolveLeadContactTime per aanvraagbron', () => {
+  it('gebruikt last_customer_message_at voor whatsapp_manual (#1171) als customer_first_contact_at ontbreekt', () => {
+    expect(
+      resolveLeadContactTime({
+        source: 'whatsapp_manual',
+        customer_first_contact_at: null,
+        last_customer_message_at: '2026-11-08T08:08:25Z',
+        created_at: '2026-11-08T08:13:14Z',
+      }),
+    ).toBe('2026-11-08T08:08:25Z')
+  })
+
+  it('gebruikt customer_first_contact_at voor phone_manual en created_at voor booking_form (#1201)', () => {
+    expect(
+      resolveLeadContactTime({
+        source: 'phone_manual',
+        customer_first_contact_at: '2026-11-28T12:51:00Z',
+        last_customer_message_at: '2026-11-28T12:50:00Z',
+        created_at: '2026-11-28T12:54:29Z',
+      }),
+    ).toBe('2026-11-28T12:51:00Z')
+    expect(
+      resolveLeadContactTime({
+        source: 'booking_form',
+        customer_first_contact_at: '2026-11-23T18:36:30Z',
+        last_customer_message_at: null,
+        created_at: '2026-11-23T18:35:40Z',
+      }),
+    ).toBe('2026-11-23T18:35:40Z')
   })
 })

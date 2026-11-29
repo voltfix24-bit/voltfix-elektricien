@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
 import {
+  resolveLeadContactTime,
   validateVerifiedReturningVisit,
   type CandidateConfidence,
   type CandidateConsentStatus,
@@ -208,7 +209,7 @@ export const linkVerifiedReturningVisit = createServerFn({ method: 'POST' })
 
     const { data: lead, error: leadErr } = await supabaseAdmin
       .from('leads')
-      .select('id, ref_number, is_test, gclid, ad_click_evidence, customer_first_contact_at, first_contact_at, created_at')
+      .select('id, ref_number, source, is_test, gclid, ad_click_evidence, customer_first_contact_at, last_customer_message_at, created_at')
       .eq('id', data.leadId)
       .single()
     if (leadErr || !lead) throw new Error('Dossier niet gevonden.')
@@ -268,7 +269,7 @@ export const linkVerifiedReturningVisit = createServerFn({ method: 'POST' })
       candidateMatched: Boolean(candidate),
       candidateDismissed: candidate?.review_status === 'dismissed',
       leadExistingGclid: lead.gclid,
-      leadFirstContactAt: lead.customer_first_contact_at ?? lead.first_contact_at ?? lead.created_at,
+      leadFirstContactAt: resolveLeadContactTime(lead),
       returnEventName: retEv.event_name,
       returnEventSource: retEv.source,
       returnEventIsBot: Boolean(retEv.is_bot),

@@ -46,6 +46,29 @@ export const CONSENT_LABEL: Record<CandidateConsentStatus, string> = {
 export const ALLOWED_RETURNING_EVENT_NAMES = ['contact_call', 'contact_whatsapp'] as const
 export const MAX_RETURNING_CONTACT_OFFSET_MS = 15 * 60_000
 
+export type LeadContactTimeFields = {
+  source: string | null | undefined
+  customer_first_contact_at?: string | null
+  last_customer_message_at?: string | null
+  created_at: string
+}
+
+/**
+ * Bepaalt het betrouwbaarste eerste klantcontacttijdstip per aanvraagbron:
+ * - whatsapp_manual: COALESCE(customer_first_contact_at, last_customer_message_at, created_at)
+ * - phone_manual: COALESCE(customer_first_contact_at, created_at)
+ * - overige bronnen (formulieren/boekingen): created_at
+ */
+export function resolveLeadContactTime(lead: LeadContactTimeFields): string {
+  if (lead.source === 'whatsapp_manual') {
+    return lead.customer_first_contact_at ?? lead.last_customer_message_at ?? lead.created_at
+  }
+  if (lead.source === 'phone_manual') {
+    return lead.customer_first_contact_at ?? lead.created_at
+  }
+  return lead.created_at
+}
+
 export type ReturningVisitCheckInput = {
   isTest: boolean
   candidateMatched: boolean
