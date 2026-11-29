@@ -5,6 +5,7 @@ import { useServerFn } from '@tanstack/react-start'
 import { toast } from 'sonner'
 
 import { AdminShell } from '@/components/admin/admin-shell'
+import { AdsMatchCandidatesPanel } from '@/components/admin/ads-match-candidates-panel'
 import { EmptyState, ListError, actionError } from '@/components/admin/list-ui'
 import { Pagination } from '@/components/admin/pagination'
 import { Badge } from '@/components/ui/badge'
@@ -47,6 +48,7 @@ const daysAgo = (n: number) => amsDate(new Date(Date.now() - n * 86_400_000))
 const sel = 'h-11 rounded-lg border border-input bg-card px-3 text-[14px]'
 
 function Page() {
+  const [tab, setTab] = useState<'routes' | 'candidates'>('candidates')
   const [f, setF] = useState({ from: daysAgo(30), to: daysAgo(0), source: 'google-ads' as 'google-ads' | 'all',
     action: 'all' as any, review: 'all' as any, search: '', page: 0 })
   const list = useServerFn(listContactRoutes)
@@ -61,6 +63,18 @@ function Page() {
   return (
     <AdminShell title="Advertentiecontacten" context="Beoordeel per klik of er echt contact was. Deze pagina verstuurt niets naar Google.">
       <div className="space-y-4 p-4">
+        <div className="flex flex-wrap gap-2">
+          <Button variant={tab === 'candidates' ? 'default' : 'outline'} onClick={() => setTab('candidates')}>
+            Kandidaten Ads-koppeling
+          </Button>
+          <Button variant={tab === 'routes' ? 'default' : 'outline'} onClick={() => setTab('routes')}>
+            Contactroutes
+          </Button>
+        </div>
+        {tab === 'candidates' ? (
+          <AdsMatchCandidatesPanel />
+        ) : (
+          <>
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <Input type="date" aria-label="Vanaf" value={f.from} onChange={(e) => set({ from: e.target.value })} className="h-11" />
           <Input type="date" aria-label="Tot en met" value={f.to} onChange={(e) => set({ to: e.target.value })} className="h-11" />
@@ -116,6 +130,8 @@ function Page() {
           <div className="rounded-xl border border-border bg-card">
             <Pagination page={f.page} pageSize={20} total={q.data.total} onPage={(page) => setF((o) => ({ ...o, page }))} />
           </div>
+        )}
+          </>
         )}
       </div>
     </AdminShell>

@@ -383,6 +383,127 @@ export type Database = {
           },
         ]
       }
+      ads_lead_match_candidate_history: {
+        Row: {
+          actor_id: string | null
+          candidate_id: string
+          created_at: string
+          id: string
+          new_value: Json
+          old_value: Json | null
+        }
+        Insert: {
+          actor_id?: string | null
+          candidate_id: string
+          created_at?: string
+          id?: string
+          new_value: Json
+          old_value?: Json | null
+        }
+        Update: {
+          actor_id?: string | null
+          candidate_id?: string
+          created_at?: string
+          id?: string
+          new_value?: Json
+          old_value?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ads_lead_match_candidate_history_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "ads_lead_match_candidates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ads_lead_match_candidates: {
+        Row: {
+          anchor_event_id: string | null
+          anchor_visit_id: string | null
+          confidence: string
+          consent_status: string
+          counter_evidence: string | null
+          created_at: string
+          delta_minutes: number
+          evidence_type: string
+          first_contact_at: string
+          has_click_id: boolean
+          id: string
+          lead_id: string
+          note: string | null
+          page_path: string | null
+          review_note: string | null
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          signal_at: string
+          signal_type: string
+          source_version: string
+          stable_key: string
+          updated_at: string
+        }
+        Insert: {
+          anchor_event_id?: string | null
+          anchor_visit_id?: string | null
+          confidence: string
+          consent_status?: string
+          counter_evidence?: string | null
+          created_at?: string
+          delta_minutes: number
+          evidence_type: string
+          first_contact_at: string
+          has_click_id?: boolean
+          id?: string
+          lead_id: string
+          note?: string | null
+          page_path?: string | null
+          review_note?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          signal_at: string
+          signal_type: string
+          source_version?: string
+          stable_key: string
+          updated_at?: string
+        }
+        Update: {
+          anchor_event_id?: string | null
+          anchor_visit_id?: string | null
+          confidence?: string
+          consent_status?: string
+          counter_evidence?: string | null
+          created_at?: string
+          delta_minutes?: number
+          evidence_type?: string
+          first_contact_at?: string
+          has_click_id?: boolean
+          id?: string
+          lead_id?: string
+          note?: string | null
+          page_path?: string | null
+          review_note?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          signal_at?: string
+          signal_type?: string
+          source_version?: string
+          stable_key?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ads_lead_match_candidates_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ads_migration_policy: {
         Row: {
           approved_at: string | null

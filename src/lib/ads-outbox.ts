@@ -128,8 +128,19 @@ export type ClickEvidence =
    * automatisch; de toelichting in het dossier legt de grond vast.
    */
   | 'owner_confirmed'
+  /**
+   * Terugkerend bezoek waarbij dezelfde bezoeker (gelijke gclid en
+   * bezoekershash) eerder via Google Ads landde en later contact opnam.
+   */
+  | 'verified_returning_visit'
 
-export const PROVEN_EVIDENCE: ClickEvidence[] = ['form', 'whatsapp_ref', 'click_id', 'owner_confirmed']
+export const PROVEN_EVIDENCE: ClickEvidence[] = [
+  'form',
+  'whatsapp_ref',
+  'click_id',
+  'owner_confirmed',
+  'verified_returning_visit',
+]
 
 export function isProvenEvidence(evidence: string | null | undefined): boolean {
   return PROVEN_EVIDENCE.includes(evidence as ClickEvidence)

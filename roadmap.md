@@ -24,3 +24,4 @@
 
 - [x] /admin/advertentiecontacten: contactroutes beoordelen (echt contact, uitkomst, dossier, opbrengst) — geen Google-upload
 - [x] Eenmalig dossiers 1113, 1117 en 1149 naar Google Ads: vijf geldige fasen ingediend; teruggedraaide aanname 1117 niet verzonden
+- [x] Kandidaten Ads-koppeling (`ads_lead_match_candidates` + tab op `/admin/advertentiecontacten`) en eenmalige geverifieerde actieknop voor dossier #1194 (`verified_returning_visit`); niets naar Google verzonden
