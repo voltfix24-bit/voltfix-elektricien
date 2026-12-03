@@ -39,7 +39,7 @@ const faqs = [
   },
   {
     q: "Wat moet ik doen bij kortsluiting of een doorgeslagen groep?",
-    a: "Zet bij gevaar de hoofdschakelaar uit, raak geen blootliggende draden aan en houd kinderen en huisdieren uit de buurt. Trek verdachte apparaten uit het stopcontact. Bel daarna VoltFix; wij vinden de oorzaak en lossen het veilig op.",
+    a: "Zie je rook of vonken uit de meterkast, of ruik je brandlucht? Houd afstand en raak de meterkast of hoofdschakelaar niet aan. Bij brand of direct gevaar: ga naar een veilige plek en bel direct 112. Is er acuut onveilige schade aan de meter of aansluiting, maar geen brand of direct levensgevaar? Bel Liander op 0800 9009. Is de situatie veilig, raak dan geen blootliggende draden aan, trek verdachte apparaten uit het stopcontact en bel VoltFix om de oorzaak op te sporen.",
   },
   {
     q: "Wat kost een spoed elektricien in Amsterdam?",
@@ -55,7 +55,7 @@ const faqs = [
   },
   {
     q: "Mijn hele straat zit zonder stroom, kunnen jullie helpen?",
-    a: "Is de storing buiten je meterkast, dan ligt het vaak bij netbeheerder Liander. Kijk eerst op liander.nl/storingen of bel 0800-9009. Wij lossen storingen binnen je eigen installatie op.",
+    a: "Zit de hele straat zonder stroom, dan ligt dat bij netbeheerder Liander. Kijk eerst op liander.nl/storingen of bel 0800 9009. Ook als alleen jouw woning geen stroom heeft, kan het aan de individuele aansluiting of hoofdzekering van Liander liggen: laat de verzegeling dicht en bel Liander (0800 9009). In een veilige situatie kan VoltFix je eigen installatie beoordelen.",
   },
   {
     q: "Geven jullie garantie op spoedreparaties?",
@@ -107,9 +107,9 @@ function Page() {
         <p>Bel direct bij een storing die niet veilig tot morgen kan wachten:</p>
         <ul>
           <li><strong>Kortsluiting</strong> waarbij de stroom telkens uitvalt of een groep niet aan blijft.</li>
-          <li><strong>Volledige stroomuitval</strong> in je woning of bedrijfspand terwijl de buren wel stroom hebben.</li>
+          <li><strong>Volledige stroomuitval</strong> in je woning of bedrijfspand terwijl de buren wel stroom hebben — ook dan kan het aan je eigen installatie óf aan de individuele aansluiting of hoofdzekering van Liander liggen. Vermoed je een defecte hoofdzekering? Bel Liander (<a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">0800 9009</a>) en laat de verzegeling dicht. In een veilige situatie kan VoltFix je eigen installatie beoordelen.</li>
           <li><strong>Een aardlekschakelaar</strong> die direct opnieuw uitschakelt.</li>
-          <li><strong>Brandlucht, vonken of een warme meterkast</strong> — zet de hoofdschakelaar uit en bel bij zichtbaar vuur eerst 112.</li>
+          <li><strong>Rook, vonken of brandlucht uit de meterkast</strong> — houd afstand en raak de meterkast of hoofdschakelaar niet aan. Bij brand of direct gevaar: ga naar een veilige plek en bel direct <a href="tel:112" className="font-medium text-primary underline underline-offset-4">112</a>. Is er acuut onveilige schade aan de meter of aansluiting, maar geen brand of direct levensgevaar? Bel Liander op <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">0800 9009</a>.</li>
           <li><strong>Beschadigde kabels of stopcontacten</strong> na waterschade of een verbouwing.</li>
         </ul>
         <p>Twijfel je? Bel gerust. We beoordelen telefonisch hoe acuut het is en wat je veilig kunt doen totdat de monteur er is.</p>
@@ -121,7 +121,7 @@ function Page() {
 
         <h2>Wat kun je veilig zelf controleren?</h2>
         <p>
-          Kijk eerst of de buren ook zonder stroom zitten. Bij een straatbrede uitval controleer je de storing bij Liander. Zit het probleem alleen in jouw woning, schakel dan verdachte apparaten uit en raak nooit blootliggende of beschadigde draden aan. Ruik je brand of zie je rook? Zet de hoofdschakelaar uit, houd afstand en bel bij zichtbaar vuur 112.
+          Zie je rook of vonken uit de meterkast, of ruik je brandlucht? Houd afstand en raak de meterkast of hoofdschakelaar niet aan. Bij brand of direct gevaar: ga naar een veilige plek en bel direct <a href="tel:112" className="font-medium text-primary underline underline-offset-4">112</a>. Is er acuut onveilige schade aan de meter of aansluiting, maar geen brand of direct levensgevaar? Bel Liander op <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">0800 9009</a>. Kijk bij stroomuitval of de buren stroom hebben: bij een straatbrede uitval controleer je de storing bij Liander, en ook met stroom bij buren kan het aan je eigen installatie óf aan de individuele aansluiting of hoofdzekering van Liander liggen. Bij vermoeden van een defecte hoofdzekering: bel Liander (<a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">0800 9009</a>) en laat de verzegeling dicht. In een veilige situatie kun je verdachte apparaten uitschakelen, nooit blootliggende of beschadigde draden aanraken, en VoltFix je eigen installatie laten beoordelen.
         </p>
 
         <h2>Blijvende oplossing na de storing</h2>

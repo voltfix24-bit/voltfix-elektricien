@@ -10,19 +10,23 @@ type Symptom = {
   question: string;
   action: string;
   steps: string[];
+  telLinks?: { label: string; href: string }[];
 };
 
 const symptomsNl: Symptom[] = [
   {
     icon: Flame,
     severity: "critical",
-    question: "Ruik je brand, rook of zie je vonken uit de meterkast?",
-    action: "Bel 112 én daarna VoltFix",
+    question: "Zie je rook of vonken uit de meterkast, of ruik je brandlucht?",
+    action: "Bel direct 112 bij brand of direct gevaar, of Liander (0800 9009) bij acuut onveilige schade aan meter of aansluiting",
     steps: [
-      "Zet de hoofdschakelaar direct uit",
-      "Verlaat de ruimte en houd afstand",
-      "Bel bij zichtbaar vuur eerst 112",
-      "Bel daarna VoltFix voor veilig herstel",
+      "Houd afstand en raak de meterkast of hoofdschakelaar niet aan",
+      "Bij brand of direct gevaar: ga naar een veilige plek en bel direct 112",
+      "Is er acuut onveilige schade aan de meter of aansluiting, maar geen brand of direct levensgevaar? Bel Liander op 0800 9009",
+    ],
+    telLinks: [
+      { label: "Bel 112", href: "tel:112" },
+      { label: "Bel Liander 0800 9009", href: "tel:08009009" },
     ],
   },
   {
@@ -41,12 +45,14 @@ const symptomsNl: Symptom[] = [
     icon: Power,
     severity: "high",
     question: "Heeft alleen jouw woning geen stroom (buren wél)?",
-    action: "Bel VoltFix — probleem zit binnenshuis",
+    action: "Eigen installatie óf hoofdzekering/aansluiting van Liander — beoordeel eerst veilig",
     steps: [
-      "Controleer of de hoofdschakelaar omhoog staat",
-      "Check of buren wél stroom hebben",
-      "Zo ja: het probleem zit in jouw installatie",
-      "Wij komen met spoed langs",
+      "Ook met stroom bij buren kan het aan je eigen installatie óf aan de individuele aansluiting of hoofdzekering van Liander liggen",
+      "Vermoed je een defecte hoofdzekering? Bel Liander (0800 9009) en laat de verzegeling dicht",
+      "In een veilige situatie kan VoltFix je eigen installatie beoordelen",
+    ],
+    telLinks: [
+      { label: "Bel Liander 0800 9009", href: "tel:08009009" },
     ],
   },
   {
@@ -60,14 +66,53 @@ const symptomsNl: Symptom[] = [
       "Blijft alleen jouw woning zonder stroom? Bel ons",
       "Wij helpen als het aan jouw kant blijkt te zitten",
     ],
+    telLinks: [
+      { label: "Bel Liander 0800 9009", href: "tel:08009009" },
+    ],
   },
 ];
 
 const symptomsEn: Symptom[] = [
-  { icon: Flame, severity: "critical", question: "Can you smell burning, see smoke or sparks from the fuse box?", action: "Call 112, then VoltFix", steps: ["Switch off the main switch immediately", "Leave the room and keep your distance", "If there is visible fire, call 112 first", "Then call VoltFix for a safe repair"] },
+  {
+    icon: Flame,
+    severity: "critical",
+    question: "Do you see smoke or sparks from the fuse box, or smell burning?",
+    action: "Call 112 immediately for fire or immediate danger, or Liander (0800 9009) for urgent unsafe damage to the meter or mains connection",
+    steps: [
+      "Keep your distance and do not touch the fuse box or main switch",
+      "In case of fire or immediate danger: move to a safe place and call 112 immediately",
+      "Is there urgent, unsafe damage to the meter or mains connection, but no fire or immediate danger to life? Call Liander on 0800 9009",
+    ],
+    telLinks: [
+      { label: "Call 112", href: "tel:112" },
+      { label: "Call Liander 0800 9009", href: "tel:08009009" },
+    ],
+  },
   { icon: Zap, severity: "high", question: "Does a circuit or RCD keep tripping?", action: "Call VoltFix — this may indicate a short circuit", steps: ["Unplug appliances on the affected circuit", "Try resetting the circuit once", "Does it trip again? Do not force it — call us", "We test the installation and trace the fault"] },
-  { icon: Power, severity: "high", question: "Is only your property without power while neighbours have power?", action: "Call VoltFix — the fault is inside the property", steps: ["Check whether the main switch is on", "Check whether your neighbours have power", "If they do, the fault is in your installation", "We attend as an emergency"] },
-  { icon: AlertTriangle, severity: "medium", question: "Is your whole street without power?", action: "Call Liander first (0800 9009)", steps: ["Check liander.nl/storingen for your postcode", "A street-wide outage is handled by Liander", "Only your property still without power? Call us", "We help if the fault is on your side"] },
+  {
+    icon: Power,
+    severity: "high",
+    question: "Is only your property without power while neighbours have power?",
+    action: "Could be your own installation or Liander's individual connection/main fuse",
+    steps: [
+      "Even when neighbours have power, the fault can lie in your own installation or in Liander's individual connection or main fuse",
+      "Suspect a blown main fuse? Call Liander (0800 9009) and leave the seal intact",
+      "In a safe situation, VoltFix can inspect your own installation",
+    ],
+    telLinks: [
+      { label: "Call Liander 0800 9009", href: "tel:08009009" },
+    ],
+  },
+  {
+    icon: AlertTriangle,
+    severity: "medium",
+    question: "Is your whole street without power?",
+    action: "Call Liander first (0800 9009)",
+    steps: ["Check liander.nl/storingen for your postcode", "A street-wide outage is handled by Liander", "Only your property still without power? Call us", "We help if the fault is on your side"],
+    telLinks: [
+      { label: "Call Liander 0800 9009", href: "tel:08009009" },
+    ],
+  },
 ];
 
 /**
@@ -162,8 +207,22 @@ export function EmergencyFlowchart({
 
                 <div className="mt-5 flex min-w-0 items-start gap-2 break-words rounded-xl bg-primary/5 p-3 text-sm font-semibold text-primary">
                   <ArrowRight className="h-4 w-4 shrink-0" />
-                  {s.action}
+                  <span>{s.action}</span>
                 </div>
+                {s.telLinks && s.telLinks.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {s.telLinks.map((link) => (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary/25 bg-background px-3 py-1.5 text-sm font-bold text-primary transition hover:bg-primary/5"
+                      >
+                        <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                        {link.label}
+                      </a>
+                    ))}
+                  </div>
+                )}
               </article>
             );
           })}

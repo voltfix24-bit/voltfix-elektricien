@@ -39,7 +39,7 @@ const faqs = [
   },
   {
     q: "What should I do with a short circuit or tripped circuit?",
-    a: "If there is danger, switch off the main switch, do not touch exposed wires and keep children and pets away. Unplug suspect appliances, then call VoltFix so we can trace and safely repair the fault.",
+    a: "Do you see smoke or sparks from the fuse box, or smell burning? Keep your distance and do not touch the fuse box or main switch. In case of fire or immediate danger: move to a safe place and call 112 immediately. Is there urgent, unsafe damage to the meter or mains connection, but no fire or immediate danger to life? Call Liander on 0800 9009. If the situation is safe, do not touch exposed wires, unplug suspect appliances and call VoltFix so we can trace the fault.",
   },
   {
     q: "What does an emergency electrician in Amsterdam cost?",
@@ -55,7 +55,7 @@ const faqs = [
   },
   {
     q: "My whole street has no power. Can you help?",
-    a: "If the fault is outside your fuse box, it is often the grid operator Liander. Check liander.nl/storingen or call 0800-9009 first. We repair faults within your own installation.",
+    a: "If the whole street is without power, it is handled by grid operator Liander. Check liander.nl/storingen or call 0800 9009 first. Even if only your property has lost power, the fault can lie in Liander's individual connection or main fuse: leave the seal intact and call Liander (0800 9009). In a safe situation, VoltFix can inspect your own installation.",
   },
   {
     q: "Do you provide a warranty on emergency repairs?",
@@ -99,9 +99,9 @@ function Page() {
         <p>Call now when an electrical fault cannot safely wait until tomorrow:</p>
         <ul>
           <li><strong>A short circuit</strong> where the power keeps cutting out or a circuit will not stay on.</li>
-          <li><strong>A complete power outage</strong> in your property while the neighbours still have power.</li>
+          <li><strong>A complete power outage</strong> in your property while neighbours still have power — even then, the fault can be in your own installation or in Liander's individual connection or main fuse. If you suspect a blown main fuse, call Liander (<a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">0800 9009</a>) and leave the seal intact. In a safe situation, VoltFix can inspect your own installation.</li>
           <li><strong>An RCD</strong> that trips again immediately after being reset.</li>
-          <li><strong>A burning smell, sparks or a hot fuse box</strong> — switch off the main switch and call 112 first if you see fire.</li>
+          <li><strong>Smoke, sparks or a burning smell from the fuse box</strong> — keep your distance and do not touch the fuse box or main switch. In case of fire or immediate danger: move to a safe place and call <a href="tel:112" className="font-medium text-primary underline underline-offset-4">112</a> immediately. For urgent, unsafe damage to the meter or mains connection without fire or immediate danger to life, call Liander on <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">0800 9009</a>.</li>
           <li><strong>Damaged cables or sockets</strong> after water damage or building work.</li>
         </ul>
         <p>Not sure whether it is urgent? Call us. We assess the risk by phone and explain what you can safely do until the electrician arrives.</p>
@@ -113,7 +113,7 @@ function Page() {
 
         <h2>What can you safely check yourself?</h2>
         <p>
-          First check whether your neighbours also lost power. For a street-wide outage, check Liander. If only your property is affected, unplug suspect appliances and never touch exposed or damaged wires. Can you smell burning or see smoke? Switch off the main switch, keep your distance and call 112 first if there is visible fire.
+          Do you see smoke or sparks from the fuse box, or smell burning? Keep your distance and do not touch the fuse box or main switch. In case of fire or immediate danger: move to a safe place and call <a href="tel:112" className="font-medium text-primary underline underline-offset-4">112</a> immediately. Is there urgent, unsafe damage to the meter or mains connection, but no fire or immediate danger to life? Call Liander on <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">0800 9009</a>. During a power outage, check whether neighbours also lost power: for a street-wide outage, check Liander, and even when neighbours have power the fault can be in your own installation or in Liander's individual connection or main fuse. If you suspect a blown main fuse, call Liander (<a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">0800 9009</a>) and leave the seal intact. In a safe situation, unplug suspect appliances, never touch exposed or damaged wires, and let VoltFix inspect your own installation.
         </p>
 
         <h2>A lasting solution after the emergency</h2>
