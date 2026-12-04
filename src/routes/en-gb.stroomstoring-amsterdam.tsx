@@ -26,8 +26,20 @@ const faqs = [
     q: "What should I do during a power outage in Amsterdam?",
     a: (
       <>
-        First check whether only your home or the whole street is without power. Then look in the
-        fuse box to see if an RCD or circuit has switched off. If you can't safely restore power,{" "}
+        If you see smoke or sparks from the fuse box, or smell burning, keep your distance and do
+        not touch the fuse box or main switch. In case of fire or immediate danger, move to a safe
+        place and call{" "}
+        <a href="tel:112" className="font-medium text-primary hover:underline">
+          112
+        </a>{" "}
+        immediately. For urgent, unsafe damage to the meter or mains connection without fire or
+        immediate danger to life, call Liander on{" "}
+        <a href="tel:08009009" className="font-medium text-primary hover:underline">
+          0800 9009
+        </a>
+        . Only when there are no danger signs: check whether only your home or the whole street is
+        without power, and look in the fuse box to see if an RCD or circuit has tripped. If you
+        can't safely restore power,{" "}
         <Link
           to="/en-gb/spoed-elektricien-amsterdam"
           className="font-medium text-primary hover:underline"
@@ -51,14 +63,20 @@ const faqs = [
     a: (
       <>
         If the whole street is without power, it's probably with grid operator Liander. If only
-        your home is affected, the cause is in your own installation and we can fix it. Our{" "}
+        your home is affected, the cause may be in your own installation or in Liander's individual
+        connection or main fuse. Never open or break any seals — if you suspect a blown main fuse,
+        call Liander on{" "}
+        <a href="tel:08009009" className="font-medium text-primary hover:underline">
+          0800 9009
+        </a>
+        . In a safe situation, our{" "}
         <Link
           to="/en-gb/spoed-elektricien-amsterdam"
           className="font-medium text-primary hover:underline"
         >
           24/7 emergency service in Amsterdam
         </Link>{" "}
-        helps you determine this quickly.
+        can inspect your own installation.
       </>
     ),
   },
@@ -100,14 +118,17 @@ const faqs = [
     a: (
       <>
         The outage itself is mostly just inconvenient, but causes such as overheated wiring, sparks
-        or a burning smell are genuinely dangerous. With those signs you should act immediately
-        and{" "}
-        <Link
-          to="/en-gb/spoed-elektricien-amsterdam"
-          className="font-medium text-primary hover:underline"
-        >
-          call an emergency electrician
-        </Link>
+        or a burning smell are genuinely dangerous. If you see smoke or sparks from the fuse box,
+        or smell burning, keep your distance and do not touch the fuse box or main switch. In case
+        of fire or immediate danger, move to a safe place and call{" "}
+        <a href="tel:112" className="font-medium text-primary hover:underline">
+          112
+        </a>{" "}
+        immediately. For urgent, unsafe damage to the meter or mains connection without fire or
+        immediate danger to life, call Liander on{" "}
+        <a href="tel:08009009" className="font-medium text-primary hover:underline">
+          0800 9009
+        </a>
         .
       </>
     ),
@@ -195,6 +216,55 @@ function Page() {
       imageAlt="VoltFix electrician investigating a power outage in a fuse box in Amsterdam"
       whatsappMessage="Hi VoltFix, I have a power outage in Amsterdam, can you help?"
       faqs={faqs}
+      beforeContent={
+        <section
+          aria-label="Emergency safety guidance for power outages"
+          className="border-b border-destructive/30 bg-destructive/5"
+        >
+          <div className="mx-auto max-w-6xl px-4 py-6">
+            <div className="rounded-xl border border-destructive/40 bg-background p-5 shadow-sm">
+              <h2 className="text-lg font-bold text-destructive">
+                Check for danger first — before touching anything
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-foreground">
+                Do you see <strong>smoke or sparks</strong> from the fuse box, or smell{" "}
+                <strong>burning</strong>? Keep your distance and do not touch the fuse box or main
+                switch.
+              </p>
+              <ul className="mt-3 space-y-2 text-sm leading-relaxed text-foreground">
+                <li>
+                  <strong>Fire or immediate danger:</strong> move to a safe place and call{" "}
+                  <a
+                    href="tel:112"
+                    className="font-semibold text-destructive underline underline-offset-4"
+                  >
+                    112
+                  </a>{" "}
+                  immediately.
+                </li>
+                <li>
+                  <strong>
+                    Urgent, unsafe damage to the meter or mains connection, without fire or
+                    immediate danger to life:
+                  </strong>{" "}
+                  call grid operator Liander on{" "}
+                  <a
+                    href="tel:08009009"
+                    className="font-semibold text-primary underline underline-offset-4"
+                  >
+                    0800 9009
+                  </a>
+                  .
+                </li>
+              </ul>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Only carry out the normal checks below if there are no danger signs, and never touch
+                exposed or damaged wiring.
+              </p>
+            </div>
+          </div>
+        </section>
+      }
     >
       <Prose>
         <p>
@@ -207,9 +277,18 @@ function Page() {
         <h2>Is the fault yours or the grid operator's?</h2>
         <p>
           The first step is to find out where the problem lies. If the whole street is dark, it's
-          usually with grid operator Liander and you can report it to them. If only your home is
-          affected, the cause is within your own installation — and that's exactly what we resolve.
-          Check your fuse box to see whether an RCD or a circuit has switched off.
+          likely a network fault with grid operator Liander, which you can report on{" "}
+          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+            0800 9009
+          </a>
+          . If only your home is affected, the cause may be in your own installation or in
+          Liander's individual connection or main fuse. Never open or break any seals — if you
+          suspect a blown main fuse, call Liander on{" "}
+          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+            0800 9009
+          </a>
+          . Only when there are no danger signs should you check your fuse box to see whether an RCD
+          or a circuit has tripped; in a safe situation, VoltFix can inspect your own installation.
         </p>
 
         <h2>Common causes we resolve</h2>
@@ -223,10 +302,21 @@ function Page() {
 
         <h2>What you can do yourself</h2>
         <p>
-          Before we arrive, you can often keep the situation safe. Check whether only your home or
-          the whole street is affected. If in doubt, switch off the main switch, unplug appliances
-          that may be causing the fault, and never touch exposed or damaged wires. Do you smell
-          burning or see smoke from the fuse box? Keep your distance and call immediately.
+          Only carry out normal self-checks if there are <strong>no danger signs</strong> (no smoke,
+          sparks, burning smell or heat). Check whether only your home or the whole street is
+          affected, unplug appliances that may be causing the fault, and never touch exposed or
+          damaged wires. Do you see smoke or sparks from the fuse box, or smell burning? Keep your
+          distance and do not touch the fuse box or main switch. In case of fire or immediate
+          danger, move to a safe place and call{" "}
+          <a href="tel:112" className="font-medium text-primary underline underline-offset-4">
+            112
+          </a>{" "}
+          immediately. For urgent, unsafe damage to the meter or mains connection without fire or
+          immediate danger to life, call Liander on{" "}
+          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+            0800 9009
+          </a>
+          .
         </p>
 
         <h2>Fast, transparent and safe</h2>

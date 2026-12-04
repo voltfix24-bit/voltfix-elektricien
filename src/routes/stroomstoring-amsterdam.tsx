@@ -26,9 +26,20 @@ const faqs = [
     q: "Wat moet ik doen bij een stroomstoring in Amsterdam?",
     a: (
       <>
-        Controleer eerst of alleen uw woning of de hele straat zonder stroom zit. Kijk daarna in de
-        meterkast of een aardlekschakelaar of groep is uitgeschakeld. Lukt het niet om de stroom veilig
-        terug te krijgen,{" "}
+        Ziet u rook of vonken bij de meterkast, of ruikt u brandlucht? Houd afstand en raak de
+        meterkast en hoofdschakelaar niet aan. Ga bij brand of direct gevaar naar een veilige plek
+        en bel direct{" "}
+        <a href="tel:112" className="font-medium text-primary hover:underline">
+          112
+        </a>
+        . Bij acuut onveilige schade aan de meter of aansluiting, zonder brand of direct
+        levensgevaar, belt u Liander op{" "}
+        <a href="tel:08009009" className="font-medium text-primary hover:underline">
+          0800 9009
+        </a>
+        . Alleen als er geen gevaarsignalen zijn: controleer of alleen uw woning of de hele straat
+        zonder stroom zit en kijk in de meterkast of een aardlekschakelaar of groep is
+        uitgeschakeld. Lukt het niet om de stroom veilig terug te krijgen,{" "}
         <Link to="/spoed-elektricien-amsterdam" className="font-medium text-primary hover:underline">
           bel direct onze spoed elektricien
         </Link>{" "}
@@ -45,12 +56,17 @@ const faqs = [
     a: (
       <>
         Zit de hele straat zonder stroom, dan ligt het waarschijnlijk bij netbeheerder Liander. Is
-        alleen uw woning getroffen, dan zit de oorzaak in uw eigen installatie en kunnen wij dit
-        oplossen. Onze{" "}
+        alleen uw woning getroffen, dan kan de oorzaak in uw eigen installatie zitten óf bij de
+        individuele aansluiting of hoofdzekering van Liander. Open nooit de verzegeling en bel bij
+        vermoeden van een defecte hoofdzekering Liander op{" "}
+        <a href="tel:08009009" className="font-medium text-primary hover:underline">
+          0800 9009
+        </a>
+        . In een veilige situatie kan onze{" "}
         <Link to="/spoed-elektricien-amsterdam" className="font-medium text-primary hover:underline">
           24/7 spoedservice in Amsterdam
         </Link>{" "}
-        helpt u dit snel vaststellen.
+        uw eigen installatie beoordelen.
       </>
     ),
   },
@@ -87,10 +103,17 @@ const faqs = [
     a: (
       <>
         Een storing zelf is vaak vooral vervelend, maar oorzaken als oververhitte bedrading, vonken of
-        brandlucht zijn wel degelijk gevaarlijk. Bij die signalen moet u direct handelen en een{" "}
-        <Link to="/spoed-elektricien-amsterdam" className="font-medium text-primary hover:underline">
-          spoed elektricien bellen
-        </Link>
+        brandlucht zijn wel degelijk gevaarlijk. Houd bij rook, vonken of brandlucht bij de
+        meterkast afstand en raak de meterkast en hoofdschakelaar niet aan. Ga bij brand of direct
+        gevaar naar een veilige plek en bel direct{" "}
+        <a href="tel:112" className="font-medium text-primary hover:underline">
+          112
+        </a>
+        . Bel bij acuut onveilige schade aan de meter of aansluiting, zonder brand of direct
+        levensgevaar, Liander op{" "}
+        <a href="tel:08009009" className="font-medium text-primary hover:underline">
+          0800 9009
+        </a>
         .
       </>
     ),
@@ -171,6 +194,55 @@ function Page() {
       imageAlt="Elektricien van VoltFix onderzoekt een stroomstoring in de meterkast van een woning in Amsterdam"
       whatsappMessage="Hallo VoltFix, ik heb een stroomstoring in Amsterdam, kunnen jullie helpen?"
       faqs={faqs}
+      beforeContent={
+        <section
+          aria-label="Veiligheidsinstructie bij stroomstoring"
+          className="border-b border-destructive/30 bg-destructive/5"
+        >
+          <div className="mx-auto max-w-6xl px-4 py-6">
+            <div className="rounded-xl border border-destructive/40 bg-background p-5 shadow-sm">
+              <h2 className="text-lg font-bold text-destructive">
+                Eerst controleren op gevaar — vóór u iets doet
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-foreground">
+                Ziet u <strong>rook of vonken</strong> bij de meterkast, of ruikt u{" "}
+                <strong>brandlucht</strong>? Houd afstand en raak de meterkast en hoofdschakelaar
+                niet aan.
+              </p>
+              <ul className="mt-3 space-y-2 text-sm leading-relaxed text-foreground">
+                <li>
+                  <strong>Brand of direct gevaar:</strong> ga naar een veilige plek en bel direct{" "}
+                  <a
+                    href="tel:112"
+                    className="font-semibold text-destructive underline underline-offset-4"
+                  >
+                    112
+                  </a>
+                  .
+                </li>
+                <li>
+                  <strong>
+                    Acuut onveilige schade aan meter of aansluiting, zonder brand of direct
+                    levensgevaar:
+                  </strong>{" "}
+                  bel netbeheerder Liander op{" "}
+                  <a
+                    href="tel:08009009"
+                    className="font-semibold text-primary underline underline-offset-4"
+                  >
+                    0800 9009
+                  </a>
+                  .
+                </li>
+              </ul>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Doe de gewone controles hieronder alleen als er geen gevaarsignalen zijn en raak
+                nooit beschadigde of blootliggende bedrading aan.
+              </p>
+            </div>
+          </div>
+        </section>
+      }
     >
       <Prose>
         <p>
@@ -197,14 +269,24 @@ function Page() {
           De eerste belangrijke vraag bij een stroomstoring: zit alleen uw woning zonder stroom, of
           de hele straat? Kijk of bij de buren het licht nog brandt of of de straatverlichting nog
           werkt. Is de hele omgeving getroffen, dan ligt de storing waarschijnlijk bij de
-          netbeheerder (Liander) en kunt u dit bij hen melden. Zit alleen uw woning zonder stroom,
-          dan zit de oorzaak in uw eigen installatie — en daar zijn wij voor.
+          netbeheerder (Liander) en kunt u dit melden via{" "}
+          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+            0800 9009
+          </a>
+          . Zit alleen uw woning zonder stroom, dan kan de oorzaak in uw eigen installatie zitten óf
+          bij de individuele aansluiting of hoofdzekering van Liander. Open nooit de verzegeling;
+          vermoedt u een defecte hoofdzekering, bel dan Liander (
+          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+            0800 9009
+          </a>
+          ). In een veilige situatie kan VoltFix uw eigen installatie onderzoeken.
         </p>
 
         <h2>Stap voor stap: wat u zelf kunt controleren</h2>
         <p>
-          Voordat u belt, kunt u vaak al een en ander nagaan. Doe dit alleen als u zich veilig
-          voelt:
+          Voordat u belt, kunt u een paar basiscontroles doen. Doe dit{" "}
+          <strong>alleen als er geen gevaarsignalen zijn</strong> (geen rook, vonken, brandlucht of
+          warmte) en raak nooit beschadigde of blootliggende bedrading aan:
         </p>
         <ul>
           <li>
@@ -221,7 +303,17 @@ function Page() {
           </li>
           <li>
             <strong>Let op signalen.</strong> Ruikt u brand, ziet u rook of vonken, of voelt de
-            meterkast warm aan? Blijf er dan vanaf en bel direct.
+            meterkast warm aan? Houd afstand en raak de meterkast en hoofdschakelaar niet aan. Ga
+            bij brand of direct gevaar naar een veilige plek en bel direct{" "}
+            <a href="tel:112" className="font-medium text-primary underline underline-offset-4">
+              112
+            </a>
+            . Bel bij acuut onveilige schade aan de meter of aansluiting, zonder brand of direct
+            levensgevaar, Liander op{" "}
+            <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+              0800 9009
+            </a>
+            .
           </li>
         </ul>
 
@@ -229,9 +321,20 @@ function Page() {
         <p>
           Lukt het niet om de stroom veilig terug te krijgen, of slaat een groep of
           aardlekschakelaar telkens opnieuw door, dan is dat een teken dat er een echt defect is.
-          Ook bij brandlucht, beschadigde bedrading, vonken of een warme meterkast geldt: niet zelf
-          aan blijven sleutelen, maar een vakman inschakelen. VoltFix spoort de oorzaak gericht op
-          met de juiste meetapparatuur en verhelpt het probleem bij de bron.
+          Bij rook, vonken of brandlucht bij de meterkast belt u niet eerst een elektricien: houd
+          afstand, raak de meterkast en hoofdschakelaar niet aan, bel bij brand of direct gevaar
+          direct{" "}
+          <a href="tel:112" className="font-medium text-primary underline underline-offset-4">
+            112
+          </a>{" "}
+          en bij acuut onveilige schade aan meter of aansluiting zonder brand of direct levensgevaar
+          Liander op{" "}
+          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+            0800 9009
+          </a>
+          . Is de situatie veilig maar ziet u beschadigde bedrading of blijft de groep uitvallen?
+          Raak niets aan en schakel een vakman in. VoltFix spoort de oorzaak gericht op met de
+          juiste meetapparatuur en verhelpt het probleem bij de bron.
         </p>
 
         <h2>Kortsluiting oplossen in Amsterdam</h2>
@@ -275,13 +378,20 @@ function Page() {
         <h2>Storing binnen of buiten uw meterkast?</h2>
         <p>
           Een belangrijke eerste vraag is of de storing in uw eigen installatie zit of bij de
-          netbeheerder. Zit alleen uw woning zonder stroom, dan ligt de oorzaak vrijwel altijd
-          binnen uw meterkast en kunnen wij u direct helpen. Is de hele straat of het hele
-          appartementencomplex getroffen, dan gaat het meestal om een storing bij netbeheerder
-          Liander. Wij helpen u dit snel vaststellen, zodat u niet onnodig wacht. Blijkt het een
-          probleem in uw eigen installatie te zijn, dan lossen we het ter plaatse op en adviseren we
-          u of een blijvende oplossing — zoals het <strong>vervangen van de groepenkast</strong> —
-          verstandig is om herhaling te voorkomen.
+          netbeheerder. Is de hele straat of het hele appartementencomplex getroffen, dan gaat het
+          waarschijnlijk om een netstoring bij Liander (
+          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+            0800 9009
+          </a>
+          ). Zit alleen uw woning zonder stroom, dan kan de oorzaak in uw eigen installatie zitten óf
+          bij de individuele aansluiting of hoofdzekering van Liander. Open nooit zelf de
+          verzegeling: bij vermoeden van een defecte hoofdzekering belt u Liander op{" "}
+          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+            0800 9009
+          </a>
+          . In een veilige situatie onderzoekt VoltFix uw eigen installatie, lossen we het ter
+          plaatse op en adviseren we u of een blijvende oplossing — zoals het{" "}
+          <strong>vervangen van de groepenkast</strong> — verstandig is om herhaling te voorkomen.
         </p>
         <p>
           Zoekt u breder hulp bij elektra in de stad? Bekijk dan ons volledige aanbod als{" "}
@@ -290,7 +400,7 @@ function Page() {
 
 
 
-      <NeighborhoodLinks title="Stroomstoring oplossen per wijk in Amsterdam" intro="Kies uw wijk voor snelle hulp bij stroomstoring, kortsluiting of uitvallende groep." includeEmergency={true} />
+      <NeighborhoodLinks title="Stroomstoring oplossen per wijk in Amsterdam" intro="Kies uw wijk voor snelle hulp bij stroomstoring, kortsluiting of uitvallende groep." includeEmergency={false} />
       </Prose>
     </ServicePage>
   );
