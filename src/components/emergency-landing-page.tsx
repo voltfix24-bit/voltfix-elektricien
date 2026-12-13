@@ -1,7 +1,6 @@
 import { type ReactNode } from "react";
 import {
   BadgeCheck,
-  FileText,
   Building2,
   Check,
   ExternalLink,
@@ -32,10 +31,8 @@ import { TrustRow } from "@/components/trust-row";
 import { aggregateRating } from "@/data/reviews";
 import { useTrackConversion } from "@/lib/analytics";
 import { business, telHref, whatsappHref } from "@/lib/business";
-import { contactQuoteHref } from "@/lib/job-prefill";
-import { whatsappMessageFor } from "@/lib/whatsapp-messages";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
-import { useLocale, useT } from "@/lib/i18n";
+import { useLocale } from "@/lib/i18n";
 import { eurEn, eurNl, prices } from "@/lib/pricing";
 
 type Props = {
@@ -51,12 +48,6 @@ type Props = {
   heroTrust?: ReactNode;
   /** Toon een WhatsApp-knop naast de belknop. */
   showWhatsapp?: boolean;
-  /**
-   * Spoedpagina's (NL + EN): geen aankomstbelofte in minuten en geen vaste
-   * totaalprijs vooraf. Bereikbaarheid (24/7) blijft, de aankomsttijd hoort de
-   * klant aan de telefoon. Zonder deze prop blijft de oude opbouw staan.
-   */
-  arrivalByPhone?: boolean;
 };
 
 const certificationBadges = [
@@ -65,13 +56,6 @@ const certificationBadges = [
   { key: "school", image: leerbedrijfBadge, nl: "Erkend Leerbedrijf", en: "Recognised training company" },
 ] as const;
 
-// Spoedpagina's: zelfde inhoud, zonder de suggestie van een vaste totaalprijs.
-function priceInclusionLineSpoed(en: boolean) {
-  return en
-    ? "Included: call-out, diagnosis and the first hour of work. Extra time or materials only after we have discussed it and you agree."
-    : "Inbegrepen: voorrijden, diagnose en het eerste uur werk. Extra tijd of materiaal alleen na overleg en jouw akkoord.";
-}
-
 // Eén beknopte insluit/uitsluit-regel, identiek in hero en prijszekerheid-sectie.
 function priceInclusionLine(en: boolean) {
   return en
@@ -79,7 +63,7 @@ function priceInclusionLine(en: boolean) {
     : "Inbegrepen: voorrijden, diagnose en het eerste uur werk. Eventueel extra: onderdelen/materiaal — altijd eerst besproken en akkoord voordat we doorgaan.";
 }
 
-export function EmergencyLandingPage({ path, image, imageAlt, faqs, children, title, subtitle, heroTrust, showWhatsapp, arrivalByPhone }: Props) {
+export function EmergencyLandingPage({ path, image, imageAlt, faqs, children, title, subtitle, heroTrust, showWhatsapp }: Props) {
   const locale = useLocale();
   const en = locale === "en";
   const track = useTrackConversion();
@@ -91,32 +75,17 @@ export function EmergencyLandingPage({ path, image, imageAlt, faqs, children, ti
     : `${aggregateRating.ratingValue.toString().replace(".", ",")} uit ${aggregateRating.reviewCount} Google-reviews`;
   const money = en ? eurEn : eurNl;
 
-  const heroActions = (
-    <>
-      <Button asChild variant="whatsapp" size="xl" className="mt-6 h-auto min-h-14 w-full whitespace-normal px-5 py-3 text-base sm:w-fit">
-      <a href={telHref} className="gtm-cta-call" data-gtm="cta-call" data-gtm-location="emergency-hero" onClick={() => track("call", "emergency-hero")}><Phone aria-hidden />{callLabel}</a>
-    </Button>
-    {showWhatsapp && (
-      <Button asChild variant="outlineBrand" size="xl" className="mt-3 h-auto min-h-14 w-full whitespace-normal px-5 py-3 text-base sm:ml-3 sm:w-fit">
-        <a href={whatsappHref(en ? "Hi VoltFix, I urgently need an electrician in Amsterdam." : "Hallo VoltFix, ik heb met spoed een elektricien nodig in Amsterdam.", { campaign: path, content: "emergency-hero", term: locale })} target="_blank" rel="noopener noreferrer" className="gtm-cta-whatsapp" data-gtm="cta-whatsapp" data-gtm-location="emergency-hero" onClick={() => track("whatsapp", "emergency-hero")}><WhatsAppIcon className="h-5 w-5" ariaLabel="WhatsApp" />WhatsApp</a>
-      </Button>
-    )}
-    </>
-  );
-
   return (
     <div className="emergency-page max-w-[100vw] overflow-x-clip">
       <section className="relative overflow-hidden bg-primary text-primary-foreground">
         <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)] lg:py-14">
           <div className="min-w-0">
             <span className="inline-flex max-w-full items-center gap-2 break-words rounded-full border border-white/30 bg-white/15 px-3 py-1 t-meta font-bold text-white">
-              {!arrivalByPhone && (
-                <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/70" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
-                </span>
-              )}
-              {arrivalByPhone ? (en ? "AVAILABLE BY PHONE 24/7" : "24/7 TELEFONISCH BEREIKBAAR") : en ? "EMERGENCY SERVICE ACTIVE IN AMSTERDAM" : "SPOEDDIENST NU ACTIEF IN AMSTERDAM"}
+              <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/70" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
+              </span>
+              {en ? "EMERGENCY SERVICE ACTIVE IN AMSTERDAM" : "SPOEDDIENST NU ACTIEF IN AMSTERDAM"}
             </span>
             <h1 className="mt-4 max-w-3xl break-words text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-[2.65rem]">
               {title ??
@@ -130,12 +99,11 @@ export function EmergencyLandingPage({ path, image, imageAlt, faqs, children, ti
                   ? "Direct help, no call center — you speak to the electrician himself."
                   : "Directe hulp, geen callcenter — je spreekt zo de monteur zelf.")}
             </p>
-            {arrivalByPhone && heroActions}
             <a
               href={business.googleReviewsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${arrivalByPhone ? "mt-5" : "mt-3"} flex max-w-full flex-wrap items-center gap-2 text-sm font-semibold text-white underline-offset-4 hover:underline`}
+              className="mt-3 flex max-w-full flex-wrap items-center gap-2 text-sm font-semibold text-white underline-offset-4 hover:underline"
             >
               <StarRating value={aggregateRating.ratingValue} className="text-white" />
               <span>{rating}</span>
@@ -145,21 +113,28 @@ export function EmergencyLandingPage({ path, image, imageAlt, faqs, children, ti
 
             <dl data-wa-float-clear className="mt-6 grid max-w-2xl grid-cols-1 overflow-hidden rounded-lg border border-white/25 bg-white/10 backdrop-blur-sm sm:grid-cols-2">
               <div className="p-4 sm:p-5">
-                <dt className="text-sm font-semibold text-white/80">{arrivalByPhone ? (en ? "Weekdays, daytime" : "Werkdagen overdag") : en ? "Daytime" : "Overdag"}</dt>
-                <dd className="mt-1 text-2xl font-bold text-white">{money(prices.emergencyFirstHour)} {arrivalByPhone ? (en ? "incl. VAT" : "incl. btw") : "all-in"}</dd>
-                <p className="mt-1 text-xs leading-relaxed text-white/75">{arrivalByPhone ? (en ? "First hour" : "Eerste uur") : en ? "Includes call-out + first hour" : "Inclusief voorrijden + eerste uur werk"}</p>
+                <dt className="text-sm font-semibold text-white/80">{en ? "Daytime" : "Overdag"}</dt>
+                <dd className="mt-1 text-2xl font-bold text-white">{money(prices.emergencyFirstHour)} all-in</dd>
+                <p className="mt-1 text-xs leading-relaxed text-white/75">{en ? "Includes call-out + first hour" : "Inclusief voorrijden + eerste uur werk"}</p>
               </div>
               <div className="border-t border-white/25 p-4 sm:border-l sm:border-t-0 sm:p-5">
                 <dt className="text-sm font-semibold text-white/80">{en ? "Evening / night / weekend" : "Avond / nacht / weekend"}</dt>
-                <dd className="mt-1 text-2xl font-bold text-white">{money(prices.offHoursFirstHour)} {arrivalByPhone ? (en ? "incl. VAT" : "incl. btw") : "all-in"}</dd>
-                <p className="mt-1 text-xs leading-relaxed text-white/75">{arrivalByPhone ? (en ? "First hour" : "Eerste uur") : en ? "Includes call-out + first hour" : "Inclusief voorrijden + eerste uur werk"}</p>
+                <dd className="mt-1 text-2xl font-bold text-white">{money(prices.offHoursFirstHour)} all-in</dd>
+                <p className="mt-1 text-xs leading-relaxed text-white/75">{en ? "Includes call-out + first hour" : "Inclusief voorrijden + eerste uur werk"}</p>
               </div>
             </dl>
 
-            <p className={`mt-3 max-w-2xl leading-relaxed ${arrivalByPhone ? "text-sm text-white/90" : "text-xs text-white/75"}`}>{arrivalByPhone ? priceInclusionLineSpoed(en) : priceInclusionLine(en)}</p>
+            <p className="mt-3 max-w-2xl text-xs leading-relaxed text-white/75">{priceInclusionLine(en)}</p>
             {heroTrust}
 
-            {!arrivalByPhone && heroActions}
+            <Button asChild variant="whatsapp" size="xl" className="mt-6 h-auto min-h-14 w-full whitespace-normal px-5 py-3 text-base sm:w-fit">
+              <a href={telHref} className="gtm-cta-call" data-gtm="cta-call" data-gtm-location="emergency-hero" onClick={() => track("call", "emergency-hero")}><Phone aria-hidden />{callLabel}</a>
+            </Button>
+            {showWhatsapp && (
+              <Button asChild variant="outlineBrand" size="xl" className="mt-3 h-auto min-h-14 w-full whitespace-normal px-5 py-3 text-base sm:ml-3 sm:w-fit">
+                <a href={whatsappHref(en ? "Hi VoltFix, I urgently need an electrician in Amsterdam." : "Hallo VoltFix, ik heb met spoed een elektricien nodig in Amsterdam.", { campaign: path, content: "emergency-hero", term: locale })} target="_blank" rel="noopener noreferrer" className="gtm-cta-whatsapp" data-gtm="cta-whatsapp" data-gtm-location="emergency-hero" onClick={() => track("whatsapp", "emergency-hero")}><WhatsAppIcon className="h-5 w-5" ariaLabel="WhatsApp" />WhatsApp</a>
+              </Button>
+            )}
           </div>
           <div className="flex max-h-[42vh] items-center justify-center lg:max-h-none">
             <img src={image} alt={imageAlt} width={1024} height={768} className="h-full w-full object-contain" loading="eager" fetchPriority="high" decoding="async" />
@@ -167,49 +142,36 @@ export function EmergencyLandingPage({ path, image, imageAlt, faqs, children, ti
         </div>
       </section>
 
-      <EmergencyAssurance en={en} arrivalByPhone={arrivalByPhone === true} />
+      <EmergencyAssurance en={en} />
       <ServiceQuickLinks currentPath={path} />
       {/* Neutrale band i.p.v. de gele pill-variant: groen/geel blijven voorbehouden aan de CTA. */}
       <div className="border-b border-border bg-surface py-6"><div className="mx-auto max-w-6xl px-4"><TrustRow variant="band" /></div></div>
-      <EmergencyProcess en={en} callLabel={callLabel} arrivalByPhone={arrivalByPhone === true} />
+      <EmergencyProcess en={en} callLabel={callLabel} />
       <EmergencyFlowchart message={en ? "Hi VoltFix, I urgently need an electrician in Amsterdam." : "Hallo VoltFix, ik heb met spoed een elektricien nodig in Amsterdam."} />
-      {/* <ResponseTimes /> bevat de 60-minutenbelofte; niet op de spoedpagina's. */}
-      {!arrivalByPhone && <ResponseTimes />}
+      <ResponseTimes />
 
       <article className="mx-auto max-w-3xl px-4 py-14">{children}</article>
-      {arrivalByPhone ? <SpoedContactBand compact path={path} title={en ? "Need help now?" : "Direct hulp nodig?"} location="emergency-mid" /> : <CtaBand compact title={en ? "Need help now?" : "Direct hulp nodig?"} location="emergency-mid" />}
+      <CtaBand compact title={en ? "Need help now?" : "Direct hulp nodig?"} location="emergency-mid" />
       <RatesTable />
       <TechnicianByline />
       <Testimonials category="spoed" />
-      {arrivalByPhone ? <SpoedContactBand path={path} title={en ? "Need an emergency electrician now?" : "Nu een spoed elektricien nodig?"} location="emergency-cta" /> : <CtaBand title={en ? "Need an emergency electrician now?" : "Nu een spoed elektricien nodig?"} location="emergency-cta" />}
+      <CtaBand title={en ? "Need an emergency electrician now?" : "Nu een spoed elektricien nodig?"} location="emergency-cta" />
       <ServiceFaq faqs={faqs} />
       <RelatedServices currentPath={path} />
-      {arrivalByPhone ? <SpoedContactBand compact path={path} title={en ? "Need help now?" : "Direct hulp nodig?"} location="emergency-footer" /> : <CtaBand compact title={en ? "Need help now?" : "Direct hulp nodig?"} location="emergency-footer" />}
+      <CtaBand compact title={en ? "Need help now?" : "Direct hulp nodig?"} location="emergency-footer" />
     </div>
   );
 }
 
-function EmergencyAssurance({ en, arrivalByPhone }: { en: boolean; arrivalByPhone: boolean }) {
+function EmergencyAssurance({ en }: { en: boolean }) {
   const money = en ? eurEn : eurNl;
-  const guarantees = en && arrivalByPhone
-    ? [
-        { icon: ReceiptText, title: "Fixed rate for the first hour", text: "Call-out, diagnosis and the first hour of work are included." },
-        { icon: TimerReset, title: "We discuss it first, then continue", text: "More time or materials needed? The electrician asks for your approval first." },
-        { icon: Shield, title: "Warranty on all work", text: "If a problem comes back later, we'll come and fix it for you." },
-      ]
-    : en
+  const guarantees = en
     ? [
         { icon: ReceiptText, title: "Fixed price before we start", text: "You know the agreed price before any repair begins." },
         { icon: TimerReset, title: "We stop and discuss extras", text: "More time or materials needed? The electrician asks you first." },
         { icon: Shield, title: "Warranty on all work", text: "If a problem comes back later, we'll come and fix it for you." },
       ]
-    : arrivalByPhone
-      ? [
-          { icon: ReceiptText, title: "Vast tarief voor het eerste uur", text: "Voorrijden, diagnose en het eerste uur werk zijn inbegrepen." },
-          { icon: TimerReset, title: "Eerst overleg, dan pas verder", text: "Meer tijd of materiaal nodig? De monteur vraagt eerst je akkoord." },
-          { icon: Shield, title: "Garantie op elk werk", text: "Mocht er later toch een probleem zijn, dan komen we het voor je oplossen." },
-        ]
-      : [
+    : [
         { icon: ReceiptText, title: "Vaste prijs vóór de start", text: "Je weet de afgesproken prijs voordat de reparatie begint." },
         { icon: TimerReset, title: "We stoppen en overleggen", text: "Meer tijd of materiaal nodig? De monteur vraagt eerst je akkoord." },
         { icon: Shield, title: "Garantie op elk werk", text: "Mocht er later toch een probleem zijn, dan komen we het voor je oplossen." },
@@ -219,7 +181,7 @@ function EmergencyAssurance({ en, arrivalByPhone }: { en: boolean; arrivalByPhon
     <section className="border-b border-border bg-background" aria-labelledby="price-certainty-heading">
       <div className="mx-auto max-w-6xl px-4 section-y">
         <h2 id="price-certainty-heading" className="t-h2 max-w-3xl">
-          {arrivalByPhone ? (en ? "Clear about costs, even in an emergency" : "Duidelijk over de kosten, ook bij spoed") : en ? "Why you'll never face surprise costs with VoltFix" : "Waarom je bij VoltFix nooit voor verrassingen komt te staan"}
+          {en ? "Why you'll never face surprise costs with VoltFix" : "Waarom je bij VoltFix nooit voor verrassingen komt te staan"}
         </h2>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {guarantees.map(({ icon: Icon, title, text }) => (
@@ -237,15 +199,9 @@ function EmergencyAssurance({ en, arrivalByPhone }: { en: boolean; arrivalByPhon
           </div>
           <div className="bg-primary p-6 text-primary-foreground">
             <p className="text-sm font-bold uppercase text-white/75">VoltFix</p>
-            <p className="mt-2 font-bold text-white">{money(prices.emergencyFirstHour)} / {money(prices.offHoursFirstHour)} {arrivalByPhone ? (en ? "incl. VAT, first hour" : "incl. btw, eerste uur") : "all-in"}</p>
-            {arrivalByPhone ? (
-              <p className="mt-1 text-sm text-white/90">{priceInclusionLineSpoed(en)}</p>
-            ) : (
-              <>
-                <p className="mt-1 text-sm text-white/85">{en ? "Call-out and first hour included. Never a surprise on the invoice." : "Voorrijden en het eerste uur inbegrepen. Nooit een verrassing op de factuur."}</p>
-                <p className="mt-2 text-xs leading-relaxed text-white/70">{priceInclusionLine(en)}</p>
-              </>
-            )}
+            <p className="mt-2 font-bold text-white">{money(prices.emergencyFirstHour)} / {money(prices.offHoursFirstHour)} all-in</p>
+            <p className="mt-1 text-sm text-white/85">{en ? "Call-out and first hour included. Never a surprise on the invoice." : "Voorrijden en het eerste uur inbegrepen. Nooit een verrassing op de factuur."}</p>
+            <p className="mt-2 text-xs leading-relaxed text-white/70">{priceInclusionLine(en)}</p>
           </div>
         </div>
 
@@ -290,27 +246,15 @@ function EmergencyAssurance({ en, arrivalByPhone }: { en: boolean; arrivalByPhon
   );
 }
 
-function EmergencyProcess({ en, callLabel, arrivalByPhone }: { en: boolean; callLabel: string; arrivalByPhone: boolean }) {
+function EmergencyProcess({ en, callLabel }: { en: boolean; callLabel: string }) {
   const track = useTrackConversion();
-  const steps = en && arrivalByPhone
-    ? [
-        { icon: UserRoundCheck, title: "Speak directly to the electrician", text: "We assess the situation by phone and tell you the next available arrival time." },
-        { icon: ReceiptText, title: "First hour at a fixed rate", text: "If more time or materials are needed after that, you hear it first and you decide." },
-        { icon: Wrench, title: "Safely repaired and tested", text: "We test the repair. Pay by card or receive an invoice." },
-      ]
-    : en
+  const steps = en
     ? [
         { icon: UserRoundCheck, title: "Speak directly to the electrician", text: "We assess the situation by phone and set off quickly." },
         { icon: ReceiptText, title: "Fixed price up front", text: "After diagnosis, you hear the price before we continue." },
         { icon: Wrench, title: "Solved quickly and safely", text: "We test the repair. Pay by card or receive an invoice." },
       ]
-    : arrivalByPhone
-      ? [
-          { icon: UserRoundCheck, title: "Direct de monteur aan de lijn", text: "We schatten de situatie telefonisch in en je hoort de eerstvolgende beschikbare aankomsttijd." },
-          { icon: ReceiptText, title: "Eerste uur tegen vast tarief", text: "Is er daarna meer tijd of materiaal nodig, dan hoor je dat eerst en beslis je zelf." },
-          { icon: Wrench, title: "Veilig hersteld en getest", text: "We testen het herstel. Je kunt pinnen of krijgt een factuur." },
-        ]
-      : [
+    : [
         { icon: UserRoundCheck, title: "Direct de monteur aan de lijn", text: "We schatten de situatie telefonisch in en gaan snel op weg." },
         { icon: ReceiptText, title: "Vaste prijs vooraf", text: "Na de diagnose hoor je de prijs voordat we verdergaan." },
         { icon: Wrench, title: "Snel & veilig opgelost", text: "We testen het herstel. Je kunt pinnen of krijgt een factuur." },
@@ -355,71 +299,5 @@ function StarRating({ value, className = "" }: { value: number; className?: stri
         );
       })}
     </span>
-  );
-}
-
-// Contactband voor de spoedpagina's (NL + EN). Zelfde bestemmingen, GTM-attributen en
-// conversie-aanroepen als <CtaBand /> + <CtaButtons />, maar zonder de
-// sitebrede 60-minutenregel en zonder "vaste prijsafspraak vooraf".
-function SpoedContactBand({ title, location, compact, path }: { title: string; location: string; compact?: boolean; path: string }) {
-  const t = useT();
-  const locale = useLocale();
-  const en = locale === "en";
-  const track = useTrackConversion();
-  const size = compact ? "default" : "lg";
-  const buttons = (
-    <div className={`flex flex-wrap gap-3 ${compact ? "w-full justify-center sm:w-auto" : "justify-center"}`}>
-      <Button asChild variant="call" size={size} className="min-h-11 w-full sm:w-auto">
-        <a href={telHref} className="gtm-cta-call" data-gtm="cta-call" data-gtm-location={location} onClick={() => track("call", location)}>
-          <Phone /> {t.callDirect}
-        </a>
-      </Button>
-      <Button asChild variant="whatsapp" size={size} className="min-h-11 w-full sm:w-auto">
-        <a href={whatsappHref(whatsappMessageFor(path, locale), { campaign: path, content: location, term: locale })} target="_blank" rel="noopener noreferrer" className="gtm-cta-whatsapp" data-gtm="cta-whatsapp" data-gtm-location={location} onClick={() => track("whatsapp", location)}>
-          <WhatsAppIcon className="h-5 w-5" ariaLabel="WhatsApp" /> {t.whatsapp}
-        </a>
-      </Button>
-      <Button asChild variant={compact ? "outlineLight" : "outlineBrand"} size={size} className="min-h-11 w-full sm:w-auto">
-        <a href={contactQuoteHref(t.contactTo, path)} className="gtm-cta-quote" data-gtm="cta-quote" data-gtm-location={location} onClick={() => track("quote", location)}>
-          <FileText /> {en ? "Get help now" : "Direct hulp aanvragen"}
-        </a>
-      </Button>
-    </div>
-  );
-
-  if (compact) {
-    return (
-      <section className="border-y border-primary/15 bg-surface">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 px-4 py-6 sm:flex-row sm:justify-between sm:gap-6">
-          <div className="flex items-center gap-3 text-left">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Phone className="h-5 w-5" />
-            </span>
-            <p className="t-body font-semibold leading-snug text-foreground">
-              {title}{" "}
-              <a href={telHref} className="gtm-cta-call whitespace-nowrap text-primary underline-offset-2 hover:underline" data-gtm="cta-call" data-gtm-location={location} onClick={() => track("call", location)}>
-                {t.bandCallPrefix} {business.phoneDisplay}
-              </a>
-            </p>
-          </div>
-          {buttons}
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="relative overflow-hidden bg-primary text-primary-foreground">
-      <div className="absolute inset-0 bg-grid-brand opacity-60" aria-hidden />
-      <div className="relative mx-auto max-w-4xl px-4 section-y text-center">
-        <h2 className="t-h2 text-balance text-white">{title}</h2>
-        <p className="mx-auto mt-3 max-w-2xl text-white/90">
-          {en
-            ? `Call ${business.phoneDisplay} or send a WhatsApp. We tell you the next available arrival time straight away.`
-            : `Bel ${business.phoneDisplay} of stuur een WhatsApp. Je hoort direct de eerstvolgende beschikbare aankomsttijd.`}
-        </p>
-        <div className="mt-7">{buttons}</div>
-      </div>
-    </section>
   );
 }

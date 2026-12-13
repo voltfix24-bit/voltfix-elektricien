@@ -210,9 +210,6 @@ export const business = {
 
   // KvK-registratiedatum van VoltFix V.O.F. (verifieerbaar via KvK 95572589).
   foundingDate: "2023",
-  // Jaren actief in Amsterdam, opgegeven door de eigenaar. Staat los van de
-  // KvK-oprichtingsdatum hierboven en is de enige bron voor NL én EN.
-  yearsInAmsterdam: 15,
 
   paymentAccepted: ["Cash", "Credit Card", "Invoice", "iDEAL", "Bank Transfer"],
   currenciesAccepted: "EUR",
@@ -247,20 +244,6 @@ export const responsePromiseNl = "Bij spoed binnen 60 minuten in heel Amsterdam"
 export const responsePromiseEn = "For emergencies: on site within 60 minutes across Amsterdam";
 export const responsePromiseShortNl = "binnen 60 minuten bij spoed";
 export const responsePromiseShortEn = "within 60 minutes for emergencies";
-
-// Home- en spoedpagina's (NL + EN): geen aankomstbelofte in minuten. 24/7 is
-// bereikbaarheid; de aankomsttijd hoort de klant aan de telefoon.
-export const arrivalByPhoneNl = "24/7 bereikbaar · aankomsttijd hoor je aan de telefoon";
-export const arrivalByPhoneEn = "Available 24/7 · arrival time confirmed by phone";
-export const arrivalByPhoneSentenceNl =
-  "Bij spoed 24/7 telefonisch bereikbaar; de eerstvolgende beschikbare aankomsttijd hoor je aan de telefoon";
-export const arrivalByPhoneSentenceEn =
-  "Available by phone 24/7 for emergencies; we tell you the next available arrival time on the call";
-const ARRIVAL_BY_PHONE_PATHS = ["/", "/en-gb", "/spoed-elektricien-amsterdam", "/en-gb/spoed-elektricien-amsterdam"];
-export function isArrivalByPhonePath(pathname: string) {
-  const p = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  return ARRIVAL_BY_PHONE_PATHS.includes(p);
-}
 
 // WhatsApp loopt via hetzelfde nummer als bellen — één nummer voor alles.
 export const whatsappNumber = "31683830670";
