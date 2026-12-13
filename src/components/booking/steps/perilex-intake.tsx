@@ -7,7 +7,6 @@ import {
   derivePerilexBookingResult,
   perilexAvailabilityNote,
   perilexDeductibleNote,
-  perilexMoney,
   perilexSafetyAdvice,
   type PerilexAnswers,
   type PerilexIntent,
@@ -17,7 +16,7 @@ import {
   type PerilexUrgency,
 } from '@/lib/booking/perilex-routing';
 import { perilexCatalog } from '@/lib/booking/pricing-catalog';
-import { perilexConnectionTerms } from '@/lib/perilex-content';
+import { perilexConnectionTerms, perilexConsumerMoney } from '@/lib/perilex-content';
 
 /**
  * Perilex-intake: grote keuzekaarten in klanttaal. Geen technische termen
@@ -123,7 +122,7 @@ function Question<T extends string>({
             {note && <span className="mt-1 block text-sm leading-snug text-muted-foreground">{note}</span>}
           </span>
           {choice.amountExVatCents !== undefined && <span className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-primary sm:text-base">
-            {perilexMoney(choice.amountExVatCents, lang)}
+            {perilexConsumerMoney(choice.amountExVatCents, lang)}
           </span>}
         </label>;
       })}

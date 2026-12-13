@@ -22,13 +22,13 @@ const faqs = perilexFaqs("nl");
 export const Route = createFileRoute("/perilex-amsterdam")({
   head: () => ({
     meta: pageMeta({
-        title: "Perilex en kookplaat aansluiten Amsterdam | VoltFix",
+        title: "Perilex aansluiten Amsterdam: kosten en aanvraag | VoltFix",
       description:
-          "Perilex aansluiten voor €120 excl. btw. Voorrijden inbegrepen; stekker en aansluitkabel niet. Bij geschikte aansluiting en groep.",
+          "Perilex of kookplaat laten aansluiten in Amsterdam: €145,20 incl. btw bij een geschikte wandcontactdoos en werkende kookgroep. Incl. voorrijden en testen.",
       path,
-        ogTitle: "Perilex en kookplaat aansluiten in Amsterdam",
+        ogTitle: "Perilex aansluiten in Amsterdam: kosten en aanvraag",
       ogDescription:
-        "Vast aansluittarief bij een geschikte Perilex-aansluiting en groep. Voorrijden inbegrepen; stekker en aansluitkabel niet.",
+        "€145,20 incl. btw bij een geschikte Perilex-wandcontactdoos en werkende kookgroep. Voorrijden, aansluiten en testen inbegrepen; stekker en aansluitkabel niet.",
       ogType: "article",
       ogImage: absoluteUrl(heroImg.url),
     }),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { perilexCtas, perilexAmount, perilexAmountEur, perilexConnectionTerms, perilexFaqs, resolvedCtaPriceStatus } from './perilex-content';
+import { perilexCtas, perilexAmount, perilexAmountEur, perilexConnectionTerms, perilexConsumerAmount, perilexFaqs, resolvedCtaPriceStatus } from './perilex-content';
+import { perilexServiceOffers } from './perilex-schema';
 import { perilexCatalog } from './booking/pricing-catalog';
 
 describe('perilex CTA-matrix', () => {
@@ -45,5 +46,35 @@ describe('perilexbedragen', () => {
     expect(perilexConnectionTerms.en).toContain('plug and connection cable not included');
     expect(perilexFaqs('nl')[0]?.a).toContain('Voorrijkosten zijn inbegrepen');
     expect(perilexFaqs('en')[0]?.a).toContain('Travel costs are included');
+  });
+});
+
+describe('perilex consumentenweergave (incl. btw)', () => {
+  it('toont de standaardklus als €145,20 incl. btw / €145.20 incl. VAT', () => {
+    expect(perilexConsumerAmount('existing_connection_standard', 'nl')).toBe('€145,20 incl. btw');
+    expect(perilexConsumerAmount('existing_connection_standard', 'en')).toBe('€145.20 incl. VAT');
+  });
+
+  it('toont voorrang als €175,45 en de schouw als €108,90 incl. btw', () => {
+    expect(perilexConsumerAmount('existing_connection_priority_24h', 'nl')).toBe('€175,45 incl. btw');
+    expect(perilexConsumerAmount('site_survey', 'nl')).toBe('€108,90 incl. btw');
+    expect(perilexConsumerAmount('site_survey', 'en')).toBe('€108.90 incl. VAT');
+  });
+
+  it('laat de nettobedragen in de catalogus ongewijzigd', () => {
+    expect(perilexCatalog.rules.existing_connection_standard.amountExVatCents).toBe(12000);
+    expect(perilexCatalog.rules.existing_connection_priority_24h.amountExVatCents).toBe(14500);
+    expect(perilexCatalog.rules.site_survey.amountExVatCents).toBe(9000);
+  });
+
+  it('machineleesbare prijs is gelijk aan de zichtbare prijs incl. btw', () => {
+    const offers = perilexServiceOffers('nl', '/perilex-amsterdam').offers.map(offer => offer.priceSpecification);
+    expect(offers.map(spec => spec.price)).toEqual([145.2, 175.45, 108.9]);
+    expect(offers.every(spec => spec.valueAddedTaxIncluded === true)).toBe(true);
+  });
+
+  it('eerste FAQ noemt de consumentenprijs met het nettobedrag erbij, in beide talen', () => {
+    expect(perilexFaqs('nl')[0]?.a).toContain('€145,20 incl. btw (€120 excl. btw)');
+    expect(perilexFaqs('en')[0]?.a).toContain('€145.20 incl. VAT (€120 excl. VAT)');
   });
 });

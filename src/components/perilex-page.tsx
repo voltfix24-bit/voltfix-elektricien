@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, Camera, ExternalLink, Phone, ShieldCheck, Star } from 'lucide-react';
+import { ArrowRight, Camera, Check, ExternalLink, Phone, ShieldCheck, Star } from 'lucide-react';
 
 import heroImg560 from '@/assets/voltfix-perilex-stekker-amsterdam-560.webp.asset.json';
 import heroImg1120 from '@/assets/voltfix-perilex-stekker-amsterdam-1120.webp.asset.json';
@@ -22,10 +22,13 @@ import {
   perilexAmount,
   perilexAvailabilityLine,
   perilexCta,
-  perilexConnectionTerms,
+  perilexConsumerAmount,
   perilexFaqs,
   perilexHeroConditionLine,
+  perilexPriorityLine,
+  perilexRequestNote,
   perilexSituations,
+  perilexStandardScope,
   perilexSteps,
   type PerilexCtaId,
 } from '@/lib/perilex-content';
@@ -35,8 +38,9 @@ import type { GroupLocale } from '@/lib/groepenkast';
 /**
  * Publieke Perilexpagina (NL/EN) \u2014 fase 6.
  *
- * Alle bedragen komen uit `perilexCatalog` via `perilex-content.ts` en worden
- * excl. btw getoond. Iedere CTA opent de centrale booking-engine met alleen de
+ * Alle bedragen komen uit `perilexCatalog` via `perilex-content.ts`. De pagina
+ * toont ze incl. btw (consumentenweergave) met het nettobedrag klein erbij;
+ * catalogus, aanvraag en events blijven netto. Iedere CTA opent de centrale booking-engine met alleen de
  * werkelijk gekozen intentie. Zolang de dienst niet is geactiveerd, valt de
  * pagina terug op bellen/WhatsApp \u2014 de pagina zelf blijft indexeerbaar.
  */
@@ -97,9 +101,22 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
     ? 'Hi VoltFix, I would like to have a Perilex connection / hob connected in Amsterdam.'
     : 'Hallo VoltFix, ik wil een Perilex-aansluiting / kookplaat laten aansluiten in Amsterdam.';
   const wa = whatsappHref(waMessage, { campaign: path, content: 'perilex-page', term: lang });
-  const standard = perilexAmount('existing_connection_standard', lang);
-  const priority = perilexAmount('existing_connection_priority_24h', lang);
-  const survey = perilexAmount('site_survey', lang);
+  const l = en ? 'en' : 'nl';
+  const standard = perilexConsumerAmount('existing_connection_standard', lang);
+  const priority = perilexConsumerAmount('existing_connection_priority_24h', lang);
+  const survey = perilexConsumerAmount('site_survey', lang);
+  const standardNet = perilexAmount('existing_connection_standard', lang);
+  const priorityNet = perilexAmount('existing_connection_priority_24h', lang);
+  const surveyNet = perilexAmount('site_survey', lang);
+  const primarySituations = perilexSituations.filter(situation => situation.primary);
+  const otherSituations = perilexSituations.filter(situation => !situation.primary);
+
+  // Consumentenprijs groot, nettobedrag klein en benoemd ernaast.
+  const Price = ({ amount, net, size = 'text-2xl' }: { amount: string; net: string; size?: string }) =>
+    <p className="mt-2 flex flex-wrap items-baseline gap-x-2 tabular-nums">
+      <span className={`${size} font-bold`}>{amount}</span>
+      <span className="text-sm text-muted-foreground">({net})</span>
+    </p>;
 
   const PrimaryCta = ({ id, className = '' }: { id: PerilexCtaId; className?: string }) =>
     <Button variant="cta" size="xl" onClick={() => start(id)} className={`h-auto min-h-12 whitespace-normal px-5 py-3 ${className}`}>
@@ -113,29 +130,30 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
         <p className="flex items-center gap-2 text-sm font-semibold text-primary">
           <ShieldCheck className="size-4" aria-hidden />VoltFix · {en ? 'Amsterdam and surrounding area' : 'Amsterdam en omgeving'}
         </p>
-        <h1 className="mt-3 text-[2rem] font-bold leading-tight sm:text-4xl lg:text-5xl">
-          {en ? 'Induction hob and Perilex connection in Amsterdam' : 'Perilex en kookplaat aansluiten in Amsterdam'}
+        <h1 className="mt-3 text-[1.625rem] font-bold leading-tight sm:text-4xl lg:text-5xl">
+          {en ? 'Perilex connection in Amsterdam: cost and request' : 'Perilex aansluiten in Amsterdam: kosten en aanvraag'}
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed sm:text-lg">
+
+        <div className="mt-4 max-w-2xl border-l-2 border-primary pl-4">
+          <p className="text-sm font-semibold">{en ? 'Standard job, fixed rate' : 'Standaardklus, vast tarief'}</p>
+          <Price amount={standard} net={standardNet} size="text-3xl" />
+          <p className="mt-1 text-base text-muted-foreground">{perilexHeroConditionLine[l]}</p>
+          <p className="mt-1 text-sm font-medium text-muted-foreground">{perilexStandardScope[l]}</p>
+        </div>
+
+        <div ref={heroCta} className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <PrimaryCta id="hero_primary" />
+          <Button variant="outline" size="xl" onClick={() => start('hero_assess')} className="h-auto min-h-12 whitespace-normal py-3 pl-5 pr-16 sm:px-5">
+            <Camera aria-hidden />{ctaLabel('hero_assess', lang)}
+          </Button>
+        </div>
+        <p className="mt-3 max-w-2xl text-sm text-muted-foreground">{perilexRequestNote[l]}</p>
+
+        <p className="mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">
           {en
             ? 'Help with connecting a hob, cooker or oven, and with preparing a connection point for induction cooking.'
             : 'Hulp bij het aansluiten van een kookplaat, fornuis of oven en bij het voorbereiden van een inductieaansluiting.'}
         </p>
-
-        <div className="mt-5 max-w-2xl border-l-2 border-primary pl-4">
-          <p className="text-lg font-bold tabular-nums">
-            {en ? `Fixed rate to connect the Perilex plug to your appliance: ${standard}` : `Vast aansluittarief voor de Perilex-stekker op je apparaat: ${standard}`}
-          </p>
-          <p className="mt-1 text-base text-muted-foreground">{perilexHeroConditionLine[en ? 'en' : 'nl']}</p>
-          <p className="mt-1 text-sm font-medium text-muted-foreground">{perilexConnectionTerms[en ? 'en' : 'nl']}</p>
-        </div>
-
-        <div ref={heroCta} className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <PrimaryCta id="hero_primary" />
-          <Button variant="outline" size="xl" onClick={() => start('hero_assess')} className="h-auto min-h-12 whitespace-normal px-5 py-3">
-            <Camera aria-hidden />{ctaLabel('hero_assess', lang)}
-          </Button>
-        </div>
 
         <a
           href={business.googleReviewsUrl}
@@ -152,8 +170,8 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
         </a>
 
         <ul className="mt-6 grid gap-2 text-base text-muted-foreground sm:grid-cols-3">
-          <li>{perilexAvailabilityLine[en ? 'en' : 'nl']}</li>
-          <li>{en ? 'Amounts excl. VAT, confirmed before we start.' : 'Bedragen excl. btw, bevestigd voordat we beginnen.'}</li>
+          <li>{en ? 'Photos are optional; an assessment from photos is free.' : 'Foto\u2019s zijn optioneel; beoordelen op basis van foto\u2019s is gratis.'}</li>
+          <li>{en ? 'Amounts incl. VAT, confirmed before we start.' : 'Bedragen incl. btw, bevestigd voordat we beginnen.'}</li>
           <li>{en ? 'Work to NEN 1010 \u2014 the Dutch installation standard.' : 'Werk volgens NEN 1010 \u2014 de Nederlandse installatienorm.'}</li>
         </ul>
 
@@ -181,10 +199,62 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
         </figure>
 
         <nav aria-label={en ? 'On this page' : 'Op deze pagina'} className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 text-base">
+          <a href="#situaties" className="font-semibold text-primary underline underline-offset-4">{en ? 'Your situation' : 'Jouw situatie'}</a>
           <a href="#tarieven" className="font-semibold text-primary underline underline-offset-4">{en ? 'Rates' : 'Tarieven'}</a>
           <a href="#werkwijze" className="font-semibold text-primary underline underline-offset-4">{en ? 'How it works' : 'Werkwijze'}</a>
           <a href="#vragen" className="font-semibold text-primary underline underline-offset-4">{en ? 'Questions' : 'Vragen'}</a>
         </nav>
+      </div>
+    </section>
+
+    {/* SITUATIES */}
+    <section id="situaties" className="scroll-mt-28 border-b border-border">
+      <div className="mx-auto max-w-5xl px-4 py-12">
+        <h2 className="text-2xl font-bold sm:text-3xl">{en ? 'Choose your situation' : 'Kies je situatie'}</h2>
+        <p className="mt-3 max-w-2xl text-base text-muted-foreground">
+          {en ? 'You do not need to work out how many phases you have. We check that.' : 'Je hoeft zelf niet vast te stellen hoeveel fasen je hebt. Dat controleren wij.'}
+        </p>
+        <div className="mt-7 grid gap-5 lg:grid-cols-3">
+          {primarySituations.map(situation => {
+            const copy = situation[l];
+            const standardJob = situation.ctaId === 'card_connect_existing';
+            return <article key={situation.ctaId} className="flex min-w-0 flex-col break-words rounded-lg border border-border bg-card p-5 sm:p-6">
+              <h3 className="text-lg font-bold">{copy.title}</h3>
+              {standardJob && <>
+                <Price amount={standard} net={standardNet} />
+                <p className="mt-1 text-sm font-medium text-muted-foreground">{perilexStandardScope[l]}</p>
+              </>}
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground">{copy.body}</p>
+              {copy.checklist && <ul className="mt-3 space-y-2 text-base leading-relaxed">
+                {copy.checklist.map(item => <li key={item} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
+                  <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden /><span className="min-w-0">{item}</span>
+                </li>)}
+              </ul>}
+              <p className="mt-3 text-base leading-relaxed">{copy.step}</p>
+              {standardJob && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{perilexPriorityLine(lang)}</p>}
+              <Button variant={standardJob ? 'cta' : 'outline'} size="lg" onClick={() => start(situation.ctaId)} className="mt-5 h-auto min-h-12 w-fit whitespace-normal px-4 py-3">
+                {ctaLabel(situation.ctaId, lang)}
+              </Button>
+            </article>;
+          })}
+        </div>
+        <p className="mt-4 text-sm text-muted-foreground">{perilexRequestNote[l]}</p>
+        {otherSituations.map(situation => {
+          const copy = situation[l];
+          return <div key={situation.ctaId} className="mt-5 flex min-w-0 flex-col gap-4 break-words rounded-lg border border-border p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <h3 className="text-base font-bold">{copy.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{copy.body}</p>
+            </div>
+            <Button variant="outline" size="lg" onClick={() => start(situation.ctaId)} className="h-auto min-h-12 w-fit shrink-0 whitespace-normal px-4 py-3">
+              {ctaLabel(situation.ctaId, lang)}
+            </Button>
+          </div>;
+        })}
+        <p className="mt-6 rounded-lg border border-border bg-card p-5 text-base leading-relaxed">
+          {en ? 'A tripping circuit, a warm connection, a burning smell or sparks? Do not use the appliance and call us: ' : 'Slaat de groep af, wordt de aansluiting warm, ruik je een brandlucht of zie je vonken? Gebruik het apparaat niet en bel ons: '}
+          <a href={telHref} className="font-semibold text-primary underline underline-offset-4">{business.phoneDisplay}</a>.
+        </p>
       </div>
     </section>
 
@@ -196,40 +266,13 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
         </h2>
         <p className="mt-4 text-base leading-relaxed sm:text-lg">
           {en
-            ? `The fixed rate to connect the Perilex plug to your appliance is ${standard}. It applies when an existing, suitable Perilex socket and a working, suitable circuit are already in place. Travel costs are included; the Perilex plug and connection cable are not. ${priority} is the total rate for exactly the same job with priority within 24 hours, only after we confirm availability \u2014 it is not a surcharge.`
-            : `Het vaste aansluittarief voor de Perilex-stekker op je apparaat is ${standard}. Dat geldt wanneer er een bestaande, geschikte Perilex-wandcontactdoos en een werkende, geschikte groep aanwezig zijn. Voorrijkosten zijn inbegrepen; de Perilex-stekker en aansluitkabel niet. ${priority} is het totale tarief voor exact dezelfde klus met voorrang binnen 24 uur, uitsluitend na bevestigde beschikbaarheid \u2014 het is geen toeslag.`}
+            ? `The fixed rate to connect the Perilex plug to your appliance is ${standard} (${standardNet}). It applies when an existing, suitable Perilex socket and a working, suitable cooking circuit are already in place. Call-out, connecting and testing are included; the Perilex plug and connection cable are not. ${priority} is the total rate for exactly the same job with priority within 24 hours, only when we confirm availability and never guaranteed \u2014 it is not a surcharge on top of the standard rate.`
+            : `Het vaste aansluittarief voor de Perilex-stekker op je apparaat is ${standard} (${standardNet}). Dat geldt wanneer er een bestaande, geschikte Perilex-wandcontactdoos \u00e9n een werkende, geschikte kookgroep aanwezig zijn. Voorrijden, aansluiten en testen zijn inbegrepen; de Perilex-stekker en aansluitkabel niet. ${priority} is het totale tarief voor exact dezelfde klus met voorrang binnen 24 uur, alleen bij bevestigde beschikbaarheid en nooit gegarandeerd \u2014 het is geen toeslag bovenop het standaardtarief.`}
         </p>
         <p className="mt-3 text-base leading-relaxed sm:text-lg">
           {en
-            ? `A new cable, a new circuit, a socket outlet, a change to the consumer unit, relocation or building work is assessed and quoted. A site visit with advice costs ${survey} and is deducted in full from the final invoice when VoltFix carries out the quoted work.`
-            : `Een nieuwe kabel, nieuwe groep, wandcontactdoos, groepenkastaanpassing, verplaatsing of bouwkundig werk wordt beoordeeld en geoffreerd. Een schouw met advies op locatie kost ${survey} en wordt volledig verrekend op de eindfactuur wanneer VoltFix de geoffreerde werkzaamheden uitvoert.`}
-        </p>
-      </div>
-    </section>
-
-    {/* SITUATIES */}
-    <section id="situaties" className="scroll-mt-28 border-b border-border">
-      <div className="mx-auto max-w-5xl px-4 py-12">
-        <h2 className="text-2xl font-bold sm:text-3xl">{en ? 'Which situation matches yours?' : 'Welke situatie herken je?'}</h2>
-        <p className="mt-3 max-w-2xl text-base text-muted-foreground">
-          {en ? 'You do not need to work out how many phases you have. We check that.' : 'Je hoeft zelf niet vast te stellen hoeveel fasen je hebt. Dat controleren wij.'}
-        </p>
-        <div className="mt-7 grid gap-5 md:grid-cols-2">
-          {perilexSituations.map(situation => {
-            const copy = situation[en ? 'en' : 'nl'];
-            return <article key={situation.ctaId} className="flex min-w-0 flex-col break-words rounded-lg border border-border bg-card p-5 sm:p-6">
-              <h3 className="text-lg font-bold">{copy.title}</h3>
-              <p className="mt-3 text-base leading-relaxed text-muted-foreground">{copy.body}</p>
-              <p className="mt-3 text-base leading-relaxed">{copy.step}</p>
-              <Button variant="outline" size="lg" onClick={() => start(situation.ctaId)} className="mt-5 h-auto min-h-12 w-fit whitespace-normal px-4 py-3">
-                {ctaLabel(situation.ctaId, lang)}
-              </Button>
-            </article>;
-          })}
-        </div>
-        <p className="mt-6 rounded-lg border border-border bg-card p-5 text-base leading-relaxed">
-          {en ? 'A tripping circuit, a warm connection, a burning smell or sparks? Do not use the appliance and call us: ' : 'Slaat de groep af, wordt de aansluiting warm, ruik je een brandlucht of zie je vonken? Gebruik het apparaat niet en bel ons: '}
-          <a href={telHref} className="font-semibold text-primary underline underline-offset-4">{business.phoneDisplay}</a>.
+            ? `A new cable, a new circuit, a socket outlet, a change to the consumer unit, relocation or building work is assessed and quoted separately. A site visit with advice costs ${survey} and is deducted in full from the final invoice, only when VoltFix carries out the quoted work.`
+            : `Een nieuwe kabel, nieuwe groep, wandcontactdoos, groepenkastaanpassing, verplaatsing of bouwkundig werk wordt beoordeeld en apart geoffreerd. Een schouw met advies op locatie kost ${survey} en wordt volledig verrekend op de eindfactuur, alleen wanneer VoltFix de geoffreerde werkzaamheden uitvoert.`}
         </p>
       </div>
     </section>
@@ -244,24 +287,24 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
         <div className="mt-7 grid gap-5 md:grid-cols-2">
           <article className="flex min-w-0 flex-col break-words rounded-lg border border-border bg-card p-5 sm:p-6">
             <h3 className="text-lg font-bold">{en ? 'Connect the appliance' : 'Apparaat aansluiten'}</h3>
-            <p className="mt-2 text-2xl font-bold tabular-nums">{standard}</p>
-            <p className="mt-2 text-base text-muted-foreground">{perilexHeroConditionLine[en ? 'en' : 'nl']}</p>
-            <p className="mt-2 text-sm font-medium text-muted-foreground">{perilexConnectionTerms[en ? 'en' : 'nl']}</p>
+            <Price amount={standard} net={standardNet} />
+            <p className="mt-2 text-base text-muted-foreground">{perilexHeroConditionLine[l]}</p>
+            <p className="mt-2 text-sm font-medium text-muted-foreground">{perilexStandardScope[l]}</p>
             <Button variant="cta" size="lg" onClick={() => start('rate_standard')} className="mt-5 h-auto min-h-12 w-fit whitespace-normal px-4 py-3">{ctaLabel('rate_standard', lang)}</Button>
           </article>
           <article className="flex min-w-0 flex-col break-words rounded-lg border border-border bg-card p-5 sm:p-6">
             <h3 className="text-lg font-bold">{en ? 'Same job, priority within 24 hours' : 'Dezelfde klus, voorrang binnen 24 uur'}</h3>
-            <p className="mt-2 text-2xl font-bold tabular-nums">{priority}</p>
+            <Price amount={priority} net={priorityNet} />
             <p className="mt-2 text-base text-muted-foreground">
-              {en ? 'Total rate, not a surcharge. Only after we have confirmed availability.' : 'Totaaltarief, geen toeslag. Uitsluitend na bevestigde beschikbaarheid.'}
+              {en ? 'Total rate, not a surcharge on top of the standard rate. Only when we confirm availability; never guaranteed.' : 'Totaaltarief, geen toeslag bovenop het standaardtarief. Alleen bij bevestigde beschikbaarheid; nooit gegarandeerd.'}
             </p>
-            <p className="mt-2 text-sm font-medium text-muted-foreground">{perilexConnectionTerms[en ? 'en' : 'nl']}</p>
+            <p className="mt-2 text-sm font-medium text-muted-foreground">{perilexStandardScope[l]}</p>
             <Button variant="outline" size="lg" onClick={() => start('rate_priority')} className="mt-5 h-auto min-h-12 w-fit whitespace-normal px-4 py-3">{ctaLabel('rate_priority', lang)}</Button>
           </article>
         </div>
         <div className="mt-5 rounded-lg border border-border bg-card p-5 sm:p-6">
           <h3 className="text-lg font-bold">{en ? 'Site visit and advice' : 'Schouw en advies op locatie'}</h3>
-          <p className="mt-2 text-2xl font-bold tabular-nums">{survey}</p>
+          <Price amount={survey} net={surveyNet} />
           <p className="mt-2 max-w-2xl text-base text-muted-foreground">
             {perilexDeductibleNote[en ? 'en' : 'nl']} {en
               ? 'You only book a site visit when you choose it here explicitly; assessing your situation from a photo or the model details is free.'

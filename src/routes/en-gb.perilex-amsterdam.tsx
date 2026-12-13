@@ -25,14 +25,14 @@ export const Route = createFileRoute("/en-gb/perilex-amsterdam")({
   head: () => ({
     meta: [
       ...pageMeta({
-        title: "Induction hob & Perilex connection Amsterdam | VoltFix",
+        title: "Perilex connection Amsterdam: cost and request | VoltFix",
         description:
-          "Perilex connection for €120 excl. VAT. Travel included; plug and cable excluded. For a suitable socket and working circuit.",
+          "Perilex or induction hob connection in Amsterdam: €145.20 incl. VAT with a suitable socket and working cooking circuit. Call-out and testing included.",
         path,
         locale: "en",
-        ogTitle: "Induction hob and Perilex connection in Amsterdam",
+        ogTitle: "Perilex connection in Amsterdam: cost and request",
         ogDescription:
-          "Fixed connection rate with a suitable Perilex socket and circuit. Travel included; plug and connection cable excluded.",
+          "€145.20 incl. VAT with a suitable Perilex socket and working cooking circuit. Call-out, connecting and testing included; plug and connection cable not.",
         ogType: "article",
         ogImage: absoluteUrl(heroImg.url),
       }),

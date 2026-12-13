@@ -41,7 +41,7 @@ import type { GroupLocale } from '@/lib/groepenkast';
 import { isBlockedPhoneRegion } from '@/lib/phone-region';
 import { telHref, whatsappHref } from '@/lib/business';
 import { WhatsAppIcon } from '@/components/icons/whatsapp-icon';
-import { perilexConnectionTerms } from '@/lib/perilex-content';
+import { perilexConnectionTerms, perilexConsumerStatusLabel } from '@/lib/perilex-content';
 
 const service = getBookingService('perilex');
 const DRAFT_KEY = 'voltfix-perilex-draft';
@@ -107,7 +107,9 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   const result = derivePerilexBookingResult(answers);
   const steps = service.stepLabels(lang);
   const ctaLabels = service.stepCta(lang);
+  // `status` (netto) blijft de waarde voor events; de klant ziet incl. btw.
   const status = perilexStatusLabel(result, lang);
+  const displayStatus = perilexConsumerStatusLabel(result, lang);
   const purpose = appointmentPurposeFor(result.route === 'site_survey' ? 'survey' : 'photo');
   const photoRoute = items.length ? 'photo' : later ? 'later' : 'none';
 
@@ -393,7 +395,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
     step={step}
     done={done}
     busy={busy}
-    status={status}
+    status={displayStatus}
     ctaLabel={ctaLabels[step - 1]}
     blockedLabel={intakeBlocked ? (en ? 'Answer the question first' : 'Beantwoord eerst de vraag') : undefined}
     formId="perilex-booking-form"
@@ -546,10 +548,10 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
 
           <div data-testid="perilex-price-summary" className="rounded-lg border border-border bg-muted/40 p-4">
             <p className="text-sm font-semibold">{en ? 'Price' : 'Prijs'}</p>
-            <p className="mt-1 text-lg font-bold text-primary">{status}</p>
+            <p className="mt-1 text-lg font-bold text-primary">{displayStatus}</p>
             {result.subjectToAvailability && <p className="mt-1 text-sm text-muted-foreground">{en ? perilexAvailabilityNote.en : perilexAvailabilityNote.nl}</p>}
             {result.deductible && <p className="mt-1 text-sm text-muted-foreground">{en ? perilexDeductibleNote.en : perilexDeductibleNote.nl}</p>}
-            {/* Bedrag staat al in `status` (perilexStatusLabel); niet herhalen. */}
+            {/* Bedrag staat al in `displayStatus`; niet herhalen. */}
             {result.priceStatus === 'fixed' && result.priceRuleId !== 'site_survey' && <p className="mt-1 text-sm text-muted-foreground">{perilexConnectionTerms[en ? 'en' : 'nl']}</p>}
           </div>
 

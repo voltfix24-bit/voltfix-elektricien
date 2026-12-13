@@ -268,9 +268,9 @@ function Page() {
           </ul>
           <p>
              Alle genoemde bedragen zijn exclusief btw. Een nieuwe kabel, groep, wandcontactdoos,
-             verplaatsing, groepenkastaanpassing of bouwkundig werk wordt beoordeeld en geoffreerd. Bekijk de{" "}
+             verplaatsing, groepenkastaanpassing of bouwkundig werk wordt beoordeeld en geoffreerd. Zie ook:{" "}
             <Link to="/perilex-amsterdam" className="font-semibold text-primary underline">
-              complete prijsopbouw voor perilex in Amsterdam
+              Perilex laten aansluiten in Amsterdam: kosten en aanvraag
             </Link>
             .
           </p>
