@@ -62,7 +62,7 @@ const homeFaqs = [
   },
   {
     q: "Hoe snel kunnen jullie er zijn?",
-    a: "Bij spoed staan we in heel Amsterdam meestal binnen 60 minuten voor de deur — 24/7, ook 's avonds, in het weekend en op feestdagen. Gepland werk plannen we in overleg, vaak al binnen 48 uur.",
+    a: "Bij spoed zijn we 24/7 telefonisch bereikbaar, ook 's avonds, in het weekend en op feestdagen. Bel ons: je hoort tijdens het gesprek direct de eerstvolgende beschikbare aankomsttijd. Gepland werk plannen we in overleg, vaak al binnen 48 uur.",
   },
   {
     q: "Werken jullie ook voor VvE's en bedrijven?",
@@ -139,14 +139,14 @@ export const Route = createFileRoute("/")({
     meta: pageMeta({
       title: "Elektricien Amsterdam | 24/7 spoed & installatie | VoltFix",
       description:
-        "Elektricien Amsterdam voor storingen, groepenkast, perilex en laadpaal. Vaste all-in tarieven, 24/7 bereikbaar, bij spoed binnen 60 minuten.",
+        "Elektricien Amsterdam voor storingen, groepenkast, perilex en laadpaal. Vaste all-in tarieven, 24/7 bereikbaar. Bij spoed hoor je aan de telefoon de eerstvolgende aankomsttijd.",
 
 
       path: "/",
       ogType: "website",
       ogTitle: "Elektricien Amsterdam — 24/7 bereikbaar | VoltFix",
       ogDescription:
-        `Gecertificeerde elektricien in heel Amsterdam. Vaste all-in tarieven, bij spoed binnen 60 minuten ter plaatse. Bel ${business.phoneDisplay} of app direct.`,
+        `Gecertificeerde elektricien in heel Amsterdam. Vaste all-in tarieven, 24/7 bereikbaar; bij spoed hoor je aan de telefoon de eerstvolgende aankomsttijd. Bel ${business.phoneDisplay} of app direct.`,
     }),
 
     links: [
@@ -155,7 +155,7 @@ export const Route = createFileRoute("/")({
       ...altLinks("/"),
     ],
     scripts: [
-      ldScript(faqSchema(homeFaqs, "nl", "/")),
+      ldScript(faqSchema(homeFaqs, "nl", "/", false)),
       ldScript(ratesSchema("/")),
       ldScript(warrantySchema("/")),
       ldScript(
@@ -247,7 +247,6 @@ function RatePanel() {
 
 function Home() {
   const track = useTrackConversion();
-  const yearsActive = new Date().getFullYear() - Number(business.foundingDate);
   return (
     <>
       {/* 01 — HERO met bewijs */}
@@ -276,7 +275,7 @@ function Home() {
             <h1 className="mt-5 t-display text-balance">
               <span className="text-foreground">Storing in Amsterdam?</span>
               <br />
-              <span className="text-primary">Binnen 60 minuten voor de deur.</span>
+              <span className="text-primary">Bel direct, 24/7 bereikbaar.</span>
             </h1>
 
             <p className="mt-4 measure t-body font-medium text-foreground/85">
@@ -329,7 +328,7 @@ function Home() {
             <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 t-meta">
               {[
                 { icon: Clock, label: "24/7", sub: "bereikbaar" },
-                { icon: MapPin, label: `${yearsActive} jaar`, sub: "actief in Amsterdam" },
+                { icon: MapPin, label: `${business.yearsInAmsterdam} jaar`, sub: "actief in Amsterdam" },
                 { icon: ShieldCheck, label: "NEN 1010", sub: "en 12 mnd garantie" },
               ].map(({ icon: Icon, label, sub }) => (
                 <li key={label} className="flex items-center gap-2">
@@ -380,7 +379,7 @@ function Home() {
             <h2 className="mt-4 t-h3">Ik heb nu een storing</h2>
             <p className="mt-2 flex-1 t-body text-muted-foreground">
               Geen stroom, kortsluiting of een groep die eruit vliegt? Bel of app — je krijgt
-              meteen een inschatting en bij spoed staan we binnen 60 minuten voor de deur.
+              meteen een inschatting en hoort aan de telefoon de eerstvolgende beschikbare aankomsttijd.
             </p>
             <Link
               to="/spoed-elektricien-amsterdam"
@@ -572,7 +571,7 @@ function Home() {
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <ServiceAreaMap
             alt="Werkgebied VoltFix elektricien Amsterdam: spoed, storing, groepenkast, perilex en laadpaal in Centrum, Zuid, West, Oost, Noord, De Pijp, IJburg en omgeving"
-            caption="Werkgebied van VoltFix: elektricien in heel Amsterdam en omstreken, bij spoed vaak binnen 60 minuten ter plaatse."
+            caption="Werkgebied van VoltFix: elektricien in heel Amsterdam en omstreken, bij spoed 24/7 telefonisch bereikbaar."
             previewLabel="Kaart vergroten"
           />
           <div>

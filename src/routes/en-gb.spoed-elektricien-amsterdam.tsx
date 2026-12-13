@@ -2,17 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import monteurImg from "@/assets/voltfix-monteur.webp.asset.json";
 import { emergencyCheckFaqs } from "@/components/emergency-flowchart";
+import { AdsTrustList } from "@/components/ads-hero-block";
 import { EmergencyLandingPage } from "@/components/emergency-landing-page";
 import { EnAreaLinks } from "@/components/en-area-links";
 import { Prose } from "@/components/prose";
 import { business } from "@/lib/business";
-import {
-  allInSublabelEn,
-  firstHourAllInEn,
-  firstHourNoteEn,
-  prices,
-  vatConsumerNoteEn,
-} from "@/lib/pricing";
+import { eurEn, prices } from "@/lib/pricing";
 import {
   absoluteUrl,
   altLinks,
@@ -31,11 +26,11 @@ const enPath = "/en-gb/spoed-elektricien-amsterdam";
 const faqs = [
   {
     q: "How fast can an emergency electrician reach me in Amsterdam?",
-    a: "For emergencies, we are on site within 60 minutes across Amsterdam. You receive a realistic arrival time on the phone, depending on traffic and availability.",
+    a: "That depends on the time of day, traffic and which electrician is available. Call us: we tell you the next available arrival time during the call. We do not promise a fixed arrival time in advance.",
   },
   {
     q: "Can I call an emergency electrician at night or at weekends?",
-    a: `Yes. Our emergency service is available 24 hours a day, 7 days a week, including nights, weekends and public holidays. Call ${business.phoneDisplay} and speak directly to an electrician, not a call centre.`,
+    a: `Yes. You can reach us by phone 24 hours a day, 7 days a week, including nights, weekends and public holidays. Call ${business.phoneDisplay} and speak directly to an electrician, not a call centre. We tell you the arrival time during the call.`,
   },
   {
     q: "What should I do with a short circuit or tripped circuit?",
@@ -43,11 +38,11 @@ const faqs = [
   },
   {
     q: "What does an emergency electrician in Amsterdam cost?",
-    a: `During the day, the first hour is ${firstHourAllInEn(prices.emergencyFirstHour)}. Evenings, nights, weekends and public holidays are ${firstHourAllInEn(prices.offHoursFirstHour)}. ${allInSublabelEn.charAt(0).toUpperCase() + allInSublabelEn.slice(1)}. ${firstHourNoteEn} ${vatConsumerNoteEn}`,
+    a: `On weekdays during the day, the first hour costs ${eurEn(prices.emergencyFirstHour)} incl. VAT. In the evening, at night, at weekends and on public holidays it is ${eurEn(prices.offHoursFirstHour)} incl. VAT. Included: call-out, diagnosis and the first hour of work. After the first hour we charge per 15 minutes. Extra time or materials only after we have discussed it and you agree.`,
   },
   {
     q: "Will I face extra costs if the fault takes longer?",
-    a: "No. If more time or materials are needed, the electrician stops and tells you the extra cost first. We only continue with your approval.",
+    a: "The rate for the first hour is fixed. If the job runs over or extra materials are needed, the electrician stops and tells you the extra cost first. We only continue with your approval. We cannot give a total price in advance for a fault we have not yet diagnosed.",
   },
   {
     q: "How can I pay?",
@@ -66,21 +61,21 @@ const faqs = [
 export const Route = createFileRoute("/en-gb/spoed-elektricien-amsterdam")({
   head: () => ({
     meta: pageMeta({
-      title: "Emergency Electrician Amsterdam | Within 60 Minutes",
-      description: `Power outage or short circuit? Call ${business.phoneDisplay}. VoltFix is available 24/7 and arrives within 60 minutes. €120/€145 first hour all-in.`,
+      title: "Emergency Electrician Amsterdam | Call Now | VoltFix",
+      description: `Power outage, short circuit or tripping RCD in Amsterdam? Call ${business.phoneDisplay}, available 24/7. We tell you the next arrival time straight away. First hour ${eurEn(prices.emergencyFirstHour)} or ${eurEn(prices.offHoursFirstHour)} incl. VAT.`,
       path: enPath,
       ogTitle: "Emergency Electrician Amsterdam | VoltFix",
-      ogDescription: "24/7 emergency electrician in Amsterdam. On site within 60 minutes with a clear all-in price up front.",
+      ogDescription: "Available 24/7 for power outages, short circuits and tripping RCDs in Amsterdam. Call now and hear the next available arrival time.",
       locale: "en",
     }),
     links: [{ rel: "canonical", href: absoluteUrl(enPath) }, { rel: "preload", as: "image", href: monteurImg.url, fetchPriority: "high" }, ...altLinks(nlPath)],
     scripts: [
-      ldScript(serviceSchema({ name: "Emergency electrician Amsterdam", description: "24/7 emergency service for faults, short circuits, power outages and fuse box problems in Amsterdam.", path: enPath, locale: "en", emergency: true })),
+      ldScript(serviceSchema({ name: "Emergency electrician Amsterdam", description: "Emergency service for faults, short circuits, power outages and fuse box problems in Amsterdam, available by phone 24/7.", path: enPath, locale: "en" })),
       // Exact de zichtbare vragen in paginavolgorde: eerst de spoed-check,
       // daarna de FAQ. Geen automatisch toegevoegde extra vraag.
       ldScript(faqSchema([...emergencyCheckFaqs("en"), ...faqs], "en", enPath, false)),
-      ldScript(ratesSchema(enPath)),
-      ldScript(warrantySchema(enPath)),
+      ldScript(ratesSchema(enPath, "en")),
+      ldScript(warrantySchema(enPath, "en")),
       ldScript(breadcrumbSchema([{ name: "Home", path: "/en-gb" }, { name: "Emergency electrician Amsterdam", path: enPath }])),
     ],
   }),
@@ -89,10 +84,16 @@ export const Route = createFileRoute("/en-gb/spoed-elektricien-amsterdam")({
 
 function Page() {
   return (
-    <EmergencyLandingPage path={enPath} image={monteurImg.url} imageAlt="VoltFix emergency electrician in Amsterdam with multimeter test leads, ready for a call-out" faqs={faqs}>
+    <EmergencyLandingPage path={enPath} image={monteurImg.url} imageAlt="VoltFix emergency electrician in Amsterdam with multimeter test leads, ready for a call-out" faqs={faqs}
+      title="Emergency electrician in Amsterdam"
+      subtitle="Power outage, short circuit or an RCD that keeps tripping? Call now: you speak to the electrician and hear the next available arrival time."
+      arrivalByPhone
+      heroTrust={<AdsTrustList locale="en" />}
+      showWhatsapp
+    >
       <Prose>
         <p>
-          An electrical fault always strikes at the worst moment. Without power, your home or business stops. VoltFix is your local emergency electrician in Amsterdam: you speak directly to an electrician, receive a clear assessment and, for emergencies, we arrive within 60 minutes.
+          An electrical fault always strikes at the worst moment. Without power, your home or business stops. VoltFix is your local emergency electrician in Amsterdam: you speak directly to an electrician, receive a clear assessment and hear the next available arrival time on the phone.
         </p>
 
         <h2>When should you call an emergency electrician?</h2>
