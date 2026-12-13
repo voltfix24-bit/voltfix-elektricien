@@ -42,6 +42,8 @@ import { isBlockedPhoneRegion } from '@/lib/phone-region';
 import { telHref, whatsappHref } from '@/lib/business';
 import { WhatsAppIcon } from '@/components/icons/whatsapp-icon';
 import { perilexConnectionTerms, perilexConsumerStatusLabel } from '@/lib/perilex-content';
+import { classifyThrown, postBookingForm, submitFailureMessage } from '@/lib/booking/submit-feedback';
+import { useTurnstileToken } from '@/lib/booking/use-turnstile-token';
 
 const service = getBookingService('perilex');
 const DRAFT_KEY = 'voltfix-perilex-draft';
@@ -51,9 +53,9 @@ type EditorId = 'intake' | 'photo' | 'address' | 'planning' | 'contact';
 /**
  * Perilex-instantie van de centrale booking-engine.
  *
- * De dienst staat op `enabled: false`: deze component is nog nergens op de site
- * gemount en de server weigert de aanvraag via de activatiecontrole. Route,
- * prijsstatus en prijsregel komen uitsluitend uit `derivePerilexBookingResult`.
+ * Route, prijsstatus en prijsregel komen uitsluitend uit
+ * `derivePerilexBookingResult`; de server herberekent de prijs en controleert
+ * de beveiligingscontrole vóór er iets wordt opgeslagen.
  */
 export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   lang: GroupLocale;
@@ -90,6 +92,9 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   const heading = useRef<HTMLHeadingElement>(null);
   const widget = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
+  // Onzichtbare beveiligingscontrole, gelijk aan de groepenkastflow: zonder
+  // geldig token wordt er niets verstuurd.
+  const requestSecurityToken = useTurnstileToken(widget);
   const submitting = useRef(false);
   const started = useRef(false);
   const submitted = useRef(false);
@@ -329,6 +334,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
 
     submitting.current = true; setBusy(true);
     try {
+      const turnstileToken = await requestSecurityToken();
       const booking = {
         answers: normalisePerilexAnswers(answers),
         postalCode: fields.postalCode.trim().toUpperCase(),
@@ -348,6 +354,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       body.append('jobType', payload.jobType);
       body.append('bookingService', service.id);
       body.append('message', payload.message);
+      body.append('turnstileToken', turnstileToken);
       if (payload.bookingField) body.append(payload.bookingField.name, JSON.stringify(payload.bookingField.value));
       if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID().replace(/-/g, '');
       body.append('idempotencyKey', idempotencyKey.current);
@@ -357,10 +364,10 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       if (draftId.current) body.append('attachmentDraftId', draftId.current);
       appendAdClick(body);
       appendFormTest(body);
-      const response = await fetch('/api/public/quote-request', { method: 'POST', body });
-      const data = await response.json();
-      if (response.status === 409) idempotencyKey.current = '';
-      if (!response.ok || !data.success) throw new Error(data.error || (en ? 'Sending failed. Please try again.' : 'Versturen mislukt. Probeer opnieuw.'));
+      // Alleen een uitdrukkelijke bevestiging van de server telt als geslaagd.
+      const data = await postBookingForm<{ success?: boolean; id?: string | number }>('/api/public/quote-request', body, {
+        onRejected: status => { if (status === 409) idempotencyKey.current = ''; },
+      });
       submitted.current = true;
       trackBooking('lead_submitted', { ...eventBase(), step, stepId: 'summary' });
       // Bevestigde aanvraag met het dossiernummer van de server: precies één
@@ -376,7 +383,8 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       }
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : (en ? 'Sending failed. Please try again.' : 'Versturen mislukt. Probeer opnieuw.'));
+      // Alle invoer blijft staan; de klant kan direct opnieuw versturen.
+      setError(submitFailureMessage(classifyThrown(err), lang));
     } finally { submitting.current = false; setBusy(false); }
   }
 

@@ -36,7 +36,12 @@ function loadScript(): Promise<void> {
     s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     s.async = true;
     s.onload = () => resolve();
-    s.onerror = () => reject(new Error("Turnstile script laden mislukt"));
+    s.onerror = () => {
+      // Niet blijven hangen op een mislukte poging: een volgende aanroep laadt opnieuw.
+      scriptPromise = null;
+      s.remove();
+      reject(new Error("Turnstile script laden mislukt"));
+    };
     document.head.appendChild(s);
   });
   return scriptPromise;

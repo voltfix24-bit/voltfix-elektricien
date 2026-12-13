@@ -1,5 +1,5 @@
 import { appendFormTest } from "@/lib/form-test-link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CalendarClock, CalendarPlus, CheckCircle2, Clock, Phone, Sparkles, Zap } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 
@@ -18,7 +18,8 @@ import { cn } from "@/lib/utils";
 import { appendAdClick } from "@/lib/ad-click";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { trackConversion as trackConversionEvent, trackLeadSuccess } from "@/lib/analytics";
-import { mountInvisibleTurnstile, turnstileEnabled } from "@/lib/turnstile";
+import { classifyThrown, postBookingForm, submitFailureMessage } from "@/lib/booking/submit-feedback";
+import { useTurnstileToken } from "@/lib/booking/use-turnstile-token";
 import { isBlockedPhoneRegion } from "@/lib/phone-region";
 import { eurEn, eurNl, prices } from "@/lib/pricing";
 
@@ -65,7 +66,12 @@ const COPY = {
     orDivider: "of stuur direct met je voorkeur",
     whatsapp: "Stuur via WhatsApp",
     call: "Bel direct",
-    errorGeneric: "Versturen mislukt. Probeer opnieuw of gebruik WhatsApp/Bel hieronder.",
+    preferenceNote:
+      "Tijdvakken zijn voorkeuren, geen agenda: je afspraak is pas definitief na onze bevestiging.",
+    persistTitle: "Lukt versturen nog steeds niet?",
+    persistText:
+      "Er is niets automatisch verstuurd. Je kunt je voorkeur zelf via WhatsApp sturen; je gegevens blijven hier staan.",
+    persistWhatsapp: "Open WhatsApp met mijn voorkeur",
     waIntro: "Hoi VoltFix, ik wil graag een afspraak inplannen",
 
     urgentTitle: "Snelle hulp nodig?",
@@ -128,7 +134,12 @@ const COPY = {
     orDivider: "or send your preference directly",
     whatsapp: "Send via WhatsApp",
     call: "Call now",
-    errorGeneric: "Sending failed. Please try again or use WhatsApp/Call below.",
+    preferenceNote:
+      "Time slots are preferences, not a live calendar: your appointment is only final once we confirm it.",
+    persistTitle: "Still unable to send?",
+    persistText:
+      "Nothing has been sent automatically. You can send your preference yourself via WhatsApp; your details stay here.",
+    persistWhatsapp: "Open WhatsApp with my preference",
     waIntro: "Hi VoltFix, I'd like to book an appointment",
 
     urgentTitle: "Need fast help?",
@@ -308,27 +319,13 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
   }
 
   const turnstileRef = useRef<HTMLDivElement | null>(null);
-  const turnstileTokenRef = useRef<(() => Promise<string>) | null>(null);
+  // Onzichtbare beveiligingscontrole (anti-spam) met begrensde wachttijd.
+  const requestSecurityToken = useTurnstileToken(turnstileRef);
+  // Dubbelklik-slot: de knopstatus alleen is te laat voor twee snelle klikken.
+  const sendingRef = useRef(false);
+  const [failures, setFailures] = useState(0);
   // Zelfde aanvraag = zelfde herhaalsleutel; nieuwe aanvraag = nieuwe sleutel.
   const idempotencyKeyRef = useRef("");
-
-  // Onzichtbare Turnstile-widget (anti-spam), actief zodra de site key is ingesteld.
-  useEffect(() => {
-    if (!turnstileEnabled || !turnstileRef.current) return;
-    let cancelled = false;
-    let unmount: (() => void) | undefined;
-    mountInvisibleTurnstile(turnstileRef.current).then((mounted) => {
-      if (cancelled || !mounted) return;
-      turnstileTokenRef.current = mounted.getToken;
-      unmount = mounted.unmount;
-    });
-    return () => {
-      cancelled = true;
-      unmount?.();
-    };
-  }, []);
-
-
 
   const activeDay: DayOption | undefined = days.find((d) => d.key === dayKey);
   const activeSlot = activeDay?.slots.find((s) => s.id === slotId);
@@ -374,7 +371,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!activeDay || !activeSlot || submitting) return;
+    if (!activeDay || !activeSlot || submitting || sendingRef.current) return;
     if (!consent) {
       setError(t.consentRequired);
       return;
@@ -388,16 +385,15 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
 
     if (!idempotencyKeyRef.current) idempotencyKeyRef.current = crypto.randomUUID().replace(/-/g, "");
     const idempotencyKey = idempotencyKeyRef.current;
+    sendingRef.current = true;
     setSubmitting(true);
     setError(null);
     // Geen conversie-events vóór de POST.
 
     // Submit to existing quote endpoint so the customer + owner both get an email.
     try {
-      // Turnstile-token ophalen (onzichtbaar) als de widget actief is.
-      const turnstileToken = turnstileTokenRef.current
-        ? await turnstileTokenRef.current().catch(() => "")
-        : "";
+      // Vers token van de beveiligingscontrole; zonder token wordt niets verstuurd.
+      const turnstileToken = await requestSecurityToken();
       const fd = new FormData();
       if (turnstileToken) fd.append("turnstileToken", turnstileToken);
       fd.append("name", form.name);
@@ -428,10 +424,12 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
       appendAdClick(fd);
       appendFormTest(fd);
 
-      const res = await fetch("/api/public/quote-request", { method: "POST", body: fd });
-      const data = (await res.json().catch(() => ({}))) as { success?: boolean; id?: string };
-      if (res.status === 409) idempotencyKeyRef.current = "";
-      if (!res.ok || !data.success) throw new Error(`HTTP ${res.status}`);
+      // Alleen een uitdrukkelijke bevestiging van de server telt als geslaagd.
+      const data = await postBookingForm<{ success?: boolean; id?: string }>("/api/public/quote-request", fd, {
+        onRejected: (status) => {
+          if (status === 409) idempotencyKeyRef.current = "";
+        },
+      });
       // Bevestigde boeking: één keer schedule_request_success met server-lead-ID.
       if (data.id) {
         trackLeadSuccess({
@@ -443,11 +441,16 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
         });
       }
       idempotencyKeyRef.current = "";
+      setFailures(0);
       setStep("done");
     } catch (err) {
-      console.error("Schedule submit failed", err);
-      setError(t.errorGeneric);
+      const failure = classifyThrown(err);
+      console.error("Schedule submit failed", failure.kind, failure.status);
+      // Invoer en gekozen voorkeur blijven staan; opnieuw versturen kan direct.
+      setError(submitFailureMessage(failure, lang));
+      setFailures((count) => count + 1);
     } finally {
+      sendingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -612,6 +615,9 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
           {bookedParts.length > 0 && (
             <p className="mt-2 t-meta text-muted-foreground">{bookedParts.join(" · ")}</p>
           )}
+          <p data-testid="schedule-preference-note" className="mt-2 t-meta text-muted-foreground">
+            {t.preferenceNote}
+          </p>
 
           <button
             type="button"
@@ -683,6 +689,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
             <div className="font-semibold text-foreground">
               {activeDay.label} {activeDay.dateLabel} · {activeSlot.label} ({activeSlot.time})
             </div>
+            <p className="mt-1 t-meta text-muted-foreground">{t.preferenceNote}</p>
             <button
               type="button"
               onClick={() => setStep("pick")}
@@ -835,9 +842,35 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
           <p className="text-center t-meta text-muted-foreground">{t.reserveNote}</p>
 
           {error && (
-            <p className="rounded-lg border border-destructive/40 bg-destructive/5 p-2 text-center t-meta text-destructive">
+            <p
+              role="alert"
+              className="rounded-lg border border-destructive/40 bg-destructive/5 p-2 text-center t-meta text-destructive"
+            >
               {error}
             </p>
+          )}
+
+          {/* Blijvende fout: de bestaande WhatsApp-route aanbieden. De klant
+              verstuurt zelf; er gaat niets automatisch weg. */}
+          {error && failures >= 2 && (
+            <div
+              data-testid="schedule-persistent-failure"
+              className="rounded-lg border border-border bg-muted/40 p-3 text-sm"
+            >
+              <p className="font-semibold text-foreground">{t.persistTitle}</p>
+              <p className="mt-1 t-meta text-muted-foreground">{t.persistText}</p>
+              <a
+                href={waHref(scheduleMessage)}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => trackConversion("whatsapp")}
+                data-conversion="whatsapp"
+                data-source="schedule_picker_contact"
+                className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-whatsapp bg-background px-4 py-2 text-sm font-bold text-whatsapp transition hover:bg-whatsapp/10"
+              >
+                <WhatsAppIcon className="h-4 w-4" ariaLabel="WhatsApp" /> {t.persistWhatsapp}
+              </a>
+            </div>
           )}
 
           <div className="mt-1 flex items-center gap-2 t-meta uppercase tracking-wide text-muted-foreground">
