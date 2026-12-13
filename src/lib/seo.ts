@@ -2,6 +2,10 @@ import { type ReactNode, isValidElement } from "react";
 
 import {
   business,
+  arrivalByPhoneEn,
+  arrivalByPhoneNl,
+  arrivalByPhoneSentenceEn,
+  arrivalByPhoneSentenceNl,
   responsePromiseEn,
   responsePromiseMinutes,
   responsePromiseNl,
@@ -194,18 +198,31 @@ function offerPriceSpecification(minPrice: number, valueAddedTaxIncluded = true)
 }
 
 
-export function localBusinessSchema(locale: "nl" | "en" = "nl") {
+export function localBusinessSchema(
+  locale: "nl" | "en" = "nl",
+  opts: { arrivalByPhone?: boolean } = {},
+) {
   const en = locale === "en";
+  // Home- en spoedpagina's: telefonische aankomsttijd i.p.v. de 60-minutenregel.
+  const byPhone = opts.arrivalByPhone === true;
+  const promiseSlogan = byPhone ? (en ? arrivalByPhoneEn : arrivalByPhoneNl) : en ? responsePromiseEn : responsePromiseNl;
+  const promiseSentence = byPhone
+    ? en
+      ? arrivalByPhoneSentenceEn
+      : arrivalByPhoneSentenceNl
+    : en
+      ? responsePromiseEn
+      : responsePromiseNl;
   const businessNode = {
     "@type": ["LocalBusiness", "Electrician"],
     "@id": `${business.url}/#business`,
     name: business.name,
     legalName: business.legalName,
     alternateName: ["VoltFix Amsterdam", "VoltFix Elektricien"],
-    slogan: en ? responsePromiseEn : responsePromiseNl,
+    slogan: promiseSlogan,
     description: en
-      ? `VoltFix is a certified electrician in Amsterdam. ${responsePromiseEn}. 24/7 emergency service, fuse box replacement, Perilex sockets, EV chargers and installation work to NEN 1010 in Amsterdam and the surrounding area.`
-      : `VoltFix is een gecertificeerde elektricien in Amsterdam. ${responsePromiseNl}. 24/7 spoedservice, groepenkast vervangen, Perilex aansluitingen, laadpalen en installatiewerk volgens NEN 1010 in Amsterdam en omstreken.`,
+      ? `VoltFix is a certified electrician in Amsterdam. ${promiseSentence}. 24/7 emergency service, fuse box replacement, Perilex sockets, EV chargers and installation work to NEN 1010 in Amsterdam and the surrounding area.`
+      : `VoltFix is een gecertificeerde elektricien in Amsterdam. ${promiseSentence}. 24/7 spoedservice, groepenkast vervangen, Perilex aansluitingen, laadpalen en installatiewerk volgens NEN 1010 in Amsterdam en omstreken.`,
     image: `${business.url}/og-voltfix.jpg`,
 
 
@@ -351,7 +368,7 @@ export function localBusinessSchema(locale: "nl" | "en" = "nl") {
         "@type": "ContactPoint",
         contactType: "emergency",
         name: en ? "24/7 emergency service" : "24/7 Spoedservice",
-        description: en ? `${responsePromiseEn}.` : `${responsePromiseNl}.`,
+        description: `${promiseSentence}.`,
         telephone: business.phoneE164,
         areaServed: "Amsterdam",
         availableLanguage: ["Dutch", "English"],
@@ -361,7 +378,7 @@ export function localBusinessSchema(locale: "nl" | "en" = "nl") {
           opens: "00:00",
           closes: "23:59",
         },
-        // De 60-minutenbelofte staat in `description` (leesbaar voor AI/LLM's).
+        // De responsbelofte staat in `description` (leesbaar voor AI/LLM's).
         // schema.org kent geen geldige property voor responstijd op ContactPoint.
       },
 
@@ -424,9 +441,6 @@ export function localBusinessSchema(locale: "nl" | "en" = "nl") {
               "@type": "ServiceChannel",
               servicePhone: business.phoneE164,
               serviceUrl: `${business.url}${s.path}`,
-              ...(raw.path === "/spoed-elektricien-amsterdam"
-                ? { processingTime: `PT${responsePromiseMinutes}M` }
-                : {}),
               availableLanguage: ["nl-NL", "en-GB"],
             },
           },

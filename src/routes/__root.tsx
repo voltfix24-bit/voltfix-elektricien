@@ -1,4 +1,5 @@
 import { aggregateRating } from "@/data/reviews";
+import { isArrivalByPhonePath } from "@/lib/business";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -205,7 +206,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 
     ],
-    scripts: [ldScript(localBusinessSchema(locale)), ...getAnalyticsHeadScripts()],
+    scripts: [ldScript(localBusinessSchema(locale, { arrivalByPhone: isArrivalByPhonePath(pathname) })), ...getAnalyticsHeadScripts()],
     };
   },
 

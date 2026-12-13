@@ -28,3 +28,26 @@ describe("confirmed VoltFix business profile", () => {
     expect(business.googleReviewsUrl).toBe(business.googleMapsPlace);
   });
 });
+describe("home- en spoedpagina's zonder 60-minutenbelofte", () => {
+  it("geldt voor de vier gekoppelde routes en niet voor andere pagina's", async () => {
+    const { isArrivalByPhonePath } = await import("./business");
+    for (const p of ["/", "/en-gb", "/spoed-elektricien-amsterdam", "/en-gb/spoed-elektricien-amsterdam"]) {
+      expect(isArrivalByPhonePath(p)).toBe(true);
+    }
+    expect(isArrivalByPhonePath("/groepenkast-amsterdam")).toBe(false);
+  });
+
+  it("bedrijfsgegevens voor zoekmachines noemen daar geen 60 minuten", async () => {
+    const { localBusinessSchema } = await import("./seo");
+    for (const locale of ["nl", "en"] as const) {
+      const json = JSON.stringify(localBusinessSchema(locale, { arrivalByPhone: true }));
+      expect(json).not.toMatch(/60\s*(min|minuten|minutes)|PT60M/i);
+    }
+  });
+
+  it("15 jaar actief in Amsterdam, los van de oprichtingsdatum", async () => {
+    const { business } = await import("./business");
+    expect(business.yearsInAmsterdam).toBe(15);
+    expect(business.foundingDate).toBe("2023");
+  });
+});

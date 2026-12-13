@@ -64,7 +64,7 @@ const homeFaqs = [
   },
   {
     q: "How quickly can you get here?",
-    a: "For emergencies we are usually at your door within 60 minutes across Amsterdam — 24/7, including evenings, weekends and public holidays. Planned work is arranged with you, often within 48 hours.",
+    a: "For emergencies you can reach us by phone 24/7, including evenings, weekends and public holidays. Call us and we tell you the next available arrival time during the call. Planned work is arranged with you, often within 48 hours.",
   },
   {
     q: "Do you also work for homeowners’ associations and businesses?",
@@ -139,15 +139,15 @@ const fixedJobs = [
 export const Route = createFileRoute("/en-gb/")({
   head: () => ({
     meta: pageMeta({
-      title: "Power outage Amsterdam? Electrician within 60 min | VoltFix",
+      title: "Electrician Amsterdam | 24/7 emergency & installation | VoltFix",
       description:
-        "Power outage in Amsterdam? VoltFix sends a certified electrician within 60 minutes. 24/7 emergency, fixed rates, no surprises.",
+        "Power outage in Amsterdam? Call VoltFix 24/7, speak to a certified electrician and hear the next available arrival time. Fixed all-in rates.",
       path: enPath,
       locale: "en",
       ogType: "website",
-      ogTitle: "Power outage in Amsterdam? Electrician on site within 60 min — VoltFix",
+      ogTitle: "Electrician Amsterdam — available 24/7 | VoltFix",
       ogDescription:
-        `For emergencies: on site within 60 minutes across Amsterdam. Certified electrician, 24/7 reachable, fixed all-in rates. Call ${business.phoneInternational} or WhatsApp us.`,
+        `Certified electrician across Amsterdam. Fixed all-in rates, available 24/7; for emergencies we tell you the next available arrival time on the phone. Call ${business.phoneInternational} or WhatsApp us.`,
     }),
 
     links: [
@@ -156,7 +156,7 @@ export const Route = createFileRoute("/en-gb/")({
       ...altLinks("/"),
     ],
     scripts: [
-      ldScript(faqSchema(homeFaqs, "en", enPath)),
+      ldScript(faqSchema(homeFaqs, "en", enPath, false)),
       ldScript(ratesSchema(enPath, "en")),
       ldScript(warrantySchema(enPath, "en")),
       ldScript(
@@ -240,7 +240,6 @@ function RatePanel() {
 
 function Home() {
   const track = useTrackConversion();
-  const yearsActive = new Date().getFullYear() - Number(business.foundingDate);
   return (
     <>
       {/* 01 — HERO met bewijs */}
@@ -269,7 +268,7 @@ function Home() {
             <h1 className="mt-5 t-display text-balance">
               <span className="text-foreground">Power outage in Amsterdam?</span>
               <br />
-              <span className="text-primary">At your door within 60 minutes.</span>
+              <span className="text-primary">Call now, available 24/7.</span>
             </h1>
 
             <p className="mt-4 measure t-body font-medium text-foreground/85">
@@ -322,7 +321,7 @@ function Home() {
             <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 t-meta">
               {[
                 { icon: Clock, label: "24/7", sub: "available" },
-                { icon: MapPin, label: `${yearsActive} years`, sub: "in Amsterdam" },
+                { icon: MapPin, label: `${business.yearsInAmsterdam} years`, sub: "serving Amsterdam" },
                 { icon: ShieldCheck, label: "NEN 1010", sub: "& 12-month warranty" },
               ].map(({ icon: Icon, label, sub }) => (
                 <li key={label} className="flex items-center gap-2">
@@ -373,8 +372,14 @@ function Home() {
             <h2 className="mt-4 t-h3">I need urgent help</h2>
             <p className="mt-2 flex-1 t-body text-muted-foreground">
               No power, a short circuit or a tripped circuit? Call or WhatsApp us for an immediate
-              assessment. For emergencies, we are at your door within 60 minutes.
+              assessment. We tell you the next available arrival time on the phone.
             </p>
+            <Link
+              to="/en-gb/spoed-elektricien-amsterdam"
+              className="mt-2 inline-flex min-h-11 items-center self-start font-semibold text-primary underline underline-offset-4"
+            >
+              Emergency electrician in Amsterdam
+            </Link>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <a
                 href={telHref}
@@ -559,7 +564,7 @@ function Home() {
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <ServiceAreaMap
             alt="VoltFix electrician Amsterdam service area: emergency repairs, fuse boxes, Perilex and EV chargers in Centre, South, West, East, North, De Pijp, IJburg and surrounding areas"
-            caption="VoltFix service area: electrician across Amsterdam and surrounding areas, often on site within 60 minutes for emergencies."
+            caption="VoltFix service area: electrician across Amsterdam and surrounding areas, available by phone 24/7 for emergencies."
             previewLabel="Enlarge map"
           />
           <div>
