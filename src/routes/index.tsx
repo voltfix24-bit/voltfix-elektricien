@@ -382,6 +382,12 @@ function Home() {
               Geen stroom, kortsluiting of een groep die eruit vliegt? Bel of app — je krijgt
               meteen een inschatting en bij spoed staan we binnen 60 minuten voor de deur.
             </p>
+            <Link
+              to="/spoed-elektricien-amsterdam"
+              className="mt-2 inline-flex min-h-11 items-center self-start font-semibold text-primary underline underline-offset-4"
+            >
+              Spoed elektricien in Amsterdam
+            </Link>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <a
                 href={telHref}
