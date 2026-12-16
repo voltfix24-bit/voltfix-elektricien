@@ -280,6 +280,7 @@ function fakeSupabase() {
     /** Maakt de taak direct weer opvraagbaar (alsof de wachttijd voorbij is). */
     makeDue() { for (const r of outbox) r.next_attempt_at = new Date(0).toISOString() },
     forward: () => outbox.find((r) => r.kind === BOOKING_FORWARD_KIND),
+    quoteStatus: () => (quotes[0] as { notification_status?: string } | undefined)?.notification_status,
   }
 }
 
@@ -288,6 +289,12 @@ describe('wachtrij', () => {
   const ok = () => new Response(JSON.stringify({ success: true, id: 'WR-42', status: 'received', replay: false }), { status: 200 })
   const status = (code: number) => new Response(JSON.stringify({ success: false, error: 'closed' }), { status: code })
   const input = () => inputFrom('standard.nl', { quoteRequestId: QUOTE_ID })
+  /** Klaarzetten, daarna de herstelhook (die verstuurt). */
+  const queueAndRun = async (db: ReturnType<typeof fakeSupabase>, i = input()) => {
+    const result = await queueBookingForward(db as never, i)
+    await processDueNotifications(db as never)
+    return result
+  }
 
   beforeEach(() => {
     dispatchLead.mockClear(); sendEmail.mockClear()
@@ -316,7 +323,9 @@ describe('wachtrij', () => {
   it('aan: precies één verzending; een herhaalde inzending stuurt niet opnieuw', async () => {
     const db = fakeSupabase()
     expect(await queueBookingForward(db as never, input())).toBe('queued')
-    expect(await queueBookingForward(db as never, input())).toBe('queued')
+    // Klaarzetten verstuurt zelf niets: de klant wacht nooit op Booking.
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(await queueAndRun(db)).toBe('queued')
     await processDueNotifications(db as never)
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(db.forward()?.status).toBe('sent')
@@ -326,7 +335,8 @@ describe('wachtrij', () => {
   })
   it('stuurt zelf geen e-mail en maakt geen tweede dossier', async () => {
     const db = fakeSupabase()
-    await queueBookingForward(db as never, input())
+    await queueAndRun(db)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(sendEmail).not.toHaveBeenCalled()
     expect(dispatchLead).not.toHaveBeenCalled()
   })
@@ -338,8 +348,10 @@ describe('wachtrij', () => {
     expect(sendEmail).toHaveBeenCalledTimes(1)
 
     fetchMock.mockImplementationOnce(async () => status(503))
-    expect(await queueBookingForward(db as never, input())).toBe('queued')
+    expect(await queueAndRun(db)).toBe('queued')
     expect(db.forward()).toMatchObject({ status: 'pending', attempts: 1, last_error: 'booking forward: http_503' })
+    // De status van de aanvraag zelf blijft "afgeleverd": Booking telt niet mee.
+    expect(db.quoteStatus()).toBe('sent')
     expect(Date.parse(db.forward()?.next_attempt_at ?? '')).toBeGreaterThan(Date.now())
     expect(db.outbox.filter((r) => r.kind !== BOOKING_FORWARD_KIND).every((r) => r.status === 'sent')).toBe(true)
 
@@ -358,7 +370,7 @@ describe('wachtrij', () => {
       const db = fakeSupabase()
       fetchMock.mockClear()
       fetchMock.mockImplementation(async () => status(code))
-      await queueBookingForward(db as never, input())
+      await queueAndRun(db)
       db.makeDue()
       await processDueNotifications(db as never)
       expect(db.forward()).toMatchObject({ status: 'failed', attempts: 1 })
@@ -368,7 +380,7 @@ describe('wachtrij', () => {
   it('blijft Booking dicht, dan stopt het na zes pogingen', async () => {
     const db = fakeSupabase()
     fetchMock.mockImplementation(async () => status(503))
-    await queueBookingForward(db as never, input())
+    await queueAndRun(db)
     for (let i = 0; i < 10; i++) { db.makeDue(); await processDueNotifications(db as never) }
     expect(db.forward()).toMatchObject({ status: 'failed', attempts: 6 })
     expect(fetchMock).toHaveBeenCalledTimes(6)
@@ -376,7 +388,7 @@ describe('wachtrij', () => {
   it('schakelaar uitgezet na klaarzetten: wachtende taak wordt afgesloten zonder verzending', async () => {
     const db = fakeSupabase()
     fetchMock.mockImplementationOnce(async () => status(503))
-    await queueBookingForward(db as never, input())
+    await queueAndRun(db)
     vi.stubEnv('BOOKING_PERILEX_FORWARD_ENABLED', 'false')
     db.makeDue()
     await processDueNotifications(db as never)

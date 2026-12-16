@@ -256,8 +256,10 @@ async function runOne(
 }
 
 async function refreshAggregate(supabase: SupabaseClient<Database>, quoteRequestId: string) {
-  const { data } = await supabase.from('notification_outbox').select('status').eq('quote_request_id', quoteRequestId)
-  const rows = data ?? []
+  const { data } = await supabase.from('notification_outbox').select('status, kind').eq('quote_request_id', quoteRequestId)
+  // De doorzetting naar Booking telt niet mee: die zegt niets over de
+  // opvolging van de aanvraag zelf (dossier en e-mails).
+  const rows = (data ?? []).filter((r) => r.kind !== 'booking_forward')
   // Nul taken is GEEN bewijs van aflevering: dan ontbreekt de opvolging juist.
   const status = rows.length === 0
     ? 'pending'

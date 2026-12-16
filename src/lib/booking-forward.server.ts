@@ -261,7 +261,7 @@ export async function deliverBookingForward(
 /* -------------------------------------------------------------------------- */
 
 /**
- * Zet de doorzetting klaar en probeert hem één keer. Gooit nooit: de aanvraag
+ * Zet de doorzetting klaar; de herstelhook verstuurt hem. Gooit nooit: de aanvraag
  * van de klant is op dit moment al opgeslagen en opgevolgd.
  * Staat de koppeling uit, dan wordt er niets klaargezet (dus ook niets
  * achteraf verstuurd wanneer de koppeling later aangaat).
@@ -278,13 +278,10 @@ export async function queueBookingForward(
       if (built.reason === 'contract_mismatch') console.warn('Booking forward skipped: contract mismatch', input.quoteRequestId)
       return 'skipped'
     }
-    const { enqueueNotifications, runNotificationsForRequest } = await import('./notifications.server')
+    // Alleen klaarzetten: de bestaande herstelhook verstuurt. Zo wacht de
+    // klant nooit op Booking.
+    const { enqueueNotifications } = await import('./notifications.server')
     await enqueueNotifications(supabase, input.quoteRequestId, [{ kind: BOOKING_FORWARD_KIND, payload: { fields: built.fields } }])
-    try {
-      await runNotificationsForRequest(supabase, input.quoteRequestId)
-    } catch {
-      console.error('Booking forward run failed; queued for retry', input.quoteRequestId)
-    }
     return 'queued'
   } catch {
     // Nooit klantgegevens loggen.
