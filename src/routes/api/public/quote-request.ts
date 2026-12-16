@@ -433,6 +433,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
         let perilexAnswers: PerilexAnswers | null = null
         let perilexSnapshot: PerilexPriceSnapshot | null = null
         let perilexAddress: { street: string | null; houseNumber: string | null; city: string | null } | null = null
+        let perilexBookingRaw: unknown = null
         const groupRaw = form.get('groupBooking')
         const perilexPayloadRaw = form.get('perilexBooking')
 
@@ -556,6 +557,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
             return jsonError(400, data.locale === 'en' ? 'Please check your answers.' : 'Controleer je antwoorden.')
           }
           bookingServiceId = 'perilex'
+          perilexBookingRaw = parsedPerilex
           const rawIntent = String(form.get('bookingIntent') ?? '').slice(0, 40)
           bookingIntentId = isBookingIntent(rawIntent) ? rawIntent : null
           // Alleen stabiele codes; bedragen komen uitsluitend uit de catalogus.
@@ -759,6 +761,36 @@ export const Route = createFileRoute('/api/public/quote-request')({
           }),
         )
 
+        // Standaard Perilex-aanvraag doorzetten naar VoltFix Booking. Standaard
+        // uit, alleen server-naar-server, pas ná opslag en bestaande opvolging,
+        // en nooit van invloed op het antwoord aan de klant.
+        const forwardToBooking = async (quoteRequestId: string) => {
+          if (!perilexSnapshot || !perilexAnswers) return
+          try {
+            const { queueBookingForward } = await import('@/lib/booking-forward.server')
+            await queueBookingForward(supabase, {
+              hostname: new URL(request.url).hostname,
+              isTest: Boolean(formTest),
+              route: perilexSnapshot.route,
+              quoteRequestId,
+              idempotencyKey,
+              name: data.name,
+              phone: data.phone,
+              email: data.email ?? null,
+              postalCode: data.postalCode ?? null,
+              locale: data.locale,
+              sourcePath: data.sourcePath ?? null,
+              jobType: data.jobType,
+              message: data.message ?? null,
+              catalogVersion: priceCatalogVersionFor('perilex'),
+              answers: perilexAnswers,
+              rawBooking: perilexBookingRaw,
+            })
+          } catch {
+            console.error('Booking forward skipped', quoteRequestId)
+          }
+        }
+
         if (idempotencyKey) {
           const { data: existing } = await supabase
             .from('quote_requests')
@@ -795,6 +827,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
               await bindFormTestLink(supabase as any, formTest.linkId, existing.id)
             }
             await recoverFollowUp(supabase, existing.id, formTest ? null : data.email, Boolean(formTest))
+            await forwardToBooking(existing.id)
             return Response.json({ success: true, id: existing.id, duplicate: true })
           }
         }
@@ -995,6 +1028,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
                 await bindFormTestLink(supabase as any, formTest.linkId, existing.id)
               }
               await recoverFollowUp(supabase, existing.id, formTest ? null : data.email, Boolean(formTest))
+              await forwardToBooking(existing.id)
               return Response.json({ success: true, id: existing.id, duplicate: true })
             }
           }
@@ -1045,6 +1079,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
         } catch (err) {
           console.error('Notification run failed; queued for retry', err)
         }
+        await forwardToBooking(inserted.id)
 
         return Response.json({ success: true, id: inserted.id })
 

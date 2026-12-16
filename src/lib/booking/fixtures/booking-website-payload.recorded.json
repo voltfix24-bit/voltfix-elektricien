@@ -1,0 +1,405 @@
+{
+  "source": {
+    "project": "44824aa3-8135-44e1-a592-63fc39da8084",
+    "commit": "a6decd8e9f3d276310999cc476b18531a21ef5e2",
+    "component": "src/components/perilex-booking.tsx"
+  },
+  "submissions": {
+    "standard.nl": {
+      "fields": [
+        [
+          "name",
+          "Test Klant (synthetisch)"
+        ],
+        [
+          "phone",
+          "+31 20 555 01 00"
+        ],
+        [
+          "email",
+          "perilex-klant@example.test"
+        ],
+        [
+          "postalCode",
+          "1000 AA"
+        ],
+        [
+          "hp",
+          ""
+        ],
+        [
+          "locale",
+          "nl"
+        ],
+        [
+          "sourcePath",
+          "/perilex-amsterdam"
+        ],
+        [
+          "jobType",
+          "Perilex / kookaansluiting"
+        ],
+        [
+          "bookingService",
+          "perilex"
+        ],
+        [
+          "message",
+          "Aanvraag Perilex / kookaansluiting\nRoute: fixed_existing_standard\nPrijsstatus: fixed · existing_connection_standard\nBedrag: €120 excl. btw\nToelichting: Synthetische testaanvraag"
+        ],
+        [
+          "turnstileToken",
+          "simulated-not-verified"
+        ],
+        [
+          "perilexBooking",
+          "{\"answers\":{\"intent\":\"connect_existing\",\"preparation\":\"yes\",\"urgency\":\"standard\",\"reviewChoice\":null,\"issueType\":null},\"postalCode\":\"1000 AA\",\"houseNumber\":\"1\",\"street\":\"Teststraat\",\"city\":\"Amsterdam\",\"customerNote\":\"Synthetische testaanvraag\",\"callbackRequested\":false,\"photoCount\":0,\"planning\":{\"schemaVersion\":1,\"mode\":\"preference\",\"kind\":\"flexible\",\"date\":null,\"daypart\":null}}"
+        ],
+        [
+          "idempotencyKey",
+          "{idempotencyKey}"
+        ],
+        [
+          "catalogVersion",
+          "existing_connection_priority_24h=14500-existing_connection_standard=12000-site_survey=9000-vat_rate_bps=2100"
+        ]
+      ],
+      "website": {
+        "route": "fixed_existing_standard",
+        "priceStatus": "fixed",
+        "priceRuleId": "existing_connection_standard",
+        "amountExVatCents": 12000
+      }
+    },
+    "standard.en": {
+      "fields": [
+        [
+          "name",
+          "Test Klant (synthetisch)"
+        ],
+        [
+          "phone",
+          "+31 20 555 01 00"
+        ],
+        [
+          "email",
+          "perilex-klant@example.test"
+        ],
+        [
+          "postalCode",
+          "1000 AA"
+        ],
+        [
+          "hp",
+          ""
+        ],
+        [
+          "locale",
+          "en"
+        ],
+        [
+          "sourcePath",
+          "/en-gb/perilex-amsterdam"
+        ],
+        [
+          "jobType",
+          "Perilex / cooker connection"
+        ],
+        [
+          "bookingService",
+          "perilex"
+        ],
+        [
+          "message",
+          "Perilex / cooker connection request\nRoute: fixed_existing_standard\nPrice status: fixed · existing_connection_standard\nAmount: €120 excl. VAT\nNote: Synthetische testaanvraag"
+        ],
+        [
+          "turnstileToken",
+          "simulated-not-verified"
+        ],
+        [
+          "perilexBooking",
+          "{\"answers\":{\"intent\":\"connect_existing\",\"preparation\":\"yes\",\"urgency\":\"standard\",\"reviewChoice\":null,\"issueType\":null},\"postalCode\":\"1000 AA\",\"houseNumber\":\"1\",\"street\":\"Teststraat\",\"city\":\"Amsterdam\",\"customerNote\":\"Synthetische testaanvraag\",\"callbackRequested\":false,\"photoCount\":0,\"planning\":{\"schemaVersion\":1,\"mode\":\"preference\",\"kind\":\"flexible\",\"date\":null,\"daypart\":null}}"
+        ],
+        [
+          "idempotencyKey",
+          "{idempotencyKey}"
+        ],
+        [
+          "catalogVersion",
+          "existing_connection_priority_24h=14500-existing_connection_standard=12000-site_survey=9000-vat_rate_bps=2100"
+        ]
+      ],
+      "website": {
+        "route": "fixed_existing_standard",
+        "priceStatus": "fixed",
+        "priceRuleId": "existing_connection_standard",
+        "amountExVatCents": 12000
+      }
+    },
+    "photo.nl": {
+      "fields": [
+        [
+          "name",
+          "Test Klant (synthetisch)"
+        ],
+        [
+          "phone",
+          "+31 20 555 01 00"
+        ],
+        [
+          "email",
+          "perilex-klant@example.test"
+        ],
+        [
+          "postalCode",
+          "1000 AA"
+        ],
+        [
+          "hp",
+          ""
+        ],
+        [
+          "locale",
+          "nl"
+        ],
+        [
+          "sourcePath",
+          "/perilex-amsterdam"
+        ],
+        [
+          "jobType",
+          "Perilex / kookaansluiting"
+        ],
+        [
+          "bookingService",
+          "perilex"
+        ],
+        [
+          "message",
+          "Aanvraag Perilex / kookaansluiting\nRoute: photo_review\nPrijsstatus: review_needed\nToelichting: Synthetische testaanvraag"
+        ],
+        [
+          "turnstileToken",
+          "simulated-not-verified"
+        ],
+        [
+          "perilexBooking",
+          "{\"answers\":{\"intent\":\"connect_existing\",\"preparation\":\"unsure\",\"urgency\":null,\"reviewChoice\":\"photo_review\",\"issueType\":null},\"postalCode\":\"1000 AA\",\"houseNumber\":\"1\",\"street\":\"Teststraat\",\"city\":\"Amsterdam\",\"customerNote\":\"Synthetische testaanvraag\",\"callbackRequested\":false,\"photoCount\":0,\"planning\":{\"schemaVersion\":1,\"mode\":\"preference\",\"kind\":\"flexible\",\"date\":null,\"daypart\":null}}"
+        ],
+        [
+          "idempotencyKey",
+          "{idempotencyKey}"
+        ],
+        [
+          "catalogVersion",
+          "existing_connection_priority_24h=14500-existing_connection_standard=12000-site_survey=9000-vat_rate_bps=2100"
+        ]
+      ],
+      "website": {
+        "route": "photo_review",
+        "priceStatus": "review_needed",
+        "priceRuleId": null,
+        "amountExVatCents": null
+      }
+    },
+    "photo.en": {
+      "fields": [
+        [
+          "name",
+          "Test Klant (synthetisch)"
+        ],
+        [
+          "phone",
+          "+31 20 555 01 00"
+        ],
+        [
+          "email",
+          "perilex-klant@example.test"
+        ],
+        [
+          "postalCode",
+          "1000 AA"
+        ],
+        [
+          "hp",
+          ""
+        ],
+        [
+          "locale",
+          "en"
+        ],
+        [
+          "sourcePath",
+          "/en-gb/perilex-amsterdam"
+        ],
+        [
+          "jobType",
+          "Perilex / cooker connection"
+        ],
+        [
+          "bookingService",
+          "perilex"
+        ],
+        [
+          "message",
+          "Perilex / cooker connection request\nRoute: photo_review\nPrice status: review_needed\nNote: Synthetische testaanvraag"
+        ],
+        [
+          "turnstileToken",
+          "simulated-not-verified"
+        ],
+        [
+          "perilexBooking",
+          "{\"answers\":{\"intent\":\"connect_existing\",\"preparation\":\"unsure\",\"urgency\":null,\"reviewChoice\":\"photo_review\",\"issueType\":null},\"postalCode\":\"1000 AA\",\"houseNumber\":\"1\",\"street\":\"Teststraat\",\"city\":\"Amsterdam\",\"customerNote\":\"Synthetische testaanvraag\",\"callbackRequested\":false,\"photoCount\":0,\"planning\":{\"schemaVersion\":1,\"mode\":\"preference\",\"kind\":\"flexible\",\"date\":null,\"daypart\":null}}"
+        ],
+        [
+          "idempotencyKey",
+          "{idempotencyKey}"
+        ],
+        [
+          "catalogVersion",
+          "existing_connection_priority_24h=14500-existing_connection_standard=12000-site_survey=9000-vat_rate_bps=2100"
+        ]
+      ],
+      "website": {
+        "route": "photo_review",
+        "priceStatus": "review_needed",
+        "priceRuleId": null,
+        "amountExVatCents": null
+      }
+    },
+    "new.nl": {
+      "fields": [
+        [
+          "name",
+          "Test Klant (synthetisch)"
+        ],
+        [
+          "phone",
+          "+31 20 555 01 00"
+        ],
+        [
+          "email",
+          "perilex-klant@example.test"
+        ],
+        [
+          "postalCode",
+          "1000 AA"
+        ],
+        [
+          "hp",
+          ""
+        ],
+        [
+          "locale",
+          "nl"
+        ],
+        [
+          "sourcePath",
+          "/perilex-amsterdam"
+        ],
+        [
+          "jobType",
+          "Perilex / kookaansluiting"
+        ],
+        [
+          "bookingService",
+          "perilex"
+        ],
+        [
+          "message",
+          "Aanvraag Perilex / kookaansluiting\nRoute: photo_review\nPrijsstatus: review_needed\nToelichting: Synthetische testaanvraag"
+        ],
+        [
+          "turnstileToken",
+          "simulated-not-verified"
+        ],
+        [
+          "perilexBooking",
+          "{\"answers\":{\"intent\":\"new_installation\",\"preparation\":null,\"urgency\":null,\"reviewChoice\":\"photo_review\",\"issueType\":null},\"postalCode\":\"1000 AA\",\"houseNumber\":\"1\",\"street\":\"Teststraat\",\"city\":\"Amsterdam\",\"customerNote\":\"Synthetische testaanvraag\",\"callbackRequested\":false,\"photoCount\":0,\"planning\":{\"schemaVersion\":1,\"mode\":\"preference\",\"kind\":\"flexible\",\"date\":null,\"daypart\":null}}"
+        ],
+        [
+          "idempotencyKey",
+          "{idempotencyKey}"
+        ],
+        [
+          "catalogVersion",
+          "existing_connection_priority_24h=14500-existing_connection_standard=12000-site_survey=9000-vat_rate_bps=2100"
+        ]
+      ],
+      "website": {
+        "route": "photo_review",
+        "priceStatus": "review_needed",
+        "priceRuleId": null,
+        "amountExVatCents": null
+      }
+    },
+    "new.en": {
+      "fields": [
+        [
+          "name",
+          "Test Klant (synthetisch)"
+        ],
+        [
+          "phone",
+          "+31 20 555 01 00"
+        ],
+        [
+          "email",
+          "perilex-klant@example.test"
+        ],
+        [
+          "postalCode",
+          "1000 AA"
+        ],
+        [
+          "hp",
+          ""
+        ],
+        [
+          "locale",
+          "en"
+        ],
+        [
+          "sourcePath",
+          "/en-gb/perilex-amsterdam"
+        ],
+        [
+          "jobType",
+          "Perilex / cooker connection"
+        ],
+        [
+          "bookingService",
+          "perilex"
+        ],
+        [
+          "message",
+          "Perilex / cooker connection request\nRoute: photo_review\nPrice status: review_needed\nNote: Synthetische testaanvraag"
+        ],
+        [
+          "turnstileToken",
+          "simulated-not-verified"
+        ],
+        [
+          "perilexBooking",
+          "{\"answers\":{\"intent\":\"new_installation\",\"preparation\":null,\"urgency\":null,\"reviewChoice\":\"photo_review\",\"issueType\":null},\"postalCode\":\"1000 AA\",\"houseNumber\":\"1\",\"street\":\"Teststraat\",\"city\":\"Amsterdam\",\"customerNote\":\"Synthetische testaanvraag\",\"callbackRequested\":false,\"photoCount\":0,\"planning\":{\"schemaVersion\":1,\"mode\":\"preference\",\"kind\":\"flexible\",\"date\":null,\"daypart\":null}}"
+        ],
+        [
+          "idempotencyKey",
+          "{idempotencyKey}"
+        ],
+        [
+          "catalogVersion",
+          "existing_connection_priority_24h=14500-existing_connection_standard=12000-site_survey=9000-vat_rate_bps=2100"
+        ]
+      ],
+      "website": {
+        "route": "photo_review",
+        "priceStatus": "review_needed",
+        "priceRuleId": null,
+        "amountExVatCents": null
+      }
+    }
+  }
+}

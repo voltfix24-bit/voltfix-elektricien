@@ -1,0 +1,325 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { z } from 'zod'
+
+import type { Database } from '@/integrations/supabase/types'
+import type { PerilexAnswers } from '@/lib/booking/perilex-routing'
+import { isProductionHost } from '@/lib/turnstile-policy'
+
+/**
+ * Doorzetten van een opgeslagen standaard Perilex-aanvraag naar VoltFix Booking.
+ *
+ * Contract: docs/RELEASE.md van het Booking-project ("Website handoff").
+ * - Alleen server-naar-server, nooit vanuit de browser.
+ * - Alleen de route `fixed_existing_standard`; elke andere route blijft
+ *   uitsluitend in het bestaande kantoorproces.
+ * - Standaard UIT: zonder expliciete schakelaar, geldig adres en gedeeld
+ *   geheim wordt er niets klaargezet en niets verstuurd.
+ * - Alleen tekstvelden uit het contract; nooit bestanden, foto's, klik-id's,
+ *   toestemmingsgegevens of de anti-spamtoken.
+ * - Een mislukte doorzetting raakt de aanvraag van de klant nooit: het
+ *   dossier, de Telegram-melding en de bestaande e-mails staan er los van.
+ * - Booking bevestigt alleen ontvangst. Dit is nooit een afspraak.
+ */
+
+export const BOOKING_FORWARD_KIND = 'booking_forward' as const
+export const BOOKING_FORWARD_ROUTE = 'fixed_existing_standard' as const
+const INTAKE_PATH = '/api/public/web-intake/perilex'
+const DEFAULT_TIMEOUT_MS = 4000
+
+/** Definitief mislukt: opnieuw proberen verandert de uitkomst niet. */
+export class BookingForwardTerminalError extends Error {
+  readonly terminal = true
+}
+
+export type BookingForwardConfig =
+  | { enabled: true; url: string; secret: string }
+  | { enabled: false; reason: 'switch_off' | 'test_mode' | 'secret_missing' | 'url_invalid' }
+
+/**
+ * Leest de configuratie. Alles moet kloppen, anders staat de koppeling uit:
+ * - BOOKING_PERILEX_FORWARD_ENABLED is exact "true"
+ * - WEB_INTAKE_SECRET heeft minimaal 32 tekens (zelfde waarde als in Booking)
+ * - BOOKING_PERILEX_FORWARD_URL is een https-adres dat exact op het
+ *   contractpad eindigt, zonder inloggegevens, zoekdeel of anker
+ * - de backoffice-testmodus staat uit
+ */
+export function bookingForwardConfig(env: Record<string, string | undefined>): BookingForwardConfig {
+  if (env['BOOKING_PERILEX_FORWARD_ENABLED'] !== 'true') return { enabled: false, reason: 'switch_off' }
+  if (env['VOLTFIX_TEST_MODE'] === 'true') return { enabled: false, reason: 'test_mode' }
+  const secret = env['WEB_INTAKE_SECRET'] ?? ''
+  if (secret.length < 32) return { enabled: false, reason: 'secret_missing' }
+  let url: URL
+  try {
+    url = new URL(env['BOOKING_PERILEX_FORWARD_URL'] ?? '')
+  } catch {
+    return { enabled: false, reason: 'url_invalid' }
+  }
+  if (url.protocol !== 'https:' || url.pathname !== INTAKE_PATH || url.search || url.hash || url.username || url.password) {
+    return { enabled: false, reason: 'url_invalid' }
+  }
+  return { enabled: true, url: url.href, secret }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Velden volgens het contract                                                 */
+/* -------------------------------------------------------------------------- */
+
+// Spiegel van wat Booking accepteert. Wijkt een aanvraag hiervan af, dan wordt
+// hij niet doorgezet (Booking zou hem toch weigeren) en blijft hij bij kantoor.
+const planningMirror = z.object({
+  schemaVersion: z.number().int().min(1).max(9).optional(),
+  mode: z.literal('preference').optional(),
+  kind: z.enum(['flexible', 'specific_date', 'asap']),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  daypart: z.enum(['morning', 'afternoon', 'any']).nullable().optional(),
+})
+const bookingMirror = z.object({
+  postalCode: z.string().trim().regex(/^[1-9]\d{3}\s?[A-Za-z]{2}$/),
+  houseNumber: z.string().trim().min(1).max(12),
+  street: z.string().trim().min(2).max(120),
+  city: z.string().trim().min(2).max(80),
+  customerNote: z.string().trim().max(1000).optional(),
+  callbackRequested: z.boolean().optional(),
+  photoCount: z.number().int().min(0).max(20).optional(),
+  planning: planningMirror.optional(),
+})
+const formMirror = z.object({
+  name: z.string().trim().min(2).max(120),
+  phone: z.string().trim().regex(/^[0-9+()\s-]{8,20}$/),
+  email: z.string().trim().max(200).refine((v) => v === '' || z.string().email().safeParse(v).success),
+  sourcePath: z.string().max(200),
+  jobType: z.string().max(120),
+  message: z.string().max(4000),
+  idempotencyKey: z.string().regex(/^[A-Za-z0-9_-]{8,100}$/),
+  catalogVersion: z.string().min(1).max(120),
+  perilexBooking: z.string().min(2).max(8000),
+})
+
+export type BookingForwardInput = {
+  /** Hostnaam waarop de aanvraag binnenkwam; alleen de live site zet door. */
+  hostname: string
+  /** Aanvraag via een beheerderstestlink. */
+  isTest: boolean
+  /** Route zoals de server hem zelf heeft berekend. */
+  route: string | null
+  quoteRequestId: string
+  idempotencyKey: string | null
+  name: string
+  phone: string
+  email: string | null
+  postalCode: string | null
+  locale: 'nl' | 'en'
+  sourcePath: string | null
+  jobType: string
+  message: string | null
+  catalogVersion: string
+  /** Genormaliseerde antwoorden (alleen bekende codes). */
+  answers: PerilexAnswers
+  /** De ontlede `perilexBooking`-inhoud van het formulier. */
+  rawBooking: unknown
+}
+
+export type BookingForwardFields =
+  | { ok: true; fields: Record<string, string> }
+  | { ok: false; reason: 'not_production_host' | 'test_request' | 'not_standard_route' | 'contract_mismatch' }
+
+const str = (value: unknown): string => (typeof value === 'string' ? value : '')
+
+/**
+ * Bouwt exact de tekstvelden uit het contract, in de volgorde van het
+ * websiteformulier. Onbekende sleutels uit de browser gaan nooit mee.
+ */
+export function buildBookingForwardFields(input: BookingForwardInput): BookingForwardFields {
+  if (!isProductionHost(input.hostname)) return { ok: false, reason: 'not_production_host' }
+  if (input.isTest) return { ok: false, reason: 'test_request' }
+  if (input.route !== BOOKING_FORWARD_ROUTE) return { ok: false, reason: 'not_standard_route' }
+
+  const raw = (input.rawBooking && typeof input.rawBooking === 'object' ? input.rawBooking : {}) as Record<string, unknown>
+  const planningRaw = raw['planning']
+  const planning =
+    planningRaw && typeof planningRaw === 'object'
+      ? (() => {
+          const p = planningRaw as Record<string, unknown>
+          return {
+            schemaVersion: p['schemaVersion'],
+            mode: p['mode'],
+            kind: p['kind'],
+            date: p['date'],
+            daypart: p['daypart'],
+          }
+        })()
+      : undefined
+  const picked = {
+    postalCode: str(raw['postalCode']),
+    houseNumber: str(raw['houseNumber']),
+    street: str(raw['street']),
+    city: str(raw['city']),
+    ...(typeof raw['customerNote'] === 'string' ? { customerNote: raw['customerNote'] } : {}),
+    ...(typeof raw['callbackRequested'] === 'boolean' ? { callbackRequested: raw['callbackRequested'] } : {}),
+    ...(typeof raw['photoCount'] === 'number' ? { photoCount: raw['photoCount'] } : {}),
+    ...(planning ? { planning } : {}),
+  }
+  if (!bookingMirror.safeParse(picked).success) return { ok: false, reason: 'contract_mismatch' }
+
+  const fields: Record<string, string> = {
+    name: input.name,
+    phone: input.phone,
+    email: input.email ?? '',
+    postalCode: input.postalCode ?? '',
+    hp: '',
+    locale: input.locale,
+    sourcePath: input.sourcePath ?? '',
+    jobType: input.jobType,
+    bookingService: 'perilex',
+    message: input.message ?? '',
+    perilexBooking: JSON.stringify({ answers: input.answers, ...picked }),
+    idempotencyKey: input.idempotencyKey ?? `web-${input.quoteRequestId}`,
+    catalogVersion: input.catalogVersion,
+  }
+  if (!formMirror.safeParse(fields).success) return { ok: false, reason: 'contract_mismatch' }
+  return { ok: true, fields }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Ondertekening (HMAC volgens het contract)                                   */
+/* -------------------------------------------------------------------------- */
+
+const hex = (buf: ArrayBuffer) => Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('')
+
+/** sha256 over alle velden, gesorteerd op naam: geen veld kan ongemerkt wijzigen. */
+export async function bookingForwardDigest(fields: Record<string, string>): Promise<string> {
+  const canonical = JSON.stringify(Object.keys(fields).sort().map((k) => [k, fields[k]]))
+  return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical)))
+}
+
+export async function signBookingForward(secret: string, timestamp: string, fields: Record<string, string>): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const digest = await bookingForwardDigest(fields)
+  return hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${timestamp}.${digest}`)))
+}
+
+/* -------------------------------------------------------------------------- */
+/* Verzenden                                                                   */
+/* -------------------------------------------------------------------------- */
+
+export type BookingForwardOutcome =
+  | { kind: 'stored'; reference: string; replay: boolean }
+  /** Tijdelijk: later opnieuw proberen (begrensd door de wachtrij). */
+  | { kind: 'retry'; reason: string }
+  /** Definitief: dezelfde inhoud wordt nooit geaccepteerd. */
+  | { kind: 'terminal'; reason: string }
+
+export async function deliverBookingForward(
+  config: { url: string; secret: string },
+  fields: Record<string, string>,
+  opts: { fetchImpl?: typeof fetch; now?: () => number; timeoutMs?: number } = {},
+): Promise<BookingForwardOutcome> {
+  const doFetch = opts.fetchImpl ?? fetch
+  const timestamp = String((opts.now ?? Date.now)())
+  const signature = await signBookingForward(config.secret, timestamp, fields)
+  let res: Response
+  try {
+    res = await doFetch(config.url, {
+      method: 'POST',
+      // Nooit een doorverwijzing volgen: de ondertekende inhoud gaat alleen
+      // naar het ingestelde adres.
+      redirect: 'manual',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        'x-vf-intake-timestamp': timestamp,
+        'x-vf-intake-signature': signature,
+      },
+      body: new URLSearchParams(fields).toString(),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+    })
+  } catch {
+    return { kind: 'retry', reason: 'network' }
+  }
+  const status = res.status
+  if (status === 200) {
+    let body: unknown = null
+    try {
+      body = await res.json()
+    } catch {
+      return { kind: 'retry', reason: 'bad_response' }
+    }
+    const b = (body ?? {}) as { success?: unknown; id?: unknown; replay?: unknown }
+    if (b.success === true && typeof b.id === 'string' && b.id.length > 0 && b.id.length <= 100) {
+      return { kind: 'stored', reference: b.id, replay: b.replay === true }
+    }
+    return { kind: 'retry', reason: 'bad_response' }
+  }
+  // 503 = ingang dicht of prijsverschil; 401 = sleutel of klok; 429/5xx = tijdelijk.
+  if (status === 503 || status === 401 || status === 429 || status >= 500) return { kind: 'retry', reason: `http_${status}` }
+  if (status === 0 || (status >= 300 && status < 400)) return { kind: 'terminal', reason: 'redirect' }
+  // 400 = inhoud geweigerd, 409 = zelfde sleutel met andere inhoud, overig 4xx.
+  return { kind: 'terminal', reason: `http_${status}` }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Wachtrij                                                                    */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Zet de doorzetting klaar en probeert hem één keer. Gooit nooit: de aanvraag
+ * van de klant is op dit moment al opgeslagen en opgevolgd.
+ * Staat de koppeling uit, dan wordt er niets klaargezet (dus ook niets
+ * achteraf verstuurd wanneer de koppeling later aangaat).
+ */
+export async function queueBookingForward(
+  supabase: SupabaseClient<Database>,
+  input: BookingForwardInput,
+  env: Record<string, string | undefined> = process.env,
+): Promise<'queued' | 'skipped'> {
+  try {
+    if (!bookingForwardConfig(env).enabled) return 'skipped'
+    const built = buildBookingForwardFields(input)
+    if (!built.ok) {
+      if (built.reason === 'contract_mismatch') console.warn('Booking forward skipped: contract mismatch', input.quoteRequestId)
+      return 'skipped'
+    }
+    const { enqueueNotifications, runNotificationsForRequest } = await import('./notifications.server')
+    await enqueueNotifications(supabase, input.quoteRequestId, [{ kind: BOOKING_FORWARD_KIND, payload: { fields: built.fields } }])
+    try {
+      await runNotificationsForRequest(supabase, input.quoteRequestId)
+    } catch {
+      console.error('Booking forward run failed; queued for retry', input.quoteRequestId)
+    }
+    return 'queued'
+  } catch {
+    // Nooit klantgegevens loggen.
+    console.error('Booking forward could not be queued', input.quoteRequestId)
+    return 'skipped'
+  }
+}
+
+/** Voert één klaargezette doorzetting uit (aangeroepen door de wachtrij). */
+export async function runBookingForward(
+  supabase: SupabaseClient<Database>,
+  quote: { id: string; booking_service?: string | null; booking_route?: string | null; is_test?: boolean | null },
+  payload: Record<string, unknown>,
+  opts: { env?: Record<string, string | undefined>; fetchImpl?: typeof fetch } = {},
+): Promise<void> {
+  // Al opgeslagen bij Booking (afsluiten van de taak mislukte eerder): klaar.
+  if (typeof payload['bookingReference'] === 'string') return
+  if (quote.is_test) throw new BookingForwardTerminalError('test request')
+  if (quote.booking_service !== 'perilex' || quote.booking_route !== BOOKING_FORWARD_ROUTE) {
+    throw new BookingForwardTerminalError('not eligible')
+  }
+  const config = bookingForwardConfig(opts.env ?? process.env)
+  if (!config.enabled) throw new BookingForwardTerminalError(`forward disabled: ${config.reason}`)
+  const rawFields = payload['fields']
+  if (!rawFields || typeof rawFields !== 'object' || Object.values(rawFields).some((v) => typeof v !== 'string')) {
+    throw new BookingForwardTerminalError('payload missing')
+  }
+  const outcome = await deliverBookingForward(config, rawFields as Record<string, string>, opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {})
+  if (outcome.kind === 'retry') throw new Error(`booking forward: ${outcome.reason}`)
+  if (outcome.kind === 'terminal') throw new BookingForwardTerminalError(`booking forward: ${outcome.reason}`)
+  // Kopie van de klantgegevens verwijderen; alleen de Booking-referentie blijft.
+  const { error } = await supabase
+    .from('notification_outbox')
+    .update({ payload: { bookingReference: outcome.reference, replay: outcome.replay, forwardedAt: new Date().toISOString() } as never })
+    .eq('quote_request_id', quote.id)
+    .eq('kind', BOOKING_FORWARD_KIND)
+  if (error) console.error('Booking forward stored, reference not recorded', quote.id)
+}

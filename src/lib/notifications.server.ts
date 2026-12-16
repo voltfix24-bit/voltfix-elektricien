@@ -20,6 +20,8 @@ export type NotificationKind =
   | 'customer_email'
   /** Fase 5B: de klant heeft een gevraagde aanvulling ingediend. */
   | 'info_request_received'
+  /** Standaard Perilex-aanvraag doorzetten naar VoltFix Booking (standaard uit). */
+  | 'booking_forward'
 
 type QuoteRow = Database['public']['Tables']['quote_requests']['Row']
 
@@ -158,6 +160,12 @@ async function runOne(
       // Alleen een aanvraag die via een geldige beheerderstestlink binnenkwam.
       isTest: Boolean((quote as { is_test?: boolean | null }).is_test),
     })
+    return
+  }
+
+  if (kind === 'booking_forward') {
+    const { runBookingForward } = await import('./booking-forward.server')
+    await runBookingForward(supabase, quote, payload)
     return
   }
 
@@ -304,7 +312,9 @@ async function runReserved(supabase: SupabaseClient<Database>, rows: OutboxRow[]
         .update({
           // Na het maximum blijft de taak definitief mislukt staan; hij wordt
           // niet opnieuw gereserveerd en dus niet eindeloos herhaald.
-          status: attempts >= MAX_ATTEMPTS ? 'failed' : 'pending',
+          // Een definitieve weigering (bijv. Booking wijst de inhoud af) wordt
+          // direct afgesloten.
+          status: attempts >= MAX_ATTEMPTS || (err as { terminal?: unknown } | null)?.terminal === true ? 'failed' : 'pending',
           attempts,
           last_error: (err instanceof Error ? err.message : String(err)).slice(0, 500),
           next_attempt_at: new Date(Date.now() + minutes * 60_000).toISOString(),
