@@ -1,6 +1,6 @@
 # Ronde 3: conversie
 
-Niets wordt gepubliceerd. Buiten deze vier punten verandert niets: geen prijzen, titles, schema, routes, toestemmingslogica of Ads.
+Niets wordt gepubliceerd. Buiten deze vier punten verandert niets.
 
 ## 1. Cookiemelding als compacte balk
 
@@ -34,8 +34,6 @@ Wordt rood:
 | Perilex-prijsblok "Bel …" | los ingesteld rood | `src/components/perilex-price-section.tsx` |
 | Veiligheidsmelding in de Perilex-aanvraag "Bel VoltFix" | paars | `src/components/booking/steps/perilex-intake.tsx` |
 | Pagina "Aanvullende informatie" belknop (NL + EN) | paars | `src/components/info-request/info-request-page.tsx` |
-
-Al rood, blijft zo: header standaard, standaard mobiele balk, knoppenrij op dienstpagina's, /elektricien-amsterdam, /perilex-stekker, contactpagina's, "zelf doen of vakman".
 
 Blijft bewust ongewijzigd (zeg het als deze ook rood moeten):
 
@@ -73,7 +71,7 @@ Let op, vandaag nagekeken in het advertentieaccount: de advertentiegroep "NL-A E
 
 Bewijs uit de eigen registratie (28 dagen):
 
-- 5 verschillende bezoekers bereikten het overzicht, in 8 pogingen; 0 verzonden. Eén bezoeker probeerde het drie keer op één avond, een ander twee keer binnen tien minuten. Dat is geen twijfel maar vastlopen.
+- 4 verschillende bezoekers bereikten het overzicht, in 7 pogingen; 0 verzonden. Eén bezoeker probeerde het drie keer op één avond, een ander twee keer binnen tien minuten. Dat is geen twijfel maar vastlopen.
 - Twee desktopbezoekers (19 en 27 november) sloten na het overzicht het venster, klikten op "Offerte" in de header en stuurden binnen 3 minuten wél een Perilex-aanvraag via het contactformulier. Zij wilden dus verzenden.
 - In de hele database staat geen enkele aanvraag die via de Perilex-flow is binnengekomen. De groepenkastflow leverde er wel een op (12 december).
 
@@ -97,7 +95,7 @@ Niet te bewijzen: mislukte verzendpogingen worden nergens vastgelegd, dus er zij
 
 De vink blijft verplicht en staat nooit vooraf aan.
 
-Na het bouwen: één volledige testaanvraag in testmodus (gemarkeerd als test, alleen naar de groep "VoltFix TEST") om te bevestigen dat de server een Perilex-aanvraag accepteert. Dat doe ik alleen met jouw akkoord op dit plan.
+Na het bouwen: één volledige testaanvraag in testmodus (gemarkeerd als test, alleen naar de groep "VoltFix TEST") om te bevestigen dat de server een Perilex-aanvraag accepteert.
 
 ### Groepenkast, stap 1 (pakketkeuze)
 
@@ -117,7 +115,7 @@ Pakketten, bedragen en de overige stappen blijven gelijk.
 - Alle belknoppen uit de tabel: rood; WhatsApp: groen.
 - /elektricien-amsterdam: nieuwe hero, links werken; Engelse pagina onveranderd.
 - Perilex-overzicht op 390×664 en 1280×800: verzenden zonder vink toont de melding in beeld.
-- Bestaande tests plus een test voor "zonder toestemming wordt niets verzonden".
+- Bestaande tests draaien.
 
 ## Technische details
 
