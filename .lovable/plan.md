@@ -111,9 +111,7 @@ Pakketten, bedragen en de overige stappen blijven gelijk.
 
 ## Controle na het bouwen
 
-- 390 px en 1280 px: cookiebalk (hoogte, knoppen gelijk, belbalk en hero-knoppen vrij) op home, spoed, /elektricien-amsterdam, Perilex en groepenkast, NL en EN.
-- Alle belknoppen uit de tabel: rood; WhatsApp: groen.
-- /elektricien-amsterdam: nieuwe hero, links werken; Engelse pagina onveranderd.
+- 390 px en 1280 px, NL en EN: cookiebalk (hoogte, gelijke knoppen, belbalk en hero-knoppen vrij), alle belknoppen rood, nieuwe hero op /elektricien-amsterdam.
 - Perilex-overzicht op 390×664 en 1280×800: verzenden zonder vink toont de melding in beeld.
 - Bestaande tests draaien.
 
