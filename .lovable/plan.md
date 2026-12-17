@@ -71,21 +71,22 @@ werkelijk is aangesloten en in de bruggen op het aansluitblok van het apparaat.
 Veiligheidswaarschuwing (opvallend blok direct onder de inleiding):
 
 ```text
-Let op: stap 1 gebeurt onder spanning en een fout in de bruggen kan het apparaat
-of de installatie beschadigen. Heb je geen ervaring met elektra, geen goedgekeurde
-dubbelpolige spanningstester of geen aardlekschakelaar op de groep? Sluit dan niet
-zelf aan. Bij een warme aansluiting, brandlucht of vonken: gebruik het apparaat
-niet en bel ons.
+Let op: werken aan een Perilex-aansluiting is niet zonder risico. Meet niet zelf
+onder spanning en verwijder geen afdekkingen. Een fout in de bedrading of in de
+bruggen kan het apparaat of de installatie beschadigen. Laat eerst een vakman
+vaststellen hoe de aansluiting is uitgevoerd en sluit bij twijfel niet zelf aan.
+Bij een warme aansluiting, brandlucht of vonken: gebruik het apparaat niet en
+bel ons.
 ```
 
-De zeven stappen (genummerde lijst, tekst overgenomen uit de versie van vóór 26 juli):
+De zeven stappen (genummerde lijst; stap 1 herschreven, stap 2 t/m 7 overgenomen uit de versie van vóór 26 juli):
 
-1. Meet de configuratie — met een dubbelpolige spanningstester vaststellen welke contacten fase (L) en nul (N) zijn; bedrading markeren.
+1. Laat de aansluiting (2- of 3-fase) vaststellen door een vakman — een elektricien bepaalt hoe de wandcontactdoos is bedraad en of kabel, groep en beveiliging bij je apparaat passen. Geen meetinstructie.
 2. Spanning eraf — de juiste groep uitschakelen en met de tester controleren dat de aansluiting spanningsloos is.
 3. Kabel voorbereiden — buitenmantel en aders op lengte strippen; aardader (geel-groen) iets langer laten.
 4. Aders op kleurcode aansluiten — elke ader op de gemarkeerde klem in de stekker; geen blank koper buiten de klem.
 5. Trekontlasting vastzetten — kabelklem op de buitenmantel, nooit op losse aders.
-6. Bruggen op het apparaat instellen — volgens het fabrikantschema voor 1-, 2- of 3-fase, passend bij de gemeten configuratie.
+6. Bruggen op het apparaat instellen — volgens het fabrikantschema voor 1-, 2- of 3-fase, passend bij de configuratie die de vakman heeft vastgesteld (alleen het woord "gemeten" vervangen, zodat stap 6 aansluit op de nieuwe stap 1).
 7. Sluiten en controleren — stekker dichtschroeven, alles controleren, dan pas de groep inschakelen en testen.
 
 Korte alinea eronder:
@@ -104,13 +105,7 @@ CTA onder de sectie: de bestaande knop voor de standaardaanvraag (zelfde knop en
 Liever laten doen? VoltFix sluit je Perilex aan voor een vast tarief.
 ```
 
-Tegenstrijdigheid om over te beslissen: de pagina zegt nu, één sectie hoger, "Daarom vragen wij je nooit zelf onder spanning te meten of een afdekking te verwijderen", en /perilex-stekker zegt "Meet niet zelf onder spanning". Stap 1 van het oude stappenplan is juist meten onder spanning. Mijn voorstel: de stappen ongewijzigd terugzetten zoals gevraagd, en die ene zin hoger op de pagina aanpassen naar:
-
-```text
-Voor een aanvraag bij VoltFix hoef je niets onder spanning te meten of open te maken.
-```
-
-Dan spreekt de pagina zichzelf niet meer tegen. /perilex-stekker laat ik op dit punt ongemoeid. Wil je stap 1 liever herschreven zien als "laat de configuratie vaststellen" zonder meetinstructie, keur het plan dan af met die opmerking.
+De zin "Daarom vragen wij je nooit zelf onder spanning te meten of een afdekking te verwijderen" hoger op de pagina blijft ongewijzigd staan; de nieuwe sectie spreekt die niet meer tegen.
 
 /perilex-stekker — src/routes/perilex-stekker.tsx, sectie "Veiligheid: wat mag je zelf en wat niet?", één zin erbij aan het eind van de eerste alinea:
 
