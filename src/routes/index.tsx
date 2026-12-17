@@ -273,9 +273,9 @@ function Home() {
             </a>
 
             <h1 className="mt-5 t-display text-balance">
-              <span className="text-foreground">Storing in Amsterdam?</span>
+              <span className="text-foreground">Elektricien Amsterdam</span>
               <br />
-              <span className="text-primary">Bel direct, 24/7 bereikbaar.</span>
+              <span className="text-primary">Storing? Bel direct, 24/7 bereikbaar.</span>
             </h1>
 
             <p className="mt-4 measure t-body font-medium text-foreground/85">
@@ -486,7 +486,16 @@ function Home() {
           <div>
             <h2 className="t-h2">Tarieven</h2>
             <p className="mt-3 measure t-body text-muted-foreground">
-              Je krijgt altijd een vaste prijs vooraf, afgestemd op jouw situatie.
+              Je krijgt altijd een vaste prijs vooraf, afgestemd op jouw situatie. Heb je meer
+              vermogen nodig voor inductie, een laadpaal of een warmtepomp? Lees dan eerst over
+              een{" "}
+              <Link
+                to="/3-fase-aansluiting-amsterdam"
+                className="font-semibold text-primary underline underline-offset-4"
+              >
+                3-fase aansluiting in Amsterdam
+              </Link>
+              .
             </p>
           </div>
 

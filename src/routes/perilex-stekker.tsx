@@ -280,7 +280,11 @@ function Page() {
              Meet niet zelf onder spanning, verwijder geen afdekkingen en sluit de stekker niet aan
              op basis van een algemeen pinschema. Het fabrikantschema van jouw apparaat en de
              werkelijk aanwezige bedrading en beveiliging zijn leidend. Laat die combinatie door
-             een elektricien controleren.
+             een elektricien controleren. Het stappenplan en de tarieven staan op de pagina{" "}
+            <Link to="/perilex-amsterdam" className="font-semibold text-primary underline">
+              perilex aansluiten in Amsterdam
+            </Link>
+            .
           </p>
           <p>
             Twijfel je over de aarding of zie je bruinverkleuring bij het stopcontact? Schakel dan
