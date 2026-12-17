@@ -46,7 +46,29 @@ West (was: Elektricien Amsterdam West | Spoed & Groepenkast | VoltFix)
   Elektricien Amsterdam West | Bovenhuizen & portiekwoningen | VoltFix
 ```
 
-Beide kenmerken komen uit de bestaande intro van die wijkpagina.
+Oost (was: Elektricien Amsterdam Oost | 24/7 Spoed | VoltFix)
+  Elektricien Amsterdam Oost | Portieken & nieuwbouw | VoltFix
+
+Noord (was: Elektricien Amsterdam Noord | Spoed & Laadpaal | VoltFix)
+  Elektricien Amsterdam Noord | Tuindorpen, lofts & laadpaal | VoltFix
+
+De Pijp (was: Elektricien De Pijp Amsterdam | Spoed & Horeca | VoltFix)
+  Elektricien De Pijp Amsterdam | Bovenhuizen & horeca | VoltFix
+
+IJburg (was: Elektricien IJburg Amsterdam | Laadpaal & Spoed | VoltFix)
+  Elektricien IJburg Amsterdam | Nieuwbouw & laadpaal | VoltFix
+
+Amstelveen (was: Elektricien Amstelveen | Spoed & Groepenkast | VoltFix)
+  Elektricien Amstelveen | Rijtjeswoningen & appartementen | VoltFix
+
+Diemen (was: Elektricien Diemen | Spoed & Groepenkast | VoltFix)
+  Elektricien Diemen | Portiekflats & nieuwbouw | VoltFix
+```
+
+Centrum heeft geen "Spoed" in de title en blijft "Elektricien Amsterdam Centrum | Grachtenpanden | VoltFix".
+
+```text
+Alle kenmerken komen uit de bestaande intro van de betreffende wijkpagina.
 
 Bestand: src/components/location-page.tsx — één alinea in de lopende tekst, direct na de wijksecties en vóór "Werkgebied in …", op alle wijkpagina's:
 
@@ -59,7 +81,7 @@ De link gaat naar /spoed-elektricien-amsterdam.
 
 Twee dingen om te weten:
 - Onderaan elke wijkpagina staat al een dienstentegel "Spoed elektricien in {wijk}" naar dezelfde pagina. Die laat ik staan; er zijn daarna dus twee links naar de spoedpagina.
-- Zuid heeft nog een eigen tekstkop "Spoed elektricien in Amsterdam Zuid" en een description met "24/7 spoed". De titles van Oost, Noord, De Pijp, IJburg, Amstelveen en Diemen bevatten ook nog "Spoed". Dat valt buiten deze opdracht en blijft staan.
+- De descriptions met "24/7 spoed" en tekstkoppen zoals "Spoed elektricien in Amsterdam Zuid" blijven staan; alleen de titles veranderen.
 
 Ongewijzigd: H1's, descriptions, teksten en FAQ's van de wijkpagina's, de Engelse wijkpagina's.
 
@@ -149,16 +171,34 @@ Conclusie:
 - De 10 klikken zijn wel naar GA4 gestuurd maar tellen daar niet als key event. Dat komt door een van twee dingen die ik vanuit de code niet kan zien: `request_quote` is in GA4 niet als key event gemarkeerd, of deze bezoekers gaven geen cookietoestemming.
 - Twee echte gaten in de meting: een verzonden groepenkastaanvraag bereikt GA4 alleen als de tagcontainer `schedule_request_success` doorzet, en de gewone knoppen op de Perilex-pagina sturen geen `request_quote`.
 
-Voorstel voor een fix (niet in deze ronde, pas na jouw akkoord, omdat het tracking-code raakt):
-1. In GA4 controleren dat `request_quote` en `generate_lead` als key event staan gemarkeerd. Dat is een instelling in GA4 zelf.
-2. Bij een verzonden groepenkastaanvraag ook `generate_lead` naar GA4 sturen, net als bij Perilex.
-3. De aanvraagknoppen op /perilex-amsterdam ook `request_quote` laten sturen, net als op de groepenkastpagina.
+Punt 1 van de oplossing ligt in GA4 zelf: controleren dat `request_quote` en `generate_lead` daar als key event staan gemarkeerd. Dat kan ik niet vanuit de code doen.
 
-De 2 seconden betrokkenheid op de groepenkastpagina verklaart dit onderzoek niet; dat vraagt een aparte blik op wie daar binnenkomt.
+De 2 seconden betrokkenheid op de groepenkastpagina verklaart dit onderzoek niet.
+
+## 7. Meetfixes (alleen deze twee)
+
+Verzonden groepenkastaanvraag — src/lib/analytics.ts en src/components/groepenkast-booking.tsx:
+- Na een geslaagde groepenkastaanvraag gaat naast het bestaande `schedule_request_success` ook één keer `generate_lead` naar GA4, met hetzelfde aanvraagnummer als bij Perilex.
+- Dit geldt alleen voor de groepenkastaanvraag. De afspraakplanner op andere pagina's blijft zoals hij is.
+
+Aanvraagknoppen op /perilex-amsterdam — src/components/perilex-page.tsx:
+- Elke aanvraagknop op de pagina stuurt bij een klik `request_quote`, met de plek van de knop erbij, naast het bestaande `cta_clicked`.
+- De vaste mobiele knop stuurt nu al `request_quote`; ik zorg dat die klik niet dubbel telt.
+
+Gevolgen om te kennen:
+- `request_quote` op de Perilex-pagina gaat via dezelfde weg als op de groepenkastpagina. Dat betekent dat ook het bijbehorende Google Ads-klikevent meegaat en dat de klik in de eigen registratie van de site komt. De tellingen voor Perilex gaan daardoor omhoog ten opzichte van eerdere weken.
+- Als `generate_lead` uit GA4 in Google Ads als conversie is geïmporteerd, telt een groepenkastaanvraag daar straks mee. In Google Ads zelf wijzig ik niets.
+
+Verder verandert er niets aan tracking: geen nieuwe eventnamen, geen wijziging aan toestemming, tagcontainer of Google Ads.
+
+## 8. Onderzoek voor het eindverslag: waar haken bezoekers af?
+
+Alleen lezen, geen wijziging aan de aanvraagflow. Uit de eigen registratie van de site (laatste 28 dagen, bots uitgesloten) tel ik per pagina hoeveel bezoekers elke stap van de aanvraagflow bereikten: klik op de knop, flow gestart, elke voltooide stap, aanvraag verzonden. In het eindverslag staat de telling per stap en de stap met de grootste uitval. Als de stappen niet per stap in de registratie staan, meld ik dat en geef ik wat wel beschikbaar is.
 
 ## Technische details
 
-- Gewijzigde bestanden: src/lib/groepenkast-seo.ts, src/components/groepenkast-page.tsx, src/lib/groepenkast.ts, src/data/locations.ts, src/components/location-page.tsx, src/routes/elektricien-amsterdam.tsx, src/routes/3-fase-aansluiting-amsterdam.tsx, src/routes/__root.tsx.
+- Gewijzigde bestanden: src/lib/groepenkast-seo.ts, src/components/groepenkast-page.tsx, src/lib/groepenkast.ts, src/data/locations.ts, src/components/location-page.tsx, src/routes/elektricien-amsterdam.tsx, src/routes/3-fase-aansluiting-amsterdam.tsx, src/routes/__root.tsx, en voor de meetfixes src/lib/analytics.ts, src/components/groepenkast-booking.tsx, src/components/perilex-page.tsx.
 - Bestaande tests die op de oude title, H1 of het aantal FAQ's controleren werk ik bij; ik voeg een kleine test toe voor de zes nieuwe omleidingen als de lijst al getest wordt.
+- Meetfixes: een optionele vlag op de bestaande lead-melding zodat alleen de groepenkastaanvraag `generate_lead` meestuurt; op de Perilex-pagina de bestaande klikmelding aanroepen in `start()`, met de bestaande dedupe voor de mobiele knop. Beide krijgen een kleine test.
 - Controle: build-log, bestaande tests, en in de preview op 390 px en 1280 px de nieuwe titles, H1's, koppen en linktekst; de zes oude adressen moeten met 301 op het doel uitkomen.
 - Eén commit, niet publiceren.
