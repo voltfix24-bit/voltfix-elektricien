@@ -79,7 +79,7 @@ Nagespeeld in de browser, zonder iets te versturen:
 
 - Op 390×664 (telefoon met adresbalk) en op een laptop van 1280×800 staat de vink "VoltFix mag contact met me opnemen" onder de vaste onderbalk, buiten beeld.
 - Tik je op "Aanvraag afronden" zonder vink, dan verschijnt "Bevestig je toestemming om verder te gaan." ónder de onderbalk. Op het scherm verandert niets. Ook op een groot scherm valt de melding achter de balk.
-- Hetzelfde geldt voor elke andere foutmelding op die plek (beveiligingscontrole, verbinding).
+- Dat geldt ook voor andere foutmeldingen (beveiligingscontrole, verbinding).
 - De knop is niet uitgeschakeld; foto's zijn niet verplicht; naam, telefoon en adres worden in eerdere stappen gecontroleerd.
 - De groepenkastflow heeft dit niet omdat de vink daar als verplicht veld is gemarkeerd: de browser scrolt er zelf naartoe.
 
@@ -99,7 +99,7 @@ Na het bouwen: één volledige testaanvraag in testmodus (gemarkeerd als test, a
 
 ### Groepenkast, stap 1 (pakketkeuze)
 
-Bevinding: het scherm opent zonder vraag, met alleen "1-fase basis / 3-fase basis / 3-fase uitgebreid" en een uitgeschakelde knop "Kies eerst een pakket". Wie niet weet of hij 1- of 3-fase heeft, kan niet verder; de uitweg "Ik weet het niet, check mijn foto." staat onderaan en oogt als vierde pakket. De afhakers bleven 2 tot 10 minuten op de pagina, dus het waren geen wegklikkers. Het aantal is klein (5 echte bezoekers; vier bezoeken van ±1 seconde op 13 december zijn geen mensen), dus dit is een aannemelijke oorzaak, geen bewijs.
+Bevinding: het scherm opent zonder vraag, met alleen "1-fase basis / 3-fase basis / 3-fase uitgebreid" en een uitgeschakelde knop "Kies eerst een pakket". Wie niet weet of hij 1- of 3-fase heeft, kan niet verder; de uitweg "Ik weet het niet, check mijn foto." staat onderaan en oogt als vierde pakket. De afhakers bleven 2 tot 10 minuten op de pagina. Het aantal is klein (5 echte bezoekers; vier bezoeken van ±1 seconde op 13 december zijn geen mensen), dus dit is een aannemelijke oorzaak, geen bewijs.
 
 Fix (`src/components/booking/steps/groepenkast-package.tsx`, alleen tekst en volgorde, geen prijzen):
 
@@ -120,7 +120,6 @@ Pakketten, bedragen en de overige stappen blijven gelijk.
 ## Technische details
 
 - De cookiebalk leest de hoogte van de mobiele onderbalk (CSS-variabele gezet door `mobile-cta-bar.tsx`) en plaatst zich daarboven; de regel die de belbalk verbergt bij open melding vervalt.
-- Belknoppen: losse klassen (`bg-primary`, `bg-whatsapp`, `#E11D48`) vervangen door `Button variant="call"` of `buttonVariants({ variant: "call" })`; `data-gtm`, `gtm-cta-call` en `track("call", …)` blijven ongemoeid.
+- Belknoppen: losse klassen vervangen door de variant `call`; `data-gtm`, `gtm-cta-call` en `track("call", …)` blijven ongemoeid.
 - `AdsHeroBlock` krijgt `mode="planned"` (default blijft het spoedblok); `CallQuoteActions` krijgt `plannedFirst`. Bedragen via `prices.hourly` en `prices.groepenkastFrom` met `perHourNl`/`fromNl`.
-- Fouten: `useEffect` op `error` → `scrollIntoView({ block: "center" })`; vink krijgt `ref`, `aria-invalid` en `aria-describedby`.
 - Meting: nieuw `trackBooking('booking_submit_failed', { reason })` naar de dataLayer plus `markAdVisitAction('submit_fail')`; geen wijziging aan Ads-conversies.
