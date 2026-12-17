@@ -67,6 +67,14 @@ describe("trackLeadSuccess", () => {
     expect(dataLayer.filter((e) => e.event === "generate_lead")).toHaveLength(0);
   });
 
+  it("stuurt bij een groepenkastaanvraag (ga4Lead) ook één keer generate_lead", () => {
+    const { dataLayer } = setupWindow();
+    trackLeadSuccess({ type: "schedule", leadId: "lead-gk", ...base, ga4Lead: true });
+    trackLeadSuccess({ type: "schedule", leadId: "lead-gk", ...base, ga4Lead: true });
+    expect(dataLayer.filter((e) => e.event === "schedule_request_success")).toHaveLength(1);
+    expect(dataLayer.filter((e) => e.event === "generate_lead")).toHaveLength(1);
+  });
+
   it("stuurt dezelfde lead-ID niet twee keer", () => {
     const { dataLayer } = setupWindow();
     trackLeadSuccess({ type: "quote", leadId: "lead-3", ...base });

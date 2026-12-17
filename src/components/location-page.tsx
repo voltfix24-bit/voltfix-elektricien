@@ -111,6 +111,13 @@ export function LocationPage({ path }: Props) {
           );
         })}
 
+        <p>
+          Nu geen stroom of kortsluiting? Bel dan direct onze{" "}
+          <Link to="/spoed-elektricien-amsterdam" className="font-medium text-primary underline underline-offset-4">
+            spoed elektricien in Amsterdam
+          </Link>
+          , dag en nacht bereikbaar.
+        </p>
 
         {location.neighborhoods && location.neighborhoods.length > 0 && (
           <>

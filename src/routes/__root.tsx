@@ -116,6 +116,13 @@ const LEGACY_PATH_REDIRECTS: Record<string, string> = {
   // Oude Engelse paden zonder huidige route
   "/en-gb/electrician-amsterdam": "/en-gb/elektricien-amsterdam",
   "/en-gb/our-services": "/en-gb",
+  // Engelse adressen die Search Console als 404 meldt
+  "/en-gb/elektricien-amsterdam-centrum": "/en-gb/electrician-amsterdam-centre",
+  "/en-gb/elektricien-amsterdam-ijburg": "/en-gb/elektricien-amsterdam",
+  "/en-gb/elektricien-amsterdam-de-pijp": "/en-gb/elektricien-amsterdam",
+  "/en-gb/perilex-stekker": "/en-gb/perilex-amsterdam",
+  "/en-gb/blog": "/en-gb",
+  "/en-gb/contact-us": "/en-gb/contact",
   "/our-services": "/",
   // Keuringpagina's verwijderd — 301 naar de algemene elektricienpagina
   "/keuring-amsterdam": "/elektricien-amsterdam",

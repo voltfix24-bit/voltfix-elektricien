@@ -12,7 +12,7 @@ import { NeighborhoodLinks } from '@/components/neighborhood-links';
 import { RelatedServices } from '@/components/related-services';
 import { business, telHref, whatsappHref } from '@/lib/business';
 import { aggregateRating } from '@/data/reviews';
-import { useTrackSocialClick } from '@/lib/analytics';
+import { useTrackConversion, useTrackSocialClick } from '@/lib/analytics';
 import { isBookingServiceActive } from '@/lib/booking/activation';
 import { trackBooking } from '@/lib/booking/analytics';
 import { setBookingActive } from '@/lib/booking-active';
@@ -63,6 +63,7 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
   // een aanvraag hoe dan ook via dezelfde activatiecontrole.
   const canBook = isBookingServiceActive('perilex') || import.meta.env.DEV;
   const trackSocial = useTrackSocialClick();
+  const track = useTrackConversion();
 
   const [open, setOpen] = useState(false);
   const [request, setRequest] = useState<{ answers: Record<string, unknown>; nonce: number } | null>(null);
@@ -80,14 +81,18 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
     return () => observer.disconnect();
   }, []);
   // De mobiele sticky knop vraagt dezelfde primaire actie aan als de hero.
-  useEffect(() => onPerilexBookingRequest(() => start('hero_primary')), []);
+  useEffect(() => onPerilexBookingRequest(() => start('hero_primary', false)), []);
   useEffect(() => {
     if (typeof window === 'undefined' || window.location.hash !== '#perilex-aanvraag') return;
-    start('hero_primary');
+    // Openen via een link met anker is geen klik op deze pagina: geen request_quote.
+    start('hero_primary', false);
   }, []);
 
-  function start(id: PerilexCtaId) {
+  function start(id: PerilexCtaId, countClick = true) {
     const cta = perilexCta(id);
+    // Zelfde klikmeting als de groepenkastpagina. De vaste mobiele knop meldt
+    // zijn klik zelf al en roept start() daarom aan zonder telling.
+    if (countClick) track('quote', `perilex-${cta.position}`);
     trackBooking('cta_clicked', {
       service: 'perilex',
       sourcePage: path,

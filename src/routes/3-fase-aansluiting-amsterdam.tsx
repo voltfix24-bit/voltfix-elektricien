@@ -161,20 +161,52 @@ function Page() {
           </li>
         </ul>
 
-        <h2>De rol van de netbeheerder versus de elektricien</h2>
+        <h2>3-fase aansluiting aanvragen: wat doet Liander, wat doet de elektricien</h2>
         <p>
-          Dit is waar het vaak misgaat in de communicatie — daarom maken we het expliciet. In
-          Amsterdam is <strong>Liander</strong> de netbeheerder. Zij zijn verantwoordelijk voor alles
-          tot en met uw hoofdaansluiting en de meter: het verzwaren van 1×35A naar 3×25A en het
-          plaatsen of omruilen van de meter. Dat vraagt u zelf (of via ons) bij Liander aan; zij
-          rekenen daar eigen tarieven voor en hebben een eigen planning.
+          Een 3-fase aansluiting bestaat uit twee delen met elk een eigen partij. Dat gaat in de
+          communicatie vaak mis, dus hier staat het naast elkaar.
         </p>
+        <ul>
+          <li>
+            <strong>Liander (netbeheerder in Amsterdam)</strong> — alles tot en met de
+            hoofdaansluiting en de meter: het verzwaren van 1×35A naar 3×25A en het plaatsen of
+            omruilen van de meter. De verzwaring vraagt u bij Liander aan; Liander heeft een eigen
+            planning.
+          </li>
+          <li>
+            <strong>VoltFix (elektricien)</strong> — alles ná de meter: de ombouw van uw
+            groepenkast met een 3-fase hoofdschakelaar, aardlekschakelaars per fase, een logische
+            groepsindeling, doormeten en opleveren volgens NEN 1010.
+          </li>
+        </ul>
         <p>
-          <strong>Wij als elektricien</strong> zijn verantwoordelijk voor alles ná de meter: de
-          ombouw van uw groepenkast met een 3-fase hoofdschakelaar, aardlekschakelaars verdeeld
-          over de fasen, een logische groepsindeling en het doormeten van de installatie. Wij
-          stemmen ons werk af op de afspraak met Liander, zodat u nooit dubbel zonder stroom zit.
+          De volgorde: eerst laat u uw benodigde vermogen berekenen, daarna vraagt u de verzwaring
+          aan bij Liander, en na de verzwaring bouwen wij de groepenkast om. De verzegeling van de
+          hoofdaansluiting blijft dicht; daar werkt alleen de netbeheerder aan.
         </p>
+
+        <h2>Wat kost een 3-fase aansluiting</h2>
+        <ul>
+          <li>
+            <strong>Meterkast-check en advies</strong> — {eurNl(prices.hourly)}.
+          </li>
+          <li>
+            <strong>Ombouw van de groepenkast naar 3-fase</strong> —{" "}
+            {fromNl(prices.groepenkast3Phase)}, incl. materiaal en montage.
+          </li>
+          <li>
+            <strong>Extra groep voor kookplaat of laadpaal</strong> —{" "}
+            {fromNl(prices.laadpaalExtraGroupFrom)}.
+          </li>
+          <li>
+            <strong>Nieuwe bekabeling, verplaatsing of bouwkundig werk</strong> — op offerte.
+          </li>
+          <li>
+            <strong>Verzwaring van de hoofdaansluiting</strong> — kosten van de netbeheerder. Die
+            betaalt u rechtstreeks aan Liander en vallen buiten onze prijs.
+          </li>
+        </ul>
+        <p>{vatConsumerNoteNl} U krijgt altijd eerst een vaste prijs.</p>
 
         <h2>Zo verloopt de ombouw naar 3-fase</h2>
         <ul>

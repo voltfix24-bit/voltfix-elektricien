@@ -94,7 +94,7 @@ function Page() {
     <ServicePage
       path={path}
       eyebrow="Spoed of gepland elektrawerk in Amsterdam"
-      title="Elektricien in Amsterdam — spoed of gepland"
+      title="Elektricien inhuren in Amsterdam voor installatie en renovatie"
       intro="Bij spoed binnen 60 minuten in heel Amsterdam. Gepland werk met een prijs vooraf."
       heroExtra={<AdsHeroBlock />}
       heroActions={<CallQuoteActions />}

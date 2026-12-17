@@ -65,7 +65,7 @@ const baseLocations: Location[] = [
     path: "/elektricien-amsterdam-zuid",
     name: "Amsterdam Zuid",
     region: "Amsterdam",
-    metaTitle: "Elektricien Amsterdam Zuid | Spoed 24/7 | VoltFix",
+    metaTitle: "Elektricien Amsterdam Zuid | Jaren '30 woningen & Zuidas | VoltFix",
     metaDescription:
       "Elektricien Amsterdam Zuid: 24/7 spoed, groepenkast en perilex in Apollobuurt, Rivierenbuurt en Zuidas. Vaste prijs vooraf.",
     ogDescription: "Lokale elektricien in Amsterdam Zuid — Apollobuurt, Rivierenbuurt en Zuidas. Vaste prijs vooraf.",
@@ -104,7 +104,7 @@ const baseLocations: Location[] = [
     path: "/elektricien-amsterdam-west",
     name: "Amsterdam West",
     region: "Amsterdam",
-    metaTitle: "Elektricien Amsterdam West | Spoed & Groepenkast | VoltFix",
+    metaTitle: "Elektricien Amsterdam West | Bovenhuizen & portiekwoningen | VoltFix",
     metaDescription:
       "Elektricien Amsterdam West: 24/7 spoed, groepenkast en perilex in De Baarsjes, Oud-West en Westerpark. Vaste prijs vooraf.",
     ogDescription: "Lokale elektricien in Amsterdam West — De Baarsjes, Oud-West, Bos en Lommer, Westerpark.",
@@ -141,7 +141,7 @@ const baseLocations: Location[] = [
     path: "/elektricien-amsterdam-oost",
     name: "Amsterdam Oost",
     region: "Amsterdam",
-    metaTitle: "Elektricien Amsterdam Oost | 24/7 Spoed | VoltFix",
+    metaTitle: "Elektricien Amsterdam Oost | Portieken & nieuwbouw | VoltFix",
     metaDescription:
       "Elektricien Amsterdam Oost: 24/7 spoed, groepenkast en perilex in Indische Buurt, Watergraafsmeer en Dapperbuurt. Vaste prijs vooraf.",
     ogDescription: "Lokale elektricien in Amsterdam Oost — Indische Buurt, KNSM en Watergraafsmeer.",
@@ -178,7 +178,7 @@ const baseLocations: Location[] = [
     path: "/elektricien-amsterdam-noord",
     name: "Amsterdam Noord",
     region: "Amsterdam",
-    metaTitle: "Elektricien Amsterdam Noord | Spoed & Laadpaal | VoltFix",
+    metaTitle: "Elektricien Amsterdam Noord | Tuindorpen, lofts & laadpaal | VoltFix",
     metaDescription:
       "Elektricien Amsterdam Noord: 24/7 spoed, groepenkast, perilex en laadpaal in NDSM, Overhoeks en Nieuwendam. Snel over het IJ.",
     ogDescription: "Lokale elektricien in Amsterdam Noord — NDSM, Overhoeks en tuindorpen. Vaste prijs vooraf.",
@@ -252,7 +252,7 @@ const baseLocations: Location[] = [
     path: "/elektricien-amsterdam-de-pijp",
     name: "De Pijp",
     region: "Amsterdam",
-    metaTitle: "Elektricien De Pijp Amsterdam | Spoed & Horeca | VoltFix",
+    metaTitle: "Elektricien De Pijp Amsterdam | Bovenhuizen & horeca | VoltFix",
     metaDescription:
       "Elektricien De Pijp Amsterdam: 24/7 spoed, groepenkast en perilex rond Albert Cuyp, Sarphatipark en Ceintuurbaan. Ook horeca. Vaste prijs vooraf.",
     ogDescription: "Lokale elektricien in De Pijp — Albert Cuyp, Sarphatipark en horeca.",
@@ -289,7 +289,7 @@ const baseLocations: Location[] = [
     path: "/elektricien-amsterdam-ijburg",
     name: "IJburg",
     region: "Amsterdam",
-    metaTitle: "Elektricien IJburg Amsterdam | Laadpaal & Spoed | VoltFix",
+    metaTitle: "Elektricien IJburg Amsterdam | Nieuwbouw & laadpaal | VoltFix",
     metaDescription:
       "Elektricien IJburg Amsterdam: laadpaal, extra groepen en spoed op Steigereiland, Haveneiland en Rieteilanden. 24/7 bereikbaar, vaste prijs vooraf.",
     ogDescription: "Lokale elektricien op IJburg — laadpalen, warmtepomp en spoed.",
@@ -327,7 +327,7 @@ const baseLocations: Location[] = [
     path: "/elektricien-amstelveen",
     name: "Amstelveen",
     region: "Regio Amsterdam",
-    metaTitle: "Elektricien Amstelveen | Spoed & Groepenkast | VoltFix",
+    metaTitle: "Elektricien Amstelveen | Rijtjeswoningen & appartementen | VoltFix",
     metaDescription:
       "Elektricien Amstelveen: 24/7 spoed, groepenkast, perilex en laadpaal in Bovenkerk, Westwijk en Elsrijk. Vaste prijs vooraf en 12 maanden garantie.",
     ogDescription: "Lokale elektricien in Amstelveen. 24/7 bereikbaar, vaste prijs vooraf.",
@@ -364,7 +364,7 @@ const baseLocations: Location[] = [
     path: "/elektricien-diemen",
     name: "Diemen",
     region: "Regio Amsterdam",
-    metaTitle: "Elektricien Diemen | Spoed & Groepenkast | VoltFix",
+    metaTitle: "Elektricien Diemen | Portiekflats & nieuwbouw | VoltFix",
     metaDescription:
       "Elektricien Diemen: 24/7 spoed, groepenkast, perilex en laadpaal in Diemen-Zuid, Diemen-Noord en Holland Park. Vaste prijs vooraf, 12 maanden garantie.",
     ogDescription: "Lokale elektricien in Diemen. 24/7 bereikbaar, vaste prijs vooraf.",

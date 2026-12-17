@@ -397,6 +397,11 @@ export type LeadSuccessPayload = {
   language: "nl" | "en";
   pagePath: string;
   location: string;
+  /**
+   * Stuurt ook bij een afspraakaanvraag één keer `generate_lead` naar GA4.
+   * Alleen de groepenkastaanvraag zet dit aan; de planner elders niet.
+   */
+  ga4Lead?: boolean;
 };
 
 /** Guard tegen dubbel afvuren van hetzelfde lead-ID (bv. dubbele submit). */
@@ -440,7 +445,7 @@ export function trackLeadSuccess(p: LeadSuccessPayload) {
   if (typeof window !== "undefined" && typeof window.gtag === "function") {
     // Alleen een verzonden offerte telt als GA4-standaard lead — één keer,
     // onder een andere eventnaam dan de canonieke custom push.
-    if (p.type === "quote") {
+    if (p.type === "quote" || p.ga4Lead === true) {
       window.gtag("event", "generate_lead", params);
     }
     // Formulierconversie per taal voor Google Ads (NL en EN apart meetbaar).
