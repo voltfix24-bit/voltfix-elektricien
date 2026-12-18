@@ -1,9 +1,8 @@
-import { useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { ArrowRight, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouterState } from "@tanstack/react-router";
 import { getBookingActive, getBookingActiveServer, setBookingActive, subscribeBookingActive } from "@/lib/booking-active";
-import { getCookieBannerOpen, getCookieBannerOpenServer, subscribeCookieBannerOpen } from "@/lib/cookie-banner-open";
 import { getPerilexSticky, getPerilexStickyServer, requestPerilexBooking, subscribePerilexSticky } from "@/lib/perilex-sticky";
 
 import { business, telHref, whatsappHref } from "@/lib/business";
@@ -22,33 +21,32 @@ export function MobileCtaBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const waMessage = whatsappMessageFor(pathname, locale);
   const bookingActive = useSyncExternalStore(subscribeBookingActive, getBookingActive, getBookingActiveServer);
-  const cookieBannerOpen = useSyncExternalStore(subscribeCookieBannerOpen, getCookieBannerOpen, getCookieBannerOpenServer);
+  const barRef = useMobileBarHeight();
   const perilexSticky = useSyncExternalStore(subscribePerilexSticky, getPerilexSticky, getPerilexStickyServer);
   const normalizedPath = pathname.replace(/\/+$/, "");
   const isEmergencyPage = ["/spoed-elektricien-amsterdam", "/en-gb/spoed-elektricien-amsterdam"].includes(normalizedPath);
-  // Op spoedpagina's blijft de belactie bereikbaar; de cookiemelding staat erboven.
-  if (cookieBannerOpen && !isEmergencyPage) return null;
+  // De belbalk blijft altijd zichtbaar; de cookiemelding staat erboven.
   if (isEmergencyPage) {
-    return <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
-      <Button asChild variant="whatsapp" size="xl" className="h-auto min-h-12 w-full whitespace-normal px-3 py-3"><a href={telHref} className="gtm-cta-call flex items-center justify-center gap-2" data-gtm="cta-call" data-gtm-location="emergency-mobile-bar" onClick={() => track("call", "emergency-mobile-bar")}><Phone className="h-5 w-5" aria-hidden />{locale === "en" ? `Call Now: ${business.phoneDisplay}` : `Bel Nu Direct: ${business.phoneDisplay}`}</a></Button>
+    return <div ref={barRef} className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
+      <Button asChild variant="call" size="xl" className="h-auto min-h-12 w-full whitespace-normal px-3 py-3"><a href={telHref} className="gtm-cta-call flex items-center justify-center gap-2" data-gtm="cta-call" data-gtm-location="emergency-mobile-bar" onClick={() => track("call", "emergency-mobile-bar")}><Phone className="h-5 w-5" aria-hidden />{locale === "en" ? `Call Now: ${business.phoneDisplay}` : `Bel Nu Direct: ${business.phoneDisplay}`}</a></Button>
     </div>;
   }
   if (["/perilex-amsterdam", "/en-gb/perilex-amsterdam"].includes(pathname.replace(/\/+$/, ""))) {
     // Eén amber knop, alleen wanneer de hero-actie uit beeld is. Nooit samen
     // met de bel-/WhatsAppbalk, de bookingmodal of de cookiemelding.
     if (bookingActive || !perilexSticky) return null;
-    return <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
+    return <div ref={barRef} className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
       <Button variant="cta" size="xl" className="h-auto min-h-12 w-full whitespace-normal px-3 py-3" onClick={() => { track("quote", "perilex-mobile-bar"); requestPerilexBooking(); }}>{locale === "en" ? "Request a connection" : "Vraag aansluiting aan"}<ArrowRight /></Button>
     </div>;
   }
   if (["/groepenkast-amsterdam", "/en-gb/groepenkast-amsterdam"].includes(pathname.replace(/\/+$/, ""))) {
     if (bookingActive) return null;
-    return <div className="groepenkast-page fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
+    return <div ref={barRef} className="groepenkast-page fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
       <Button asChild variant="cta" size="xl" className="h-auto min-h-12 w-full whitespace-normal px-3 py-3"><a href="#installatiemoment" onClick={() => { track("quote", "groepenkast-mobile-bar"); setBookingActive(true); }}>{locale === "en" ? "Calculate my fixed price" : "Bereken mijn vaste prijs"}<ArrowRight /></a></Button>
     </div>;
   }
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t border-border bg-white shadow-[0_-6px_20px_-10px_rgba(0,0,0,0.25)] lg:hidden">
+    <div ref={barRef} className="fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t border-border bg-white shadow-[0_-6px_20px_-10px_rgba(0,0,0,0.25)] lg:hidden">
       <a
         href={telHref}
         className="gtm-cta-call flex flex-1 items-center justify-center gap-2 bg-destructive py-3 text-sm font-bold text-destructive-foreground"
@@ -75,4 +73,26 @@ export function MobileCtaBar() {
       </a>
     </div>
   );
+}
+
+/**
+ * Zet de actuele hoogte van de vaste mobiele balk in `--mobile-cta-h`, zodat
+ * de cookiebalk er precies boven staat. Zonder balk (of op desktop, waar de
+ * balk verborgen is) wordt het 0.
+ */
+function useMobileBarHeight() {
+  const observer = useRef<ResizeObserver | null>(null);
+  const setHeight = (px: number) => document.documentElement.style.setProperty("--mobile-cta-h", `${Math.round(px)}px`);
+  useEffect(() => () => {
+    observer.current?.disconnect();
+    setHeight(0);
+  }, []);
+  return useCallback((node: HTMLDivElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!node) { setHeight(0); return; }
+    setHeight(node.offsetHeight);
+    observer.current = new ResizeObserver(() => setHeight(node.offsetHeight));
+    observer.current.observe(node);
+  }, []);
 }

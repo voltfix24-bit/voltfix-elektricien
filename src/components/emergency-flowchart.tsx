@@ -235,7 +235,7 @@ export function EmergencyFlowchart({
           <div className="flex min-w-0 max-w-full flex-wrap justify-center gap-3">
             <a
               href={telHref}
-              className="gtm-cta-call inline-flex min-h-12 max-w-full items-center gap-2 break-words rounded-xl bg-primary px-5 py-2 text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-primary/90"
+              className="gtm-cta-call inline-flex min-h-12 max-w-full items-center gap-2 break-words rounded-xl bg-destructive px-5 py-2 text-sm font-bold text-destructive-foreground shadow-sm transition hover:brightness-110"
               data-gtm="cta-call"
               data-gtm-location="spoed-flowchart"
               onClick={() => track("call", "spoed-flowchart")}

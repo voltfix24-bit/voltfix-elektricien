@@ -7,6 +7,10 @@ const choiceClass = 'grid min-h-20 cursor-pointer grid-cols-[auto_minmax(0,1fr)_
 export function GroepenkastPackageStep({ lang, packageId, setPackageId }: { lang: GroupLocale; packageId: PackageId | ''; setPackageId: (id: PackageId) => void }) {
   const en = lang === 'en';
   return <div className="grid gap-3">
+    <div>
+      <p className="text-base font-bold">{en ? 'Which fuse box fits your home?' : 'Welke groepenkast past bij je woning?'}</p>
+      <p className="mt-1 text-sm leading-snug text-muted-foreground">{en ? 'Not sure whether you have single-phase or three-phase? Choose "I’m not sure" — we work it out from a photo.' : 'Weet je niet of je 1-fase of 3-fase hebt? Kies "Ik weet het niet" — wij bepalen het aan de hand van een foto.'}</p>
+    </div>
     {groupPackages.map(p => <label key={p.id} className={choiceClass}>
       <input type="radio" name="package" value={p.id} checked={packageId === p.id} onChange={() => setPackageId(p.id)} className="size-5 shrink-0 accent-primary" />
       <span className="min-w-0"><span className="block font-bold">{p[lang]}</span><span className="text-sm text-muted-foreground">{p.circuits} {en ? 'circuits' : 'groepen'}</span></span>
@@ -14,7 +18,7 @@ export function GroepenkastPackageStep({ lang, packageId, setPackageId }: { lang
     </label>)}
     <label className={choiceClass}>
       <input type="radio" name="package" checked={packageId === 'unknown'} onChange={() => setPackageId('unknown')} className="size-5 shrink-0 accent-primary" />
-      <span className="min-w-0 font-semibold">{en ? 'I’m not sure, check my photo.' : 'Ik weet het niet, check mijn foto.'}</span>
+      <span className="min-w-0"><span className="block font-semibold">{en ? 'I’m not sure, check my photo.' : 'Ik weet het niet, check mijn foto.'}</span><span className="text-sm text-muted-foreground">{en ? 'You get your fixed price after the photo check.' : 'Je krijgt de vaste prijs na de fotocontrole.'}</span></span>
       <Camera className="shrink-0 text-primary" />
     </label>
   </div>;

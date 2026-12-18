@@ -519,7 +519,7 @@ export function InfoRequestPage({
   const callButton = (
     <a
       href={telHref}
-      className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-[16px] font-semibold text-primary-foreground"
+      className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-destructive px-4 text-[16px] font-bold text-destructive-foreground"
     >
       <Phone className="size-4" /> {t.call}
     </a>

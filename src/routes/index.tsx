@@ -287,7 +287,7 @@ function Home() {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
                 href={telHref}
-                className="gtm-cta-call inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-primary px-6 text-base font-black text-primary-foreground shadow-lg transition hover:brightness-110 sm:text-lg"
+                className="gtm-cta-call inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-destructive px-6 text-base font-black text-destructive-foreground shadow-lg transition hover:brightness-110 sm:text-lg"
                 data-gtm="cta-call"
                 data-gtm-location="home-hero-primary"
                 onClick={() => track("call", "home-hero-primary")}

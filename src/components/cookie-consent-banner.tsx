@@ -11,7 +11,6 @@ import {
 import { useTrackConsent } from "@/lib/analytics";
 import { useLocale } from "@/lib/i18n";
 import { setCookieBannerOpen } from "@/lib/cookie-banner-open";
-import { useRouterState } from "@tanstack/react-router";
 
 type Copy = {
   title: string;
@@ -95,8 +94,6 @@ const EN: Copy = {
 
 export function CookieConsentBanner() {
   const locale = useLocale();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isEmergencyPage = ["/spoed-elektricien-amsterdam", "/en-gb/spoed-elektricien-amsterdam"].includes(pathname.replace(/\/+$/, ""));
   const t = locale === "en" ? EN : NL;
   const trackC = useTrackConsent();
 
@@ -153,129 +150,158 @@ export function CookieConsentBanner() {
     trackC(action, showPrefs ? "banner_customize" : "banner", c);
   };
 
+  const choiceBtn =
+    "inline-flex min-h-11 min-w-0 items-center justify-center rounded-lg border-2 border-primary bg-primary px-3 py-2 text-center text-sm font-bold text-primary-foreground shadow-sm transition hover:brightness-110 lg:min-w-44 lg:px-5";
+  const outlineBtn =
+    "inline-flex min-h-11 min-w-0 items-center justify-center rounded-lg border-2 border-primary bg-background px-3 py-2 text-center text-sm font-semibold text-primary transition-colors hover:bg-accent lg:px-5";
+  const openSettings = () => {
+    setShowPrefs(true);
+    trackC("open_settings", "banner_customize");
+  };
+
   return (
     <div
       role="dialog"
       aria-modal="false"
       aria-labelledby="cookie-consent-title"
-      // Mobiel: boven de sticky CTA-balk (bel / WhatsApp / offerte) blijven.
-      // Desktop: ruimte houden voor de zwevende WhatsApp-knop rechtsonder.
-      className={`fixed inset-x-0 z-[60] px-2 pb-1.5 sm:px-3 sm:pb-2 lg:bottom-0 lg:px-4 lg:pb-4 lg:pr-28 ${isEmergencyPage ? "bottom-[4.75rem]" : "bottom-[4.75rem]"}`}
+      // Compacte balk onderaan. Mobiel staat hij direct boven de vaste
+      // bel-/actiebalk (hoogte via --mobile-cta-h), die zichtbaar blijft.
+      // Desktop: ruimte rechts voor de zwevende WhatsApp-knop.
+      className="fixed inset-x-0 bottom-[var(--mobile-cta-h,0px)] z-[60] lg:bottom-0"
     >
-      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-background shadow-2xl">
-        <div className="p-3 sm:p-6">
-          <h2 id="cookie-consent-title" className="t-meta font-semibold text-foreground sm:text-base">
+      <div className="border-t border-border bg-background shadow-[0_-8px_24px_-14px_rgba(0,0,0,0.3)]">
+        <div className="mx-auto max-w-7xl px-3 py-2.5 lg:px-6 lg:py-3 lg:pr-28">
+          <h2 id="cookie-consent-title" className="sr-only">
             {t.title}
           </h2>
-          <p className="mt-1 t-meta leading-snug text-muted-foreground sm:mt-2 sm:text-sm sm:leading-relaxed">
-            <span className="hidden sm:inline">{t.body} </span>
-            <span className="sm:hidden">{t.bodyShort} </span>
-            <Link
-              to={t.policyTo}
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
-              {t.policyLabel}
-            </Link>{" "}
-            ·{" "}
-            <Link
-              to={t.privacyTo}
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
-              {t.privacyLabel}
-            </Link>
-          </p>
+          <div className="lg:flex lg:items-center lg:gap-6">
+            <p className="min-w-0 flex-1 t-meta leading-snug text-muted-foreground">
+              {t.bodyShort}{" "}
+              <Link to={t.policyTo} className="font-medium text-primary underline underline-offset-2">
+                {t.policyLabel}
+              </Link>{" "}
+              ·{" "}
+              <Link to={t.privacyTo} className="font-medium text-primary underline underline-offset-2">
+                {t.privacyLabel}
+              </Link>
+              {!showPrefs ? (
+                <span className="lg:hidden">
+                  {" "}
+                  ·{" "}
+                  <button
+                    type="button"
+                    onClick={openSettings}
+                    className="font-medium text-primary underline underline-offset-2"
+                    data-conversion="consent"
+                    data-consent-action="customize"
+                  >
+                    {t.customize}
+                  </button>
+                </span>
+              ) : null}
+            </p>
 
+            {!showPrefs ? (
+              <div className="mt-2 grid grid-cols-2 gap-2 lg:mt-0 lg:flex lg:shrink-0">
+                <button
+                  type="button"
+                  onClick={openSettings}
+                  className={outlineBtn.replace("inline-flex ", "hidden lg:inline-flex ")}
+                  data-conversion="consent"
+                  data-consent-action="customize"
+                >
+                  {t.customize}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => commit(REJECT_ALL, "reject_all")}
+                  className={choiceBtn}
+                  data-conversion="consent"
+                  data-consent-action="reject_all"
+                >
+                  {t.rejectAll}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => commit(ACCEPT_ALL, "accept_all")}
+                  className={choiceBtn}
+                  data-conversion="consent"
+                  data-consent-action="accept_all"
+                >
+                  {t.acceptAll}
+                </button>
+              </div>
+            ) : null}
+          </div>
 
           {showPrefs ? (
-            <div className="mt-3 max-h-[42vh] space-y-2 overflow-y-auto pr-1 sm:mt-4 sm:max-h-[55vh] sm:space-y-3">
-              <PrefRow
-                title={t.necessary}
-                desc={t.necessaryDesc}
-                checked
-                disabled
-                pill={t.alwaysOn}
-              />
-              <PrefRow
-                title={t.preferences}
-                desc={t.preferencesDesc}
-                checked={choice.personalization_storage === "granted"}
-                onChange={(v) =>
-                  setChoice((c) => ({
-                    ...c,
-                    personalization_storage: v ? "granted" : "denied",
-                  }))
-                }
-              />
-              <PrefRow
-                title={t.statistics}
-                desc={t.statisticsDesc}
-                checked={choice.analytics_storage === "granted"}
-                onChange={(v) =>
-                  setChoice((c) => ({ ...c, analytics_storage: v ? "granted" : "denied" }))
-                }
-              />
-              <PrefRow
-                title={t.marketing}
-                desc={t.marketingDesc}
-                checked={choice.ad_storage === "granted"}
-                onChange={(v) =>
-                  setChoice((c) => ({
-                    ...c,
-                    ad_storage: v ? "granted" : "denied",
-                    ad_user_data: v ? "granted" : "denied",
-                    ad_personalization: v ? "granted" : "denied",
-                  }))
-                }
-              />
-            </div>
+            <>
+              <div className="mt-2 grid max-h-[45vh] gap-2 overflow-y-auto pr-1 lg:mt-3 lg:grid-cols-2">
+                <PrefRow title={t.necessary} desc={t.necessaryDesc} checked disabled pill={t.alwaysOn} />
+                <PrefRow
+                  title={t.preferences}
+                  desc={t.preferencesDesc}
+                  checked={choice.personalization_storage === "granted"}
+                  onChange={(v) =>
+                    setChoice((c) => ({
+                      ...c,
+                      personalization_storage: v ? "granted" : "denied",
+                    }))
+                  }
+                />
+                <PrefRow
+                  title={t.statistics}
+                  desc={t.statisticsDesc}
+                  checked={choice.analytics_storage === "granted"}
+                  onChange={(v) =>
+                    setChoice((c) => ({ ...c, analytics_storage: v ? "granted" : "denied" }))
+                  }
+                />
+                <PrefRow
+                  title={t.marketing}
+                  desc={t.marketingDesc}
+                  checked={choice.ad_storage === "granted"}
+                  onChange={(v) =>
+                    setChoice((c) => ({
+                      ...c,
+                      ad_storage: v ? "granted" : "denied",
+                      ad_user_data: v ? "granted" : "denied",
+                      ad_personalization: v ? "granted" : "denied",
+                    }))
+                  }
+                />
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2 lg:flex lg:justify-end">
+                <button
+                  type="button"
+                  onClick={() => commit(choice, "save")}
+                  className={`${outlineBtn} col-span-2`}
+                  data-conversion="consent"
+                  data-consent-action="save"
+                >
+                  {t.save}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => commit(REJECT_ALL, "reject_all")}
+                  className={choiceBtn}
+                  data-conversion="consent"
+                  data-consent-action="reject_all"
+                >
+                  {t.rejectAll}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => commit(ACCEPT_ALL, "accept_all")}
+                  className={choiceBtn}
+                  data-conversion="consent"
+                  data-consent-action="accept_all"
+                >
+                  {t.acceptAll}
+                </button>
+              </div>
+            </>
           ) : null}
-
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-5 sm:flex sm:justify-end sm:gap-3">
-            {showPrefs ? (
-              <button
-                type="button"
-                onClick={() => commit(choice, "save")}
-                className="inline-flex min-w-0 items-center justify-center rounded-lg border-2 border-primary bg-background px-3 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-accent sm:px-6"
-                data-conversion="consent"
-                data-consent-action="save"
-              >
-                {t.save}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setShowPrefs(true);
-                  trackC("open_settings", "banner_customize");
-                }}
-                className="order-2 inline-flex min-w-0 items-center justify-center rounded-lg border-2 border-primary bg-background px-3 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-accent sm:px-6"
-                data-conversion="consent"
-                data-consent-action="customize"
-              >
-                {t.customize}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => commit(ACCEPT_ALL, "accept_all")}
-              className={`inline-flex min-w-0 items-center justify-center rounded-lg border-2 border-success bg-success px-3 py-2.5 text-center text-sm font-bold text-success-foreground shadow-sm transition hover:brightness-110 sm:px-6 ${showPrefs ? "" : "order-1"}`}
-              data-conversion="consent"
-              data-consent-action="accept_all"
-            >
-              {t.acceptAll}
-            </button>
-          </div>
-          <div className="mt-2 text-center sm:text-right">
-            <button
-              type="button"
-              onClick={() => commit(REJECT_ALL, "reject_all")}
-              className="t-meta font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
-              data-conversion="consent"
-              data-consent-action="reject_all"
-            >
-              {t.rejectAll}
-            </button>
-          </div>
         </div>
       </div>
     </div>

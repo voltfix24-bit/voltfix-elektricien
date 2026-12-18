@@ -69,9 +69,9 @@ export function BookingShell({
 
           <footer className="border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-20px_color-mix(in_oklab,var(--foreground)_45%,transparent)] sm:px-6 sm:pb-4">
             {done ? doneFooter : <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-              <div className="min-w-fit">
+              <div className="min-w-0">
                 <span className="hidden text-xs font-semibold text-muted-foreground sm:block">{en ? 'Current status' : 'Actuele status'}</span>
-                <strong data-testid="group-total" className="block whitespace-nowrap text-sm font-bold text-primary tabular-nums sm:text-xl">{status}</strong>
+                <strong data-testid="group-total" className="block text-sm font-bold leading-tight text-primary tabular-nums sm:whitespace-nowrap sm:text-xl">{status}</strong>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {step > 1 && <Button type="button" variant="outline" size="icon" className="h-12 w-12" onClick={onBack} aria-label={en ? 'Back' : 'Terug'}><ArrowLeft /></Button>}

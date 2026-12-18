@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CheckCircle2, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BookingShell } from '@/components/booking/booking-shell';
+import { BookingError } from '@/components/booking/booking-error';
 import { AddressFields, AddressStep } from '@/components/booking/steps/address-step';
 import { PlanningPreferenceFields } from '@/components/booking/planning-preference';
 import { ContactStep } from '@/components/booking/steps/contact-step';
@@ -83,6 +84,8 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   const [confirmedAddress, setConfirmedAddress] = useState<{ key: string; street: string; city: string } | null>(null);
   const [lookup, setLookup] = useState('');
   const [consent, setConsent] = useState(false);
+  const [consentMissing, setConsentMissing] = useState(false);
+  const consentRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -308,6 +311,11 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   }
   function setItemCategory(id: string, category: AttachmentCategory) { patchItem(id, { category }); }
 
+  /** Alleen de reden van een mislukte verzendpoging, zonder persoonsgegevens. */
+  function trackSubmitFailed(reason: string) {
+    trackBooking('booking_submit_failed', { ...eventBase(), step, stepId: 'summary', reason });
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
@@ -330,7 +338,17 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       move(step + 1);
       return;
     }
-    if (!consent) { setError(en ? 'Confirm your consent to continue.' : 'Bevestig je toestemming om verder te gaan.'); return; }
+    if (!consent) {
+      // De vink staat onderaan het overzicht en valt op kleinere schermen
+      // onder de vaste onderbalk: erheen scrollen en de melding ernaast tonen.
+      setConsentMissing(true);
+      trackSubmitFailed('consent');
+      requestAnimationFrame(() => {
+        consentRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        consentRef.current?.focus({ preventScroll: true });
+      });
+      return;
+    }
 
     submitting.current = true; setBusy(true);
     try {
@@ -384,7 +402,9 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       setDone(true);
     } catch (err) {
       // Alle invoer blijft staan; de klant kan direct opnieuw versturen.
-      setError(submitFailureMessage(classifyThrown(err), lang));
+      const failure = classifyThrown(err);
+      trackSubmitFailed(failure.kind.startsWith('security') ? 'security' : failure.kind);
+      setError(submitFailureMessage(failure, lang));
     } finally { submitting.current = false; setBusy(false); }
   }
 
@@ -469,6 +489,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
         {step === 4 && <ContactStep lang={lang} values={fields} setField={setField} note={customerNote} setNote={setCustomerNote} />}
 
         {step === 5 && <>
+          <p className="text-sm leading-snug text-muted-foreground">{en ? 'Check your details, tick the consent box at the bottom and complete your request.' : 'Controleer je gegevens, vink onderaan de toestemming aan en rond je aanvraag af.'}</p>
           <dl className="min-w-0 divide-y divide-border">
             <SummaryRow
               lang={lang}
@@ -563,13 +584,22 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
             {result.priceStatus === 'fixed' && result.priceRuleId !== 'site_survey' && <p className="mt-1 text-sm text-muted-foreground">{perilexConnectionTerms[en ? 'en' : 'nl']}</p>}
           </div>
 
-          <label className="mt-4 grid min-h-12 cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-3 text-sm">
-            <input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} className="size-5 shrink-0 accent-primary" />
+          <label className={`mt-4 grid min-h-12 scroll-mb-40 cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg text-sm ${consentMissing && !consent ? 'border-2 border-destructive bg-destructive/5 p-3' : ''}`}>
+            <input
+              ref={consentRef}
+              type="checkbox"
+              checked={consent}
+              onChange={event => { setConsent(event.target.checked); if (event.target.checked) setConsentMissing(false); }}
+              aria-invalid={consentMissing && !consent ? true : undefined}
+              aria-describedby={consentMissing && !consent ? 'perilex-consent-error' : undefined}
+              className="size-5 shrink-0 accent-primary"
+            />
             <span className="min-w-0 leading-snug">{en ? 'VoltFix may contact me about this request.' : 'VoltFix mag contact met me opnemen over deze aanvraag.'}</span>
           </label>
+          {consentMissing && !consent && <p id="perilex-consent-error" role="alert" className="text-sm font-semibold text-destructive">{en ? 'Confirm your consent to continue.' : 'Bevestig je toestemming om verder te gaan.'}</p>}
         </>}
 
-        {error && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
+        <BookingError message={error} />
       </fieldset>
     </form>}
   </BookingShell>;

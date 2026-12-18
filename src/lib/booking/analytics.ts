@@ -11,6 +11,8 @@ export type BookingEvent =
   | 'booking_step_completed'
   | 'photo_added'
   | 'lead_submitted'
+  // Verzendpoging die niet doorging (reden zonder persoonsgegevens).
+  | 'booking_submit_failed'
   | 'booking_abandoned';
 
 export type BookingEventPayload = {
@@ -33,6 +35,8 @@ export type BookingEventPayload = {
   priceRuleId?: string | null;
   /** Dienstspecifieke intake-antwoorden als stabiele codes, zonder persoonsgegevens. */
   answers?: Record<string, string | null>;
+  /** Reden van een mislukte verzendpoging, bv. 'consent' of 'security'. */
+  reason?: string;
 };
 
 /** Uniform booking-event naar GTM/GA4 met dienstcontext. */
@@ -41,6 +45,7 @@ export function trackBooking(event: BookingEvent, payload: BookingEventPayload) 
   // Formulier-uitval: start en stappen komen in de bezoekersmeting.
   if (event === 'booking_started') markAdVisitAction('form_started');
   if (event === 'booking_step_completed' && payload.step) markAdVisitAction(`form_step_${payload.step}`);
+  if (event === 'booking_submit_failed') markAdVisitAction(`sf_${payload.reason ?? 'unknown'}`);
   pushToDataLayer({
     event,
     event_category: 'booking',
@@ -56,6 +61,7 @@ export function trackBooking(event: BookingEvent, payload: BookingEventPayload) 
     booking_price_status: payload.priceStatus ?? null,
     booking_price_rule_id: payload.priceRuleId ?? null,
     booking_answers: payload.answers ?? null,
+    booking_failure_reason: payload.reason ?? null,
   });
 }
 

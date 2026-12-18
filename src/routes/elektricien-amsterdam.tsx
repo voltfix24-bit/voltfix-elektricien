@@ -93,11 +93,22 @@ function Page() {
   return (
     <ServicePage
       path={path}
-      eyebrow="Spoed of gepland elektrawerk in Amsterdam"
+      eyebrow="Gepland elektrawerk in Amsterdam"
       title="Elektricien inhuren in Amsterdam voor installatie en renovatie"
-      intro="Bij spoed binnen 60 minuten in heel Amsterdam. Gepland werk met een prijs vooraf."
-      heroExtra={<AdsHeroBlock />}
-      heroActions={<CallQuoteActions />}
+      intro="Installatie, uitbreiding of renovatie van uw elektra in Amsterdam. Na een opname op locatie krijgt u een offerte met een vaste prijs vooraf."
+      heroExtra={
+        <>
+          <p className="mt-3 max-w-xl text-base text-white/85">
+            Spoed? Ga naar{" "}
+            <a href="/spoed-elektricien-amsterdam" className="font-semibold text-white underline underline-offset-4">
+              spoed elektricien in Amsterdam
+            </a>
+            .
+          </p>
+          <AdsHeroBlock mode="planned" />
+        </>
+      }
+      heroActions={<CallQuoteActions plannedFirst />}
       image={heroImg.url}
       imageAlt="VoltFix elektricien voert gepland installatiewerk uit in een woning in Amsterdam"
       whatsappMessage="Hallo VoltFix, ik wil een elektricien inhuren voor gepland werk."

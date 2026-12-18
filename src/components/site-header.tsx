@@ -90,9 +90,7 @@ export function SiteHeader() {
           </a>
           <a
             href={telHref}
-            className={`gtm-cta-call hidden items-center gap-2 rounded-md px-3.5 py-2 text-sm font-bold shadow-sm transition-transform hover:-translate-y-0.5 sm:flex ${
-              isLight ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"
-            }`}
+            className={`gtm-cta-call hidden items-center gap-2 rounded-md px-3.5 py-2 text-sm font-bold shadow-sm transition-transform hover:-translate-y-0.5 sm:flex bg-destructive text-destructive-foreground`}
             data-gtm="cta-call"
             data-gtm-location="header"
             onClick={() => track("call", "header")}
@@ -165,11 +163,7 @@ export function SiteHeader() {
             </a>
             <a
               href={telHref}
-              className={`gtm-cta-call mt-2 flex items-center gap-2 rounded-md px-3 py-3 text-base font-bold ${
-                isLight
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-destructive text-destructive-foreground"
-              }`}
+              className={`gtm-cta-call mt-2 flex items-center gap-2 rounded-md px-3 py-3 text-base font-bold bg-destructive text-destructive-foreground`}
               data-gtm="cta-call"
               data-gtm-location="header-mobile"
               onClick={() => track("call", "header-mobile")}

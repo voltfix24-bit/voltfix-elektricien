@@ -93,7 +93,7 @@ export function EmergencyLandingPage({ path, image, imageAlt, faqs, children, ti
 
   const heroActions = (
     <>
-      <Button asChild variant="whatsapp" size="xl" className="mt-6 h-auto min-h-14 w-full whitespace-normal px-5 py-3 text-base sm:w-fit">
+      <Button asChild variant="call" size="xl" className="mt-6 h-auto min-h-14 w-full whitespace-normal px-5 py-3 text-base sm:w-fit">
       <a href={telHref} className="gtm-cta-call" data-gtm="cta-call" data-gtm-location="emergency-hero" onClick={() => track("call", "emergency-hero")}><Phone aria-hidden />{callLabel}</a>
     </Button>
     {showWhatsapp && (
@@ -330,7 +330,7 @@ function EmergencyProcess({ en, callLabel, arrivalByPhone }: { en: boolean; call
           ))}
         </ol>
         <div className="mt-10 flex justify-center">
-          <Button asChild variant="whatsapp" size="xl" className="h-auto min-h-14 w-full whitespace-normal px-5 py-3 text-base sm:w-fit">
+          <Button asChild variant="call" size="xl" className="h-auto min-h-14 w-full whitespace-normal px-5 py-3 text-base sm:w-fit">
             <a href={telHref} className="gtm-cta-call" data-gtm="cta-call" data-gtm-location="emergency-process" onClick={() => track("call", "emergency-process")}><Phone aria-hidden />{callLabel}</a>
           </Button>
         </div>

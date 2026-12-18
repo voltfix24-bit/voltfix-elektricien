@@ -234,7 +234,7 @@ export function PerilexIntakeStep({
           <span className="min-w-0">{en ? 'Safety first' : 'Veiligheid gaat voor'}</span>
         </p>
         <p className="text-sm leading-relaxed">{en ? perilexSafetyAdvice.en : perilexSafetyAdvice.nl}</p>
-        <Button asChild size="xl" className="h-auto min-h-12 w-full whitespace-normal py-3">
+        <Button asChild variant="call" size="xl" className="h-auto min-h-12 w-full whitespace-normal py-3">
           <a href={telHref}><Phone />{en ? 'Call VoltFix' : 'Bel VoltFix'}</a>
         </Button>
       </div>}

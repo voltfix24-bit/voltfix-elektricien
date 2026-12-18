@@ -2,6 +2,7 @@ import { appendFormTest } from '@/lib/form-test-link';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { CheckCircle2, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { BookingError } from '@/components/booking/booking-error';
 import { WhatsAppIcon } from '@/components/icons/whatsapp-icon';
 import { BookingShell } from '@/components/booking/booking-shell';
 import { AddressFields, AddressStep } from '@/components/booking/steps/address-step';
@@ -580,7 +581,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
           <p className="mt-1">{priceChange.total === null ? (en ? 'Your new price follows after photo or site inspection.' : 'Je nieuwe prijs volgt na foto- of schouwcontrole.') : `${en ? 'New total' : 'Nieuw totaal'}: ${groupMoney(priceChange.total, lang)}`}</p>
           <Button type="button" variant="outline" className="mt-3 min-h-11" onClick={() => { setPriceChange(null); setError(''); }}>{en ? 'Confirm new price' : 'Bevestig nieuwe prijs'}</Button>
         </div>}
-        {error && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
+        <BookingError message={error} />
       </fieldset>
     </form>}
   </BookingShell>;

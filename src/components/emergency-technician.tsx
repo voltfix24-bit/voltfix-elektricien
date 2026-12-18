@@ -55,7 +55,7 @@ export function EmergencyTechnician() {
           </ul>
           <a
             href={telHref}
-            className="gtm-cta-call mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-primary/90"
+            className="gtm-cta-call mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-destructive px-5 text-sm font-bold text-destructive-foreground shadow-sm transition hover:brightness-110"
             data-gtm="cta-call"
             data-gtm-location="spoed-monteur"
             onClick={() => track("call", "spoed-monteur")}

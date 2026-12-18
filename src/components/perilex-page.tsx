@@ -429,7 +429,7 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
               {en ? 'Online requests for this service are not open yet. Call or message us and we will arrange it directly.' : 'Online aanvragen staat voor deze dienst nog niet open. Bel of app ons, dan regelen we het direct.'}
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              <Button asChild variant="cta" size="xl" className="h-auto min-h-12 whitespace-normal px-5 py-3"><a href={telHref}><Phone aria-hidden />{en ? `Call ${business.phoneDisplay}` : `Bel ${business.phoneDisplay}`}</a></Button>
+              <Button asChild variant="call" size="xl" className="h-auto min-h-12 whitespace-normal px-5 py-3"><a href={telHref}><Phone aria-hidden />{en ? `Call ${business.phoneDisplay}` : `Bel ${business.phoneDisplay}`}</a></Button>
               <Button asChild variant="whatsapp" size="xl" className="h-auto min-h-12 whitespace-normal px-5 py-3"><a href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon className="size-5" ariaLabel="WhatsApp" />WhatsApp</a></Button>
             </div>
           </>}

@@ -235,7 +235,7 @@ export function PerilexPriceSection({ lang = "nl" }: Props) {
               onClick={() => track("call", `${loc}-cta`)}
               data-gtm="cta-call"
               data-gtm-location={`${loc}-cta`}
-              className="gtm-cta-call inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#E11D48] px-5 text-sm font-bold text-white shadow-sm transition hover:brightness-110"
+              className="gtm-cta-call inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-destructive px-5 text-sm font-bold text-destructive-foreground shadow-sm transition hover:brightness-110"
             >
               <Phone className="h-4 w-4" /> {c.call} {business.phoneDisplay}
             </a>
