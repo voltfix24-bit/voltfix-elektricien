@@ -6,9 +6,6 @@ import {
   arrivalByPhoneNl,
   arrivalByPhoneSentenceEn,
   arrivalByPhoneSentenceNl,
-  responsePromiseEn,
-  responsePromiseMinutes,
-  responsePromiseNl,
   serviceAreas,
   whatsappNumber,
 } from "./business";
@@ -198,21 +195,11 @@ function offerPriceSpecification(minPrice: number, valueAddedTaxIncluded = true)
 }
 
 
-export function localBusinessSchema(
-  locale: "nl" | "en" = "nl",
-  opts: { arrivalByPhone?: boolean } = {},
-) {
+export function localBusinessSchema(locale: "nl" | "en" = "nl") {
   const en = locale === "en";
-  // Home- en spoedpagina's: telefonische aankomsttijd i.p.v. de 60-minutenregel.
-  const byPhone = opts.arrivalByPhone === true;
-  const promiseSlogan = byPhone ? (en ? arrivalByPhoneEn : arrivalByPhoneNl) : en ? responsePromiseEn : responsePromiseNl;
-  const promiseSentence = byPhone
-    ? en
-      ? arrivalByPhoneSentenceEn
-      : arrivalByPhoneSentenceNl
-    : en
-      ? responsePromiseEn
-      : responsePromiseNl;
+  // Eén aankomstboodschap op elke pagina: telefonische aankomsttijd, geen minuten.
+  const promiseSlogan = en ? arrivalByPhoneEn : arrivalByPhoneNl;
+  const promiseSentence = en ? arrivalByPhoneSentenceEn : arrivalByPhoneSentenceNl;
   const businessNode = {
     "@type": ["LocalBusiness", "Electrician"],
     "@id": `${business.url}/#business`,
@@ -545,11 +532,10 @@ export function serviceSchema(opts: {
       "@type": "ServiceChannel",
       servicePhone: business.phoneE164,
       serviceUrl: `${business.url}${opts.path}`,
-      ...(opts.emergency ? { processingTime: `PT${responsePromiseMinutes}M` } : {}),
       availableLanguage: ["nl-NL", "en-GB"],
     },
     ...(opts.emergency
-      ? { termsOfService: opts.locale === "en" ? `${responsePromiseEn}.` : `${responsePromiseNl}.` }
+      ? { termsOfService: opts.locale === "en" ? `${arrivalByPhoneSentenceEn}.` : `${arrivalByPhoneSentenceNl}.` }
       : {}),
   };
 }
@@ -752,17 +738,17 @@ export function locationServiceSchema(opts: {
 
 /**
  * Canonical response-time FAQ pair. Spread into faqSchema() on the homepage,
- * spoedpagina and service pages so the 60-minute promise is quoted verbatim in
- * FAQPage JSON-LD.
+ * spoedpagina and service pages so the single arrival message (no minutes,
+ * arrival time by phone) is quoted verbatim in FAQPage JSON-LD.
  */
 export const responseTimeFaqNl = {
   q: "Hoe snel zijn jullie ter plaatse bij een spoedmelding?",
-  a: `${responsePromiseNl}. Bij een stroomstoring of andere elektra-noodgeval bellen we direct terug en sturen we de dichtstbijzijnde monteur naar u toe.`,
+  a: `${arrivalByPhoneSentenceNl}. Die hangt af van het tijdstip, het verkeer en welke monteur beschikbaar is.`,
 };
 
 export const responseTimeFaqEn = {
   q: "How quickly are you on site for an emergency?",
-  a: `${responsePromiseEn}. For power outages or other electrical emergencies we call you back straight away and dispatch the nearest engineer.`,
+  a: `${arrivalByPhoneSentenceEn}. It depends on the time of day, traffic and which electrician is available.`,
 };
 
 // Convert a ReactNode FAQ answer to plain text for JSON-LD.
@@ -783,11 +769,11 @@ export function faqSchema(
   path?: string,
   includeResponsePromise = true,
 ) {
-  // Ensure every FAQPage schema carries the canonical 60-minute response
-  // promise so answer engines (Google, ChatGPT, Perplexity) can quote it —
+  // Ensure every FAQPage schema carries the canonical arrival message
+  // (unless the page already answers it) so answer engines (Google, ChatGPT, Perplexity) can quote it —
   // in the language of the page, so NL and EN pages stay monolingual.
   const mentionsPromise = faqs.some((f) =>
-    /60\s*(min|minuten|minutes)/i.test(`${f.q} ${reactNodeToText(f.a)}`),
+    /aankomsttijd|arrival time/i.test(`${f.q} ${reactNodeToText(f.a)}`),
   );
   const promiseFaq = locale === "en" ? responseTimeFaqEn : responseTimeFaqNl;
   const withPromise = mentionsPromise || !includeResponsePromise ? faqs : [...faqs, promiseFaq];

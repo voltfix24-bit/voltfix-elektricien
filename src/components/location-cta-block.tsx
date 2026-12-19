@@ -34,9 +34,9 @@ export function LocationCtaBlock({
     ? {
         eyebrow: `Fast response in ${name}`,
         title: `Need an electrician in ${name}?`,
-        lead: `Call or WhatsApp for direct help — often on site within 30–60 minutes across ${name}${
+        lead: `Call or WhatsApp for direct help across ${name}${
           postcodes && postcodes.length ? ` (postcodes ${postcodes[0]}–${postcodes[postcodes.length - 1]})` : ""
-        }. Fixed price agreed up front, NEN 1010 and warranty on labour.`,
+        } — available 24/7, arrival time confirmed by phone. Fixed price agreed up front, NEN 1010 and warranty on labour.`,
         trust: [
           { icon: ShieldCheck, label: "NEN 1010" },
           { icon: BadgeCheck, label: `KvK ${business.kvk}` },
@@ -54,9 +54,9 @@ export function LocationCtaBlock({
     : {
         eyebrow: `Snelle hulp in ${name}`,
         title: `Elektricien nodig in ${name}?`,
-        lead: `Bel of app direct — vaak binnen 30–60 minuten ter plaatse in ${name}${
+        lead: `Bel of app direct voor hulp in ${name}${
           postcodes && postcodes.length ? ` (postcodes ${postcodes[0]}–${postcodes[postcodes.length - 1]})` : ""
-        }. Vaste prijsafspraak vooraf, werk volgens NEN 1010 en garantie op arbeid.`,
+        } — 24/7 bereikbaar, de aankomsttijd hoor je aan de telefoon. Vaste prijsafspraak vooraf, werk volgens NEN 1010 en garantie op arbeid.`,
         trust: [
           { icon: ShieldCheck, label: "NEN 1010" },
           { icon: BadgeCheck, label: `KvK ${business.kvk}` },

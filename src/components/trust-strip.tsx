@@ -15,7 +15,7 @@ const COPY: Record<Lang, { items: { label: string; sub: string }[] }> = {
       { label: `KvK ${business.kvk}`, sub: "geregistreerd" },
       { label: "NEN 1010", sub: "conform" },
       { label: "garantie", sub: "op arbeid" },
-      { label: "≤ 60 min", sub: "bij spoed in Amsterdam" },
+      { label: "24/7", sub: "bereikbaar bij spoed" },
     ],
   },
   en: {
@@ -27,7 +27,7 @@ const COPY: Record<Lang, { items: { label: string; sub: string }[] }> = {
       { label: `CoC ${business.kvk}`, sub: "registered" },
       { label: "NEN 1010", sub: "compliant" },
       { label: "warranty", sub: "on labour" },
-      { label: "≤ 60 min", sub: "for emergencies in Amsterdam" },
+      { label: "24/7", sub: "available for emergencies" },
     ],
   },
 };

@@ -28,21 +28,56 @@ describe("confirmed VoltFix business profile", () => {
     expect(business.googleReviewsUrl).toBe(business.googleMapsPlace);
   });
 });
-describe("home- en spoedpagina's zonder 60-minutenbelofte", () => {
-  it("geldt voor de vier gekoppelde routes en niet voor andere pagina's", async () => {
-    const { isArrivalByPhonePath } = await import("./business");
-    for (const p of ["/", "/en-gb", "/spoed-elektricien-amsterdam", "/en-gb/spoed-elektricien-amsterdam"]) {
-      expect(isArrivalByPhonePath(p)).toBe(true);
+describe("één aankomstboodschap zonder minuten, op de hele site", () => {
+  const MINUTES = /\d+\s*[-–]?\s*(min\b|minuten|minuut|minutes?)|PT\d+M|processingTime|binnen (het|een) uur|within (the|an) hour/i;
+
+  it("de bron noemt 24/7 en de telefoon, geen minuten (NL en EN)", async () => {
+    const b = await import("./business");
+    for (const text of [b.arrivalByPhoneNl, b.arrivalByPhoneEn, b.arrivalByPhoneSentenceNl, b.arrivalByPhoneSentenceEn]) {
+      expect(text).toContain("24/7");
+      expect(text).toMatch(/telefoon|phone|call/i);
+      expect(text).not.toMatch(MINUTES);
     }
-    expect(isArrivalByPhonePath("/groepenkast-amsterdam")).toBe(false);
   });
 
-  it("bedrijfsgegevens voor zoekmachines noemen daar geen 60 minuten", async () => {
-    const { localBusinessSchema } = await import("./seo");
-    for (const locale of ["nl", "en"] as const) {
-      const json = JSON.stringify(localBusinessSchema(locale, { arrivalByPhone: true }));
-      expect(json).not.toMatch(/60\s*(min|minuten|minutes)|PT60M/i);
+  it("er is geen oude minutenbelofte of padbeperking meer", async () => {
+    const b: Record<string, unknown> = await import("./business");
+    for (const name of ["responsePromiseNl", "responsePromiseEn", "responsePromiseMinutes", "isArrivalByPhonePath"]) {
+      expect(b[name]).toBeUndefined();
     }
+  });
+
+  it("bedrijfsgegevens voor zoekmachines noemen de boodschap en geen minuten", async () => {
+    const { localBusinessSchema } = await import("./seo");
+    const b = await import("./business");
+    for (const locale of ["nl", "en"] as const) {
+      const json = JSON.stringify(localBusinessSchema(locale));
+      expect(json).not.toMatch(MINUTES);
+      expect(json).toContain(locale === "en" ? b.arrivalByPhoneEn : b.arrivalByPhoneNl);
+    }
+  });
+
+  it("spoeddienst-schema heeft geen processingTime en geen minuten", async () => {
+    const { serviceSchema } = await import("./seo");
+    for (const locale of ["nl", "en"] as const) {
+      const json = JSON.stringify(serviceSchema({ name: "Spoed", description: "x", path: "/spoed-elektricien-amsterdam", locale, emergency: true }));
+      expect(json).not.toMatch(MINUTES);
+    }
+  });
+
+  it("de automatische FAQ over aankomst gebruikt de boodschap, zonder minuten", async () => {
+    const { faqSchema } = await import("./seo");
+    const b = await import("./business");
+    for (const locale of ["nl", "en"] as const) {
+      const json = JSON.stringify(faqSchema([{ q: "Vraag", a: "Antwoord" }], locale));
+      expect(json).not.toMatch(MINUTES);
+      expect(json).toContain(locale === "en" ? b.arrivalByPhoneSentenceEn : b.arrivalByPhoneSentenceNl);
+    }
+  });
+
+  it("nergens in de site staat een aankomstbelofte in minuten (scripts/check-response-promise.mjs)", async () => {
+    const { execFileSync } = await import("node:child_process");
+    expect(() => execFileSync("node", ["scripts/check-response-promise.mjs"], { stdio: "pipe" })).not.toThrow();
   });
 
   it("15 jaar actief in Amsterdam, los van de oprichtingsdatum", async () => {

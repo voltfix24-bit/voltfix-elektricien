@@ -27,7 +27,7 @@ const neighborhoods = ["De Baarsjes", "Bos en Lommer", "Oud-West", "Westerpark",
 const faqs = [
   {
     q: `Do you cover De Baarsjes, Oud-West, Bos en Lommer and Westerpark?`,
-    a: `Yes. We work daily across ${area} — from De Baarsjes and Bos en Lommer to Oud-West, Kolenkitbuurt, Houthavens and Westerpark. For emergencies we're often on site within 30–45 minutes via the S102 or A10.`,
+    a: `Yes. We work daily across ${area} — from De Baarsjes and Bos en Lommer to Oud-West, Kolenkitbuurt, Houthavens and Westerpark. For emergencies we're available 24/7 and confirm the arrival time by phone; we come in via the S102 or A10.`,
   },
   {
     q: `Can you replace the fuse box in a small upstairs flat in Oud-West?`,
@@ -97,7 +97,7 @@ function Page() {
       path={enPath}
       eyebrow={`English-speaking electrician in ${area}`}
       title={`Electrician ${area} — De Baarsjes, Oud-West & Westerpark`}
-      intro={`Local, English-speaking electrician covering ${area} (postcodes ${postcodes}) — from 1930s upstairs flats in De Baarsjes and Oud-West to new-builds in Westerpark and Houthavens. NEN 1010, fixed price up front, 30-minute emergency response.`}
+      intro={`Local, English-speaking electrician covering ${area} (postcodes ${postcodes}) — from 1930s upstairs flats in De Baarsjes and Oud-West to new-builds in Westerpark and Houthavens. NEN 1010, fixed price up front, 24/7 emergency line.`}
       image={heroImg.url}
       imageAlt={`VoltFix electrician on a job in ${area}`}
       whatsappMessage={`Hi VoltFix, I'm looking for an English-speaking electrician in ${area}.`}

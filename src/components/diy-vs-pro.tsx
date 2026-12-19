@@ -4,8 +4,8 @@ import { CalendarClock, Check, Phone, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   business,
-  responsePromiseEn,
-  responsePromiseNl,
+  arrivalByPhoneEn,
+  arrivalByPhoneNl,
   telHref,
   whatsappHref,
 } from "@/lib/business";
@@ -99,7 +99,7 @@ export function DiyVsPro({ lang = "nl", message }: { lang?: Lang; message?: stri
   const track = useTrackConversion();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const fallbackMessage = whatsappMessageFor(pathname, lang);
-  const promise = lang === "en" ? responsePromiseEn : responsePromiseNl;
+  const promise = lang === "en" ? arrivalByPhoneEn : arrivalByPhoneNl;
   const location = "diy-vs-pro";
 
   return (

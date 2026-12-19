@@ -22,7 +22,7 @@ export const faqsNl: Faq[] = [
   },
   {
     q: "Hoe snel is VoltFix bij spoed ter plaatse?",
-    a: "Bij spoed zijn we binnen 60 minuten in heel Amsterdam. Bel 24/7 voor kortsluiting, stroomuitval of een meterkast die niet meer inschakelt.",
+    a: "Bij spoed zijn we 24/7 telefonisch bereikbaar in heel Amsterdam. Bel voor kortsluiting, stroomuitval of een meterkast die niet meer inschakelt: u hoort aan de telefoon de eerstvolgende beschikbare aankomsttijd.",
   },
   {
     q: "Welke garantie geeft VoltFix?",

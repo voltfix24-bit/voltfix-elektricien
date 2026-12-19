@@ -117,7 +117,7 @@ function Page() {
             {
               icon: Clock,
               title: "Altijd bereikbaar",
-              text: "24/7 spoedservice. Bij storingen vaak binnen 60 minuten ter plaatse.",
+              text: "24/7 spoedservice. Bij storingen hoort u aan de telefoon de eerstvolgende aankomsttijd.",
             },
             {
               icon: MapPin,

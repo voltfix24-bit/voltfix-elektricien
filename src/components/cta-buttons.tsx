@@ -2,7 +2,7 @@ import { CalendarClock, Clock, FileText, Phone } from "lucide-react";
 import { useRouterState } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
-import { arrivalByPhoneEn, arrivalByPhoneNl, isArrivalByPhonePath, responsePromiseEn, responsePromiseNl, telHref, whatsappHref } from "@/lib/business";
+import { arrivalByPhoneEn, arrivalByPhoneNl, telHref, whatsappHref } from "@/lib/business";
 import { whatsappMessageFor } from "@/lib/whatsapp-messages";
 import { useLocale, useT } from "@/lib/i18n";
 import { useTrackConversion } from "@/lib/analytics";
@@ -33,14 +33,8 @@ export function CtaButtons({ message, className, size = "lg", location = "page",
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   // Fallback: route-specific message when no explicit prop is passed.
   const fallbackMessage = whatsappMessageFor(pathname, locale);
-  // Home- en spoedpagina's tonen geen aankomstbelofte in minuten.
-  const promise = isArrivalByPhonePath(pathname)
-    ? locale === "en"
-      ? arrivalByPhoneEn
-      : arrivalByPhoneNl
-    : locale === "en"
-      ? responsePromiseEn
-      : responsePromiseNl;
+  // Eén aankomstboodschap op elke pagina, zonder minuten.
+  const promise = locale === "en" ? arrivalByPhoneEn : arrivalByPhoneNl;
   const hasBooking = hasBookingFlow(pathname);
   // Op de spoedpagina's is "offerte" te traag geformuleerd voor spoedintentie.
   const isEmergencyPage = pathname.includes("spoed-elektricien-amsterdam");

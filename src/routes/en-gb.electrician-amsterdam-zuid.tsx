@@ -27,7 +27,7 @@ const neighborhoods = ["Apollobuurt", "Rivierenbuurt", "Zuidas", "Oud-Zuid", "St
 const faqs = [
   {
     q: `Do you work across all of ${area}, including Zuidas and Apollobuurt?`,
-    a: `Yes. We work daily across ${area} — from Apollobuurt and Rivierenbuurt to Oud-Zuid and Zuidas offices, and into Buitenveldert. For emergencies we're often on site within 30–45 minutes.`,
+    a: `Yes. We work daily across ${area} — from Apollobuurt and Rivierenbuurt to Oud-Zuid and Zuidas offices, and into Buitenveldert. For emergencies we're available 24/7 and confirm the arrival time by phone.`,
   },
   {
     q: `Can you replace a fuse box in a 1930s apartment in Oud-Zuid?`,
@@ -97,7 +97,7 @@ function Page() {
       path={enPath}
       eyebrow={`English-speaking electrician in ${area}`}
       title={`Electrician ${area} — Apollobuurt, Zuidas & Buitenveldert`}
-      intro={`Local, English-speaking electrician covering ${area} (postcodes ${postcodes}) — from 1930s homes in Apollobuurt to Zuidas offices and Buitenveldert villas. NEN 1010 certified, fixed price up front, 30-minute emergency response.`}
+      intro={`Local, English-speaking electrician covering ${area} (postcodes ${postcodes}) — from 1930s homes in Apollobuurt to Zuidas offices and Buitenveldert villas. NEN 1010 certified, fixed price up front, 24/7 emergency line.`}
       image={heroImg.url}
       imageAlt={`VoltFix electrician on a job in ${area}`}
       whatsappMessage={`Hi VoltFix, I'm looking for an English-speaking electrician in ${area}.`}
@@ -138,8 +138,8 @@ function Page() {
         <h2>Emergency electrician in {area}</h2>
         <p>
           No power, a short circuit or an RCD that keeps tripping? Our emergency electrician is
-          available 24/7 in {area} and is often at your door within 30–45 minutes — in Apollobuurt,
-          Rivierenbuurt or on Zuidas.
+          available 24/7 in {area} — in Apollobuurt, Rivierenbuurt or on Zuidas. We confirm
+          the arrival time by phone.
         </p>
       </Prose>
       <LocationCtaBlock name={area} lang="en" postcodes={postcodes.split("–")} gtmLocation={`location-cta-${enPath.replace(/^\//, "")}`} />

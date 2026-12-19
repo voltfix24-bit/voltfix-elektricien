@@ -103,7 +103,7 @@ function Page() {
             {
               icon: Clock,
               title: "Always reachable",
-              text: "24/7 emergency service. For faults often within 60 minutes.",
+              text: "24/7 emergency service. For faults we tell you the next available arrival time on the phone.",
             },
             {
               icon: MapPin,

@@ -79,10 +79,10 @@ type Strings = {
 
 const NL: Strings = {
   preview:
-    'We reageren zo snel mogelijk op werkdagen. Bij spoed binnen 60 minuten in heel Amsterdam.',
+    'We reageren zo snel mogelijk op werkdagen. Bij spoed 24/7 telefonisch bereikbaar.',
   hi: (n) => `Hallo ${n || 'daar'},`,
   intro:
-    'Bedankt voor uw aanvraag bij VoltFix. We reageren zo snel mogelijk op werkdagen. Is het spoed? Dan staan we binnen 60 minuten bij u voor de deur in heel Amsterdam.',
+    'Bedankt voor uw aanvraag bij VoltFix. We reageren zo snel mogelijk op werkdagen. Is het spoed? Bel ons: we zijn 24/7 bereikbaar en u hoort aan de telefoon de eerstvolgende aankomsttijd.',
   stepsTitle: 'Wat gebeurt er nu?',
   steps: [
     { title: '1. We bellen of appen u terug', body: 'Zo snel mogelijk op werkdagen.' },
@@ -98,7 +98,7 @@ const NL: Strings = {
   messageLabel: 'Bericht',
   attachLabel: (n) => `${n} foto${n === 1 ? '' : "'s"} meegestuurd`,
   ctaTitle: 'Kan niet wachten?',
-  ctaText: 'Bel of app ons direct — bij spoed binnen 60 minuten in heel Amsterdam.',
+  ctaText: 'Bel of app ons direct — 24/7 bereikbaar, de aankomsttijd hoort u aan de telefoon.',
   call: `Bel ${business.phoneDisplay}`,
   whatsapp: 'WhatsApp',
   footer: `VoltFix · ${business.city} · KvK ${business.kvk}`,
@@ -112,10 +112,10 @@ const NL: Strings = {
 
 const EN: Strings = {
   preview:
-    'We respond as soon as possible on business days. Emergency? On-site within 60 minutes anywhere in Amsterdam.',
+    'We respond as soon as possible on business days. Emergency? Call us, we are available 24/7.',
   hi: (n) => `Hi ${n || 'there'},`,
   intro:
-    'Thanks for your request to VoltFix. We respond as soon as possible on business days. Emergency? We are on-site within 60 minutes anywhere in Amsterdam.',
+    'Thanks for your request to VoltFix. We respond as soon as possible on business days. Emergency? Call us: we are available 24/7 and tell you the next available arrival time on the phone.',
   stepsTitle: 'What happens next?',
   steps: [
     { title: '1. We call or WhatsApp you', body: 'As soon as possible on business days.' },
@@ -131,7 +131,7 @@ const EN: Strings = {
   messageLabel: 'Message',
   attachLabel: (n) => `${n} photo${n === 1 ? '' : 's'} attached`,
   ctaTitle: 'Can’t wait?',
-  ctaText: 'Call or WhatsApp us directly — on-site within 60 minutes for emergencies.',
+  ctaText: 'Call or WhatsApp us directly — available 24/7, arrival time confirmed by phone.',
   call: `Call ${business.phoneInternational}`,
   whatsapp: 'WhatsApp',
   footer: `VoltFix · ${business.city} · KvK ${business.kvk}`,

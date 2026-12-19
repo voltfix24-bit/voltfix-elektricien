@@ -2,7 +2,7 @@
 // Voeg een nieuwe wijk of regio toe door één entry hieronder te plaatsen
 // en een dun routebestand aan te maken dat `LocationPage` rendert.
 
-import { business, responsePromiseNl } from "@/lib/business";
+import { arrivalByPhoneSentenceNl, business } from "@/lib/business";
 import { eurNl, prices } from "@/lib/pricing";
 
 export type LocationFaq = { q: string; a: string };
@@ -44,7 +44,7 @@ export type Location = {
 const sharedFaqs = (name: string): LocationFaq[] => [
   {
     q: `Hoe snel is er een spoed elektricien in ${name}?`,
-    a: `${responsePromiseNl}, dus ook in ${name}. De verwachte aankomsttijd spreken we bij het telefoongesprek direct met je af. Onze spoedservice is 24/7 bereikbaar op ${business.phoneDisplay}.`,
+    a: `${arrivalByPhoneSentenceNl}, ook voor ${name}. Bel ${business.phoneDisplay}.`,
   },
   {
     q: `Wat kost een elektricien in ${name}?`,
@@ -91,10 +91,10 @@ const baseLocations: Location[] = [
       { type: "h2", text: "Waarom een lokale elektricien in Zuid?" },
       { type: "p", text: "Amsterdam Zuid is druk, met veel eenrichtingsverkeer, laad- en losplekken en beperkte parkeerruimte rond de Zuidas. Een lokale monteur bespaart u aanrijtijd en frustratie: wij weten waar we snel kunnen parkeren rond de Cornelis Trooststraat, Beethovenplein of Gustav Mahlerlaan, zodat het uurtarief niet oploopt door zoektijd." },
       { type: "h2", text: "Spoed elektricien in Amsterdam Zuid" },
-      { type: "p", text: "Zit u zonder stroom, heeft u kortsluiting of springt de aardlekschakelaar er steeds uit? Onze nood elektricien is 24/7 bereikbaar in Amsterdam Zuid. Bij spoed staan we vaak binnen 30–45 minuten voor de deur in Apollobuurt, Rivierenbuurt en op de Zuidas." },
+      { type: "p", text: "Zit u zonder stroom, heeft u kortsluiting of springt de aardlekschakelaar er steeds uit? Onze nood elektricien is 24/7 bereikbaar in Amsterdam Zuid. Bij spoed hoort u aan de telefoon de eerstvolgende aankomsttijd, ook voor Apollobuurt, Rivierenbuurt en de Zuidas." },
     ],
     faqs: [
-      { q: "Werken jullie in Amsterdam Zuid en op de Zuidas?", a: "Ja, VoltFix werkt dagelijks in Amsterdam Zuid — van de Apollobuurt en Rivierenbuurt tot kantoren op de Zuidas. Bij spoed staan we hier vaak binnen 30–45 minuten voor de deur." },
+      { q: "Werken jullie in Amsterdam Zuid en op de Zuidas?", a: "Ja, VoltFix werkt dagelijks in Amsterdam Zuid — van de Apollobuurt en Rivierenbuurt tot kantoren op de Zuidas. Bij spoed zijn we 24/7 bereikbaar; de eerstvolgende aankomsttijd hoort u aan de telefoon." },
       { q: "Kunnen jullie een groepenkast in een jaren '30 woning in Zuid vervangen?", a: `Zeker. We hebben veel ervaring met de karakteristieke meterkasten in Amsterdam Zuid en passen alles aan volgens NEN 1010 met behoud van de bestaande structuur waar mogelijk. Standaard vervanging vanaf ${eurNl(prices.groepenkastFrom)}.` },
       { q: "Is de Zuidas met bedrijfspanden ook uw werkgebied?", a: "Ja, we voeren op de Zuidas regelmatig verlichtings- en dimmerprojecten, groepenuitbreidingen en storingsoplossingen uit voor kantoren, restaurants en penthouses — altijd volgens NEN 1010." },
       ...sharedFaqs("Amsterdam Zuid"),
@@ -131,7 +131,7 @@ const baseLocations: Location[] = [
       { type: "p", text: "De Kinkerbuurt, Bellamybuurt en Da Costabuurt zijn druk en parkeren is schaars. Wij kennen de straten van Amsterdam West en plannen bezoeken zo dat we snel binnen zijn — dat scheelt u uurtarief. Bij spoed rijden we via de S102 (Jan van Galenstraat) of A10 (Bos en Lommerplein) voor de snelste aanrijtijd." },
     ],
     faqs: [
-      { q: "Zijn jullie snel in Amsterdam West bij een storing?", a: "Ja. Onze spoedmonteurs zijn bij storingen in Amsterdam West vaak binnen 30–60 minuten ter plaatse — 24/7, ook in het weekend." },
+      { q: "Zijn jullie snel in Amsterdam West bij een storing?", a: "Onze spoedmonteurs zijn voor storingen in Amsterdam West 24/7 bereikbaar, ook in het weekend. De eerstvolgende aankomsttijd hoort u aan de telefoon." },
       { q: "Kunnen jullie in een klein bovenhuis in West een nieuwe groepenkast plaatsen?", a: `Ja, we passen de kast aan op de beschikbare ruimte in de meterkast en zorgen dat alles voldoet aan NEN 1010. Vanaf ${eurNl(prices.groepenkastFrom)} inclusief materiaal.` },
       { q: "Doen jullie ook perilex-aansluitingen voor huurwoningen in West?", a: "Ja. We leveren een gecertificeerd installatierapport, zodat u dit kunt indienen bij uw verhuurder of VvE." },
       ...sharedFaqs("Amsterdam West"),
@@ -168,7 +168,7 @@ const baseLocations: Location[] = [
       { type: "p", text: "Rond de Piet Heintunnel en Zeeburgertunnel is verkeer wisselend. We rijden vroeg of via Ringweg Oost (A10) voor snelle aanrijtijden op KNSM, Java-eiland en IJburg." },
     ],
     faqs: [
-      { q: "Werken jullie in Amsterdam Oost en op de eilanden?", a: "Ja, we werken dagelijks in Amsterdam Oost — van de Indische Buurt tot KNSM en Java-eiland. Bij spoed vaak binnen 45 minuten ter plaatse." },
+      { q: "Werken jullie in Amsterdam Oost en op de eilanden?", a: "Ja, we werken dagelijks in Amsterdam Oost — van de Indische Buurt tot KNSM en Java-eiland. Bij spoed 24/7 bereikbaar; de eerstvolgende aankomsttijd hoort u aan de telefoon." },
       { q: "Kunnen jullie een laadpaal aansluiten op Sporenburg of KNSM?", a: `Ja. Bij VvE-parkeerplaatsen regelen we ook overleg met de VvE en aparte kWh-meter. Vanaf ${eurNl(prices.laadpaalLocationFrom)} exclusief laadpaal.` },
       { q: "Hebben jullie ervaring met oude bedrading in de Indische Buurt?", a: "Zeker. In bovenhuizen aan de Molukkenstraat en Javastraat vervangen we regelmatig verouderde stoffen mantelkabels door een moderne, veilige installatie volgens NEN 1010." },
       ...sharedFaqs("Amsterdam Oost"),
@@ -202,7 +202,7 @@ const baseLocations: Location[] = [
         "Verlichting en dimmers in loft-verbouwingen op NDSM",
       ]},
       { type: "h2", text: "Snel over het IJ" },
-      { type: "p", text: "Vanuit Amsterdam Centrum rijden we via de IJ-tunnel, Coentunnel of Schellingwouderbrug — bij spoed nemen we de snelste route en zijn we vaak binnen 30–45 minuten op locatie in heel Amsterdam Noord." },
+      { type: "p", text: "Vanuit Amsterdam Centrum rijden we via de IJ-tunnel, Coentunnel of Schellingwouderbrug — bij spoed nemen we de snelste route naar heel Amsterdam Noord. De eerstvolgende aankomsttijd hoort u aan de telefoon." },
     ],
     faqs: [
       { q: "Werken jullie in heel Amsterdam Noord, ook op NDSM?", a: "Ja, van NDSM en Overhoeks tot Nieuwendam en Tuindorp Oostzaan — VoltFix is dagelijks in Amsterdam Noord." },
@@ -318,7 +318,7 @@ const baseLocations: Location[] = [
     faqs: [
       { q: "Kunnen jullie een laadpaal aansluiten op IJburg?", a: "Ja, VoltFix installeert laadpalen op IJburg — vaak inclusief extra groep en aparte kWh-meter. We regelen ook de aanmelding bij de netbeheerder en, waar nodig, bij de VvE." },
       { q: "Wat kost een laadpaal installeren op IJburg?", a: `Vanaf ${eurNl(prices.laadpaalLocationFrom)} exclusief laadpaal, voor een standaard aansluiting in eigen parkeervak binnen ~10 meter van de groepenkast. Bij langere kabels of VvE-installaties geven we een vaste prijs vooraf.` },
-      { q: "Werken jullie ook op Zeeburgereiland?", a: "Ja, Zeeburgereiland valt in ons dagelijkse werkgebied — voor spoed vaak binnen 30 minuten ter plaatse." },
+      { q: "Werken jullie ook op Zeeburgereiland?", a: "Ja, Zeeburgereiland valt in ons dagelijkse werkgebied. Bij spoed 24/7 bereikbaar; de eerstvolgende aankomsttijd hoort u aan de telefoon." },
       ...sharedFaqs("IJburg"),
     ],
   },
@@ -351,10 +351,10 @@ const baseLocations: Location[] = [
         "Verlichting, spots en dimmers in tuinen en villa's",
       ]},
       { type: "h2", text: "Snel naar Amstelveen via de A9 en Amstelveenseweg" },
-      { type: "p", text: "Vanuit Amsterdam Zuid en Buitenveldert zijn we via de Amstelveenseweg of de A9 vaak binnen 30 minuten op locatie in Amstelveen — ook bij spoed 's avonds of in het weekend." },
+      { type: "p", text: "Vanuit Amsterdam Zuid en Buitenveldert rijden we via de Amstelveenseweg of de A9 naar Amstelveen — ook bij spoed 's avonds of in het weekend. De eerstvolgende aankomsttijd hoort u aan de telefoon." },
     ],
     faqs: [
-      { q: "Rijdt VoltFix ook naar Amstelveen?", a: "Ja, Amstelveen valt in ons dagelijkse werkgebied. Bij spoed zijn we vaak binnen 30–45 minuten ter plaatse, vanuit Amsterdam Zuid." },
+      { q: "Rijdt VoltFix ook naar Amstelveen?", a: "Ja, Amstelveen valt in ons dagelijkse werkgebied. We rijden aan vanuit Amsterdam Zuid; bij spoed hoort u aan de telefoon de eerstvolgende aankomsttijd." },
       { q: "Wat kost een groepenkast vervangen in Amstelveen?", a: `Vanaf ${eurNl(prices.groepenkastFrom)} voor een standaard vervanging, inclusief materiaal en NEN 1010-oplevering. U krijgt altijd een vaste prijs vooraf.` },
       { q: "Kunnen jullie een laadpaal plaatsen op mijn oprit in Elsrijk?", a: `Ja. Voor een standaard installatie op eigen oprit rekent u op vanaf ${eurNl(prices.laadpaalLocationFrom)} exclusief laadpaal. We regelen ook de netbeheerder-aanmelding.` },
       ...sharedFaqs("Amstelveen"),
@@ -388,10 +388,10 @@ const baseLocations: Location[] = [
         "Verlichting, spots, dimmers en extra wandcontactdozen",
       ]},
       { type: "h2", text: "Snel in Diemen via de A10 en Gooiseweg" },
-      { type: "p", text: "Diemen grenst direct aan Amsterdam Oost en Watergraafsmeer. Via de A10, de Gooiseweg of de Ouddiemerlaan zijn we bij spoed vaak binnen 30 minuten op locatie — ook 's avonds en in het weekend." },
+      { type: "p", text: "Diemen grenst direct aan Amsterdam Oost en Watergraafsmeer. Via de A10, de Gooiseweg of de Ouddiemerlaan rijden we naar Diemen — ook 's avonds en in het weekend. Bij spoed hoort u aan de telefoon de eerstvolgende aankomsttijd." },
     ],
     faqs: [
-      { q: "Komt VoltFix ook in Diemen?", a: "Ja, Diemen valt in ons dagelijkse werkgebied. Vanuit Amsterdam Oost zijn we bij spoed vaak binnen 30–45 minuten ter plaatse." },
+      { q: "Komt VoltFix ook in Diemen?", a: "Ja, Diemen valt in ons dagelijkse werkgebied. We rijden aan vanuit Amsterdam Oost; bij spoed hoort u aan de telefoon de eerstvolgende aankomsttijd." },
       { q: "Wat kost een groepenkast vervangen in Diemen?", a: `Vanaf ${eurNl(prices.groepenkastFrom)} voor een standaard vervanging, inclusief materiaal en NEN 1010-oplevering. U krijgt altijd een vaste prijs vooraf.` },
       { q: "Kunnen jullie een laadpaal plaatsen in de garage van mijn VvE in Holland Park?", a: `Ja. We meten eerst de beschikbare capaciteit en stemmen af met de VvE. Voor een standaard installatie rekent u op vanaf ${eurNl(prices.laadpaalLocationFrom)} exclusief laadpaal, inclusief aanmelding bij de netbeheerder.` },
       ...sharedFaqs("Diemen"),

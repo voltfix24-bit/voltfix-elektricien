@@ -23,7 +23,6 @@ import { CtaBand } from "@/components/cta-band";
 import { EmergencyFlowchart } from "@/components/emergency-flowchart";
 import { RatesTable } from "@/components/rates-table";
 import { RelatedServices } from "@/components/related-services";
-import { ResponseTimes } from "@/components/response-times";
 import { ServiceFaq, type Faq } from "@/components/service-faq";
 import { ServiceQuickLinks } from "@/components/service-quick-links";
 import { TechnicianByline } from "@/components/technician-byline";
@@ -121,8 +120,8 @@ export function EmergencyLandingPage({ path, image, imageAlt, faqs, children, ti
             <h1 className="mt-4 max-w-3xl break-words text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-[2.65rem]">
               {title ??
                 (en
-                  ? "Power outage or short circuit? With you within 60 minutes."
-                  : "Stroomstoring of kortsluiting? Binnen 60 minuten bij je.")}
+                  ? "Power outage or short circuit? Available by phone 24/7."
+                  : "Stroomstoring of kortsluiting? 24/7 telefonisch bereikbaar.")}
             </h1>
             <p className="mt-3 max-w-2xl text-lg font-medium text-white/90">
               {subtitle ??
@@ -173,8 +172,6 @@ export function EmergencyLandingPage({ path, image, imageAlt, faqs, children, ti
       <div className="border-b border-border bg-surface py-6"><div className="mx-auto max-w-6xl px-4"><TrustRow variant="band" /></div></div>
       <EmergencyProcess en={en} callLabel={callLabel} arrivalByPhone={arrivalByPhone === true} />
       <EmergencyFlowchart message={en ? "Hi VoltFix, I urgently need an electrician in Amsterdam." : "Hallo VoltFix, ik heb met spoed een elektricien nodig in Amsterdam."} />
-      {/* <ResponseTimes /> bevat de 60-minutenbelofte; niet op de spoedpagina's. */}
-      {!arrivalByPhone && <ResponseTimes />}
 
       <article className="mx-auto max-w-3xl px-4 py-14">{children}</article>
       {arrivalByPhone ? <SpoedContactBand compact path={path} title={en ? "Need help now?" : "Direct hulp nodig?"} location="emergency-mid" /> : <CtaBand compact title={en ? "Need help now?" : "Direct hulp nodig?"} location="emergency-mid" />}
@@ -360,7 +357,7 @@ function StarRating({ value, className = "" }: { value: number; className?: stri
 
 // Contactband voor de spoedpagina's (NL + EN). Zelfde bestemmingen, GTM-attributen en
 // conversie-aanroepen als <CtaBand /> + <CtaButtons />, maar zonder de
-// sitebrede 60-minutenregel en zonder "vaste prijsafspraak vooraf".
+// algemene knoppenregel en zonder "vaste prijsafspraak vooraf".
 function SpoedContactBand({ title, location, compact, path }: { title: string; location: string; compact?: boolean; path: string }) {
   const t = useT();
   const locale = useLocale();

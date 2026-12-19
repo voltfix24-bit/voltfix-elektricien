@@ -5,7 +5,7 @@ import { ServicePage } from "@/components/service-page";
 import { Prose } from "@/components/prose";
 import { EnAreaLinks } from "@/components/en-area-links";
 import { LocationCtaBlock } from "@/components/location-cta-block";
-import { business, responsePromiseEn } from "@/lib/business";
+import { arrivalByPhoneSentenceEn, business } from "@/lib/business";
 
 import {
   absoluteUrl,
@@ -27,7 +27,7 @@ const neighborhoods = ["Amstelveen-Oost", "Bovenkerk", "Westwijk", "Elsrijk", "R
 const faqs = [
   {
     q: `Do you cover all of ${area}, including Kronenburg, Westwijk and Bovenkerk?`,
-    a: `Yes. Our service area covers ${area} — Stadshart, Kronenburg, Westwijk, Bovenkerk, Elsrijk and Randwijck (postcodes ${postcodes}). ${responsePromiseEn}; for planned work we agree an arrival window with you when you call.`,
+    a: `Yes. Our service area covers ${area} — Stadshart, Kronenburg, Westwijk, Bovenkerk, Elsrijk and Randwijck (postcodes ${postcodes}). ${arrivalByPhoneSentenceEn}. For planned work we agree an arrival window with you when you call.`,
 
   },
   {
@@ -128,9 +128,9 @@ function Page() {
         </ul>
         <h2>Quick to Amstelveen via the A9 and Amstelveenseweg</h2>
         <p>
-          From Amsterdam-Zuid and Buitenveldert we're on site in Amstelveen within around 30
-          minutes via the Amstelveenseweg or the A9 — including emergencies in the evening or at
-          the weekend.
+          From Amsterdam-Zuid and Buitenveldert we drive to Amstelveen via the Amstelveenseweg or
+          the A9 — including emergencies in the evening or at the weekend. We confirm the arrival
+          time by phone.
         </p>
       </Prose>
       <LocationCtaBlock name={area} lang="en" postcodes={postcodes.split("–")} gtmLocation={`location-cta-${enPath.replace(/^\//, "")}`} />

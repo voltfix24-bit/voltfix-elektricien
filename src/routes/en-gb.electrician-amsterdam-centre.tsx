@@ -27,7 +27,7 @@ const neighborhoods = ["Jordaan", "Grachtengordel", "Nieuwmarkt", "Red Light Dis
 const faqs = [
   {
     q: `Do you work in the canal belt, Jordaan and Nieuwmarkt?`,
-    a: `Yes. We work daily across ${area} — the grachtengordel, Jordaan, Nieuwmarkt, Haarlemmerbuurt and Plantage (postcodes ${postcodes}). For emergencies we're often on site within 30–45 minutes.`,
+    a: `Yes. We work daily across ${area} — the grachtengordel, Jordaan, Nieuwmarkt, Haarlemmerbuurt and Plantage (postcodes ${postcodes}). For emergencies we're available 24/7 and confirm the arrival time by phone.`,
   },
   {
     q: `Can you work in listed monumental canal houses?`,
