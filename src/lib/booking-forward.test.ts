@@ -13,7 +13,7 @@ import {
   type BookingForwardInput,
 } from '@/lib/booking-forward.server'
 import { normalisePerilexAnswers, recalculatePerilexPrice } from '@/lib/booking/perilex-routing'
-import { enqueueNotifications, processDueNotifications } from '@/lib/notifications.server'
+import { enqueueNotifications, processDueNotifications } from "@/lib/notifications.server";
 
 /**
  * Doorzetten van standaard Perilex-aanvragen naar VoltFix Booking.
@@ -25,13 +25,22 @@ import { enqueueNotifications, processDueNotifications } from '@/lib/notificatio
 
 const dispatchLead = vi.fn()
 const sendEmail = vi.fn(async () => ({ sent: true }))
-let database: { from: unknown }
-vi.mock('@/integrations/supabase/client.server', () => ({ get supabaseAdmin() { return database } }))
-vi.mock('@/lib/lead-priority.server', () => ({ dispatchLead: (lead: unknown) => dispatchLead(lead) }))
-vi.mock('@/lib/ads-consent.server', () => ({
-  visitorHashFrom: () => null, recordFormConsent: vi.fn(), missingConsentColumn: () => false, consentForStorage: () => null,
-}))
-vi.mock('@/lib/ads-outbox.server', () => ({ enqueueRequestReceived: vi.fn() }))
+let database: { from: unknown };
+vi.mock("@/integrations/supabase/client.server", () => ({
+  get supabaseAdmin() {
+    return database;
+  },
+}));
+vi.mock("@/lib/lead-priority.server", () => ({
+  dispatchLead: (lead: unknown) => dispatchLead(lead),
+}));
+vi.mock("@/lib/ads-consent.server", () => ({
+  visitorHashFrom: () => null,
+  recordFormConsent: vi.fn(),
+  missingConsentColumn: () => false,
+  consentForStorage: () => null,
+}));
+vi.mock("@/lib/ads-outbox.server", () => ({ enqueueRequestReceived: vi.fn() }));
 vi.mock('@/lib/email-templates/send-email', () => ({ sendTemplateEmail: (...a: unknown[]) => sendEmail(...(a as [])) }))
 
 const SECRET = 'synthetic-test-secret-0123456789-abcdef' // geen echt geheim
@@ -207,11 +216,11 @@ describe('ondertekening en verzending', () => {
     expect(await deliverBookingForward(cfg, fields, { fetchImpl: respond(200, { success: true, id: 'WR-1', replay: true }) as never }))
       .toEqual({ kind: 'stored', reference: 'WR-1', replay: true })
   })
-  it.each([401, 429, 500, 502])('HTTP %i is tijdelijk', async (status) => {
+  it.each([401, 429, 500, 502])("HTTP %i is tijdelijk", async (status) => {
     expect(await deliverBookingForward(cfg, fields, { fetchImpl: respond(status, { success: false, error: 'closed' }) as never }))
       .toEqual({ kind: 'retry', reason: `http_${status}` })
   })
-  it.each([503, 400, 409, 404, 403])('HTTP %i is definitief', async (status) => {
+  it.each([503, 400, 409, 404, 403])("HTTP %i is definitief", async (status) => {
     expect(await deliverBookingForward(cfg, fields, { fetchImpl: respond(status, { success: false }) as never }))
       .toEqual({ kind: 'terminal', reason: `http_${status}` })
   })
@@ -245,15 +254,16 @@ function fakeSupabase() {
     postal_code: '1000 AA', job_type: 'Perilex / kookaansluiting', message: 'x', locale: 'nl', attachment_paths: [],
     booking_service: 'perilex', booking_route: 'fixed_existing_standard', is_test: false, created_at: new Date().toISOString(),
   }]
-  const leads: Record<string, unknown>[] = []
-  const rows = (t: string): any[] => ({ notification_outbox: outbox, quote_requests: quotes, leads }[t] ?? [])
+  const leads: Record<string, unknown>[] = [];
+  const rows = (t: string): any[] =>
+    ({ notification_outbox: outbox, quote_requests: quotes, leads })[t] ?? [];
   let seq = 0
   function from(table: string) {
     return {
       insert(values: Record<string, unknown>) {
-        const data = { ...values, id: 'lead-1' }
-        leads.push(data)
-        return { select: () => ({ single: async () => ({ data, error: null }) }) }
+        const data = { ...values, id: "lead-1" };
+        leads.push(data);
+        return { select: () => ({ single: async () => ({ data, error: null }) }) };
       },
       upsert(list: any[]) {
         for (const r of list) {
@@ -268,7 +278,12 @@ function fakeSupabase() {
       select() {
         const f: Array<[string, unknown]> = []
         const res = () => rows(table).filter((r) => f.every(([c, v]) => r[c] === v))
-        const b: any = { order: () => ({ data: [] }), eq: (c: string, v: unknown) => (f.push([c, v]), b), maybeSingle: () => Promise.resolve({ data: res()[0] ?? null, error: null }), then: (ok: any) => ok({ data: res(), error: null }) }
+        const b: any = {
+          order: () => ({ data: [] }),
+          eq: (c: string, v: unknown) => (f.push([c, v]), b),
+          maybeSingle: () => Promise.resolve({ data: res()[0] ?? null, error: null }),
+          then: (ok: any) => ok({ data: res(), error: null }),
+        };
         return b
       },
       update(patch: Record<string, unknown>) {
@@ -279,9 +294,12 @@ function fakeSupabase() {
       },
     }
   }
-  database = { from }
+  database = { from };
   return {
-    outbox, from, leads, quotes,
+    outbox,
+    from,
+    leads,
+    quotes,
     storage: { from: () => ({ createSignedUrl: async () => ({ data: null }) }) },
     rpc(_fn: string, args: { _limit: number; _quote_request_id?: string }) {
       const now = Date.now()
@@ -305,8 +323,9 @@ describe('wachtrij', () => {
   /** Klaarzetten, daarna de herstelhook (die verstuurt). */
   const queueAndRun = async (db: ReturnType<typeof fakeSupabase>, i = input()) => {
     const result = await queueBookingForward(db as never, i)
-    if (result === 'skipped') await enqueueNotifications(db as never, QUOTE_ID, [{ kind: 'internal_lead' }])
-    await processDueNotifications(db as never)
+    if (result === "skipped")
+      await enqueueNotifications(db as never, QUOTE_ID, [{ kind: "internal_lead" }]);
+    await processDueNotifications(db as never);
     await processDueNotifications(db as never)
     return result
   }
@@ -344,8 +363,8 @@ describe('wachtrij', () => {
     await processDueNotifications(db as never)
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(db.forward()?.status).toBe('sent')
-    expect(db.leads).toHaveLength(1)
-    expect(dispatchLead).not.toHaveBeenCalled()
+    expect(db.leads).toHaveLength(1);
+    expect(dispatchLead).not.toHaveBeenCalled();
     // Na aflevering blijft alleen de Booking-referentie over, geen klantgegevens.
     expect(Object.keys(db.forward()?.payload ?? {}).sort()).toEqual(['bookingReference', 'forwardedAt', 'replay'])
     expect(db.forward()?.payload['bookingReference']).toBe('WR-42')
@@ -354,59 +373,67 @@ describe('wachtrij', () => {
     const db = fakeSupabase()
     await queueAndRun(db)
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(db.leads).toHaveLength(1)
-    expect(db.leads[0]?.description).toContain('Kanaal bij ontvangst: Booking')
+    expect(db.leads).toHaveLength(1);
+    expect(db.leads[0]?.description).toContain("Kanaal bij ontvangst: Booking");
     expect(sendEmail).not.toHaveBeenCalled()
     expect(dispatchLead).not.toHaveBeenCalled()
   })
-  it('503 geeft direct één Telegram-bericht, ook bij herhaalde inzending', async () => {
+  it("503 geeft direct één Telegram-bericht, ook bij herhaalde inzending", async () => {
     const db = fakeSupabase()
-    fetchMock.mockImplementation(async () => status(503))
-    await queueAndRun(db)
-    expect(db.forward()).toMatchObject({ status: 'failed', attempts: 1, last_error: 'booking forward: http_503' })
+    fetchMock.mockImplementation(async () => status(503));
+    await queueAndRun(db);
+    expect(db.forward()).toMatchObject({
+      status: "failed",
+      attempts: 1,
+      last_error: "booking forward: http_503",
+    });
     expect(dispatchLead).toHaveBeenCalledTimes(1)
-    db.makeDue()
-    await queueAndRun(db)
-    expect(db.leads).toHaveLength(1)
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(dispatchLead).toHaveBeenCalledTimes(1)
-  })
-  it.each(['uit', 'foto', 'groepenkast'])('%s gaat direct naar Telegram', async (route) => {
-    const db = fakeSupabase()
-    if (route === 'uit') vi.stubEnv('BOOKING_PERILEX_FORWARD_ENABLED', 'false')
-    if (route === 'groepenkast') {
-      db.quotes[0]!.booking_service = 'groepenkast'
-      await enqueueNotifications(db as never, QUOTE_ID, [{ kind: 'internal_lead' }])
-      await processDueNotifications(db as never)
-    } else await queueAndRun(db, route === 'foto' ? inputFrom('photo.nl', { quoteRequestId: QUOTE_ID }) : input())
-    expect(db.leads).toHaveLength(1)
-    expect(dispatchLead).toHaveBeenCalledTimes(1)
-    expect(fetchMock).not.toHaveBeenCalled()
-  })
-  it('na een Telegram-storing wordt alleen Telegram opnieuw geprobeerd', async () => {
-    const db = fakeSupabase()
-    fetchMock.mockImplementation(async () => status(503))
-    dispatchLead.mockRejectedValueOnce(new Error('offline'))
-    await queueAndRun(db)
-    db.makeDue()
-    await processDueNotifications(db as never)
-    expect(db.forward()?.status).toBe('failed')
-    expect(db.leads).toHaveLength(1)
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(dispatchLead).toHaveBeenCalledTimes(2)
-  })
-  it('tijdelijke storing behoudt de sleutel en stuurt geen Telegram', async () => {
-    const db = fakeSupabase()
-    fetchMock.mockImplementationOnce(async () => status(502))
-    await queueAndRun(db)
+    db.makeDue();
+    await queueAndRun(db);
+    expect(db.leads).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(dispatchLead).toHaveBeenCalledTimes(1);
+  });
+  it.each(["uit", "foto", "groepenkast"])("%s gaat direct naar Telegram", async (route) => {
+    const db = fakeSupabase();
+    if (route === "uit") vi.stubEnv("BOOKING_PERILEX_FORWARD_ENABLED", "false");
+    if (route === "groepenkast") {
+      db.quotes[0]!.booking_service = "groepenkast";
+      await enqueueNotifications(db as never, QUOTE_ID, [{ kind: "internal_lead" }]);
+      await processDueNotifications(db as never);
+    } else
+      await queueAndRun(
+        db,
+        route === "foto" ? inputFrom("photo.nl", { quoteRequestId: QUOTE_ID }) : input(),
+      );
+    expect(db.leads).toHaveLength(1);
+    expect(dispatchLead).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("na een Telegram-storing wordt alleen Telegram opnieuw geprobeerd", async () => {
+    const db = fakeSupabase();
+    fetchMock.mockImplementation(async () => status(503));
+    dispatchLead.mockRejectedValueOnce(new Error("offline"));
+    await queueAndRun(db);
+    db.makeDue();
+    await processDueNotifications(db as never);
+    expect(db.forward()?.status).toBe("failed");
+    expect(db.leads).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(dispatchLead).toHaveBeenCalledTimes(2);
+  });
+  it("tijdelijke storing behoudt de sleutel en stuurt geen Telegram", async () => {
+    const db = fakeSupabase();
+    fetchMock.mockImplementationOnce(async () => status(502));
+    await queueAndRun(db);
     expect(db.quoteStatus()).toBe('sent')
-    expect(Date.parse(db.forward()!.next_attempt_at)).toBeGreaterThan(Date.now())
+    expect(Date.parse(db.forward()!.next_attempt_at)).toBeGreaterThan(Date.now());
     db.makeDue()
     await processDueNotifications(db as never)
     const key = (i: number) => new URLSearchParams(String((fetchMock.mock.calls[i]?.[1] as RequestInit).body)).get('idempotencyKey')
     expect(key(0)).toBe(key(1))
-    expect(db.forward()?.status).toBe('sent')
-    expect(dispatchLead).not.toHaveBeenCalled()
+    expect(db.forward()?.status).toBe("sent");
+    expect(dispatchLead).not.toHaveBeenCalled();
   })
   it('definitieve weigering (400/409): direct afgesloten, niet herhaald', async () => {
     for (const code of [400, 409]) {
@@ -420,28 +447,76 @@ describe('wachtrij', () => {
       expect(fetchMock).toHaveBeenCalledTimes(1)
     }
   })
-  it('401 gaat pas na zes pogingen naar Telegram', async () => {
+  it("401 gaat pas na zes pogingen naar Telegram", async () => {
     const db = fakeSupabase()
-    fetchMock.mockImplementation(async () => status(401))
+    fetchMock.mockImplementation(async () => status(401));
     await queueAndRun(db)
     for (let i = 1; i < 6; i++) {
-      expect(dispatchLead).not.toHaveBeenCalled()
-      db.makeDue()
-      await processDueNotifications(db as never)
+      expect(dispatchLead).not.toHaveBeenCalled();
+      db.makeDue();
+      await processDueNotifications(db as never);
     }
-    expect(dispatchLead).toHaveBeenCalledTimes(1)
+    expect(dispatchLead).toHaveBeenCalledTimes(1);
     expect(db.forward()).toMatchObject({ status: 'failed', attempts: 6 })
     expect(fetchMock).toHaveBeenCalledTimes(6)
   })
-  it('schakelaar uitgezet na klaarzetten: wachtende taak wordt afgesloten zonder verzending', async () => {
-    const db = fakeSupabase()
-    fetchMock.mockImplementationOnce(async () => status(429))
+  it("verloren antwoord wordt met dezelfde sleutel bevestigd via replay", async () => {
+    const db = fakeSupabase();
+    let markedBeforePost = false;
+    fetchMock
+      .mockImplementationOnce(async () => {
+        markedBeforePost = db.forward()?.payload.possiblyStored === true;
+        throw new Error("timeout");
+      })
+      .mockResolvedValueOnce(Response.json({ success: true, id: "WR-42", replay: true }));
+    await queueAndRun(db);
+    expect(markedBeforePost).toBe(true);
+    db.makeDue();
+    await processDueNotifications(db as never);
+    const keys = fetchMock.mock.calls.map(([, init]) =>
+      new URLSearchParams(init.body).get("idempotencyKey"),
+    );
+    expect(keys[0]).toBeTruthy();
+    expect(keys).toEqual([keys[0], keys[0]]);
+    expect(db.forward()).toMatchObject({ status: "sent", payload: { replay: true } });
+    expect(dispatchLead).not.toHaveBeenCalled();
+  });
+
+  it.each(["uit", "503", "netwerk", "zesde poging", "onderbreking"])(
+    "onzekere levering gevolgd door %s blijft bij kantoor",
+    async (scenario) => {
+      const db = fakeSupabase();
+      fetchMock.mockImplementation(async () => {
+        if (scenario === "zesde poging" && fetchMock.mock.calls.length < 6) return status(401);
+        throw new Error("timeout");
+      });
+      await queueAndRun(db);
+      if (scenario === "onderbreking") db.forward()!.attempts = 0;
+      if (scenario === "uit" || scenario === "onderbreking")
+        vi.stubEnv("BOOKING_PERILEX_FORWARD_ENABLED", "false");
+      if (scenario === "503") fetchMock.mockResolvedValueOnce(status(503));
+      for (let i = 1; i < 7; i++) {
+        db.makeDue();
+        await processDueNotifications(db as never);
+      }
+      if (scenario === "zesde poging" || scenario === "netwerk") {
+        expect(fetchMock).toHaveBeenCalledTimes(6);
+      }
+      expect(db.forward()).toMatchObject({ status: "failed", last_error: "Controleer Booking" });
+      expect(db.leads[0]?.description).toContain("Controleer Booking");
+      expect(dispatchLead).not.toHaveBeenCalled();
+    },
+  );
+
+  it("schakelaar uit na een eerdere poging vereist controle", async () => {
+    const db = fakeSupabase();
+    fetchMock.mockImplementationOnce(async () => status(429));
     await queueAndRun(db)
     vi.stubEnv('BOOKING_PERILEX_FORWARD_ENABLED', 'false')
     db.makeDue()
     await processDueNotifications(db as never)
-    expect(dispatchLead).toHaveBeenCalledTimes(1)
-    expect(db.forward()).toMatchObject({ status: 'failed', last_error: 'forward disabled: switch_off' })
+    expect(dispatchLead).not.toHaveBeenCalled();
+    expect(db.forward()).toMatchObject({ status: "failed", last_error: "Controleer Booking" });
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
   it('een storing in de wachtrij zelf gooit nooit naar de aanvraagroute', async () => {

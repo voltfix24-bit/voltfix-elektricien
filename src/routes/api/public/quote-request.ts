@@ -765,33 +765,38 @@ export const Route = createFileRoute('/api/public/quote-request')({
         // uit, alleen server-naar-server, pas ná opslag,
         // en nooit van invloed op het antwoord aan de klant.
         const emails = [
-          ...(formTest ? [] : [{ kind: 'owner_email' as const }]),
-          ...(data.email && !formTest ? [{ kind: 'customer_email' as const }] : []),
-        ]
+          ...(formTest ? [] : [{ kind: "owner_email" as const }]),
+          ...(data.email && !formTest ? [{ kind: "customer_email" as const }] : []),
+        ];
         const forwardToBooking = async (quoteRequestId: string, imagePaths: string[]) => {
-          if (!perilexSnapshot || !perilexAnswers) return
+          if (!perilexSnapshot || !perilexAnswers) return;
           try {
-            const { queueBookingForward } = await import('@/lib/booking-forward.server')
-            return await queueBookingForward(supabase, {
-              hostname: new URL(request.url).hostname,
-              isTest: Boolean(formTest),
-              route: perilexSnapshot.route,
-              quoteRequestId,
-              idempotencyKey,
-              name: data.name,
-              phone: data.phone,
-              email: data.email ?? null,
-              postalCode: data.postalCode ?? null,
-              locale: data.locale,
-              sourcePath: data.sourcePath ?? null,
-              jobType: data.jobType,
-              message: data.message ?? null,
-              catalogVersion: priceCatalogVersionFor('perilex'),
-              answers: perilexAnswers,
-              rawBooking: perilexBookingRaw,
-            }, process.env, { imagePaths, emails })
+            const { queueBookingForward } = await import("@/lib/booking-forward.server");
+            return await queueBookingForward(
+              supabase,
+              {
+                hostname: new URL(request.url).hostname,
+                isTest: Boolean(formTest),
+                route: perilexSnapshot.route,
+                quoteRequestId,
+                idempotencyKey,
+                name: data.name,
+                phone: data.phone,
+                email: data.email ?? null,
+                postalCode: data.postalCode ?? null,
+                locale: data.locale,
+                sourcePath: data.sourcePath ?? null,
+                jobType: data.jobType,
+                message: data.message ?? null,
+                catalogVersion: priceCatalogVersionFor("perilex"),
+                answers: perilexAnswers,
+                rawBooking: perilexBookingRaw,
+              },
+              process.env,
+              { imagePaths, emails },
+            );
           } catch {
-            console.error('Booking forward skipped', quoteRequestId)
+            console.error("Booking forward skipped", quoteRequestId);
           }
         }
 
@@ -1071,12 +1076,12 @@ export const Route = createFileRoute('/api/public/quote-request')({
         const { enqueueNotifications, runNotificationsForRequest } = await import('@/lib/notifications.server')
         // Testaanvraag: alleen het interne dossier (met testmarkering); geen
         // eigenaars- of klantmail.
-        const channel = await forwardToBooking(inserted.id, leadImagePaths)
-        if (channel !== 'queued') {
+        const channel = await forwardToBooking(inserted.id, leadImagePaths);
+        if (channel !== "queued") {
           await enqueueNotifications(supabase, inserted.id, [
-            { kind: 'internal_lead', payload: { imagePaths: leadImagePaths } },
+            { kind: "internal_lead", payload: { imagePaths: leadImagePaths } },
             ...emails,
-          ])
+          ]);
         }
         try {
           await runNotificationsForRequest(supabase, inserted.id)
