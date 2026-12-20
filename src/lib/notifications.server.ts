@@ -1,3 +1,4 @@
+import { BOOKING_REVIEW } from '@/lib/booking-review'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import type { Database } from '@/integrations/supabase/types'
@@ -359,10 +360,10 @@ async function runReserved(supabase: SupabaseClient<Database>, rows: OutboxRow[]
           .select("description")
           .eq("external_ref", ref)
           .maybeSingle();
-        if (lead?.description && !lead.description.startsWith("Controleer Booking")) {
+        if (lead?.description && !lead.description.startsWith(BOOKING_REVIEW)) {
           await supabase
             .from("leads")
-            .update({ description: `Controleer Booking\n${lead.description}` })
+            .update({ description: `${BOOKING_REVIEW}\n${lead.description}` })
             .eq("external_ref", ref)
             .eq("description", lead.description);
         }
@@ -394,7 +395,7 @@ async function runReserved(supabase: SupabaseClient<Database>, rows: OutboxRow[]
           status: final ? "failed" : "pending",
           attempts,
           ...(retryBooking ? { payload: payload as never } : {}),
-          last_error: checkBooking ? "Controleer Booking" : reason,
+          last_error: checkBooking ? BOOKING_REVIEW : reason,
           next_attempt_at: new Date(Date.now() + minutes * 60_000).toISOString(),
           lease_until: null,
         })

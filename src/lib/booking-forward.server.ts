@@ -338,7 +338,8 @@ export async function runBookingForward(
   if (!marked?.length) throw new Error("booking forward: lease unavailable");
 
   const outcome = await deliverBookingForward(config, rawFields as Record<string, string>);
-  if (outcome.kind !== "stored" && /^http_(4[0-9]{2}|503)$/.test(outcome.reason)) {
+  // Bij 409 bestaat de sleutel al in Booking.
+  if (outcome.kind !== "stored" && outcome.reason !== "http_409" && /^http_(4[0-9]{2}|503)$/.test(outcome.reason)) {
     payload.possiblyStored = previouslyUncertain;
   }
   if (outcome.kind === 'retry') throw new Error(`booking forward: ${outcome.reason}`)

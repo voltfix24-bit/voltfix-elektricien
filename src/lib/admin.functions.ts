@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
+import { BOOKING_REVIEW, needsBookingReview } from '@/lib/booking-review'
 import { redactLeadText } from '@/lib/lead-privacy'
 import { DEDUP_SCAN_LIMIT, dedupOrFilter, dedupSince, filterDuplicates, firstDuplicateId, hasUsableDedupInput } from '@/lib/lead-dedup'
 import { parseWhatsApp } from '@/lib/whatsapp-parse'
@@ -900,9 +901,21 @@ export const updateLead = createServerFn({ method: 'POST' })
     // A claim already charged the contractor. Do not silently change that ledger;
     // the conditional write also protects against a claim racing with this edit.
     let update = context.supabase.from('leads').update(patch as any).eq('id', data.leadId)
+    if ('description' in patch && !needsBookingReview(data.changes)) {
+      const current = await context.supabase.from('leads').select('description').eq('id', data.leadId).single()
+      if (current.error) throw new Error(current.error.message)
+      if (needsBookingReview(current.data)) {
+        throw new Error(`Laat ‘${BOOKING_REVIEW}’ bovenaan de omschrijving staan.`)
+      }
+      // Een gelijktijdige markering door de wachtrij mag niet worden overschreven.
+      update = current.data.description === null
+        ? update.is('description', null)
+        : update.eq('description', current.data.description)
+    }
     if ('price_cents' in patch) update = update.is('claimed_by', null)
     const { data: updated, error } = await update.select('id').maybeSingle()
     if (error) throw new Error(error.message)
+    if (!updated && 'description' in patch) throw new Error('Lead gewijzigd. Open de lead opnieuw.')
     if (!updated) throw new Error('Leadprijs niet gewijzigd: de lead is al opgepakt of niet meer beschikbaar. Een saldoverrekening is nodig.')
     await writeAudit(data.leadId, context.userId, 'updated', data.changes)
     return { ok: true }
@@ -958,7 +971,7 @@ export const uploadLeadImage = createServerFn({ method: 'POST' })
 
 export const dispatchLead = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ leadId: z.string().uuid() }).parse(input))
+  .inputValidator((input: unknown) => z.object({ leadId: z.string().uuid(), bookingChecked: z.boolean().optional() }).parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context)
     await assertTestSafeLead(context, data.leadId)
@@ -969,7 +982,7 @@ export const dispatchLead = createServerFn({ method: 'POST' })
       .single()
     if (error) throw new Error(error.message)
     if (row.status === 'claimed') throw new Error('Deze lead is al geclaimd.')
-    await dispatchToTelegram(row, context)
+    await dispatchToTelegram(row, context, data.bookingChecked)
     return { ok: true }
   })
 
@@ -1862,7 +1875,10 @@ export const cancelLead = createServerFn({ method: 'POST' })
     return { ok: true }
   })
 
-async function dispatchToTelegram(row: any, _context: any) {
+async function dispatchToTelegram(row: any, _context: any, bookingChecked = false) {
+  if (needsBookingReview(row) && !bookingChecked) {
+    throw new Error('Controleer Booking. Open de lead en bevestig de verzending afzonderlijk.')
+  }
   // Eerst voorranggroep (als die aan staat), anders de gewone groep.
   const { dispatchLead } = await import('@/lib/lead-priority.server')
   await dispatchLead(row)

@@ -16,6 +16,7 @@ import { ViewPicker } from '@/components/admin/view-picker'
 import { actionError, EmptyState, ListError } from '@/components/admin/list-ui'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { BOOKING_REVIEW, needsBookingReview } from '@/lib/booking-review'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -542,6 +543,7 @@ function LeadsPage() {
           <ul className="divide-y divide-border border-y border-border lg:border-y-0">
             {rows.map((lead: any, index: number) => {
               const urgency = leadUrgency(lead, now)
+              const reviewBooking = needsBookingReview(lead)
               const badge = dispatchBadge(lead.dispatch)
               // Zonder naam (storing via telefoon) is het adres de herkenning.
               const nameless = !lead.customer_name || /^onbekend$/i.test(String(lead.customer_name).trim())
@@ -588,6 +590,7 @@ function LeadsPage() {
                           <span className="shrink-0 rounded-md bg-secondary px-[7px] py-0.5 text-[11.5px] font-bold tabular-nums text-muted-foreground" title="Opvolgnummer">#{lead.ref_number}</span>
                         )}
                         <span className="min-w-0 break-words text-[14.5px] font-bold">{title}</span>
+                        {reviewBooking && <Badge variant="warning">{BOOKING_REVIEW}</Badge>}
                         {(lead as any).is_test && <Badge variant="secondary">TEST</Badge>}
                         {/* Twee dagen open zonder monteur: zichtbaar in de lijst,
                             niet alleen in de ochtendsamenvatting. */}
@@ -617,7 +620,7 @@ function LeadsPage() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-1 pb-2 pl-[11px] pr-[15px]">
-                    {lead.status !== 'claimed' && (
+                    {!reviewBooking && lead.status !== 'claimed' && (
                       <Button
                         size="sm"
                         variant="ghost"

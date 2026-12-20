@@ -435,6 +435,14 @@ describe('wachtrij', () => {
     expect(db.forward()?.status).toBe("sent");
     expect(dispatchLead).not.toHaveBeenCalled();
   })
+  it('409 bij de eerste poging vraagt om controle zonder Telegram', async () => {
+    const db = fakeSupabase()
+    fetchMock.mockResolvedValueOnce(status(409))
+    await queueAndRun(db)
+    expect(db.forward()).toMatchObject({ status: 'failed', attempts: 1, last_error: 'Controleer Booking' })
+    expect(db.leads[0]?.description).toContain('Controleer Booking')
+    expect(dispatchLead).not.toHaveBeenCalled()
+  })
   it('definitieve weigering (400/409): direct afgesloten, niet herhaald', async () => {
     for (const code of [400, 409]) {
       const db = fakeSupabase()

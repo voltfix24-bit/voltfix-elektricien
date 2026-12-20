@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Camera, Check, MessageCircle, NotebookPen, Pencil, Phone, Send, UserRoundCog, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
+import { needsBookingReview } from '@/lib/booking-review'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -146,7 +147,7 @@ export function LeadDetail({ leadId, onClosed, showName = true }: { leadId: stri
     onError: (error: Error) => toast.error(error.message || 'Opslaan mislukt.'),
   })
   const dispatchMut = useMutation({
-    mutationFn: () => send({ data: { leadId: leadId! } }),
+    mutationFn: (bookingChecked: boolean) => send({ data: { leadId: leadId!, bookingChecked } }),
     onSuccess: () => { toast.success('Naar Telegram verstuurd.'); invalidate() },
     onError: () => toast.error('Versturen mislukt.'),
   })
@@ -687,7 +688,11 @@ export function LeadDetail({ leadId, onClosed, showName = true }: { leadId: stri
 
           <div className="flex flex-wrap gap-2 border-t border-border pt-4">
             {lead.status !== 'claimed' && (
-              <Button variant="outline" className="min-h-12 rounded-lg" disabled={dispatchMut.isPending} onClick={() => dispatchMut.mutate()}>
+              <Button variant="outline" className="min-h-12 rounded-lg" disabled={dispatchMut.isPending} onClick={() => {
+                const review = needsBookingReview(lead)
+                if (review && !window.confirm('Heb je in Booking gecontroleerd dat deze klus daar niet wordt aangeboden? Bevestig om de lead naar Telegram te sturen.')) return
+                dispatchMut.mutate(review)
+              }}>
                 <Send className="size-4" />{lead.status === 'dispatched' ? 'Opnieuw naar Telegram' : 'Naar Telegram'}
               </Button>
             )}
