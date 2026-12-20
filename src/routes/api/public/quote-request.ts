@@ -762,13 +762,17 @@ export const Route = createFileRoute('/api/public/quote-request')({
         )
 
         // Standaard Perilex-aanvraag doorzetten naar VoltFix Booking. Standaard
-        // uit, alleen server-naar-server, pas ná opslag en bestaande opvolging,
+        // uit, alleen server-naar-server, pas ná opslag,
         // en nooit van invloed op het antwoord aan de klant.
-        const forwardToBooking = async (quoteRequestId: string) => {
+        const emails = [
+          ...(formTest ? [] : [{ kind: 'owner_email' as const }]),
+          ...(data.email && !formTest ? [{ kind: 'customer_email' as const }] : []),
+        ]
+        const forwardToBooking = async (quoteRequestId: string, imagePaths: string[]) => {
           if (!perilexSnapshot || !perilexAnswers) return
           try {
             const { queueBookingForward } = await import('@/lib/booking-forward.server')
-            await queueBookingForward(supabase, {
+            return await queueBookingForward(supabase, {
               hostname: new URL(request.url).hostname,
               isTest: Boolean(formTest),
               route: perilexSnapshot.route,
@@ -785,7 +789,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
               catalogVersion: priceCatalogVersionFor('perilex'),
               answers: perilexAnswers,
               rawBooking: perilexBookingRaw,
-            })
+            }, process.env, { imagePaths, emails })
           } catch {
             console.error('Booking forward skipped', quoteRequestId)
           }
@@ -827,7 +831,6 @@ export const Route = createFileRoute('/api/public/quote-request')({
               await bindFormTestLink(supabase as any, formTest.linkId, existing.id)
             }
             await recoverFollowUp(supabase, existing.id, formTest ? null : data.email, Boolean(formTest))
-            await forwardToBooking(existing.id)
             return Response.json({ success: true, id: existing.id, duplicate: true })
           }
         }
@@ -1028,7 +1031,6 @@ export const Route = createFileRoute('/api/public/quote-request')({
                 await bindFormTestLink(supabase as any, formTest.linkId, existing.id)
               }
               await recoverFollowUp(supabase, existing.id, formTest ? null : data.email, Boolean(formTest))
-              await forwardToBooking(existing.id)
               return Response.json({ success: true, id: existing.id, duplicate: true })
             }
           }
@@ -1069,17 +1071,18 @@ export const Route = createFileRoute('/api/public/quote-request')({
         const { enqueueNotifications, runNotificationsForRequest } = await import('@/lib/notifications.server')
         // Testaanvraag: alleen het interne dossier (met testmarkering); geen
         // eigenaars- of klantmail.
-        await enqueueNotifications(supabase, inserted.id, [
-          { kind: 'internal_lead', payload: { imagePaths: leadImagePaths } },
-          ...(formTest ? [] : [{ kind: 'owner_email' as const }]),
-          ...(data.email && !formTest ? [{ kind: 'customer_email' as const }] : []),
-        ])
+        const channel = await forwardToBooking(inserted.id, leadImagePaths)
+        if (channel !== 'queued') {
+          await enqueueNotifications(supabase, inserted.id, [
+            { kind: 'internal_lead', payload: { imagePaths: leadImagePaths } },
+            ...emails,
+          ])
+        }
         try {
           await runNotificationsForRequest(supabase, inserted.id)
         } catch (err) {
           console.error('Notification run failed; queued for retry', err)
         }
-        await forwardToBooking(inserted.id)
 
         return Response.json({ success: true, id: inserted.id })
 

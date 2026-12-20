@@ -17,7 +17,7 @@ import { isProductionHost } from '@/lib/turnstile-policy'
  * - Alleen tekstvelden uit het contract; nooit bestanden, foto's, klik-id's,
  *   toestemmingsgegevens of de anti-spamtoken.
  * - Een mislukte doorzetting raakt de aanvraag van de klant nooit: het
- *   dossier, de Telegram-melding en de bestaande e-mails staan er los van.
+ *   dossier en de bestaande e-mails staan er los van. Telegram is de terugval.
  * - Booking bevestigt alleen ontvangst. Dit is nooit een afspraak.
  */
 
@@ -250,7 +250,8 @@ export async function deliverBookingForward(
     return { kind: 'retry', reason: 'bad_response' }
   }
   // 503 = ingang dicht of prijsverschil; 401 = sleutel of klok; 429/5xx = tijdelijk.
-  if (status === 503 || status === 401 || status === 429 || status >= 500) return { kind: 'retry', reason: `http_${status}` }
+  if (status === 503) return { kind: 'terminal', reason: 'http_503' }
+  if (status === 401 || status === 429 || status >= 500) return { kind: 'retry', reason: `http_${status}` }
   if (status === 0 || (status >= 300 && status < 400)) return { kind: 'terminal', reason: 'redirect' }
   // 400 = inhoud geweigerd, 409 = zelfde sleutel met andere inhoud, overig 4xx.
   return { kind: 'terminal', reason: `http_${status}` }
@@ -262,7 +263,7 @@ export async function deliverBookingForward(
 
 /**
  * Zet de doorzetting klaar; de herstelhook verstuurt hem. Gooit nooit: de aanvraag
- * van de klant is op dit moment al opgeslagen en opgevolgd.
+ * van de klant is op dit moment al opgeslagen.
  * Staat de koppeling uit, dan wordt er niets klaargezet (dus ook niets
  * achteraf verstuurd wanneer de koppeling later aangaat).
  */
@@ -270,6 +271,7 @@ export async function queueBookingForward(
   supabase: SupabaseClient<Database>,
   input: BookingForwardInput,
   env: Record<string, string | undefined> = process.env,
+  followUp?: { imagePaths: string[]; emails: Array<{ kind: 'owner_email' | 'customer_email' }> },
 ): Promise<'queued' | 'skipped'> {
   try {
     if (!bookingForwardConfig(env).enabled) return 'skipped'
@@ -278,10 +280,13 @@ export async function queueBookingForward(
       if (built.reason === 'contract_mismatch') console.warn('Booking forward skipped: contract mismatch', input.quoteRequestId)
       return 'skipped'
     }
-    // Alleen klaarzetten: de bestaande herstelhook verstuurt. Zo wacht de
-    // klant nooit op Booking.
+    // De unieke internal_lead-rij bevriest de kanaalkeuze, ook bij gelijktijdige
+    // inzendingen. Pas na dossieropslag maakt die taak booking_forward aan.
     const { enqueueNotifications } = await import('./notifications.server')
-    await enqueueNotifications(supabase, input.quoteRequestId, [{ kind: BOOKING_FORWARD_KIND, payload: { fields: built.fields } }])
+    await enqueueNotifications(supabase, input.quoteRequestId, [
+      { kind: 'internal_lead', payload: { bookingFields: built.fields, imagePaths: followUp?.imagePaths ?? [] } },
+      ...(followUp?.emails ?? []),
+    ])
     return 'queued'
   } catch {
     // Nooit klantgegevens loggen.
@@ -299,6 +304,7 @@ export async function runBookingForward(
 ): Promise<void> {
   // Al opgeslagen bij Booking (afsluiten van de taak mislukte eerder): klaar.
   if (typeof payload['bookingReference'] === 'string') return
+  if (typeof payload.fallbackReason === 'string') throw new BookingForwardTerminalError(payload.fallbackReason)
   if (quote.is_test) throw new BookingForwardTerminalError('test request')
   if (quote.booking_service !== 'perilex' || quote.booking_route !== BOOKING_FORWARD_ROUTE) {
     throw new BookingForwardTerminalError('not eligible')
