@@ -1,5 +1,5 @@
-// Server-only helper: zet een publieke aanvraag om in een lead én stuurt hem
-// direct door naar de Telegram-groep met claim- en spamknop.
+// Server-only helper: zet een publieke aanvraag om in een lead en verzorgt
+// de Telegram-dispatch tenzij Booking de aanvraag krijgt.
 
 import { z } from 'zod'
 import { detectCustomerLanguage } from './customer-language'
@@ -163,7 +163,7 @@ export async function storeBurstReviewLead(input: Partial<LeadIntake>, reason: s
  * gelogd maar gooien niet: de lead staat dan al veilig in de database en kan
  * vanuit de backoffice alsnog verstuurd worden.
  */
-export async function createAndDispatchLead(input: LeadIntake): Promise<{ id: string } | null> {
+export async function createAndDispatchLead(input: LeadIntake, channel: 'telegram' | 'booking' = 'telegram'): Promise<{ id: string } | null> {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
   // Dezelfde bronaanvraag mag nooit twee leads opleveren. Bestaat de lead al,
   // dan gaan we door naar de dispatchstap: die vult ontbrekende opvolging aan.
@@ -270,7 +270,7 @@ export async function createAndDispatchLead(input: LeadIntake): Promise<{ id: st
     }
   }
 
-  if (row.status === 'dispatched' || row.claimed_by) return { id: row.id }
+  if (channel === 'booking' || row.status === 'dispatched' || row.claimed_by) return { id: row.id }
 
   try {
     // Eerst voorranggroep (als die aan staat), anders de gewone groep. Een

@@ -126,6 +126,7 @@ async function runOne(
       description: fields
         ? fields.customerNote
         : [
+            payload.bookingFields ? 'Kanaal bij ontvangst: Booking' : null,
             quote.message,
             quote.appointment_date ? `Voorkeur: ${quote.appointment_date}${quote.appointment_slot ? ` · ${quote.appointment_slot}` : ''}` : null,
             quote.attachment_paths?.length ? `${quote.attachment_paths.length} foto('s) meegestuurd` : null,
@@ -159,7 +160,10 @@ async function runOne(
       locale,
       // Alleen een aanvraag die via een geldige beheerderstestlink binnenkwam.
       isTest: Boolean((quote as { is_test?: boolean | null }).is_test),
-    })
+    }, payload.bookingFields ? 'booking' : 'telegram')
+    if (payload.bookingFields) {
+      await enqueueNotifications(supabase, quote.id, [{ kind: 'booking_forward', payload: { fields: payload.bookingFields } }])
+    }
     return
   }
 
@@ -297,17 +301,36 @@ async function runReserved(supabase: SupabaseClient<Database>, rows: OutboxRow[]
     // aanvulling de taak ondertussen terug in de wachtrij, dan vervalt het
     // kenmerk en sluit deze aflevering de nieuwe melding niet af.
     const token = row.delivery_token
+    const payload = (row.payload ?? {}) as Record<string, unknown>
     try {
-      await runOne(supabase, quote, row.kind as NotificationKind, (row.payload ?? {}) as Record<string, unknown>)
+      await runOne(supabase, quote, row.kind as NotificationKind, payload)
       const { data: closed } = await supabase
         .from('notification_outbox')
-        .update({ status: 'sent', sent_at: new Date().toISOString(), attempts, last_error: null, lease_until: null })
+        .update({
+          ...(row.kind === 'internal_lead' && payload.bookingFields ? { payload: { channel: 'booking' } } : {}),
+          status: 'sent', sent_at: new Date().toISOString(), attempts, last_error: null, lease_until: null })
         .eq('id', row.id)
         .eq('delivery_token', token ?? '')
         .select('id')
       if (closed?.length) sent++
       else console.warn('Notification re-queued during delivery; keeping it pending', row.kind)
     } catch (err) {
+      let final = attempts >= MAX_ATTEMPTS || (err as { terminal?: unknown } | null)?.terminal === true
+      const reason = (err instanceof Error ? err.message : String(err)).slice(0, 500)
+      if (row.kind === 'booking_forward' && final) {
+        // Leg de overstap vast vóór Telegram. Bij een onderbreking of Telegram-
+        // storing mag deze taak nooit meer naar Booking.
+        const { data: switched } = await supabase.from('notification_outbox')
+          .update({ payload: { fallbackReason: reason } })
+          .eq('id', row.id).eq('delivery_token', token ?? '').select('id')
+        if (!switched?.length) continue
+        try {
+          await runOne(supabase, quote, 'internal_lead', {})
+        } catch {
+          final = attempts >= MAX_ATTEMPTS + BACKOFF_MINUTES.length
+          console.error('Telegram fallback failed', row.quote_request_id)
+        }
+      }
       const minutes = BACKOFF_MINUTES[Math.min(attempts - 1, BACKOFF_MINUTES.length - 1)]
       await supabase
         .from('notification_outbox')
@@ -316,16 +339,16 @@ async function runReserved(supabase: SupabaseClient<Database>, rows: OutboxRow[]
           // niet opnieuw gereserveerd en dus niet eindeloos herhaald.
           // Een definitieve weigering (bijv. Booking wijst de inhoud af) wordt
           // direct afgesloten.
-          status: attempts >= MAX_ATTEMPTS || (err as { terminal?: unknown } | null)?.terminal === true ? 'failed' : 'pending',
+          status: final ? 'failed' : 'pending',
           attempts,
-          last_error: (err instanceof Error ? err.message : String(err)).slice(0, 500),
+          last_error: reason,
           next_attempt_at: new Date(Date.now() + minutes * 60_000).toISOString(),
           lease_until: null,
         })
         .eq('id', row.id)
         .eq('delivery_token', token ?? '')
       failed++
-      console.error('Notification delivery failed; retry scheduled', row.kind, row.quote_request_id)
+      console.error(final ? 'Notification delivery failed' : 'Notification delivery failed; retry scheduled', row.kind, row.quote_request_id)
     }
   }
 
