@@ -41,6 +41,7 @@ import {
   saveAdminView,
 } from '@/lib/admin.functions'
 import { resolveLeadForQuoteFn } from '@/lib/info-request.functions'
+import { BOOKING_CHECK_LABEL, needsBookingCheck } from '@/lib/booking-check'
 import { isStaleOpen, leadUrgency, openSinceColor, openSinceText, URGENCY_BORDER, urgencyLine } from '@/lib/lead-overdue'
 import { LeadStatusBadge } from '@/components/admin/lead-status-badge'
 import { useMediaQuery } from '@/lib/use-media-query'
@@ -543,6 +544,7 @@ function LeadsPage() {
             {rows.map((lead: any, index: number) => {
               const urgency = leadUrgency(lead, now)
               const badge = dispatchBadge(lead.dispatch)
+              const checkBooking = needsBookingCheck(lead.description)
               // Zonder naam (storing via telefoon) is het adres de herkenning.
               const nameless = !lead.customer_name || /^onbekend$/i.test(String(lead.customer_name).trim())
               const addressLine = [lead.address, lead.postal_code, lead.city].filter(Boolean).join(' · ')
@@ -589,6 +591,7 @@ function LeadsPage() {
                         )}
                         <span className="min-w-0 break-words text-[14.5px] font-bold">{title}</span>
                         {(lead as any).is_test && <Badge variant="secondary">TEST</Badge>}
+                        {checkBooking && <Badge variant="warning">{BOOKING_CHECK_LABEL}</Badge>}
                         {/* Twee dagen open zonder monteur: zichtbaar in de lijst,
                             niet alleen in de ochtendsamenvatting. */}
                         {isStaleOpen(lead, now) && <Badge variant="destructive">&gt;48 u zonder monteur</Badge>}
@@ -617,7 +620,7 @@ function LeadsPage() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-1 pb-2 pl-[11px] pr-[15px]">
-                    {lead.status !== 'claimed' && (
+                    {lead.status !== 'claimed' && !checkBooking && (
                       <Button
                         size="sm"
                         variant="ghost"
