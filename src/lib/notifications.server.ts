@@ -107,70 +107,89 @@ async function runOne(
   quote: QuoteRow,
   kind: NotificationKind,
   payload: Record<string, unknown>,
+  deliveryToken = "",
 ) {
-  const locale = (quote.locale === 'en' ? 'en' : 'nl') as 'nl' | 'en'
-  if (kind === 'internal_lead') {
-    const { createAndDispatchLead } = await import('./leads-intake.server')
-    const isUrgent = /spoed|storing|urgent|emergency/i.test(`${quote.job_type} ${quote.message ?? ''}`)
+  const locale = (quote.locale === "en" ? "en" : "nl") as "nl" | "en";
+  if (kind === "internal_lead") {
+    const { createAndDispatchLead } = await import("./leads-intake.server");
+    const isUrgent = /spoed|storing|urgent|emergency/i.test(
+      `${quote.job_type} ${quote.message ?? ""}`,
+    );
     // Keuzes uit het aanvraagformulier komen als losse velden mee; alleen de
     // toelichting van de klant blijft vrije tekst in de omschrijving.
-    const fields = readGroupFields(quote.service_answers)
-    await createAndDispatchLead({
-      name: quote.name,
-      phone: quote.phone,
-      email: quote.email,
-      postalCode: quote.postal_code,
-      address: quote.street ? `${quote.street} ${quote.house_number ?? ''}, ${(quote.postal_code ?? '').toUpperCase()}`.trim() : null,
-      city: quote.city ?? null,
-      jobType: quote.job_type,
-      description: fields
-        ? fields.customerNote
-        : [
-            payload.bookingFields ? 'Kanaal bij ontvangst: Booking' : null,
-            quote.message,
-            quote.appointment_date ? `Voorkeur: ${quote.appointment_date}${quote.appointment_slot ? ` · ${quote.appointment_slot}` : ''}` : null,
-            quote.attachment_paths?.length ? `${quote.attachment_paths.length} foto('s) meegestuurd` : null,
-          ]
-            .filter(Boolean)
-            .join('\n'),
-      customerPriceCents: fields?.totalPriceCents ?? null,
-      quoteKind: fields?.quoteKind ?? null,
-      quotePackage: fields?.packageName ?? null,
-      quoteOptions: fields?.options ?? null,
-      quoteBasePriceCents: fields?.basePriceCents ?? null,
-      installPreference: fields?.installPreference ?? null,
-      isUrgent,
-      source: quote.appointment_date ? 'booking_form' : 'website_form',
-      sourcePath: quote.source_path ?? null,
-      imagePaths: Array.isArray(payload['imagePaths']) ? (payload['imagePaths'] as string[]) : [],
-      // Dezelfde aanvraag levert altijd dezelfde lead op, ook na opnieuw proberen.
-      externalRef: `quote:${quote.id}`,
-      // Advertentieklik meeverhuizen naar het dossier, samen met de
-      // werkelijke cookiekeuze van de bezoeker (of niets, als die ontbreekt).
-      adVisitorHash: (quote as { ad_visitor_hash?: string | null }).ad_visitor_hash ?? null,
-      gclid: quote.gclid ?? null,
-      gbraid: quote.gbraid ?? null,
-      wbraid: quote.wbraid ?? null,
-      adConsentAdUserData:
-        (quote as { ad_consent_ad_user_data?: string | null }).ad_consent_ad_user_data === 'granted'
-          ? 'granted'
-          : (quote as { ad_consent_ad_user_data?: string | null }).ad_consent_ad_user_data === 'denied'
-            ? 'denied'
-            : null,
-      locale,
-      // Alleen een aanvraag die via een geldige beheerderstestlink binnenkwam.
-      isTest: Boolean((quote as { is_test?: boolean | null }).is_test),
-    }, payload.bookingFields ? 'booking' : 'telegram')
+    const fields = readGroupFields(quote.service_answers);
+    await createAndDispatchLead(
+      {
+        name: quote.name,
+        phone: quote.phone,
+        email: quote.email,
+        postalCode: quote.postal_code,
+        address: quote.street
+          ? `${quote.street} ${quote.house_number ?? ""}, ${(quote.postal_code ?? "").toUpperCase()}`.trim()
+          : null,
+        city: quote.city ?? null,
+        jobType: quote.job_type,
+        description: fields
+          ? fields.customerNote
+          : [
+              payload.bookingFields ? "Kanaal bij ontvangst: Booking" : null,
+              quote.message,
+              quote.appointment_date
+                ? `Voorkeur: ${quote.appointment_date}${quote.appointment_slot ? ` · ${quote.appointment_slot}` : ""}`
+                : null,
+              quote.attachment_paths?.length
+                ? `${quote.attachment_paths.length} foto('s) meegestuurd`
+                : null,
+            ]
+              .filter(Boolean)
+              .join("\n"),
+        customerPriceCents: fields?.totalPriceCents ?? null,
+        quoteKind: fields?.quoteKind ?? null,
+        quotePackage: fields?.packageName ?? null,
+        quoteOptions: fields?.options ?? null,
+        quoteBasePriceCents: fields?.basePriceCents ?? null,
+        installPreference: fields?.installPreference ?? null,
+        isUrgent,
+        source: quote.appointment_date ? "booking_form" : "website_form",
+        sourcePath: quote.source_path ?? null,
+        imagePaths: Array.isArray(payload["imagePaths"]) ? (payload["imagePaths"] as string[]) : [],
+        // Dezelfde aanvraag levert altijd dezelfde lead op, ook na opnieuw proberen.
+        externalRef: `quote:${quote.id}`,
+        // Advertentieklik meeverhuizen naar het dossier, samen met de
+        // werkelijke cookiekeuze van de bezoeker (of niets, als die ontbreekt).
+        adVisitorHash: (quote as { ad_visitor_hash?: string | null }).ad_visitor_hash ?? null,
+        gclid: quote.gclid ?? null,
+        gbraid: quote.gbraid ?? null,
+        wbraid: quote.wbraid ?? null,
+        adConsentAdUserData:
+          (quote as { ad_consent_ad_user_data?: string | null }).ad_consent_ad_user_data ===
+          "granted"
+            ? "granted"
+            : (quote as { ad_consent_ad_user_data?: string | null }).ad_consent_ad_user_data ===
+                "denied"
+              ? "denied"
+              : null,
+        locale,
+        // Alleen een aanvraag die via een geldige beheerderstestlink binnenkwam.
+        isTest: Boolean((quote as { is_test?: boolean | null }).is_test),
+      },
+      payload.bookingFields ? "booking" : "telegram",
+    );
     if (payload.bookingFields) {
-      await enqueueNotifications(supabase, quote.id, [{ kind: 'booking_forward', payload: { fields: payload.bookingFields } }])
+      await enqueueNotifications(supabase, quote.id, [
+        {
+          kind: "booking_forward",
+          payload: { fields: payload.bookingFields, possiblyStored: false },
+        },
+      ]);
     }
-    return
+    return;
   }
 
-  if (kind === 'booking_forward') {
-    const { runBookingForward } = await import('./booking-forward.server')
-    await runBookingForward(supabase, quote, payload)
-    return
+  if (kind === "booking_forward") {
+    const { runBookingForward } = await import("./booking-forward.server");
+    await runBookingForward(supabase, quote, payload, deliveryToken);
+    return;
   }
 
   if (kind === 'info_request_received') {
@@ -301,34 +320,67 @@ async function runReserved(supabase: SupabaseClient<Database>, rows: OutboxRow[]
     // aanvulling de taak ondertussen terug in de wachtrij, dan vervalt het
     // kenmerk en sluit deze aflevering de nieuwe melding niet af.
     const token = row.delivery_token
-    const payload = (row.payload ?? {}) as Record<string, unknown>
+    const payload = { ...((row.payload ?? {}) as Record<string, unknown>) };
     try {
-      await runOne(supabase, quote, row.kind as NotificationKind, payload)
+      await runOne(supabase, quote, row.kind as NotificationKind, payload, token ?? "");
       const { data: closed } = await supabase
         .from('notification_outbox')
         .update({
-          ...(row.kind === 'internal_lead' && payload.bookingFields ? { payload: { channel: 'booking' } } : {}),
-          status: 'sent', sent_at: new Date().toISOString(), attempts, last_error: null, lease_until: null })
+          ...(row.kind === "internal_lead" && payload.bookingFields
+            ? { payload: { channel: "booking" } }
+            : {}),
+          status: "sent",
+          sent_at: new Date().toISOString(),
+          attempts,
+          last_error: null,
+          lease_until: null,
+        })
         .eq('id', row.id)
         .eq('delivery_token', token ?? '')
         .select('id')
       if (closed?.length) sent++
       else console.warn('Notification re-queued during delivery; keeping it pending', row.kind)
     } catch (err) {
-      let final = attempts >= MAX_ATTEMPTS || (err as { terminal?: unknown } | null)?.terminal === true
-      const reason = (err instanceof Error ? err.message : String(err)).slice(0, 500)
-      if (row.kind === 'booking_forward' && final) {
+      let final =
+        attempts >= MAX_ATTEMPTS || (err as { terminal?: unknown } | null)?.terminal === true;
+      const reason = (err instanceof Error ? err.message : String(err)).slice(0, 500);
+      const booking = row.kind === "booking_forward";
+      const retryBooking = booking && !final;
+      const checkBooking =
+        booking &&
+        final &&
+        (payload.possiblyStored !== false ||
+          (row.attempts > 0 && reason.startsWith("forward disabled")));
+      if (checkBooking) {
+        // Bewaar de omschrijving van kantoor, ook bij gelijktijdige edits.
+        const ref = `quote:${quote.id}`;
+        const { data: lead } = await supabase
+          .from("leads")
+          .select("description")
+          .eq("external_ref", ref)
+          .maybeSingle();
+        if (lead?.description && !lead.description.startsWith("Controleer Booking")) {
+          await supabase
+            .from("leads")
+            .update({ description: `Controleer Booking\n${lead.description}` })
+            .eq("external_ref", ref)
+            .eq("description", lead.description);
+        }
+      } else if (booking && final) {
         // Leg de overstap vast vóór Telegram. Bij een onderbreking of Telegram-
         // storing mag deze taak nooit meer naar Booking.
-        const { data: switched } = await supabase.from('notification_outbox')
-          .update({ payload: { fallbackReason: reason } })
-          .eq('id', row.id).eq('delivery_token', token ?? '').select('id')
-        if (!switched?.length) continue
+        const { data: switched } = await supabase
+          .from("notification_outbox")
+          .update({ payload: { fallbackReason: reason, possiblyStored: false } })
+          .eq("id", row.id)
+          .eq("delivery_token", token ?? "")
+          .select("id");
+        if (!switched?.length) continue;
         try {
-          await runOne(supabase, quote, 'internal_lead', {})
+          await runOne(supabase, quote, "internal_lead", {});
         } catch {
-          final = attempts >= MAX_ATTEMPTS + BACKOFF_MINUTES.length
-          console.error('Telegram fallback failed', row.quote_request_id)
+          final = attempts >= MAX_ATTEMPTS + BACKOFF_MINUTES.length;
+          console.error("Telegram fallback failed", row.quote_request_id);
         }
       }
       const minutes = BACKOFF_MINUTES[Math.min(attempts - 1, BACKOFF_MINUTES.length - 1)]
@@ -339,16 +391,21 @@ async function runReserved(supabase: SupabaseClient<Database>, rows: OutboxRow[]
           // niet opnieuw gereserveerd en dus niet eindeloos herhaald.
           // Een definitieve weigering (bijv. Booking wijst de inhoud af) wordt
           // direct afgesloten.
-          status: final ? 'failed' : 'pending',
+          status: final ? "failed" : "pending",
           attempts,
-          last_error: reason,
+          ...(retryBooking ? { payload: payload as never } : {}),
+          last_error: checkBooking ? "Controleer Booking" : reason,
           next_attempt_at: new Date(Date.now() + minutes * 60_000).toISOString(),
           lease_until: null,
         })
         .eq('id', row.id)
         .eq('delivery_token', token ?? '')
       failed++
-      console.error(final ? 'Notification delivery failed' : 'Notification delivery failed; retry scheduled', row.kind, row.quote_request_id)
+      console.error(
+        final ? "Notification delivery failed" : "Notification delivery failed; retry scheduled",
+        row.kind,
+        row.quote_request_id,
+      );
     }
   }
 

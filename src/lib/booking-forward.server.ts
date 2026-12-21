@@ -249,9 +249,12 @@ export async function deliverBookingForward(
     }
     return { kind: 'retry', reason: 'bad_response' }
   }
+  if (status === 408 || (status > 200 && status < 300))
+    return { kind: "retry", reason: "bad_response" };
   // 503 = ingang dicht of prijsverschil; 401 = sleutel of klok; 429/5xx = tijdelijk.
-  if (status === 503) return { kind: 'terminal', reason: 'http_503' }
-  if (status === 401 || status === 429 || status >= 500) return { kind: 'retry', reason: `http_${status}` }
+  if (status === 503) return { kind: "terminal", reason: "http_503" };
+  if (status === 401 || status === 429 || status >= 500)
+    return { kind: "retry", reason: `http_${status}` };
   if (status === 0 || (status >= 300 && status < 400)) return { kind: 'terminal', reason: 'redirect' }
   // 400 = inhoud geweigerd, 409 = zelfde sleutel met andere inhoud, overig 4xx.
   return { kind: 'terminal', reason: `http_${status}` }
@@ -271,7 +274,7 @@ export async function queueBookingForward(
   supabase: SupabaseClient<Database>,
   input: BookingForwardInput,
   env: Record<string, string | undefined> = process.env,
-  followUp?: { imagePaths: string[]; emails: Array<{ kind: 'owner_email' | 'customer_email' }> },
+  followUp?: { imagePaths: string[]; emails: Array<{ kind: "owner_email" | "customer_email" }> },
 ): Promise<'queued' | 'skipped'> {
   try {
     if (!bookingForwardConfig(env).enabled) return 'skipped'
@@ -284,9 +287,12 @@ export async function queueBookingForward(
     // inzendingen. Pas na dossieropslag maakt die taak booking_forward aan.
     const { enqueueNotifications } = await import('./notifications.server')
     await enqueueNotifications(supabase, input.quoteRequestId, [
-      { kind: 'internal_lead', payload: { bookingFields: built.fields, imagePaths: followUp?.imagePaths ?? [] } },
+      {
+        kind: "internal_lead",
+        payload: { bookingFields: built.fields, imagePaths: followUp?.imagePaths ?? [] },
+      },
       ...(followUp?.emails ?? []),
-    ])
+    ]);
     return 'queued'
   } catch {
     // Nooit klantgegevens loggen.
@@ -300,22 +306,41 @@ export async function runBookingForward(
   supabase: SupabaseClient<Database>,
   quote: { id: string; booking_service?: string | null; booking_route?: string | null; is_test?: boolean | null },
   payload: Record<string, unknown>,
-  opts: { env?: Record<string, string | undefined>; fetchImpl?: typeof fetch } = {},
+  deliveryToken: string,
 ): Promise<void> {
   // Al opgeslagen bij Booking (afsluiten van de taak mislukte eerder): klaar.
   if (typeof payload['bookingReference'] === 'string') return
-  if (typeof payload.fallbackReason === 'string') throw new BookingForwardTerminalError(payload.fallbackReason)
+  if (typeof payload.fallbackReason === "string")
+    throw new BookingForwardTerminalError(payload.fallbackReason);
   if (quote.is_test) throw new BookingForwardTerminalError('test request')
   if (quote.booking_service !== 'perilex' || quote.booking_route !== BOOKING_FORWARD_ROUTE) {
     throw new BookingForwardTerminalError('not eligible')
   }
-  const config = bookingForwardConfig(opts.env ?? process.env)
+  const config = bookingForwardConfig(process.env);
   if (!config.enabled) throw new BookingForwardTerminalError(`forward disabled: ${config.reason}`)
   const rawFields = payload['fields']
   if (!rawFields || typeof rawFields !== 'object' || Object.values(rawFields).some((v) => typeof v !== 'string')) {
     throw new BookingForwardTerminalError('payload missing')
   }
-  const outcome = await deliverBookingForward(config, rawFields as Record<string, string>, opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {})
+  // Schrijf vóór de POST onder de actieve lease. Ook na een crash moet de
+  // volgende worker uitgaan van mogelijke opslag. Alleen een bevestigde
+  // weigering kan de onzekerheid van deze ene poging wegnemen.
+  // Ook oude taken zonder markering hebben geen bewijs van niet-opslag.
+  const previouslyUncertain = payload.possiblyStored !== false;
+  payload.possiblyStored = true;
+  const { data: marked } = await supabase
+    .from("notification_outbox")
+    .update({ payload: { ...payload } as never })
+    .eq("quote_request_id", quote.id)
+    .eq("kind", BOOKING_FORWARD_KIND)
+    .eq("delivery_token", deliveryToken)
+    .select("id");
+  if (!marked?.length) throw new Error("booking forward: lease unavailable");
+
+  const outcome = await deliverBookingForward(config, rawFields as Record<string, string>);
+  if (outcome.kind !== "stored" && /^http_(4[0-9]{2}|503)$/.test(outcome.reason)) {
+    payload.possiblyStored = previouslyUncertain;
+  }
   if (outcome.kind === 'retry') throw new Error(`booking forward: ${outcome.reason}`)
   if (outcome.kind === 'terminal') throw new BookingForwardTerminalError(`booking forward: ${outcome.reason}`)
   // Kopie van de klantgegevens verwijderen; alleen de Booking-referentie blijft.
@@ -324,5 +349,6 @@ export async function runBookingForward(
     .update({ payload: { bookingReference: outcome.reference, replay: outcome.replay, forwardedAt: new Date().toISOString() } as never })
     .eq('quote_request_id', quote.id)
     .eq('kind', BOOKING_FORWARD_KIND)
+    .eq("delivery_token", deliveryToken);
   if (error) console.error('Booking forward stored, reference not recorded', quote.id)
 }
