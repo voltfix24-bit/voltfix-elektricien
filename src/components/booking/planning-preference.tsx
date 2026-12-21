@@ -60,7 +60,7 @@ export function PlanningPreferenceFields({
     ? (en ? 'When would a site inspection suit you?' : 'Wanneer komt een schouw uit?')
     : (en ? 'When would it suit you?' : 'Wanneer komt het jou uit?');
 
-  return <section className="grid gap-3" aria-labelledby={`${groupName}-heading`}>
+  return <section className="grid min-w-0 gap-3" aria-labelledby={`${groupName}-heading`}>
     <div>
       <h3 id={`${groupName}-heading`} className="text-base font-bold">{heading}</h3>
       <p className="mt-1 text-sm text-muted-foreground">{en
@@ -89,8 +89,8 @@ export function PlanningPreferenceFields({
       </label>
     </div>
 
-    {planning.kind === 'specific_date' && <div className="grid gap-3">
-      <div className="rounded-md border border-border p-1">
+    {planning.kind === 'specific_date' && <div className="grid min-w-0 gap-3">
+      <div className="min-w-0 rounded-md border border-border p-1">
         <Calendar
           mode="single"
           selected={selected}
@@ -99,22 +99,33 @@ export function PlanningPreferenceFields({
           disabled={{ before: todayDate }}
           weekStartsOn={1}
           locale={en ? enGB : nl}
-          className="mx-auto w-full p-2 [--cell-size:2.35rem]"
-          classNames={{ month: 'flex w-full flex-col gap-3', root: 'w-full' }}
+          className="mx-auto w-full min-w-0 p-2 [--cell-size:2.35rem]"
+          classNames={{
+            root: 'w-full min-w-0',
+            months: 'relative flex w-full min-w-0 flex-col gap-4',
+            month: 'flex w-full min-w-0 flex-col gap-3',
+            month_grid: 'w-full table-fixed border-collapse',
+            weekdays: 'table-row',
+            weekday: 'pb-1 text-center text-[0.8rem] font-normal text-muted-foreground select-none',
+            weeks: 'table-row-group',
+            week: 'table-row',
+            day: 'group/day relative p-px text-center align-middle sm:p-0.5',
+            day_button: 'mx-auto h-10 w-full min-w-0 max-w-11 aspect-auto items-center justify-center rounded-md p-0 text-sm font-normal sm:h-11',
+          }}
           aria-label={en ? 'Preferred date' : 'Voorkeursdatum'}
         />
       </div>
-      <label className="block text-sm font-semibold">{en ? 'Or type a date' : 'Of typ een datum'}
+      <label className="block min-w-0 text-sm font-semibold">{en ? 'Or type a date' : 'Of typ een datum'}
         <input
           type="date"
           min={today}
           value={planning.date && isCalendarDate(planning.date) ? planning.date : ''}
           onChange={event => setPlanning({ ...planning, date: event.target.value || null })}
-          className="mt-2 h-12 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="mt-2 block h-12 w-full min-w-0 max-w-full appearance-none rounded-md border border-input bg-background px-3 text-left text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-date-and-time-value]:text-left"
         />
       </label>
 
-      <fieldset className="grid gap-2">
+      <fieldset className="grid min-w-0 gap-2">
         <legend className="pb-1 text-sm font-semibold">{en ? 'Preferred part of the day' : 'Gewenst dagdeel'}</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {dayparts.map(part => {
