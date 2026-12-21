@@ -70,11 +70,17 @@ function Page() {
       </section>
 
       <section className="mx-auto grid max-w-6xl gap-10 px-4 py-14 lg:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <h2 className="text-2xl font-bold">Direct contact</h2>
           <p className="mt-2 text-muted-foreground">
-            Voor spoed is bellen of WhatsApp het snelst. Voor een offerte gebruikt u het formulier
-            hiernaast.
+            Voor spoed is bellen of WhatsApp het snelst. Voor een offerte gebruikt u het{" "}
+            <a
+              href="#offerte"
+              className="font-medium text-primary underline underline-offset-2 hover:no-underline"
+            >
+              formulier op deze pagina
+            </a>
+            .
           </p>
 
           <div className="mt-6 space-y-3">
@@ -152,13 +158,13 @@ function Page() {
             <p className="mt-2 text-sm text-muted-foreground">
               <strong className="text-foreground">Werkgebied:</strong> Amsterdam en omgeving
               <br />
-              <span className="text-muted-foreground/80">Geen bezoekadres.</span>
+              Geen bezoekadres.
             </p>
             <figure className="mt-4 overflow-hidden rounded-xl border border-border">
               <div className="relative aspect-video">
                 <iframe
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4872.5080343776235!2d4.8691992!3d52.3646213!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c5e33f0c7e75c1%3A0xddb05aff60cced4d!2sVoltFix!5e0!3m2!1snl!2snl!4v1786961399265!5m2!1snl!2snl"
-                  title="Locatie VoltFix in Amsterdam"
+                  title="Kaart van het werkgebied van VoltFix in Amsterdam"
                   loading="lazy"
                   width="100%"
                   height="100%"
@@ -168,7 +174,7 @@ function Page() {
                 />
               </div>
               <figcaption className="bg-background px-4 py-2 text-center t-meta text-muted-foreground">
-                Bezoeklocatie VoltFix in Amsterdam — op afspraak
+                Werkgebied: Amsterdam en omgeving. We komen naar u toe.
               </figcaption>
             </figure>
           </div>
@@ -205,7 +211,7 @@ function Page() {
               href={instagramHref({ pagePath, location: "contact", language: locale })}
               target="_blank"
               rel="noopener noreferrer"
-              className="gtm-cta-social inline-flex items-center gap-1.5 hover:text-foreground"
+              className="gtm-cta-social inline-flex min-h-11 items-center gap-1.5 hover:text-foreground"
               data-gtm="cta-social"
               data-gtm-event="social_click"
               data-gtm-location="contact"
@@ -220,7 +226,7 @@ function Page() {
               href={linkedinHref({ pagePath, location: "contact", language: locale })}
               target="_blank"
               rel="noopener noreferrer"
-              className="gtm-cta-social inline-flex items-center gap-1.5 hover:text-foreground"
+              className="gtm-cta-social inline-flex min-h-11 items-center gap-1.5 hover:text-foreground"
               data-gtm="cta-social"
               data-gtm-event="social_click"
               data-gtm-location="contact"
@@ -235,7 +241,7 @@ function Page() {
         </div>
 
 
-        <div id="offerte">
+        <div id="offerte" className="min-w-0 scroll-mt-24">
           <h2 className="text-2xl font-bold">Vraag een offerte aan</h2>
           <p className="mt-2 text-muted-foreground">
             Vul uw gegevens in, dan nemen we zo snel mogelijk contact met u op.

@@ -12,5 +12,5 @@ export function BookingError({ message, id }: { message: string; id?: string }) 
     ref.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [message]);
   if (!message) return null;
-  return <p ref={ref} id={id} role="alert" className="scroll-mb-40 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">{message}</p>;
+  return <p ref={ref} id={id} role="alert" className="scroll-mb-40 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive-ink">{message}</p>;
 }

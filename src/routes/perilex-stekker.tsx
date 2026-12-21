@@ -9,7 +9,7 @@ import { ServiceQuickLinks } from "@/components/service-quick-links";
 import { TrustStrip } from "@/components/trust-strip";
 import { useTrackConversion } from "@/lib/analytics";
 import { business, telHref } from "@/lib/business";
-import { perilexAmount, perilexConnectionTerms } from "@/lib/perilex-content";
+import { perilexConnectionTerms, perilexConsumerAmount } from "@/lib/perilex-content";
 import {
   absoluteUrl,
   altLinks,
@@ -22,9 +22,9 @@ import { GuideLinks } from "@/components/guide-links";
 
 const path = "/perilex-stekker";
 
-const standard = perilexAmount("existing_connection_standard", "nl");
-const priority = perilexAmount("existing_connection_priority_24h", "nl");
-const survey = perilexAmount("site_survey", "nl");
+const standard = perilexConsumerAmount("existing_connection_standard", "nl");
+const priority = perilexConsumerAmount("existing_connection_priority_24h", "nl");
+const survey = perilexConsumerAmount("site_survey", "nl");
 
 const faqs = [
   {
@@ -122,7 +122,7 @@ function Page() {
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <a
               href={telHref}
-              className="gtm-cta-call inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-destructive px-5 text-sm font-bold text-destructive-foreground shadow-md transition hover:brightness-110"
+              className="gtm-cta-call inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-destructive px-5 text-sm font-bold text-destructive-foreground shadow-md transition hover:brightness-90"
               data-gtm="cta-call"
               data-gtm-location="perilex-stekker-hero"
               onClick={() => track("call", "perilex-stekker-hero")}
@@ -159,7 +159,7 @@ function Page() {
              moeten samen worden gecontroleerd voordat het apparaat wordt aangesloten.
           </p>
 
-          <h2>Perilex, kookgroep en 3-fase: wat is het verschil?</h2>
+          <h2>Perilex, kookgroep en <span className="whitespace-nowrap">3-fase</span>: wat is het verschil?</h2>
           <ul>
             <li>
                <strong>Kookgroep</strong> — een aparte beveiligde groep voor kookapparatuur. De
@@ -178,26 +178,50 @@ function Page() {
           <h2>Welk apparaat vraagt welke aansluiting?</h2>
         </Prose>
 
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-border">
-          <table className="w-full text-left text-sm">
+        {/* Op de telefoon staat elke rij als kaart onder elkaar. `display: block` haalt de
+            tabelrollen weg, daarom staan die er expliciet bij; de zichtbare kolomnaam in de
+            kaart is verborgen voor schermlezers, die de kolomkop al noemen. */}
+        <div className="mt-6 overflow-hidden rounded-2xl border border-border">
+          <table role="table" className="block w-full text-left text-sm sm:table">
             <caption className="sr-only">
               Aansluitvermogen per apparaat en bijbehorende aansluiting
             </caption>
-            <thead className="bg-muted/50 t-meta uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th scope="col" className="px-4 py-3">Apparaat</th>
-                <th scope="col" className="px-4 py-3">Nodige informatie</th>
-                <th scope="col" className="px-4 py-3">Veilige vervolgstap</th>
+            <thead
+              role="rowgroup"
+              className="sr-only bg-muted/50 t-meta uppercase tracking-wide text-muted-foreground sm:not-sr-only sm:table-header-group"
+            >
+              <tr role="row">
+                <th role="columnheader" scope="col" className="sm:px-4 sm:py-3">Apparaat</th>
+                <th role="columnheader" scope="col" className="sm:px-4 sm:py-3">Nodige informatie</th>
+                <th role="columnheader" scope="col" className="sm:px-4 sm:py-3">Veilige vervolgstap</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup" className="block sm:table-row-group">
               {powerRows.map((r) => (
-                <tr key={r.device} className="border-t border-border">
-                  <th scope="row" className="px-4 py-3 font-semibold text-foreground">
+                <tr
+                  key={r.device}
+                  role="row"
+                  className="block space-y-3 border-t border-border p-4 first:border-t-0 sm:table-row sm:first:border-t"
+                >
+                  <th
+                    role="rowheader"
+                    scope="row"
+                    className="block text-base font-semibold text-foreground sm:table-cell sm:px-4 sm:py-3 sm:text-sm"
+                  >
                     {r.device}
                   </th>
-                  <td className="px-4 py-3 text-muted-foreground">{r.check}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{r.advice}</td>
+                  <td role="cell" className="block text-muted-foreground sm:table-cell sm:px-4 sm:py-3">
+                    <span aria-hidden className="block font-semibold text-foreground sm:hidden">
+                      Nodige informatie
+                    </span>
+                    {r.check}
+                  </td>
+                  <td role="cell" className="block text-muted-foreground sm:table-cell sm:px-4 sm:py-3">
+                    <span aria-hidden className="block font-semibold text-foreground sm:hidden">
+                      Veilige vervolgstap
+                    </span>
+                    {r.advice}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -267,7 +291,7 @@ function Page() {
             </li>
           </ul>
           <p>
-             Alle genoemde bedragen zijn exclusief btw. Een nieuwe kabel, groep, wandcontactdoos,
+             Alle genoemde bedragen zijn inclusief btw. Een nieuwe kabel, groep, wandcontactdoos,
              verplaatsing, groepenkastaanpassing of bouwkundig werk wordt beoordeeld en geoffreerd. Zie ook:{" "}
             <Link to="/perilex-amsterdam" className="font-semibold text-primary underline">
               Perilex laten aansluiten in Amsterdam: kosten en aanvraag
@@ -321,7 +345,7 @@ function Page() {
         <Link
           to="/perilex-amsterdam"
           hash="perilex-aanvraag"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-primary"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
         >
           <Zap className="h-4 w-4" aria-hidden /> Vraag een tijd aan via de Perilex-aanvraag
         </Link>

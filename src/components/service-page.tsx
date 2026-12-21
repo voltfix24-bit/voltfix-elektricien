@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import { Phone } from "lucide-react";
 
 import { CtaButtons } from "@/components/cta-buttons";
+import { keepTogether } from "@/components/keep-together";
 import { CtaBand } from "@/components/cta-band";
 import { ServiceFaq, type Faq } from "@/components/service-faq";
 import { RelatedServices } from "@/components/related-services";
@@ -89,9 +90,9 @@ export function ServicePage({
               {eyebrow}
             </span>
             <h1 className="mt-5 text-3xl font-bold leading-tight text-balance text-white sm:text-4xl lg:text-5xl">
-              {title}
+              {keepTogether(title)}
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-white/85">{intro}</p>
+            <p className="mt-4 max-w-xl text-lg text-white/85">{keepTogether(intro)}</p>
             {heroExtra}
             {heroActions ?? (
               <>

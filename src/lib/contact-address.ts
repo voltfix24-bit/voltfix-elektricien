@@ -1,0 +1,34 @@
+/**
+ * Adres in het contactformulier. De opzoeking levert alleen straat en plaats;
+ * postcode en huisnummer blijven altijd zoals de klant ze typte. Een resultaat
+ * telt alleen zolang het bij de huidige invoer hoort, zodat nooit het adres van
+ * een vorige poging meegaat.
+ */
+export type FoundAddress = { key: string; street: string; city: string };
+
+const compact = (postcode?: string) => (postcode ?? "").replace(/\s+/g, "").toUpperCase();
+
+/** Herkenning van het adres dat nu is ingevuld; `null` zolang het niet compleet is. */
+export function contactAddressKey(postcode?: string, houseNumber?: string): string | null {
+  const pc = compact(postcode);
+  const number = (houseNumber ?? "").trim();
+  if (!/^[0-9]{4}[A-Z]{2}$/.test(pc) || !/^[0-9]+/.test(number)) return null;
+  return `${pc}|${number.toUpperCase()}`;
+}
+
+/** Adresregel voor de aanvraag en het WhatsApp-bericht. */
+export function contactAddressLine(
+  found: FoundAddress | null,
+  postcode?: string,
+  houseNumber?: string,
+): string {
+  const key = contactAddressKey(postcode, houseNumber);
+  if (found && key && found.key === key) {
+    const pc = compact(postcode);
+    return `${found.street} ${(houseNumber ?? "").trim()}, ${pc.slice(0, 4)} ${pc.slice(4)} ${found.city}`;
+  }
+  return [postcode, houseNumber]
+    .map((value) => (value ?? "").trim())
+    .filter(Boolean)
+    .join(" ");
+}

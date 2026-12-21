@@ -67,28 +67,7 @@ export function NeighborhoodLinks({
           <h3 className="mb-3 t-meta font-semibold uppercase tracking-wide text-muted-foreground">
             Amsterdam
           </h3>
-            <ul className="grid min-w-0 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {amsterdam.map((l) => (
-              <li key={l.path} className="min-w-0">
-                <a
-                  href={localPath(l.path) ?? l.path}
-                  className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5 transition hover:border-primary hover:bg-primary/5"
-                >
-                  <MapPin className="h-4 w-4 shrink-0 text-primary" />
-                  <div className="min-w-0">
-                    <div className="truncate font-medium group-hover:text-primary">
-                      {en ? `Electrician ${l.name}` : `Elektricien ${l.name}`}
-                    </div>
-                    {l.neighborhoods && l.neighborhoods.length > 0 && (
-                      <div className="truncate t-meta text-muted-foreground">
-                        {l.neighborhoods.slice(0, 3).join(" · ")}
-                      </div>
-                    )}
-                  </div>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <LocationCards items={amsterdam} hrefFor={(path) => localPath(path) ?? path} />
         </div>
 
         {regio.length > 0 && (
@@ -96,31 +75,48 @@ export function NeighborhoodLinks({
             <h3 className="mb-3 t-meta font-semibold uppercase tracking-wide text-muted-foreground">
               {en ? "Amsterdam region" : "Regio Amsterdam"}
             </h3>
-            <ul className="grid min-w-0 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {regio.map((l) => (
-                <li key={l.path} className="min-w-0">
-                  <a
-                    href={localPath(l.path) ?? l.path}
-                    className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5 transition hover:border-primary hover:bg-primary/5"
-                  >
-                    <MapPin className="h-4 w-4 shrink-0 text-primary" />
-                    <div className="min-w-0">
-                      <div className="truncate font-medium group-hover:text-primary">
-                        {en ? `Electrician ${l.name}` : `Elektricien ${l.name}`}
-                      </div>
-                      {l.neighborhoods && l.neighborhoods.length > 0 && (
-                        <div className="truncate t-meta text-muted-foreground">
-                          {l.neighborhoods.slice(0, 3).join(" · ")}
-                        </div>
-                      )}
-                    </div>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <LocationCards items={regio} hrefFor={(path) => localPath(path) ?? path} />
           </div>
         )}
       </div>
     </section>
+  );
+}
+
+/**
+ * De kop erboven noemt al dat het om de elektricien gaat; de kaart zelf begint daarom met de
+ * plaatsnaam en mag over meerdere regels lopen. De drie dwingende klassen zijn er omdat dit blok ook
+ * binnen `Prose` staat: daar krijgt elke lijst een bolletje, inspringing en extra tussenruimte.
+ */
+function LocationCards({
+  items,
+  hrefFor,
+}: {
+  items: typeof locations;
+  hrefFor: (path: string) => string;
+}) {
+  return (
+    <ul className="grid min-w-0 list-none! gap-2 space-y-0! ps-0! sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((l) => (
+        <li key={l.path} className="min-w-0">
+          <a
+            href={hrefFor(l.path)}
+            className="group grid h-full min-h-11 min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5 transition hover:border-primary hover:bg-primary/5"
+          >
+            <MapPin aria-hidden className="h-4 w-4 shrink-0 text-primary" />
+            <span className="min-w-0">
+              <span className="block break-words font-medium group-hover:text-primary">
+                {l.name}
+              </span>
+              {l.neighborhoods && l.neighborhoods.length > 0 && (
+                <span className="block break-words t-meta text-muted-foreground">
+                  {l.neighborhoods.slice(0, 3).join(" · ")}
+                </span>
+              )}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

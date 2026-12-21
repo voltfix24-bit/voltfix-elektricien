@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Calendar, ChevronDown } from "lucide-react";
 
 import { pushToDataLayer } from "@/lib/analytics";
+import { keepFloatClear } from "@/lib/float-clear";
 import { useLocale, usePathname } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -107,6 +108,7 @@ export function ScheduleDisclosure({
       {/* Content blijft altijd in DOM (SEO + state), alleen visueel verborgen. */}
       <div
         id={contentId}
+        ref={keepFloatClear}
         hidden={!open}
         className="border-t border-border px-4 py-5 sm:px-5"
       >

@@ -3,6 +3,7 @@ import { AlertTriangle, Flame, Power, Zap, Phone, ArrowRight } from "lucide-reac
 import { business, telHref, whatsappHref } from "@/lib/business";
 import { useTrackConversion } from "@/lib/analytics";
 import { useLocale } from "@/lib/i18n";
+import { keepTogether } from "@/components/keep-together";
 
 type Symptom = {
   icon: typeof AlertTriangle;
@@ -200,14 +201,14 @@ export function EmergencyFlowchart({
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 t-meta font-bold text-primary">
                         {i + 1}
                       </span>
-                      <span>{step}</span>
+                      <span>{keepTogether(step)}</span>
                     </li>
                   ))}
                 </ol>
 
                 <div className="mt-5 flex min-w-0 items-start gap-2 break-words rounded-xl bg-primary/5 p-3 text-sm font-semibold text-primary">
                   <ArrowRight className="h-4 w-4 shrink-0" />
-                  <span>{s.action}</span>
+                  <span>{keepTogether(s.action)}</span>
                 </div>
                 {s.telLinks && s.telLinks.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -215,7 +216,7 @@ export function EmergencyFlowchart({
                       <a
                         key={link.href}
                         href={link.href}
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary/25 bg-background px-3 py-1.5 text-sm font-bold text-primary transition hover:bg-primary/5"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-primary/25 bg-background px-3 py-1.5 text-sm font-bold text-primary transition hover:bg-primary/5"
                       >
                         <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
                         {link.label}
@@ -235,7 +236,7 @@ export function EmergencyFlowchart({
           <div className="flex min-w-0 max-w-full flex-wrap justify-center gap-3">
             <a
               href={telHref}
-              className="gtm-cta-call inline-flex min-h-12 max-w-full items-center gap-2 break-words rounded-xl bg-destructive px-5 py-2 text-sm font-bold text-destructive-foreground shadow-sm transition hover:brightness-110"
+              className="gtm-cta-call inline-flex min-h-12 max-w-full items-center gap-2 break-words rounded-xl bg-destructive px-5 py-2 text-sm font-bold text-destructive-foreground shadow-sm transition hover:brightness-90"
               data-gtm="cta-call"
               data-gtm-location="spoed-flowchart"
               onClick={() => track("call", "spoed-flowchart")}

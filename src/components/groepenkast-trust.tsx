@@ -1,6 +1,6 @@
 import { Camera, MapPin, Phone, ShieldCheck, Star } from 'lucide-react';
 import { business, telHref, whatsappHref } from '@/lib/business';
-import { aggregateRating, reviews } from '@/data/reviews';
+import { ratingLine, reviews } from '@/data/reviews';
 import { groupMoney, type GroupLocale } from '@/lib/groepenkast';
 import { prices } from '@/lib/pricing';
 
@@ -15,20 +15,17 @@ const fmt = (v: number, lang: GroupLocale) => groupMoney(v, lang);
 /** Reviewregel met bron + link naar het Google-profiel. */
 export function GroepenkastReviewSource({ lang }: { lang: GroupLocale }) {
   const en = lang === 'en';
-  const rating = aggregateRating.ratingValue.toLocaleString(en ? 'en-GB' : 'nl-NL');
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
       <span className="inline-flex items-center gap-1.5 font-semibold">
         <Star className="size-4 shrink-0 fill-current text-primary" aria-hidden />
-        {en
-          ? `${rating}/5 from ${aggregateRating.reviewCount} Google reviews`
-          : `${rating}/5 uit ${aggregateRating.reviewCount} Google-reviews`}
+        {ratingLine(lang)}
       </span>
       <a
         href={business.googleReviewsUrl}
         target="_blank"
         rel="noopener nofollow"
-        className="font-semibold text-primary underline underline-offset-4"
+        className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
       >
         {en ? 'View Google profile' : 'Bekijk Google-profiel'}
       </a>
@@ -203,7 +200,7 @@ export function GroepenkastServiceArea({ lang }: { lang: GroupLocale }) {
             {item.tel ? (
               <>
                 {item.sub}
-                <a href={telHref} className="font-semibold text-primary underline underline-offset-4">{business.phoneDisplay}</a>
+                <a href={telHref} className="whitespace-nowrap font-semibold text-primary underline underline-offset-4">{business.phoneDisplay}</a>
               </>
             ) : (
               <>

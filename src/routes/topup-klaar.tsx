@@ -17,12 +17,12 @@ export const Route = createFileRoute('/topup-klaar')({
 
 function TopupDone() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-6 text-center">
+    <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-6 text-center">
       <h1 className="text-2xl font-bold">Bedankt voor je betaling</h1>
       <p className="mt-3 text-muted-foreground">
         Zodra de betaling is verwerkt krijg je een bevestiging in je privéchat met de VoltFix
         LeadBot en is je saldo bijgewerkt. Je kunt dit venster sluiten.
       </p>
-    </main>
+    </div>
   )
 }

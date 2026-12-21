@@ -36,6 +36,34 @@ export const aggregateRating = {
   worstRating: 1,
 } as const;
 
+/** Score zoals Google hem toont: "5,0" / "5.0". */
+export function ratingScore(locale: Locale): string {
+  return aggregateRating.ratingValue.toLocaleString(locale === "en" ? "en-GB" : "nl-NL", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+}
+
+/** Eén schrijfwijze voor score, bron en aantal op de hele site. */
+export function ratingLine(locale: Locale): string {
+  const score = ratingScore(locale);
+  return locale === "en"
+    ? `${score} on Google (${aggregateRating.reviewCount} reviews)`
+    : `${score} op Google (${aggregateRating.reviewCount} reviews)`;
+}
+
+/**
+ * Maand en jaar van een review. De datums hieronder zijn zo goed mogelijk
+ * benaderd, dus we tonen bewust geen dag.
+ */
+export function reviewMonth(date: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "nl-NL", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(date));
+}
+
 export const reviews: Review[] = [
   {
     name: "Ilker C.",

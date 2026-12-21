@@ -27,8 +27,8 @@ export const groepenkastService: ServiceConfig = {
   enabled: true,
   steps: ['package', 'options', 'photo', 'address', 'contact', 'summary'],
   stepLabels: lang => lang === 'en'
-    ? ['Package', 'Options', 'Photo', 'Address', 'Details', 'Summary']
-    : ['Pakket', 'Opties', 'Foto', 'Adres', 'Gegevens', 'Overzicht'],
+    ? ['Package', 'Options', 'Photo', 'Address and time', 'Details', 'Summary']
+    : ['Pakket', 'Opties', 'Foto', 'Adres en moment', 'Gegevens', 'Overzicht'],
   stepCta: lang => groupStepCta[lang],
   photo: {
     allowLater: true,
@@ -48,6 +48,13 @@ export const groepenkastService: ServiceConfig = {
     if (state.photoRoute === 'later') return lang === 'en' ? 'After photo' : 'Na foto';
     const total = groupTotal(state.packageId as PackageId, state.optionIds as readonly OptionId[], state.extraGroups ?? 0).total;
     return total === null ? (lang === 'en' ? 'After review' : 'Na controle') : groupMoney(total, lang);
+  },
+  statusNote: (state, lang) => {
+    const en = lang === 'en';
+    const { total } = groupTotal(state.packageId as PackageId, state.optionIds as readonly OptionId[], state.extraGroups ?? 0);
+    if (total === null) return '';
+    if (state.photoRoute === 'photo') return en ? 'Guide price, fixed after our check' : 'Richtprijs, vast na controle';
+    return `${en ? 'Guide price' : 'Richtprijs'} ${groupMoney(total, lang)}`;
   },
   successCopy: (state, lang) => {
     const en = lang === 'en';

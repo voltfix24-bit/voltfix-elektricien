@@ -76,7 +76,7 @@ function OnboardingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-muted/30 px-4 py-10">
+    <div className="min-h-screen bg-muted/30 px-4 py-10">
       <div className="mx-auto max-w-xl space-y-6">
         <header className="space-y-2">
           <h1 className="text-2xl font-semibold">Registreren als VoltFix-monteur</h1>
@@ -161,6 +161,6 @@ function OnboardingPage() {
           </Card>
         )}
       </div>
-    </main>
+    </div>
   )
 }

@@ -17,9 +17,9 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         gold: "bg-primary text-primary-foreground font-bold shadow-[var(--shadow-gold)] hover:bg-primary-hover active:brightness-95",
-        call: "bg-destructive text-destructive-foreground font-bold shadow-[0_8px_22px_-8px_color-mix(in_oklab,var(--destructive)_55%,transparent)] hover:brightness-105 active:brightness-95",
+        call: "bg-destructive text-destructive-foreground font-bold shadow-[0_8px_22px_-8px_color-mix(in_oklab,var(--destructive)_55%,transparent)] hover:brightness-95 active:brightness-90",
         cta: "bg-cta text-cta-foreground font-bold shadow-sm hover:bg-cta-hover active:brightness-95",
-        whatsapp: "bg-whatsapp text-whatsapp-foreground font-semibold shadow-sm hover:brightness-105",
+        whatsapp: "bg-whatsapp text-whatsapp-foreground font-semibold shadow-sm hover:brightness-95",
         outlineLight:
           "border-2 border-primary/50 text-primary bg-transparent hover:bg-primary hover:text-primary-foreground",
         outlineBrand:
@@ -30,7 +30,7 @@ const buttonVariants = cva(
       size: {
         default: "h-9 px-4 py-2",
         sm: "h-8 rounded-md px-3 t-meta",
-        lg: "h-10 rounded-md px-8",
+        lg: "h-11 rounded-md px-8",
         xl: "h-12 rounded-md px-8 text-base",
         icon: "h-9 w-9",
       },

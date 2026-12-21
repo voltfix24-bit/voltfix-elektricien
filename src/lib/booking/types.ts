@@ -70,6 +70,8 @@ export type ServiceConfig = {
   price?: (state: Pick<BookingState, 'packageId' | 'optionIds' | 'extraGroups'>) => { base: number | null; extras: number; total: number | null };
   /** Statuslabel in de sticky footer. */
   status: (state: BookingState, lang: GroupLocale) => string;
+  /** Kleine regel onder de status: wat voor prijs dit is, of de richtprijs die de klant al koos. */
+  statusNote?: (state: BookingState, lang: GroupLocale) => string;
   /** Tekst op het bedankscherm. */
   successCopy: (state: BookingState, lang: GroupLocale) => string;
   /** Vertaling naar de aanvraag die de server ontvangt. */

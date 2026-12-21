@@ -178,6 +178,16 @@ export function normalisePlanning(planning: PlanningPreference): PlanningPrefere
   };
 }
 
+/** Onderdeel van de datumkeuze dat nog ontbreekt of niet klopt. */
+export type PlanningIssueField = 'date' | 'daypart';
+
+/** Bepaalt waar de melding staat en waar de focus heen gaat; hoort bij `planningError`. */
+export function planningIssueField(planning: PlanningPreference): PlanningIssueField | null {
+  if (planning.kind !== 'specific_date') return null;
+  if (!planning.date || !isCalendarDate(planning.date) || isPastDate(planning.date)) return 'date';
+  return planning.daypart ? null : 'daypart';
+}
+
 /** Clientzijde: is de stap volledig genoeg om verder te gaan? */
 export function planningError(planning: PlanningPreference, lang: GroupLocale): string {
   const en = lang === 'en';

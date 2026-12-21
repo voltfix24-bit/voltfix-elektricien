@@ -63,9 +63,34 @@ export function getLocale(pathname: string): Locale {
   return pathname === EN_PREFIX || pathname.startsWith(`${EN_PREFIX}/`) ? "en" : "nl";
 }
 
-/** Equivalent page in the other language (for the language switcher). */
+/** Dutch pages without an English version, and the English page closest to them. */
+const CLOSEST_EN_PAGE: Record<string, string> = {
+  "/elektricien-amsterdam-de-pijp": "/en-gb/elektricien-amsterdam",
+  "/elektricien-amsterdam-ijburg": "/en-gb/elektricien-amsterdam",
+  "/elektricien-amsterdam-noord": "/en-gb/elektricien-amsterdam",
+  "/elektricien-amsterdam-oost": "/en-gb/elektricien-amsterdam",
+  "/elektricien-diemen": "/en-gb/elektricien-amsterdam",
+  "/3-fase-aansluiting-amsterdam": "/en-gb/groepenkast-amsterdam",
+  "/perilex-stekker": "/en-gb/perilex-amsterdam",
+  "/perilex-zelf-aansluiten": "/en-gb/perilex-amsterdam",
+};
+
+/** The same page in the other language, or null when it does not exist there. */
+export function counterpartPath(pathname: string): string | null {
+  const en = getLocale(pathname) === "en";
+  const nlPath = en ? toNlPath(pathname) : pathname;
+  const hasPair =
+    nlPath in EN_SLUG_OVERRIDES || (NL_PATHS as readonly string[]).includes(nlPath);
+  if (!hasPair) return null;
+  return en ? nlPath : toEnPath(nlPath);
+}
+
+/** Where the language switcher goes: never to a page that does not exist. */
 export function otherLangPath(pathname: string): string {
-  return getLocale(pathname) === "en" ? toNlPath(pathname) : toEnPath(pathname);
+  return (
+    counterpartPath(pathname) ??
+    (getLocale(pathname) === "en" ? "/" : (CLOSEST_EN_PAGE[pathname] ?? EN_PREFIX))
+  );
 }
 
 export function useLocale(): Locale {
@@ -142,9 +167,6 @@ type Dict = {
   priceFootnote: string;
   // testimonials
   reviewsTitle: string;
-  reviewsPlaceholderIntro: string;
-  reviewsPlaceholderFootnote: string;
-  reviews: { name: string; text: string }[];
   // related services
   relatedHeading: string;
   relatedIntro: string;
@@ -244,22 +266,6 @@ const nl: Dict = {
   priceFootnote:
     "Indicatieve prijzen incl. btw. U krijgt altijd een vaste prijs vooraf, afgestemd op uw situatie.",
   reviewsTitle: "Wat klanten zeggen",
-  reviewsPlaceholderIntro: "Voorbeelden van het soort werk dat we doen in Amsterdam.",
-  reviewsPlaceholderFootnote: "Voorbeeldweergave — hier verschijnen straks echte Google reviews.",
-  reviews: [
-    {
-      name: "Sanne — Amsterdam-Zuid",
-      text: "Op zondagavond stroomstoring, binnen 60 minuten was VoltFix er en alles werkte weer. Top en eerlijk over de prijs.",
-    },
-    {
-      name: "Bram — De Pijp",
-      text: "Nieuwe groepenkast laten plaatsen. Netjes gewerkt, alles uitgelegd en keurig opgeruimd achtergelaten.",
-    },
-    {
-      name: "Familie El Amrani — Oost",
-      text: "Perilex voor de inductiekookplaat snel en vakkundig aangesloten. Aanrader voor Amsterdam.",
-    },
-  ],
   relatedHeading: "Ook interessant",
   relatedIntro:
     "Ontdek onze andere diensten als elektricien in Amsterdam. VoltFix helpt u met alle elektra in en om huis of bedrijf.",
@@ -302,22 +308,6 @@ const en: Dict = {
   priceFootnote:
     "Indicative prices incl. VAT. You always get a fixed price up front, tailored to your situation.",
   reviewsTitle: "What customers say",
-  reviewsPlaceholderIntro: "Examples of the kind of work we do across Amsterdam.",
-  reviewsPlaceholderFootnote: "Sample preview — real Google reviews will appear here soon.",
-  reviews: [
-    {
-      name: "Sanne — Amsterdam-Zuid",
-      text: "Power outage on a Sunday night — VoltFix arrived within 60 minutes and everything worked again. Great service and honest about the price.",
-    },
-    {
-      name: "Bram — De Pijp",
-      text: "Had a new fuse box installed. Tidy work, everything explained, and the place left spotless.",
-    },
-    {
-      name: "El Amrani family — East",
-      text: "Perilex for the induction hob connected quickly and expertly. Highly recommended in Amsterdam.",
-    },
-  ],
   relatedHeading: "Related services",
   relatedIntro:
     "Discover our other services as an electrician in Amsterdam. VoltFix helps with all electrical work in and around your home or business.",
@@ -390,8 +380,8 @@ const formNl: FormStrings = {
     "Laadpaal",
     "Anders",
   ],
-  message: "Bericht (optioneel)",
-  messagePh: "Omschrijf kort wat er aan de hand is…",
+  message: "Wat moet er gebeuren?",
+  messagePh: "Bijvoorbeeld: drie nieuwe stopcontacten in de keuken",
   submit: "Verstuur aanvraag",
   whatsappNote: "Uw aanvraag wordt via WhatsApp verstuurd voor het snelste antwoord.",
   whatsappFallback: "Geen WhatsApp geopend? Bel ons gerust direct.",
@@ -425,8 +415,8 @@ const formEn: FormStrings = {
     "EV charger",
     "Other",
   ],
-  message: "Message (optional)",
-  messagePh: "Briefly describe what's going on…",
+  message: "What needs to be done?",
+  messagePh: "For example: three new sockets in the kitchen",
   submit: "Send request",
   whatsappNote: "Your request is sent via WhatsApp for the fastest reply.",
   whatsappFallback: "WhatsApp didn't open? Feel free to call us directly.",

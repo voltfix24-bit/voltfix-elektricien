@@ -5,6 +5,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { keepTogether } from "@/components/keep-together";
 import { useT } from "@/lib/i18n";
 
 export type Faq = { q: string; a: ReactNode };
@@ -23,10 +24,11 @@ export function ServiceFaq({ faqs, title }: Props) {
         {faqs.map((f, i) => (
           <AccordionItem key={i} value={`item-${i}`} className="border-border">
             <AccordionTrigger className="text-left t-h3 hover:text-primary">
-              {f.q}
+              {/* Eén kind: de kop is een flexrij met het pijltje. */}
+              <span>{keepTogether(f.q)}</span>
             </AccordionTrigger>
             <AccordionContent className="text-muted-foreground">
-              {f.a}
+              {keepTogether(f.a)}
             </AccordionContent>
           </AccordionItem>
         ))}

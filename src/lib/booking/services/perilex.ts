@@ -40,8 +40,8 @@ export const perilexService: ServiceConfig = {
   enabled: true,
   steps: ['intake', 'photo', 'address', 'contact', 'summary'],
   stepLabels: lang => (lang === 'en'
-    ? ['Situation', 'Photo', 'Address', 'Details', 'Summary']
-    : ['Situatie', 'Foto', 'Adres', 'Gegevens', 'Overzicht']),
+    ? ['Situation', 'Photo', 'Address and time', 'Details', 'Summary']
+    : ['Situatie', 'Foto', 'Adres en moment', 'Gegevens', 'Overzicht']),
   stepCta: lang => (lang === 'en'
     ? ['Continue', 'Continue', 'Continue', 'Go to summary', 'Complete request']
     : ['Verder', 'Verder', 'Verder', 'Naar overzicht', 'Aanvraag afronden']),

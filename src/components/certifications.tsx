@@ -69,14 +69,14 @@ export function CertificationStrip() {
 
         <ul
           aria-label={isEn ? "VoltFix certifications and accreditations" : "Certificeringen en erkenningen van VoltFix"}
-          className="mx-auto mt-6 grid max-w-3xl auto-rows-fr grid-cols-3 items-stretch gap-2 sm:mt-8 sm:gap-6"
+          className="mx-auto mt-6 grid max-w-3xl auto-rows-fr items-stretch gap-2 min-[480px]:grid-cols-3 sm:mt-8 sm:gap-6"
         >
           {items.map((c) => (
             <li
               key={c.key}
-              className="flex h-full min-w-0 flex-col items-center justify-start rounded-xl border border-border bg-background p-3 text-center shadow-sm sm:p-5"
+              className="flex h-full min-w-0 items-center gap-4 rounded-xl border border-border bg-background p-3 shadow-sm min-[480px]:flex-col min-[480px]:justify-start min-[480px]:gap-2 min-[480px]:text-center sm:gap-3 sm:p-5"
             >
-              <div className="aspect-square w-full max-w-[80px] shrink-0 sm:max-w-[112px]">
+              <div className="aspect-square w-14 shrink-0 min-[480px]:w-full min-[480px]:max-w-[80px] sm:max-w-[112px]">
                 <img
                   src={c.src}
                   alt={c.alt}
@@ -87,7 +87,7 @@ export function CertificationStrip() {
                   className="h-full w-full object-contain"
                 />
               </div>
-              <p className="mt-2 t-meta font-semibold leading-tight text-foreground [overflow-wrap:anywhere] sm:mt-3 sm:text-sm">
+              <p className="min-w-0 text-base font-semibold leading-tight text-foreground min-[480px]:text-sm">
                 {c.label}
               </p>
             </li>

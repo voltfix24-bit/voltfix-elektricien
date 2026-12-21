@@ -34,7 +34,7 @@ const faqs = [
         </a>
         . Bij acuut onveilige schade aan de meter of aansluiting, zonder brand of direct
         levensgevaar, belt u Liander op{" "}
-        <a href="tel:08009009" className="font-medium text-primary hover:underline">
+        <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary hover:underline">
           0800 9009
         </a>
         . Alleen als er geen gevaarsignalen zijn: controleer of alleen uw woning of de hele straat
@@ -59,7 +59,7 @@ const faqs = [
         alleen uw woning getroffen, dan kan de oorzaak in uw eigen installatie zitten óf bij de
         individuele aansluiting of hoofdzekering van Liander. Open nooit de verzegeling en bel bij
         vermoeden van een defecte hoofdzekering Liander op{" "}
-        <a href="tel:08009009" className="font-medium text-primary hover:underline">
+        <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary hover:underline">
           0800 9009
         </a>
         . In een veilige situatie kan onze{" "}
@@ -111,7 +111,7 @@ const faqs = [
         </a>
         . Bel bij acuut onveilige schade aan de meter of aansluiting, zonder brand of direct
         levensgevaar, Liander op{" "}
-        <a href="tel:08009009" className="font-medium text-primary hover:underline">
+        <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary hover:underline">
           0800 9009
         </a>
         .
@@ -201,7 +201,7 @@ function Page() {
         >
           <div className="mx-auto max-w-6xl px-4 py-6">
             <div className="rounded-xl border border-destructive/40 bg-background p-5 shadow-sm">
-              <h2 className="text-lg font-bold text-destructive">
+              <h2 className="text-lg font-bold text-destructive-ink">
                 Eerst controleren op gevaar — vóór u iets doet
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-foreground">
@@ -214,7 +214,7 @@ function Page() {
                   <strong>Brand of direct gevaar:</strong> ga naar een veilige plek en bel direct{" "}
                   <a
                     href="tel:112"
-                    className="font-semibold text-destructive underline underline-offset-4"
+                    className="whitespace-nowrap font-semibold text-destructive-ink underline underline-offset-4"
                   >
                     112
                   </a>
@@ -270,13 +270,13 @@ function Page() {
           de hele straat? Kijk of bij de buren het licht nog brandt of of de straatverlichting nog
           werkt. Is de hele omgeving getroffen, dan ligt de storing waarschijnlijk bij de
           netbeheerder (Liander) en kunt u dit melden via{" "}
-          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+          <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">
             0800 9009
           </a>
           . Zit alleen uw woning zonder stroom, dan kan de oorzaak in uw eigen installatie zitten óf
           bij de individuele aansluiting of hoofdzekering van Liander. Open nooit de verzegeling;
           vermoedt u een defecte hoofdzekering, bel dan Liander (
-          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+          <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">
             0800 9009
           </a>
           ). In een veilige situatie kan VoltFix uw eigen installatie onderzoeken.
@@ -310,7 +310,7 @@ function Page() {
             </a>
             . Bel bij acuut onveilige schade aan de meter of aansluiting, zonder brand of direct
             levensgevaar, Liander op{" "}
-            <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+            <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">
               0800 9009
             </a>
             .
@@ -329,7 +329,7 @@ function Page() {
           </a>{" "}
           en bij acuut onveilige schade aan meter of aansluiting zonder brand of direct levensgevaar
           Liander op{" "}
-          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+          <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">
             0800 9009
           </a>
           . Is de situatie veilig maar ziet u beschadigde bedrading of blijft de groep uitvallen?
@@ -380,13 +380,13 @@ function Page() {
           Een belangrijke eerste vraag is of de storing in uw eigen installatie zit of bij de
           netbeheerder. Is de hele straat of het hele appartementencomplex getroffen, dan gaat het
           waarschijnlijk om een netstoring bij Liander (
-          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+          <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">
             0800 9009
           </a>
           ). Zit alleen uw woning zonder stroom, dan kan de oorzaak in uw eigen installatie zitten óf
           bij de individuele aansluiting of hoofdzekering van Liander. Open nooit zelf de
           verzegeling: bij vermoeden van een defecte hoofdzekering belt u Liander op{" "}
-          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+          <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">
             0800 9009
           </a>
           . In een veilige situatie onderzoekt VoltFix uw eigen installatie, lossen we het ter

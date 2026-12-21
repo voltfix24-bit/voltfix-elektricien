@@ -21,7 +21,8 @@ import { appointmentPurposeFor, emptyPlanning, normalisePlanning, planningError,
 import { prices } from '@/lib/pricing';
 import { priceCatalogVersion } from '@/lib/booking/activation';
 import { mountInvisibleTurnstile, turnstileEnabled } from '@/lib/turnstile';
-import { isBlockedPhoneRegion } from '@/lib/phone-region';
+import { contactIssue, type ContactIssue } from '@/lib/booking/contact';
+import { classifyResponse, classifyThrown, SECURITY_TOKEN_TIMEOUT_MS, SubmitFailure, submitFailureMessage, withDeadline } from '@/lib/booking/submit-feedback';
 import { trackLeadSuccess } from '@/lib/analytics';
 import { telHref, whatsappHref } from '@/lib/business';
 
@@ -61,6 +62,9 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
   const [fields, setFields] = useState({ postalCode: '', houseNumber: '', street: '', city: '', name: '', phone: '', email: '', hp: '' });
   const [planning, setPlanning] = useState<PlanningPreference>(emptyPlanning);
   const [planningIssue, setPlanningIssue] = useState('');
+  const [contactProblem, setContactProblem] = useState<ContactIssue | null>(null);
+  // Telt afgekeurde pogingen: ook een tweede tik brengt de melding weer in beeld.
+  const [attempt, setAttempt] = useState(0);
   const [routeNotice, setRouteNotice] = useState('');
   const [confirmedAddress, setConfirmedAddress] = useState<{ key: string; street: string; city: string } | null>(null);
   const [consent, setConsent] = useState(false);
@@ -109,6 +113,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
   const purpose = appointmentPurposeFor(photoRoute);
   const bookingState = { packageId: packageId || 'unknown', optionIds: options, extraGroups, photoRoute, photoCount: photos.length } as const;
   const status = service.status(bookingState, lang);
+  const statusNote = service.statusNote?.(bookingState, lang);
   const successCopy = service.successCopy(bookingState, lang);
   const context: BookingContext = getBookingContext() ?? {
     initialService: 'groepenkast',
@@ -193,8 +198,15 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
   }, [open]);
 
   function close() { if (!busy) setBookingActive(false); }
+  /** Afgekeurde poging: melding tonen en opnieuw in beeld brengen. */
+  function reject(message = '') {
+    setError(message);
+    setAttempt(previous => previous + 1);
+  }
   function move(next: number) {
     setStep(next);
+    setPlanningIssue('');
+    setContactProblem(null);
     requestAnimationFrame(() => {
       content.current?.scrollTo({ top: 0, behavior: 'instant' });
       heading.current?.focus({ preventScroll: true });
@@ -210,6 +222,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
     snapshot.current = { packageId, options: [...options], extraGroups, customerNote, photos: [...photos], survey, later, fields: { ...fields }, planning: { ...planning } };
     setError('');
     setEditError('');
+    setContactProblem(null);
     setEditing(id);
   }
   function closeEditor(id: EditorId) {
@@ -234,6 +247,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
       setPlanning(previous.planning);
     }
     setPlanningIssue('');
+    setContactProblem(null);
     setRouteNotice('');
     if (id) closeEditor(id);
   }
@@ -247,14 +261,17 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
       if (!address.success) issue = en ? 'Check your postcode, house number, street and city.' : 'Controleer je postcode, huisnummer, straat en woonplaats.';
     }
     if (id === 'planning') issue = planningError(planning, lang);
-    if (id === 'contact' && (fields.name.trim().length < 2 || !/^[0-9+()\s-]{8,20}$/.test(fields.phone) || isBlockedPhoneRegion(fields.phone) || (fields.email.trim() !== '' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fields.email)))) {
-      issue = en ? 'Check your name and phone number; leave email empty or enter a valid address.' : 'Controleer je naam en telefoonnummer; laat e-mail leeg of vul een geldig adres in.';
+    if (id === 'contact') {
+      const problem = contactIssue(fields, lang);
+      setContactProblem(problem);
+      if (problem) { setAttempt(previous => previous + 1); return; }
     }
     if (issue) { setEditError(issue); return; }
     closeEditor(id);
   }
   const setField = (key: keyof typeof fields, value: string) => {
     if (key === 'postalCode' || key === 'houseNumber') { setLookup(''); setConfirmedAddress(null); }
+    setContactProblem(previous => (previous?.field === key ? null : previous));
     setFields(previous => ({ ...previous, [key]: value }));
   };
   async function lookupCity() {
@@ -320,36 +337,37 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
-    if (editing) { setError(en ? 'Save or cancel your open change first.' : 'Sla je open wijziging eerst op of annuleer die.'); return; }
-    if (priceChange && step === steps.length) { setError(en ? 'Confirm the new price first.' : 'Bevestig eerst de nieuwe prijs.'); return; }
+    if (editing) { reject(en ? 'Save or cancel your open change first.' : 'Sla je open wijziging eerst op of annuleer die.'); return; }
+    if (priceChange && step === steps.length) { reject(en ? 'Confirm the new price first.' : 'Bevestig eerst de nieuwe prijs.'); return; }
     setError('');
-    if (step === 1 && !packageId) { setError(en ? 'Choose a package or the photo-check option.' : 'Kies een pakket of de optie voor fotocontrole.'); return; }
-    if (step === 3 && !photos.length && !survey && !later) { setError(en ? 'Add a photo, send it later via WhatsApp, or choose a site inspection.' : 'Voeg een foto toe, stuur hem later via WhatsApp of kies een schouw.'); return; }
-    if (step === 5 && (fields.name.trim().length < 2 || !/^[0-9+()\s-]{8,20}$/.test(fields.phone) || isBlockedPhoneRegion(fields.phone))) {
-      setError(en ? 'Check your name and phone number.' : 'Controleer je naam en telefoonnummer.'); return;
+    if (step === 1 && !packageId) { reject(en ? 'Choose a package or the photo-check option.' : 'Kies een pakket of de optie voor fotocontrole.'); return; }
+    if (step === 3 && !photos.length && !survey && !later) { reject(en ? 'Add a photo, send it later via WhatsApp, or choose a site inspection.' : 'Voeg een foto toe, stuur hem later via WhatsApp of kies een schouw.'); return; }
+    if (step === 5) {
+      const problem = contactIssue(fields, lang);
+      if (problem) { setContactProblem(problem); reject(); return; }
     }
     // Planning is een voorkeur: 'In overleg' en 'Zo snel mogelijk' zijn geldig.
     // Alleen een gekozen datumroute moet volledig zijn.
     const planningIssueText = planningError(planning, lang);
     if (step === 4 && planningIssueText) {
       setPlanningIssue(planningIssueText);
-      requestAnimationFrame(() => document.querySelector<HTMLElement>('input[type="date"]')?.focus());
+      reject();
       return;
     }
     if (step < steps.length) { trackBooking('booking_step_completed', { ...eventBase(), step, stepId: service.steps[step - 1] }); move(step + 1); return; }
-    if (planningIssueText) { setError(planningIssueText); move(4); return; }
+    // Een datum die intussen verstreken is: terug naar die stap, met de melding in beeld.
+    if (planningIssueText) { setStep(4); setPlanningIssue(planningIssueText); reject(); return; }
     const result = groupBookingSchema.safeParse({ packageId, optionIds: options, extraGroups, customerNote: customerNote.trim(), photoReview: photoRoute, postalCode: fields.postalCode, houseNumber: fields.houseNumber, street: fields.street, city: fields.city, planning: normalisePlanning(planning) });
     if (!result.success || (!photos.length && !survey && !later) || !fields.name.trim() || !fields.phone.trim() || !consent) {
-      setError(en ? 'Complete all steps and confirm your consent.' : 'Vul alle stappen in en bevestig je toestemming.'); return;
+      reject(en ? 'Complete all steps and confirm your consent.' : 'Vul alle stappen in en bevestig je toestemming.'); return;
     }
     submitting.current = true; setBusy(true);
     try {
       let turnstileToken = '';
       if (turnstileEnabled) {
-        if (!token.current) throw new Error(en ? 'The security check is not ready. Refresh the page or try again shortly.' : 'De beveiligingscontrole is nog niet klaar. Ververs de pagina of probeer het zo opnieuw.');
-        let timeout: ReturnType<typeof setTimeout> | undefined;
-        try { turnstileToken = await Promise.race([token.current(), new Promise<never>((_, reject) => { timeout = setTimeout(() => reject(new Error(en ? 'Security check timed out. Please try again.' : 'Beveiligingscontrole duurde te lang. Probeer opnieuw.')), 20000); })]); }
-        finally { if (timeout) clearTimeout(timeout); }
+        if (!token.current) throw new SubmitFailure('security_unavailable');
+        turnstileToken = await withDeadline(token.current(), SECURITY_TOKEN_TIMEOUT_MS, 'security_timeout')
+          .catch(reason => { throw reason instanceof SubmitFailure ? reason : new SubmitFailure('security_rejected'); });
       }
       const payload = service.payload(result.data, lang);
       const body = new FormData();
@@ -369,7 +387,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
       appendAdClick(body);
       appendFormTest(body);
       const response = await fetch('/api/public/quote-request', { method: 'POST', body });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       // 409: dezelfde sleutel met gewijzigde gegevens. Een nieuwe sleutel maakt
       // een gecontroleerde tweede poging mogelijk, zonder stille overschrijving.
       if (response.status === 409) idempotencyKey.current = '';
@@ -378,16 +396,19 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
         // Nieuwe catalogusversie overnemen: na bevestigen stuurt de klant deze
         // mee, dus de herbevestiging slaagt zonder de pagina te verversen.
         if (typeof data.price?.catalogVersion === 'string') setAcceptedCatalog(data.price.catalogVersion);
-        setError(data.error);
+        reject(data.error);
         return;
       }
-      if (!response.ok || !data.success) throw new Error(data.error || (en ? 'Sending failed. Please try again.' : 'Versturen mislukt. Probeer opnieuw.'));
+      if (!response.ok || !data.success) throw classifyResponse(response.status, data);
       submitted.current = true;
       trackBooking('lead_submitted', { ...eventBase(), step, stepId: 'summary' });
       if (data.id) trackLeadSuccess({ type: 'schedule', leadId: String(data.id), language: lang, pagePath: window.location.pathname, location: 'groepenkast-booking', ga4Lead: true });
       setDone(true);
       requestAnimationFrame(() => document.getElementById('group-success')?.focus());
-    } catch (err) { setError(err instanceof Error ? err.message : (en ? 'Sending failed. Your details have been kept; please try again.' : 'Versturen mislukt. Je gegevens zijn bewaard; probeer opnieuw.')); }
+    } catch (err) {
+      // Nooit de kale browser- of serverfout tonen; de klant krijgt altijd een begrijpelijke melding.
+      reject(submitFailureMessage(classifyThrown(err), lang));
+    }
     finally { submitting.current = false; setBusy(false); }
   }
 
@@ -401,12 +422,13 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
     sectionId="installatiemoment"
     sectionLabel={en ? 'Fuse box price calculation' : 'Groepenkast prijsberekening'}
     title={done ? (en ? 'Request received' : 'Aanvraag ontvangen') : (en ? 'Calculate my fixed price' : 'Bereken mijn vaste prijs')}
-    subtitle={done ? (en ? 'Price check to follow' : 'Prijscontrole volgt') : `${step}/${steps.length} ${steps[step - 1]}`}
+    subtitle={done ? (en ? 'Price check to follow' : 'Prijscontrole volgt') : (en ? `Step ${step} of ${steps.length}` : `Stap ${step} van ${steps.length}`)}
     steps={steps}
     step={step}
     done={done}
     busy={busy}
     status={status}
+    statusNote={statusNote}
     ctaLabel={ctaLabels[step - 1]}
     blockedLabel={needsPackage ? (en ? 'Choose a package first' : 'Kies eerst een pakket') : undefined}
     formId="group-booking-form"
@@ -427,7 +449,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
     </div> : <form id="group-booking-form" onSubmit={submit} aria-busy={busy}>
       <fieldset disabled={busy} className="min-w-0 space-y-4">
         <legend className="sr-only">{steps[step - 1]}</legend>
-        <h2 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none">{step}/{steps.length} · {steps[step - 1]}</h2>
+        <h2 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none"><span className="sr-only">{en ? `Step ${step} of ${steps.length}: ` : `Stap ${step} van ${steps.length}: `}</span>{steps[step - 1]}</h2>
         <input name="website" tabIndex={-1} autoComplete="off" value={fields.hp} onChange={e => setField('hp', e.target.value)} className="hidden" aria-hidden="true" />
         {step === 1 && <GroepenkastPackageStep lang={lang} packageId={packageId} setPackageId={setPackageId} />}
         {step === 2 && <GroepenkastOptionsStep lang={lang} options={options} extraGroups={extraGroups} setExtraGroups={setExtraGroups} toggle={(id, checked) => setOptions(previous => checked ? [...previous, id] : previous.filter(current => current !== id))} />}
@@ -456,9 +478,10 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
           setPlanning={next => { setPlanning(next); setPlanningIssue(''); setRouteNotice(''); }}
           purpose={purpose}
           planningIssue={planningIssue}
+          attempt={attempt}
           routeNotice={routeNotice}
         />}
-        {step === 5 && <ContactStep lang={lang} values={fields} setField={setField} note={customerNote} setNote={setCustomerNote} />}
+        {step === 5 && <ContactStep lang={lang} values={fields} setField={setField} note={customerNote} setNote={setCustomerNote} issue={contactProblem} attempt={attempt} />}
         {step === 6 && <>
           <dl className="min-w-0 divide-y divide-border">
             <SummaryRow
@@ -567,11 +590,11 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
               buttonRef={editRefs.contact}
               error={editing === 'contact' ? editError : ''}
             >
-              <ContactStep lang={lang} values={fields} setField={setField} note={customerNote} setNote={setCustomerNote} />
+              <ContactStep lang={lang} values={fields} setField={setField} note={customerNote} setNote={setCustomerNote} issue={contactProblem} attempt={attempt} />
             </SummaryRow>
           </dl>
           {editing && <p role="status" className="rounded-md border border-primary/40 bg-primary/5 p-3 text-sm">{en ? 'Save or cancel your change to complete the request.' : 'Sla je wijziging op of annuleer die om de aanvraag af te ronden.'}</p>}
-          {!editing && editError && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">{editError}</p>}
+          {!editing && editError && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive-ink">{editError}</p>}
           <label className="flex cursor-pointer items-start gap-3 pt-1 text-sm"><input type="checkbox" required checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-primary" /><span className="min-w-0">{en ? 'I agree that VoltFix may contact me about this request. The final fixed price is subject to photo review or site inspection.' : 'Ik ga akkoord dat VoltFix contact opneemt over deze aanvraag. De definitieve vaste prijs volgt na foto- of schouwcontrole.'} <a href={en ? '/en-gb/privacy-policy' : '/privacybeleid'} className="text-primary underline">{en ? 'Privacy policy' : 'Privacybeleid'}</a></span></label>
         </>}
         {step !== 6 && <div className="rounded-md border border-border bg-muted/40 p-3"><p className="text-sm text-muted-foreground">{groupDisclaimer[lang]}</p></div>}
@@ -581,7 +604,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
           <p className="mt-1">{priceChange.total === null ? (en ? 'Your new price follows after photo or site inspection.' : 'Je nieuwe prijs volgt na foto- of schouwcontrole.') : `${en ? 'New total' : 'Nieuw totaal'}: ${groupMoney(priceChange.total, lang)}`}</p>
           <Button type="button" variant="outline" className="mt-3 min-h-11" onClick={() => { setPriceChange(null); setError(''); }}>{en ? 'Confirm new price' : 'Bevestig nieuwe prijs'}</Button>
         </div>}
-        <BookingError message={error} />
+        <BookingError key={attempt} message={error} />
       </fieldset>
     </form>}
   </BookingShell>;

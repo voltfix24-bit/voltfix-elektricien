@@ -1,5 +1,6 @@
 import { BadgeCheck, ShieldCheck, Wrench } from "lucide-react";
 
+import { keepTogether } from "@/components/keep-together";
 import { business } from "@/lib/business";
 import { useLocale } from "@/lib/i18n";
 import { warranties } from "@/lib/pricing";
@@ -59,7 +60,7 @@ export function TechnicianByline() {
             {[w.materials, w.workmanship, w.standard].map((line) => (
               <li key={line} className="flex items-start gap-2">
                 <Wrench className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
-                <span>{line}</span>
+                <span>{keepTogether(line)}</span>
               </li>
             ))}
           </ul>

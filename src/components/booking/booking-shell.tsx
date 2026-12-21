@@ -10,7 +10,7 @@ import type { GroupLocale } from '@/lib/groepenkast';
  * enkele dienst; hij rendert de stappen die de service-module aanlevert.
  */
 export function BookingShell({
-  open, onOpenChange, lang, title, subtitle, steps, step, done, busy, status, ctaLabel, blockedLabel,
+  open, onOpenChange, lang, title, subtitle, steps, step, done, busy, status, statusNote, ctaLabel, blockedLabel,
   formId, contentRef, headingRef, widgetRef, doneFooter, children, sectionId, sectionLabel, onBack,
 }: {
   open: boolean;
@@ -23,6 +23,7 @@ export function BookingShell({
   done: boolean;
   busy: boolean;
   status: string;
+  statusNote?: string;
   ctaLabel: string;
   /** Gezet wanneer verder gaan nog niet mag (bv. geen pakket gekozen). */
   blockedLabel?: string;
@@ -52,12 +53,12 @@ export function BookingShell({
           <header className="border-b border-border bg-background px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-5">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
               <div className="min-w-0">
-                <DialogPrimitive.Title className="truncate text-lg font-bold sm:text-xl">{title}</DialogPrimitive.Title>
+                <DialogPrimitive.Title className="text-lg font-bold leading-snug sm:text-xl">{title}</DialogPrimitive.Title>
                 <DialogPrimitive.Description id="group-dialog-description" className="mt-1 text-sm text-muted-foreground">{subtitle}</DialogPrimitive.Description>
               </div>
-              <DialogPrimitive.Close asChild><Button type="button" variant="ghost" size="icon" disabled={busy} aria-label={en ? 'Close price calculation' : 'Sluit prijsberekening'} className="h-11 w-11 shrink-0"><X /></Button></DialogPrimitive.Close>
+              <DialogPrimitive.Close asChild><Button type="button" variant="ghost" size="icon" disabled={busy} aria-label={en ? 'Close request form' : 'Aanvraag sluiten'} className="h-11 w-11 shrink-0"><X /></Button></DialogPrimitive.Close>
             </div>
-            {!done && <div className="mt-3" aria-label={en ? `Step ${step} of ${total}: ${steps[step - 1]}` : `Stap ${step} van ${total}: ${steps[step - 1]}`}>
+            {!done && <div role="group" className="mt-3" aria-label={en ? `Step ${step} of ${total}: ${steps[step - 1]}` : `Stap ${step} van ${total}: ${steps[step - 1]}`}>
               <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${step / total * 100}%` }} /></div>
               <ol className="mt-2 hidden gap-2 text-xs sm:grid" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>{steps.map((name, index) => <li key={name} className={index + 1 <= step ? 'font-semibold text-primary' : 'text-muted-foreground'}>{index + 1}. {name}</li>)}</ol>
             </div>}
@@ -68,14 +69,16 @@ export function BookingShell({
           </div>
 
           <footer className="border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-20px_color-mix(in_oklab,var(--foreground)_45%,transparent)] sm:px-6 sm:pb-4">
-            {done ? doneFooter : <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-              <div className="min-w-0">
+            {/* Past de prijs niet naast de knoppen (320 px, lange knoptekst), dan komen de knoppen eronder. */}
+            {done ? doneFooter : <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <div className="min-w-16 grow-999 basis-16">
                 <span className="hidden text-xs font-semibold text-muted-foreground sm:block">{en ? 'Current status' : 'Actuele status'}</span>
                 <strong data-testid="group-total" className="block text-sm font-bold leading-tight text-primary tabular-nums sm:whitespace-nowrap sm:text-xl">{status}</strong>
+                {statusNote && <span data-testid="group-total-note" className="mt-0.5 block text-xs leading-tight text-muted-foreground tabular-nums">{statusNote}</span>}
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {step > 1 && <Button type="button" variant="outline" size="icon" className="h-12 w-12" onClick={onBack} aria-label={en ? 'Back' : 'Terug'}><ArrowLeft /></Button>}
-                <Button type="submit" form={formId} size="xl" disabled={busy || blocked} className="h-auto min-h-12 max-w-[13rem] whitespace-normal px-4 py-3 leading-snug sm:max-w-none">
+              <div className="flex grow items-center gap-2">
+                {step > 1 && <Button type="button" variant="outline" size="icon" className="h-12 w-12 shrink-0" onClick={onBack} aria-label={en ? 'Back' : 'Terug'}><ArrowLeft /></Button>}
+                <Button type="submit" form={formId} size="xl" disabled={busy || blocked} className="h-auto min-h-12 max-w-[13rem] grow whitespace-normal px-4 py-3 leading-snug max-[374px]:max-w-none sm:max-w-none">
                   {busy ? <Loader2 className="animate-spin" /> : step === total ? <ShieldCheck /> : null}
                   {busy ? (en ? 'Sending…' : 'Versturen…') : blocked ? blockedLabel : ctaLabel}
                   {step < total && !blocked && !busy && <ArrowRight />}

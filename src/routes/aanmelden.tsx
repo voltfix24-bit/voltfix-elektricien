@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { keepFloatClear } from '@/lib/float-clear'
 import {
   AVAILABILITY,
   CERTIFICATIONS,
@@ -219,6 +220,7 @@ function SignupPage() {
       </p>
 
       <form
+        ref={keepFloatClear}
         className="mt-6 space-y-6"
         onSubmit={(e) => {
           e.preventDefault()
