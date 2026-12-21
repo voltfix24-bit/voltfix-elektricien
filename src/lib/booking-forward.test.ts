@@ -13,7 +13,12 @@ import {
   type BookingForwardInput,
 } from '@/lib/booking-forward.server'
 import { normalisePerilexAnswers, recalculatePerilexPrice } from '@/lib/booking/perilex-routing'
-import { enqueueNotifications, processDueNotifications } from "@/lib/notifications.server";
+import {
+  enqueueNotifications,
+  processDueNotifications,
+  runBookingForwardForRequest,
+  runNotificationsForRequest,
+} from "@/lib/notifications.server";
 
 /**
  * Doorzetten van standaard Perilex-aanvragen naar VoltFix Booking.
@@ -287,10 +292,29 @@ function fakeSupabase() {
         return b
       },
       update(patch: Record<string, unknown>) {
-        const f: Array<[string, unknown]> = []
-        const apply = () => { const m = rows(table).filter((r) => f.every(([c, v]) => r[c] === v)); for (const r of m) Object.assign(r, patch); return m }
-        const b: any = { eq: (c: string, v: unknown) => (f.push([c, v]), b), select: () => Promise.resolve({ data: apply().map((r) => ({ ...r })), error: null }), then: (ok: any) => { apply(); return ok({ error: null }) } }
-        return b
+        const filters: Array<(row: Record<string, unknown>) => boolean> = [];
+        const apply = () => {
+          const matching = rows(table).filter((row) => filters.every((filter) => filter(row)));
+          for (const row of matching) Object.assign(row, patch);
+          return matching;
+        };
+        const b = {
+          eq: (column: string, value: unknown) => {
+            filters.push((row) => row[column] === value);
+            return b;
+          },
+          is: (column: string, value: null) => b.eq(column, value),
+          lte: (column: string, value: string) => {
+            filters.push((row) => Date.parse(String(row[column])) <= Date.parse(value));
+            return b;
+          },
+          select: async () => ({ data: apply().map((row) => ({ ...row })), error: null }),
+          then: (resolve: (result: { error: null }) => void) => {
+            apply();
+            return resolve({ error: null });
+          },
+        };
+        return b;
       },
     }
   }
@@ -532,4 +556,140 @@ describe('wachtrij', () => {
     const broken = { from: () => { throw new Error('db down') } }
     await expect(queueBookingForward(broken as never, input())).resolves.toBe('skipped')
   })
-})
+
+  const prepareDirect = async () => {
+    const db = fakeSupabase();
+    expect(await queueBookingForward(db as never, input())).toBe("queued");
+    await runNotificationsForRequest(db as never, QUOTE_ID);
+    expect(db.forward()?.status).toBe("pending");
+    expect(fetchMock).not.toHaveBeenCalled();
+    return db;
+  };
+
+  it("levert direct af na de aanvraagopvolging en sluit de outbox-regel af", async () => {
+    const db = await prepareDirect();
+    await runBookingForwardForRequest(db as never, QUOTE_ID);
+    expect(db.forward()).toMatchObject({
+      status: "sent",
+      attempts: 1,
+      lease_until: null,
+      payload: { bookingReference: "WR-42" },
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(db.leads).toHaveLength(1);
+    expect(dispatchLead).not.toHaveBeenCalled();
+  });
+
+  it("laat een mislukte directe poging staan voor retry met dezelfde inhoud en sleutel", async () => {
+    const db = await prepareDirect();
+    fetchMock.mockResolvedValueOnce(status(401));
+    await runBookingForwardForRequest(db as never, QUOTE_ID);
+    expect(db.forward()).toMatchObject({
+      status: "pending",
+      lease_until: null,
+      last_error: "booking forward: http_401",
+      payload: { possiblyStored: false },
+    });
+    db.makeDue();
+    await processDueNotifications(db as never);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0]?.[1].body).toBe(fetchMock.mock.calls[1]?.[1].body);
+    expect(db.forward()?.status).toBe("sent");
+    expect(dispatchLead).not.toHaveBeenCalled();
+  });
+
+  it.each([503, "uitgeschakeld"])(
+    "laat de Telegram-terugval bij %s aan de retry-hook",
+    async (scenario) => {
+      const db = await prepareDirect();
+      if (scenario === 503) fetchMock.mockResolvedValueOnce(status(503));
+      else vi.stubEnv("BOOKING_PERILEX_FORWARD_ENABLED", "false");
+      await runBookingForwardForRequest(db as never, QUOTE_ID);
+      expect(db.forward()?.status).toBe("pending");
+      expect(dispatchLead).not.toHaveBeenCalled();
+      db.makeDue();
+      await processDueNotifications(db as never);
+      expect(fetchMock).toHaveBeenCalledTimes(scenario === 503 ? 1 : 0);
+      expect(dispatchLead).toHaveBeenCalledTimes(1);
+      expect(db.leads[0]?.description).not.toContain("Controleer Booking");
+    },
+  );
+
+  it("behandelt een directe time-out als mogelijke opslag, ook na een latere weigering", async () => {
+    const db = await prepareDirect();
+    fetchMock
+      .mockImplementationOnce(async (_url, { signal }: RequestInit) => {
+        expect(db.forward()?.payload.possiblyStored).toBe(true);
+        return new Promise<Response>((_resolve, reject) => {
+          signal?.addEventListener("abort", () => reject(signal.reason), { once: true });
+        });
+      })
+      .mockResolvedValueOnce(status(503));
+    await runBookingForwardForRequest(db as never, QUOTE_ID);
+    expect(fetchMock.mock.calls[0]?.[1].signal.aborted).toBe(true);
+    expect(db.forward()).toMatchObject({ status: "pending", payload: { possiblyStored: true } });
+    db.makeDue();
+    await processDueNotifications(db as never);
+    expect(db.forward()).toMatchObject({ status: "failed", last_error: "Controleer Booking" });
+    expect(db.leads[0]?.description).toMatch(/^Controleer Booking/);
+    expect(dispatchLead).not.toHaveBeenCalled();
+  });
+
+  it("zet een directe 409 meteen op Controleer Booking", async () => {
+    const db = await prepareDirect();
+    fetchMock.mockResolvedValueOnce(status(409));
+    await runBookingForwardForRequest(db as never, QUOTE_ID);
+    expect(db.forward()).toMatchObject({ status: "failed", last_error: "Controleer Booking" });
+    expect(db.leads[0]?.description).toMatch(/^Controleer Booking/);
+    expect(dispatchLead).not.toHaveBeenCalled();
+  });
+
+  it.each(["directe poging", "retry"])(
+    "laat alleen de eerste claimer versturen (%s)",
+    async (winner) => {
+      const db = await prepareDirect();
+      const direct = () => runBookingForwardForRequest(db as never, QUOTE_ID);
+      const retry = () => processDueNotifications(db as never);
+      const first = winner === "directe poging" ? direct : retry;
+      const second = winner === "directe poging" ? retry : direct;
+      let finishDelivery!: (response: Response) => void;
+      const delivery = new Promise<Response>((resolve) => {
+        finishDelivery = resolve;
+      });
+      fetchMock.mockReturnValueOnce(delivery);
+
+      const firstRun = first();
+      const secondRun = second();
+      try {
+        await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+        expect(db.forward()?.lease_until).not.toBeNull();
+        await secondRun;
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+      } finally {
+        finishDelivery(ok());
+        await firstRun;
+      }
+      expect(db.forward()?.status).toBe("sent");
+    },
+  );
+
+  it("laat de retry een achtergelaten directe lease oppakken na het verlopen", async () => {
+    const db = await prepareDirect();
+    const from = db.from;
+    vi.spyOn(db, "from")
+      .mockImplementationOnce(from)
+      .mockImplementationOnce(() => {
+        throw new Error("onderbroken na claim");
+      });
+    await runBookingForwardForRequest(db as never, QUOTE_ID);
+    expect(db.forward()?.status).toBe("pending");
+    expect(Date.parse(db.forward()!.lease_until!)).toBeGreaterThan(Date.now());
+    await processDueNotifications(db as never);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    db.forward()!.lease_until = new Date(0).toISOString();
+    await processDueNotifications(db as never);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(db.forward()?.status).toBe("sent");
+  });
+});

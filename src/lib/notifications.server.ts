@@ -28,6 +28,8 @@ type QuoteRow = Database['public']['Tables']['quote_requests']['Row']
 
 const BACKOFF_MINUTES = [1, 5, 15, 60, 240]
 const MAX_ATTEMPTS = 6
+const DIRECT_BOOKING_TIMEOUT_MS = 1500;
+const DIRECT_BOOKING_LEASE_MS = 60_000;
 
 export async function enqueueNotifications(
   supabase: SupabaseClient<Database>,
@@ -109,6 +111,7 @@ async function runOne(
   kind: NotificationKind,
   payload: Record<string, unknown>,
   deliveryToken = "",
+  bookingTimeoutMs?: number,
 ) {
   const locale = (quote.locale === "en" ? "en" : "nl") as "nl" | "en";
   if (kind === "internal_lead") {
@@ -189,7 +192,7 @@ async function runOne(
 
   if (kind === "booking_forward") {
     const { runBookingForward } = await import("./booking-forward.server");
-    await runBookingForward(supabase, quote, payload, deliveryToken);
+    await runBookingForward(supabase, quote, payload, deliveryToken, bookingTimeoutMs);
     return;
   }
 
@@ -301,7 +304,11 @@ type OutboxRow = Database['public']['Tables']['notification_outbox']['Row']
  * Verwerkt gereserveerde taken. Iedere taak is exclusief geleased, dus twee
  * gelijktijdige verwerkers pakken nooit dezelfde taak op.
  */
-async function runReserved(supabase: SupabaseClient<Database>, rows: OutboxRow[]) {
+async function runReserved(
+  supabase: SupabaseClient<Database>,
+  rows: OutboxRow[],
+  directBooking = false,
+) {
   let sent = 0
   let failed = 0
   const touched = new Set<string>()
@@ -321,9 +328,16 @@ async function runReserved(supabase: SupabaseClient<Database>, rows: OutboxRow[]
     // aanvulling de taak ondertussen terug in de wachtrij, dan vervalt het
     // kenmerk en sluit deze aflevering de nieuwe melding niet af.
     const token = row.delivery_token
-    const payload = { ...((row.payload ?? {}) as Record<string, unknown>) };
+    let payload = { ...((row.payload ?? {}) as Record<string, unknown>) };
     try {
-      await runOne(supabase, quote, row.kind as NotificationKind, payload, token ?? "");
+      await runOne(
+        supabase,
+        quote,
+        row.kind as NotificationKind,
+        payload,
+        token ?? "",
+        directBooking ? DIRECT_BOOKING_TIMEOUT_MS : undefined,
+      );
       const { data: closed } = await supabase
         .from('notification_outbox')
         .update({
@@ -346,12 +360,14 @@ async function runReserved(supabase: SupabaseClient<Database>, rows: OutboxRow[]
         attempts >= MAX_ATTEMPTS || (err as { terminal?: unknown } | null)?.terminal === true;
       const reason = (err instanceof Error ? err.message : String(err)).slice(0, 500);
       const booking = row.kind === "booking_forward";
-      const retryBooking = booking && !final;
+      let retryBooking = booking && !final;
       const checkBooking =
         booking &&
         final &&
         (payload.possiblyStored !== false ||
-          (row.attempts > 0 && reason.startsWith("forward disabled")));
+          (typeof payload.fallbackReason !== "string" &&
+            row.attempts > 0 &&
+            reason.startsWith("forward disabled")));
       if (checkBooking) {
         // Bewaar de omschrijving van kantoor, ook bij gelijktijdige edits.
         const ref = `quote:${quote.id}`;
@@ -367,6 +383,11 @@ async function runReserved(supabase: SupabaseClient<Database>, rows: OutboxRow[]
             .eq("external_ref", ref)
             .eq("description", lead.description);
         }
+      } else if (booking && final && directBooking) {
+        // De weigering staat vast. De retry doet alleen de Telegram-terugval.
+        payload = { fallbackReason: reason, possiblyStored: false };
+        retryBooking = true;
+        final = false;
       } else if (booking && final) {
         // Leg de overstap vast vóór Telegram. Bij een onderbreking of Telegram-
         // storing mag deze taak nooit meer naar Booking.
@@ -427,6 +448,34 @@ export async function runNotificationsForRequest(supabase: SupabaseClient<Databa
     return { sent: 0, failed: 0 }
   }
   return runReserved(supabase, rows)
+}
+
+/** Probeert de nieuwe Booking-taak direct. De retry-hook herstelt een verlopen lease. */
+export async function runBookingForwardForRequest(
+  supabase: SupabaseClient<Database>,
+  quoteRequestId: string,
+) {
+  try {
+    // De retry claimt dezelfde rij met een row lock en zet ook een delivery_token.
+    // Deze conditionele UPDATE kan alleen winnen zolang niemand de taak heeft geclaimd.
+    const now = Date.now();
+    const { data, error } = await supabase
+      .from("notification_outbox")
+      .update({
+        delivery_token: crypto.randomUUID(),
+        lease_until: new Date(now + DIRECT_BOOKING_LEASE_MS).toISOString(),
+      })
+      .eq("quote_request_id", quoteRequestId)
+      .eq("kind", "booking_forward")
+      .eq("status", "pending")
+      .is("delivery_token", null)
+      .lte("next_attempt_at", new Date(now).toISOString())
+      .select("*");
+    if (error) throw error;
+    if (data?.length) await runReserved(supabase, data, true);
+  } catch {
+    console.error("Direct Booking forward failed; queued for retry", quoteRequestId);
+  }
 }
 
 /** Achterstallige meldingen opnieuw proberen (retry-hook). */

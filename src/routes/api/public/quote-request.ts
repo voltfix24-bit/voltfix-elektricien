@@ -1073,7 +1073,8 @@ export const Route = createFileRoute('/api/public/quote-request')({
         // vastgelegd. Mislukt er één, dan herstelt de retry-hook precies die
         // taak, zonder dubbele lead of dubbele melding.
         // -------------------------------------------------------------------
-        const { enqueueNotifications, runNotificationsForRequest } = await import('@/lib/notifications.server')
+        const { enqueueNotifications, runNotificationsForRequest, runBookingForwardForRequest } =
+          await import("@/lib/notifications.server");
         // Testaanvraag: alleen het interne dossier (met testmarkering); geen
         // eigenaars- of klantmail.
         const channel = await forwardToBooking(inserted.id, leadImagePaths);
@@ -1083,10 +1084,27 @@ export const Route = createFileRoute('/api/public/quote-request')({
             ...emails,
           ]);
         }
-        try {
-          await runNotificationsForRequest(supabase, inserted.id)
-        } catch (err) {
-          console.error('Notification run failed; queued for retry', err)
+        const runFollowUp = async () => {
+          try {
+            await runNotificationsForRequest(supabase, inserted.id);
+          } catch {
+            console.error("Notification run failed; queued for retry", inserted.id);
+          }
+          if (channel === "queued") {
+            await runBookingForwardForRequest(supabase, inserted.id);
+          }
+        };
+        // Nitro geeft de gebonden Cloudflare waitUntil mee op het Request-object.
+        const edgeRequest = request as Request & { waitUntil?: (promise: Promise<void>) => void };
+        const followUp = runFollowUp();
+        if (channel === "queued" && typeof edgeRequest.waitUntil === "function") {
+          try {
+            edgeRequest.waitUntil(followUp);
+          } catch {
+            await followUp;
+          }
+        } else {
+          await followUp;
         }
 
         return Response.json({ success: true, id: inserted.id })

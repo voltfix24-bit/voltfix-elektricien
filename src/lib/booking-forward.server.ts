@@ -307,6 +307,7 @@ export async function runBookingForward(
   quote: { id: string; booking_service?: string | null; booking_route?: string | null; is_test?: boolean | null },
   payload: Record<string, unknown>,
   deliveryToken: string,
+  timeoutMs?: number,
 ): Promise<void> {
   // Al opgeslagen bij Booking (afsluiten van de taak mislukte eerder): klaar.
   if (typeof payload['bookingReference'] === 'string') return
@@ -337,7 +338,9 @@ export async function runBookingForward(
     .select("id");
   if (!marked?.length) throw new Error("booking forward: lease unavailable");
 
-  const outcome = await deliverBookingForward(config, rawFields as Record<string, string>);
+  const outcome = await deliverBookingForward(config, rawFields as Record<string, string>, {
+    timeoutMs,
+  });
   // Bij 409 heeft Booking al een aanvraag onder deze sleutel.
   if (outcome.kind !== "stored" && /^http_(4(?!09)[0-9]{2}|503)$/.test(outcome.reason)) {
     payload.possiblyStored = previouslyUncertain;
