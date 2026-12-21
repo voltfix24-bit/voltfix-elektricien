@@ -36,12 +36,8 @@ import {
   type PerilexAnswers,
   type PerilexPriceSnapshot,
 } from '@/lib/booking/perilex-routing'
-import {
-  isAttachmentCategory,
-  requiredFollowUpItems,
-  uuidPattern,
-  type AttachmentCategory,
-} from '@/lib/booking/attachments'
+import { parseAttachmentSelection, requiredFollowUpItems } from '@/lib/booking/attachments'
+import { linkDraftAttachments, readDraftAttachments } from '@/lib/booking/draft-attachments.server'
 
 // ---------------------------------------------------------------------------
 // Public endpoint that accepts a multipart form submission from the contact
@@ -267,34 +263,6 @@ async function recoverFollowUp(
   } catch (err) {
     console.error('Follow-up recovery failed; queued for retry', quoteRequestId, err)
   }
-}
-
-/**
- * Koppelt de al opgeslagen bijlagen aan de aanvraag. De koppeling is
- * idempotent (alleen nog niet gekoppelde rijen van ditzelfde concept) en
- * wordt een paar keer opnieuw geprobeerd. Lukt het niet, dan geeft deze
- * functie `false` terug: de aanroeper mag dan géén geslaagde aanvraag
- * melden, zodat een nieuwe poging (met dezelfde idempotentiesleutel) de
- * koppeling alsnog afmaakt in plaats van dat de medewerker bestanden mist.
- */
-async function linkDraftAttachments(
-  supabase: SupabaseClient<Database>,
-  draftId: string,
-  quoteRequestId: string,
-): Promise<boolean> {
-  if (!uuidPattern.test(draftId)) return true
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const { error } = await supabase
-      .from('quote_request_attachments')
-      .update({ quote_request_id: quoteRequestId })
-      .eq('draft_id', draftId)
-      .eq('status', 'stored')
-      .is('quote_request_id', null)
-    if (!error) return true
-    console.error('Failed to link attachments', { attempt, draftId, error })
-    await new Promise(resolve => setTimeout(resolve, 150 * (attempt + 1)))
-  }
-  return false
 }
 
 async function sendEmail(
@@ -745,6 +713,20 @@ export const Route = createFileRoute('/api/public/quote-request')({
         // -------------------------------------------------------------------
         const idempotencyKeyRaw = String(form.get('idempotencyKey') ?? '').trim().slice(0, 100)
         const idempotencyKey = /^[A-Za-z0-9_-]{8,100}$/.test(idempotencyKeyRaw) ? idempotencyKeyRaw : null
+        const attachmentDraftId = String(form.get('attachmentDraftId') ?? '').toLowerCase()
+        const selection = parseAttachmentSelection(form)
+        const invalidFiles = () => jsonError(400, data.locale === 'en'
+          ? 'Check your files and try again.'
+          : 'Controleer je bestanden en probeer het opnieuw.')
+        const attachmentError = () => jsonError(503, data.locale === 'en'
+          ? 'We could not attach your files. Please try sending again.'
+          : 'We konden je bestanden niet koppelen. Probeer het opnieuw te versturen.')
+        if (selection === undefined || (!perilexSnapshot && (attachmentDraftId || selection !== null))) {
+          return invalidFiles()
+        }
+        const draft = await readDraftAttachments(supabase, attachmentDraftId, selection)
+        if (!draft.ok) return draft.status === 400 ? invalidFiles() : attachmentError()
+        const linkFiles = (id: string) => linkDraftAttachments(supabase, attachmentDraftId, draft.files, id)
         const requestHash = await sha256Hex(
           JSON.stringify({
             name: data.name,
@@ -757,6 +739,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
             service: bookingServiceId,
             intent: bookingIntentId,
             price: priceSnapshot,
+            ...(selection === null ? {} : { attachmentDraftId, selection }),
             files: [...files, ...(meterCabinetPhoto && meterCabinetAllowed ? [meterCabinetPhoto] : [])].map(f => `${f.name}:${f.size}`),
           }),
         )
@@ -818,19 +801,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
             // Herhaalde poging na een verloren antwoord: dezelfde aanvraag-ID,
             // maar wel controleren of de opvolgtaken echt bestaan en draaien,
             // én of de eerder geüploade bijlagen alsnog gekoppeld worden.
-            const linked = await linkDraftAttachments(
-              supabase,
-              String(form.get('attachmentDraftId') ?? ''),
-              existing.id,
-            )
-            if (!linked) {
-              return jsonError(
-                503,
-                data.locale === 'en'
-                  ? 'We could not attach your files. Please try sending again.'
-                  : 'We konden je bestanden niet koppelen. Probeer het opnieuw te versturen.',
-              )
-            }
+            if (!await linkFiles(existing.id)) return attachmentError()
             if (formTest) {
               const { bindFormTestLink } = await import('@/lib/form-test-link.server')
               await bindFormTestLink(supabase as any, formTest.linkId, existing.id)
@@ -839,6 +810,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
             return Response.json({ success: true, id: existing.id, duplicate: true })
           }
         }
+        if (draft.files.some(file => file.linkedTo)) return invalidFiles()
         const usableMeterCabinetPhoto = meterCabinetPhoto && meterCabinetAllowed && meterCabinetPhoto.size <= MAX_ATTACHMENT_BYTES && ALLOWED_MIME.has(meterCabinetPhoto.type)
           ? meterCabinetPhoto
           : null
@@ -899,22 +871,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
           }
         }
 
-        // Fase 4: bijlagen die de klant al via de gecontroleerde uploadroute
-        // heeft opgeslagen. Alleen bevestigde bestanden tellen mee; ontbrekende
-        // informatie wordt machineleesbaar vastgelegd.
-        const attachmentDraftId = String(form.get('attachmentDraftId') ?? '')
-        let attachmentCategories: AttachmentCategory[] = []
-        if (uuidPattern.test(attachmentDraftId)) {
-          const { data: storedAttachments } = await supabase
-            .from('quote_request_attachments')
-            .select('category')
-            .eq('draft_id', attachmentDraftId)
-            .eq('status', 'stored')
-            .is('quote_request_id', null)
-          attachmentCategories = (storedAttachments ?? [])
-            .map(row => row.category)
-            .filter(isAttachmentCategory)
-        }
+        const attachmentCategories = draft.files.map(file => file.category)
         const followUpItems = perilexSnapshot
           ? requiredFollowUpItems({
               route: perilexSnapshot.route,
@@ -1022,15 +979,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
                     : 'Deze aanvraag is al verstuurd met andere gegevens. Probeer opnieuw te versturen.',
                 )
               }
-              const relinked = await linkDraftAttachments(supabase, attachmentDraftId, existing.id)
-              if (!relinked) {
-                return jsonError(
-                  503,
-                  data.locale === 'en'
-                    ? 'We could not attach your files. Please try sending again.'
-                    : 'We konden je bestanden niet koppelen. Probeer het opnieuw te versturen.',
-                )
-              }
+              if (!await linkFiles(existing.id)) return attachmentError()
               if (formTest) {
                 const { bindFormTestLink } = await import('@/lib/form-test-link.server')
                 await bindFormTestLink(supabase as any, formTest.linkId, existing.id)
@@ -1054,18 +1003,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
         // idempotentiesleutel, komt op dezelfde aanvraag uit en maakt de
         // koppeling alsnog af — nooit een dubbele aanvraag, nooit een
         // medewerker zonder bestanden.
-        if (attachmentCategories.length) {
-          const linked = await linkDraftAttachments(supabase, attachmentDraftId, inserted.id)
-          if (!linked) {
-            return jsonError(
-              503,
-              data.locale === 'en'
-                ? 'We could not attach your files. Please try sending again.'
-                : 'We konden je bestanden niet koppelen. Probeer het opnieuw te versturen.',
-            )
-          }
-        }
-
+        if (!await linkFiles(inserted.id)) return attachmentError()
 
         // -------------------------------------------------------------------
         // Opvolging via een duurzame wachtrij. De aanvraag staat al veilig

@@ -6,11 +6,12 @@ import { isBookingServiceActive } from '@/lib/booking/activation'
 import {
   attachmentRulesFor,
   attachmentStoragePath,
+  checkDraftUpload,
   displayFilename,
+  parseAttachmentSelection,
   retentionExpiresAt,
   uuidPattern,
   validateAttachment,
-  validateAttachmentSet,
 } from '@/lib/booking/attachments'
 import { sanitizeImageBytes } from '@/lib/booking/image-sanitize'
 
@@ -53,13 +54,15 @@ export const Route = createFileRoute('/api/public/perilex-attachment')({
           return jsonError(400, 'invalid_request')
         }
 
-        const draftId = String(form.get('draftId') ?? '')
-        const attachmentId = String(form.get('attachmentId') ?? '')
+        const draftId = String(form.get('draftId') ?? '').toLowerCase()
+        const attachmentId = String(form.get('attachmentId') ?? '').toLowerCase()
         const category = String(form.get('category') ?? '')
         const file = form.get('file')
         if (!uuidPattern.test(draftId) || !uuidPattern.test(attachmentId)) return jsonError(400, 'invalid_request')
         if (!(file instanceof File)) return jsonError(400, 'invalid_request')
 
+        const selection = parseAttachmentSelection(form)
+        if (selection === undefined) return jsonError(400, 'invalid_request')
         const rules = attachmentRulesFor('perilex')
         const bytes = new Uint8Array(await file.arrayBuffer())
         const check = validateAttachment({
@@ -76,25 +79,27 @@ export const Route = createFileRoute('/api/public/perilex-attachment')({
           auth: { persistSession: false, autoRefreshToken: false },
         })
 
-        // Bestaande bijlagen van hetzelfde concept: aantal + totaal bewaken.
-        const { data: siblings } = await supabase
-          .from('quote_request_attachments')
-          .select('attachment_id, size_bytes, content_hash, storage_path, category, original_filename, mime_type')
-          .eq('draft_id', draftId)
-          .eq('status', 'stored')
-        const existing = siblings ?? []
-        const already = existing.find(row => row.attachment_id === attachmentId)
-        if (already) {
-          // Retry na een verloren antwoord: geen tweede bestand, zelfde resultaat.
-          return Response.json({ ok: true, attachmentId, duplicate: true })
-        }
-        const setCheck = validateAttachmentSet([...existing.map(row => row.size_bytes), file.size], rules)
-        if (!setCheck.ok) return jsonError(400, setCheck.issue)
-
+        // Bij de definitieve aanvraag wordt de volledige selectie nogmaals getoetst.
         const hash = await sha256Hex(bytes)
-        const sameContent = existing.find(row => row.content_hash === hash)
-        if (sameContent) {
-          return Response.json({ ok: true, attachmentId: sameContent.attachment_id, duplicate: true })
+        const query = supabase
+          .from('quote_request_attachments')
+          .select('attachment_id, size_bytes, content_hash')
+          .eq('draft_id', draftId)
+          .eq('storage_bucket', 'quote-attachments')
+          .eq('status', 'stored')
+          .is('info_request_id', null)
+          .is('quote_request_id', null)
+        if (selection) {
+          // Alleen gevalideerde UUID's en de eigen inhoudshash komen in het filter.
+          const ids = [...selection.map(item => item.id), attachmentId]
+          query.or(`attachment_id.in.(${ids.join(',')}),content_hash.eq.${hash}`)
+        }
+        const { data: siblings, error } = await query
+        if (error || !siblings) return jsonError(503, 'upload_failed')
+        const setCheck = checkDraftUpload(siblings, selection, { id: attachmentId, size: file.size, hash })
+        if (!setCheck.ok) return jsonError(400, setCheck.issue)
+        if (setCheck.duplicateId) {
+          return Response.json({ ok: true, attachmentId: setCheck.duplicateId, duplicate: true })
         }
 
         // Metadata (GPS/EXIF) wordt server-side verwijderd vóór permanente opslag.
