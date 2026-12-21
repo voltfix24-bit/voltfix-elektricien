@@ -28,6 +28,7 @@ import { PerilexAssessmentPanel } from './perilex-assessment-panel'
 import { LeadGone } from '@/components/admin/list-ui'
 import { euro } from '@/components/admin/admin-nav'
 import { euroInputToCents } from '@/lib/lead-price-input'
+import { BOOKING_CHECK_LABEL, needsBookingCheck } from '@/lib/booking-check'
 
 const QUOTE_REF = /^quote:([0-9a-f-]{36})$/i
 
@@ -146,7 +147,7 @@ export function LeadDetail({ leadId, onClosed, showName = true }: { leadId: stri
     onError: (error: Error) => toast.error(error.message || 'Opslaan mislukt.'),
   })
   const dispatchMut = useMutation({
-    mutationFn: () => send({ data: { leadId: leadId! } }),
+    mutationFn: (confirmBookingChecked: boolean) => send({ data: { leadId: leadId!, confirmBookingChecked } }),
     onSuccess: () => { toast.success('Naar Telegram verstuurd.'); invalidate() },
     onError: () => toast.error('Versturen mislukt.'),
   })
@@ -279,6 +280,7 @@ export function LeadDetail({ leadId, onClosed, showName = true }: { leadId: stri
   })
 
   if (!leadId) return null
+  const checkBooking = needsBookingCheck(lead?.description)
 
   return (
     <div className="min-w-0">
@@ -315,6 +317,7 @@ export function LeadDetail({ leadId, onClosed, showName = true }: { leadId: stri
 
           <div className="flex flex-wrap gap-2">
             <Badge variant={lead.status === 'claimed' ? 'default' : 'secondary'}>{STATUS_LABEL[lead.status] ?? lead.status}</Badge>
+            {checkBooking && <Badge variant="warning">{BOOKING_CHECK_LABEL}</Badge>}
             {urgent && <Badge variant="destructive">Storing / spoed</Badge>}
             {lead.duplicate_of_id && <Badge variant="outline">Mogelijk dubbel</Badge>}
             {lead.contractors?.name && <Badge variant="outline">{lead.contractors.name}</Badge>}
@@ -687,7 +690,10 @@ export function LeadDetail({ leadId, onClosed, showName = true }: { leadId: stri
 
           <div className="flex flex-wrap gap-2 border-t border-border pt-4">
             {lead.status !== 'claimed' && (
-              <Button variant="outline" className="min-h-12 rounded-lg" disabled={dispatchMut.isPending} onClick={() => dispatchMut.mutate()}>
+              <Button variant="outline" className="min-h-12 rounded-lg" disabled={dispatchMut.isPending} onClick={() => {
+                if (checkBooking && !confirm('Heb je in Booking gecontroleerd dat deze aanvraag daar niet is opgeslagen?')) return
+                dispatchMut.mutate(checkBooking)
+              }}>
                 <Send className="size-4" />{lead.status === 'dispatched' ? 'Opnieuw naar Telegram' : 'Naar Telegram'}
               </Button>
             )}

@@ -9,6 +9,7 @@ import { OUTCOMES } from '@/lib/lead-outcome'
 import { suggestNextStep } from '@/lib/follow-up'
 import { whatsappWindow } from '@/lib/whatsapp-window'
 import { LEGACY_CLICK_REF_MAX_AGE_MS, normalizeClickRefForLookup, pickClickByRef } from '@/lib/ad-click'
+import { needsBookingCheck } from '@/lib/booking-check'
 
 async function assertAdmin(context: any) {
   const { data, error } = await context.supabase.rpc('has_role', {
@@ -432,6 +433,7 @@ export const bulkLeadAction = createServerFn({ method: 'POST' })
         if (data.action === 'dispatch') {
           const { data: row, error } = await context.supabase.from('leads').select('*').eq('id', leadId).single()
           if (error) throw new Error(error.message)
+          if (needsBookingCheck(row.description)) throw new Error('Controleer Booking en bevestig de controle in het leadvenster.')
           if (row.status === 'claimed') throw new Error('Al geclaimd.')
           await dispatchToTelegram(row, context)
           await writeAudit(leadId, context.userId, 'dispatched', { bulk: true })
@@ -958,7 +960,10 @@ export const uploadLeadImage = createServerFn({ method: 'POST' })
 
 export const dispatchLead = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ leadId: z.string().uuid() }).parse(input))
+  .inputValidator((input: unknown) => z.object({
+    leadId: z.string().uuid(),
+    confirmBookingChecked: z.boolean().optional(),
+  }).parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context)
     await assertTestSafeLead(context, data.leadId)
@@ -968,6 +973,9 @@ export const dispatchLead = createServerFn({ method: 'POST' })
       .eq('id', data.leadId)
       .single()
     if (error) throw new Error(error.message)
+    if (needsBookingCheck(row.description) && data.confirmBookingChecked !== true) {
+      throw new Error('Controleer Booking en bevestig de controle in het leadvenster.')
+    }
     if (row.status === 'claimed') throw new Error('Deze lead is al geclaimd.')
     await dispatchToTelegram(row, context)
     return { ok: true }

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import type { Database } from '@/integrations/supabase/types'
+import { BOOKING_CHECK_LABEL, needsBookingCheck } from '@/lib/booking-check'
 import { business } from '@/lib/business'
 import type { GroupBookingFields } from '@/lib/groepenkast'
 
@@ -359,10 +360,10 @@ async function runReserved(supabase: SupabaseClient<Database>, rows: OutboxRow[]
           .select("description")
           .eq("external_ref", ref)
           .maybeSingle();
-        if (lead?.description && !lead.description.startsWith("Controleer Booking")) {
+        if (lead?.description && !needsBookingCheck(lead.description)) {
           await supabase
             .from("leads")
-            .update({ description: `Controleer Booking\n${lead.description}` })
+            .update({ description: `${BOOKING_CHECK_LABEL}\n${lead.description}` })
             .eq("external_ref", ref)
             .eq("description", lead.description);
         }
@@ -394,7 +395,7 @@ async function runReserved(supabase: SupabaseClient<Database>, rows: OutboxRow[]
           status: final ? "failed" : "pending",
           attempts,
           ...(retryBooking ? { payload: payload as never } : {}),
-          last_error: checkBooking ? "Controleer Booking" : reason,
+          last_error: checkBooking ? BOOKING_CHECK_LABEL : reason,
           next_attempt_at: new Date(Date.now() + minutes * 60_000).toISOString(),
           lease_until: null,
         })

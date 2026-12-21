@@ -435,17 +435,26 @@ describe('wachtrij', () => {
     expect(db.forward()?.status).toBe("sent");
     expect(dispatchLead).not.toHaveBeenCalled();
   })
-  it('definitieve weigering (400/409): direct afgesloten, niet herhaald', async () => {
-    for (const code of [400, 409]) {
-      const db = fakeSupabase()
-      fetchMock.mockClear()
-      fetchMock.mockImplementation(async () => status(code))
-      await queueAndRun(db)
-      db.makeDue()
-      await processDueNotifications(db as never)
-      expect(db.forward()).toMatchObject({ status: 'failed', attempts: 1 })
-      expect(fetchMock).toHaveBeenCalledTimes(1)
-    }
+  it('definitieve weigering (400) gaat direct en eenmalig naar Telegram', async () => {
+    const db = fakeSupabase()
+    fetchMock.mockImplementation(async () => status(400))
+    await queueAndRun(db)
+    db.makeDue()
+    await processDueNotifications(db as never)
+    expect(db.forward()).toMatchObject({ status: 'failed', attempts: 1, last_error: 'booking forward: http_400' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(dispatchLead).toHaveBeenCalledTimes(1)
+  })
+  it('eerste poging 409 blijft bij kantoor voor controle in Booking', async () => {
+    const db = fakeSupabase()
+    fetchMock.mockImplementation(async () => status(409))
+    await queueAndRun(db)
+    db.makeDue()
+    await processDueNotifications(db as never)
+    expect(db.forward()).toMatchObject({ status: 'failed', attempts: 1, last_error: 'Controleer Booking' })
+    expect(db.leads[0]?.description).toMatch(/^Controleer Booking/)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(dispatchLead).not.toHaveBeenCalled()
   })
   it("401 gaat pas na zes pogingen naar Telegram", async () => {
     const db = fakeSupabase()
