@@ -270,6 +270,18 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       ? { id: outcome.attachmentId, status: 'uploaded', errorCode: undefined }
       : { status: 'failed', errorCode: outcome.code });
   }
+  /**
+   * De server heeft deze aanvraag al met andere gegevens. De volgende poging is dus een
+   * nieuwe aanvraag. De bestanden horen al bij de vorige en gaan daarom opnieuw mee, in
+   * een nieuw concept. Zonder dit weigert de server ze en loopt de klant vast.
+   */
+  function startNewRequest() {
+    idempotencyKey.current = '';
+    draftId.current = '';
+    const kept = itemsRef.current.filter(item => item.status === 'uploaded');
+    applyItems(itemsRef.current.map(item => (item.status === 'uploaded' ? { ...item, status: 'queued' } : item)));
+    for (const item of kept) void startUpload(item);
+  }
   function addFiles(input: File[]) {
     setUploadIssue('');
     void (async () => {
@@ -396,7 +408,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       appendFormTest(body);
       // Alleen een uitdrukkelijke bevestiging van de server telt als geslaagd.
       const data = await postBookingForm<{ success?: boolean; id?: string | number }>('/api/public/quote-request', body, {
-        onRejected: status => { if (status === 409) idempotencyKey.current = ''; },
+        onRejected: status => { if (status === 409) startNewRequest(); },
       });
       submitted.current = true;
       trackBooking('lead_submitted', { ...eventBase(), step, stepId: 'summary' });

@@ -119,12 +119,14 @@ export function attachmentSelection(items: readonly AttachmentItem[]): Attachmen
 
 export type UploadResult = { ok: true; attachmentId: string; duplicate?: boolean } | { ok: false; code: string };
 
+/** Een vastgelopen upload mag het versturen niet blijven tegenhouden. */
+const UPLOAD_TIMEOUT_MS = 180_000;
+
 /** Uploadt één bijlage via de gecontroleerde serverroute. */
 export async function uploadAttachment(input: {
   draftId: string;
   item: AttachmentItem;
   items: readonly AttachmentItem[];
-  signal?: AbortSignal;
 }): Promise<UploadResult> {
   const body = new FormData();
   body.append('draftId', input.draftId);
@@ -132,14 +134,18 @@ export async function uploadAttachment(input: {
   body.append('category', input.item.category);
   body.append('attachmentSelection', JSON.stringify(attachmentSelection(input.items)));
   body.append('file', input.item.file, input.item.file.name);
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), UPLOAD_TIMEOUT_MS);
   try {
-    const response = await fetch('/api/public/perilex-attachment', { method: 'POST', body, signal: input.signal });
+    const response = await fetch('/api/public/perilex-attachment', { method: 'POST', body, signal: stop.signal });
     const data = (await response.json().catch(() => null)) as { ok?: boolean; attachmentId?: string; code?: string; duplicate?: boolean } | null;
     if (!response.ok || !data?.ok) return { ok: false, code: data?.code ?? 'upload_failed' };
     if (!data.attachmentId || !uuidPattern.test(data.attachmentId)) return { ok: false, code: 'upload_failed' };
     return { ok: true, attachmentId: data.attachmentId, duplicate: data.duplicate };
   } catch {
     return { ok: false, code: 'network_error' };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
