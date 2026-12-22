@@ -11,7 +11,7 @@ import { WhatsAppIcon } from '@/components/icons/whatsapp-icon';
 import { NeighborhoodLinks } from '@/components/neighborhood-links';
 import { RelatedServices } from '@/components/related-services';
 import { business, telHref, whatsappHref } from '@/lib/business';
-import { aggregateRating } from '@/data/reviews';
+import { ratingLine } from '@/data/reviews';
 import { useTrackConversion, useTrackSocialClick } from '@/lib/analytics';
 import { isBookingServiceActive } from '@/lib/booking/activation';
 import { trackBooking } from '@/lib/booking/analytics';
@@ -179,9 +179,7 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
           className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
         >
           <Star className="size-4 fill-current" aria-hidden />
-          {en
-            ? `${aggregateRating.ratingValue}/5 from ${aggregateRating.reviewCount} customer reviews on Google`
-            : `${aggregateRating.ratingValue.toString().replace('.', ',')}/5 uit ${aggregateRating.reviewCount} klantbeoordelingen op Google`}
+          {ratingLine(lang)}
           <ExternalLink className="size-3.5" aria-hidden />
         </a>
 
@@ -214,7 +212,7 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
           </figcaption>
         </figure>
 
-        <nav aria-label={en ? 'On this page' : 'Op deze pagina'} className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 text-base">
+        <nav aria-label={en ? 'On this page' : 'Op deze pagina'} className="mt-7 flex flex-wrap gap-x-5 border-t border-border pt-3 text-base [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">
           <a href="#situaties" className="font-semibold text-primary underline underline-offset-4">{en ? 'Your situation' : 'Jouw situatie'}</a>
           <a href="#tarieven" className="font-semibold text-primary underline underline-offset-4">{en ? 'Rates' : 'Tarieven'}</a>
           <a href="#werkwijze" className="font-semibold text-primary underline underline-offset-4">{en ? 'How it works' : 'Werkwijze'}</a>
@@ -269,7 +267,7 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
         })}
         <p className="mt-6 rounded-lg border border-border bg-card p-5 text-base leading-relaxed">
           {en ? 'A tripping circuit, a warm connection, a burning smell or sparks? Do not use the appliance and call us: ' : 'Slaat de groep af, wordt de aansluiting warm, ruik je een brandlucht of zie je vonken? Gebruik het apparaat niet en bel ons: '}
-          <a href={telHref} className="font-semibold text-primary underline underline-offset-4">{business.phoneDisplay}</a>.
+          <a href={telHref} className="whitespace-nowrap font-semibold text-primary underline underline-offset-4">{business.phoneDisplay}</a>.
         </p>
       </div>
     </section>
@@ -380,13 +378,13 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
     {/* STAPPENPLAN \u2014 alleen NL, gewone tekst zonder HowTo-schema */}
     {!en && <section id="stappenplan" className="scroll-mt-28 border-b border-border">
       <div className="mx-auto max-w-3xl px-4 py-12">
-        <h2 className="text-2xl font-bold sm:text-3xl">Perilex aansluiten: stap voor stap (2-fase en 3-fase)</h2>
+        <h2 className="text-2xl font-bold sm:text-3xl">Perilex aansluiten: stap voor stap (<span className="whitespace-nowrap">2-fase</span> en <span className="whitespace-nowrap">3-fase</span>)</h2>
         <p className="mt-4 text-base leading-relaxed">
           Een Perilex aansluiten gaat in zeven stappen. De volgorde is dezelfde bij een 2-fase en een 3-fase aansluiting; het verschil zit in het aantal fasen dat werkelijk is aangesloten en in de bruggen op het aansluitblok van het apparaat.
         </p>
         <p role="note" className="mt-5 rounded-lg border-2 border-primary/40 bg-card p-5 text-base leading-relaxed">
           <strong>Let op:</strong> werken aan een Perilex-aansluiting is niet zonder risico. Meet niet zelf onder spanning en verwijder geen afdekkingen. Een fout in de bedrading of in de bruggen kan het apparaat of de installatie beschadigen. Laat eerst een vakman vaststellen hoe de aansluiting is uitgevoerd en sluit bij twijfel niet zelf aan. Bij een warme aansluiting, brandlucht of vonken: gebruik het apparaat niet en bel ons:{' '}
-          <a href={telHref} className="font-semibold text-primary underline underline-offset-4">{business.phoneDisplay}</a>.
+          <a href={telHref} className="whitespace-nowrap font-semibold text-primary underline underline-offset-4">{business.phoneDisplay}</a>.
         </p>
         <ol className="mt-7 space-y-5">
           {perilexConnectSteps.map(([title, body], index) =>

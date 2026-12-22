@@ -62,7 +62,6 @@ export function CtaBand({
           <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
             <CtaButtons
               message={message}
-              size="default"
               location={location}
               className="w-full justify-center sm:w-auto"
             />

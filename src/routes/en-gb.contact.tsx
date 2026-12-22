@@ -60,10 +60,17 @@ function Page() {
       </section>
 
       <section className="mx-auto grid max-w-6xl gap-10 px-4 py-14 lg:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <h2 className="text-2xl font-bold">Direct contact</h2>
           <p className="mt-2 text-muted-foreground">
-            For emergencies, calling or WhatsApp is fastest. For a quote, use the form on the right.
+            For emergencies, calling or WhatsApp is fastest. For a quote, use the{" "}
+            <a
+              href="#offerte"
+              className="font-medium text-primary underline underline-offset-2 hover:no-underline"
+            >
+              form on this page
+            </a>
+            .
           </p>
 
           <div className="mt-6 space-y-3">
@@ -141,13 +148,13 @@ function Page() {
             <p className="mt-2 text-sm text-muted-foreground">
               <strong className="text-foreground">Service area:</strong> Amsterdam and surroundings
               <br />
-              <span className="text-muted-foreground/80">No visiting address.</span>
+              No visiting address.
             </p>
             <figure className="mt-4 overflow-hidden rounded-xl border border-border">
               <div className="relative aspect-video">
                 <iframe
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4872.5080343776235!2d4.8691992!3d52.3646213!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c5e33f0c7e75c1%3A0xddb05aff60cced4d!2sVoltFix!5e0!3m2!1sen!2snl!4v1786961399265!5m2!1sen!2snl"
-                  title="VoltFix location in Amsterdam"
+                  title="Map of the VoltFix service area in Amsterdam"
                   loading="lazy"
                   width="100%"
                   height="100%"
@@ -157,7 +164,7 @@ function Page() {
                 />
               </div>
               <figcaption className="bg-background px-4 py-2 text-center t-meta text-muted-foreground">
-                VoltFix visiting location in Amsterdam — by appointment
+                Service area: Amsterdam and surroundings. We come to you.
               </figcaption>
             </figure>
           </div>
@@ -189,7 +196,7 @@ function Page() {
           </div>
         </div>
 
-        <div id="offerte">
+        <div id="offerte" className="min-w-0 scroll-mt-24">
           <h2 className="text-2xl font-bold">Request a quote</h2>
           <p className="mt-2 text-muted-foreground">
             Fill in your details and we'll get back to you as soon as possible.

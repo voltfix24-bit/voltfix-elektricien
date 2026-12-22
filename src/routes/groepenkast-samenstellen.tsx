@@ -151,7 +151,7 @@ function Page() {
           <li>1 groep voor de <strong>badkamer</strong> (los van slaapkamers).</li>
           <li>1 groep verlichting per verdieping.</li>
           <li>1 groep stopcontacten per woonlaag of grotere ruimte.</li>
-          <li>Optioneel: aparte groep voor <strong>laadpaal</strong>, <strong>warmtepomp</strong>
+          <li>Optioneel: aparte groep voor <strong>laadpaal</strong>, <strong>warmtepomp</strong>{" "}
             en <strong>omvormer PV</strong>.</li>
         </ul>
         <p>
@@ -162,15 +162,15 @@ function Page() {
         <h2>3. Aardlekautomaten of aardlekschakelaars?</h2>
         <p>
           Een klassieke meterkast heeft één aardlekschakelaar per 4 groepen. Bij een lekstroom
-          vallen dan 4 groepen tegelijk uit. Moderne kasten gebruiken <strong>aardlekautomaten</strong>
+          vallen dan 4 groepen tegelijk uit. Moderne kasten gebruiken <strong>aardlekautomaten</strong>{" "}
           (30 mA, B- of C-karakteristiek) per groep: valt er één uit, dan blijft de rest gewoon
           werken. Dat is veiliger én comfortabeler — en tegenwoordig de norm voor nieuwbouw en
           renovaties.
         </p>
 
-        <h2>4. Perilex, krachtstroom en 3-fase</h2>
+        <h2>4. Perilex, krachtstroom en <span className="whitespace-nowrap">3-fase</span></h2>
         <p>
-          Voor moderne inductiekookplaten boven 7,4 kW is een <strong>Perilex-aansluiting</strong>
+          Voor moderne inductiekookplaten boven 7,4 kW is een <strong>Perilex-aansluiting</strong>{" "}
           of <strong>3-fase (400V) groep</strong> vereist. Reserveer daarvoor 3 modules in de kast
           en gebruik een geschikte Perilex-automaat. Meer over de aansluiting zelf leest u op onze
           pagina <a href="/perilex-amsterdam">perilex aansluiten Amsterdam</a>.

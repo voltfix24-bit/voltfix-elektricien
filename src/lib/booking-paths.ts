@@ -8,6 +8,7 @@
  *  - /spoed-* and /stroomstoring-* → bel-first, agenda past niet bij urgentie
  *  - transactionele / utility pagina's (contact, review, unsubscribe, seo-monitor, postocode)
  *  - /perilex-zelf-aansluiten (heeft eigen DIY-wizard, geen boeking)
+ *  - pagina's voor monteurs en voor het ondertekenen van een klus: daar vraagt niemand een tijd aan
  */
 const EXCLUDED_PREFIXES = [
   "/spoed-elektricien-amsterdam",
@@ -17,7 +18,10 @@ const EXCLUDED_PREFIXES = [
   "/contact",
   "/en-gb/contact",
   "/review",
-  
+  "/aanmelden",
+  "/onboarding",
+  "/topup-klaar",
+  "/ondertekenen",
   "/seo-monitor",
   "/postocode-check",
   "/perilex-zelf-aansluiten",

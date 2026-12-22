@@ -7,6 +7,8 @@ import { useTrackSocialClick } from "@/lib/analytics";
 import {
   aggregateRating,
   localizedReviews,
+  ratingLine,
+  reviewMonth,
   type ReviewCategory,
 } from "@/data/reviews";
 import { business } from "@/lib/business";
@@ -20,14 +22,6 @@ export type Testimonial = {
   /** Engelse vertaling, alleen op EN-pagina's bij een NL origineel. */
   translation?: string;
 };
-
-function formatReviewDate(date: string, locale: string) {
-  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "nl-NL", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(date));
-}
 
 type Props = {
   title?: string;
@@ -87,17 +81,6 @@ export function Testimonials({ title, reviews, muted, category, showFilters }: P
 
 
 
-  const ratingLabel =
-    locale === "en"
-      ? `${aggregateRating.ratingValue} out of 5 — ${aggregateRating.reviewCount} reviews submitted by customers`
-      : `${aggregateRating.ratingValue.toString().replace(".", ",")} van 5 — ${aggregateRating.reviewCount} door klanten ingezonden beoordelingen`;
-
-  const sourceLabel =
-    locale === "en"
-      ? `${aggregateRating.reviewCount} reviews submitted via Google by VoltFix customers`
-      : `${aggregateRating.reviewCount} beoordelingen ingezonden via Google door klanten van VoltFix`;
-
-
   return (
     <section className={muted ? "border-y border-border bg-surface" : ""}>
       {/* Geen eigen LocalBusiness JSON-LD hier: de canonieke #business-entiteit
@@ -109,17 +92,14 @@ export function Testimonials({ title, reviews, muted, category, showFilters }: P
         <div>
           <h2 className="t-h2">{title ?? t.reviewsTitle}</h2>
           {!reviews ? (
-            <>
-              <div className="mt-3 flex items-center gap-2 text-primary">
-                <div className="flex gap-0.5">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="h-5 w-5 fill-current" />
-                  ))}
-                </div>
-                <span className="t-body font-semibold text-foreground">{ratingLabel}</span>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-primary">
+              <div className="flex gap-0.5" aria-hidden>
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className="h-5 w-5 fill-current" />
+                ))}
               </div>
-              <p className="mt-2 t-meta text-muted-foreground">{sourceLabel}</p>
-            </>
+              <span className="t-body font-semibold text-foreground">{ratingLine(locale)}</span>
+            </div>
           ) : (
             <div className="mt-3 flex items-center gap-1 text-primary">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -174,7 +154,7 @@ export function Testimonials({ title, reviews, muted, category, showFilters }: P
                 “{r.text}”
               </blockquote>
               {r.translation && (
-                <p lang="en" className="mt-2 t-body italic text-muted-foreground/80">
+                <p lang="en" className="mt-2 t-body italic text-muted-foreground">
                   <span className="not-italic font-medium">English: </span>
                   “{r.translation}”
                 </p>
@@ -183,7 +163,7 @@ export function Testimonials({ title, reviews, muted, category, showFilters }: P
               <figcaption className="mt-4 t-meta font-semibold">{r.name}</figcaption>
               {r.date && (
                 <p className="mt-1 t-meta text-muted-foreground">
-                  <time dateTime={r.date}>{formatReviewDate(r.date, locale)}</time>
+                  <time dateTime={r.date.slice(0, 7)}>{reviewMonth(r.date, locale)}</time>
                 </p>
               )}
               <a
@@ -193,7 +173,7 @@ export function Testimonials({ title, reviews, muted, category, showFilters }: P
                 data-cta="google-review-source"
                 data-cta-location="testimonial-card"
                 onClick={() => trackSocial("google", "testimonial-card")}
-                className="mt-2 inline-flex items-center gap-1 t-meta font-medium text-primary underline-offset-4 hover:underline"
+                className="mt-1 inline-flex min-h-11 items-center gap-1 t-meta font-medium text-primary underline-offset-4 hover:underline"
               >
                 {locale === "en" ? "View on Google" : "Bekijk op Google"}
                 <ExternalLink className="h-3 w-3" aria-hidden />
@@ -217,8 +197,8 @@ export function Testimonials({ title, reviews, muted, category, showFilters }: P
           >
             <Star className="h-4 w-4 fill-current text-primary" />
             {locale === "en"
-              ? `Read the ${aggregateRating.reviewCount} submitted reviews`
-              : `Lees de ${aggregateRating.reviewCount} ingezonden beoordelingen`}
+              ? `Read all ${aggregateRating.reviewCount} reviews on Google`
+              : `Lees alle ${aggregateRating.reviewCount} reviews op Google`}
             <ExternalLink className="h-4 w-4" aria-hidden />
           </a>
         </div>

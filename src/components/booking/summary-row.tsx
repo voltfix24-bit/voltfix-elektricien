@@ -45,7 +45,7 @@ export function SummaryRow({
     </div>
     {open && <div className="mt-3 grid min-w-0 gap-3 border-l-2 border-primary/40 pl-3">
       {children}
-      {error && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive-ink">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="button" className="min-h-11" onClick={onSave}>{en ? 'Save' : 'Opslaan'}</Button>
         <Button type="button" variant="outline" className="min-h-11" onClick={onCancel}>{en ? 'Cancel' : 'Annuleren'}</Button>

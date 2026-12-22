@@ -208,7 +208,7 @@ function Page() {
         </ul>
         <p>{vatConsumerNoteNl} U krijgt altijd eerst een vaste prijs.</p>
 
-        <h2>Zo verloopt de ombouw naar 3-fase</h2>
+        <h2>Zo verloopt de ombouw naar <span className="whitespace-nowrap">3-fase</span></h2>
         <ul>
           <li>We controleren uw huidige aansluiting en berekenen uw benodigde vermogen.</li>
           <li>U ontvangt een vaste prijs voor de ombouw van de groepenkast.</li>

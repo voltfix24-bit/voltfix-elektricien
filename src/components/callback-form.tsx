@@ -110,7 +110,7 @@ export function CallbackForm({ lang = "nl", location = "callback-form", topic }:
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t.namePh}
-              className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-primary"
+              className="h-11 w-full rounded-lg border border-input bg-background px-3 text-base outline-none focus:border-primary"
             />
           </label>
           <label className="block">
@@ -122,7 +122,7 @@ export function CallbackForm({ lang = "nl", location = "callback-form", topic }:
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder={t.phonePh}
-              className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-primary"
+              className="h-11 w-full rounded-lg border border-input bg-background px-3 text-base outline-none focus:border-primary"
             />
           </label>
         </div>
@@ -133,7 +133,7 @@ export function CallbackForm({ lang = "nl", location = "callback-form", topic }:
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder={t.notePh}
-            className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-primary"
+            className="h-11 w-full rounded-lg border border-input bg-background px-3 text-base outline-none focus:border-primary"
           />
         </label>
 
@@ -142,7 +142,7 @@ export function CallbackForm({ lang = "nl", location = "callback-form", topic }:
             type="submit"
             data-gtm="cta-whatsapp"
             data-gtm-location={location}
-            className="gtm-cta-whatsapp inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 text-sm font-bold text-white shadow-md transition hover:brightness-110"
+            className="gtm-cta-whatsapp inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-whatsapp px-5 text-sm font-bold text-whatsapp-foreground shadow-md transition hover:brightness-90"
           >
             <WhatsAppIcon className="h-4 w-4" ariaLabel="WhatsApp" /> {t.submit}
           </button>
@@ -159,7 +159,7 @@ export function CallbackForm({ lang = "nl", location = "callback-form", topic }:
         </div>
 
         <p className="mt-1 t-meta text-muted-foreground">{t.reply}</p>
-        <p className="t-meta text-muted-foreground/80">{t.privacy}</p>
+        <p className="t-meta text-muted-foreground">{t.privacy}</p>
       </form>
     </section>
   );

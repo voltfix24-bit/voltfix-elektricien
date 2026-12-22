@@ -229,7 +229,7 @@ export function PerilexIntakeStep({
       />}
 
       {result.safety && <div role="alert" data-testid="perilex-safety" className="grid min-w-0 gap-3 rounded-lg border border-destructive/50 bg-destructive/5 p-4">
-        <p className="flex items-start gap-2 font-bold text-destructive">
+        <p className="flex items-start gap-2 font-bold text-destructive-ink">
           <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden />
           <span className="min-w-0">{en ? 'Safety first' : 'Veiligheid gaat voor'}</span>
         </p>

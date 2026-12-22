@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { prices } from './pricing';
-import { aggregateRating } from '@/data/reviews';
+import { ratingLine } from '@/data/reviews';
 import { appointmentPurposeFor, daypartLabels, formatPreferenceDate, planningPreferenceSchema, planningSummary } from './booking/planning';
 
 export type GroupLocale = 'nl' | 'en';
@@ -112,8 +112,8 @@ export function groupFaqs(lang: GroupLocale) {
 export const groupSurveyFee = prices.groepenkastSurvey;
 
 export const groupChips = {
-  nl: [`${aggregateRating.ratingValue.toString().replace(".", ",")}/5 uit ${aggregateRating.reviewCount} Google-reviews`, 'Volgens NEN 1010', 'Eigen monteurs', 'Amsterdam en omgeving', 'Vaste prijs voor start'],
-  en: [`${aggregateRating.ratingValue}/5 from ${aggregateRating.reviewCount} Google reviews`, 'Installed according to NEN 1010', 'Our own engineers', 'Amsterdam and surrounding area', 'Fixed price before we start'],
+  nl: [ratingLine('nl'), 'Volgens NEN 1010', 'Eigen monteurs', 'Amsterdam en omgeving', 'Vaste prijs voor start'],
+  en: [ratingLine('en'), 'Installed according to NEN 1010', 'Our own engineers', 'Amsterdam and surrounding area', 'Fixed price before we start'],
 };
 
 /** Tekst bij de keuze "ik stuur de foto later via WhatsApp". */

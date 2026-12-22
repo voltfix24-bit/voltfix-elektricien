@@ -32,8 +32,8 @@ import { whatsappMessageFor } from "@/lib/whatsapp-messages";
 import { absoluteUrl, altLinks, faqSchema, imageObjectSchema, ldScript, pageMeta, ratesSchema, warrantySchema } from "@/lib/seo";
 import { useTrackConversion } from "@/lib/analytics";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
-import { aggregateRating } from "@/data/reviews";
-import { perilexAmount } from "@/lib/perilex-content";
+import { ratingLine } from "@/data/reviews";
+import { perilexConsumerAmount } from "@/lib/perilex-content";
 
 import {
   allInSublabelNl,
@@ -50,7 +50,6 @@ import { GuideLinks } from "@/components/guide-links";
 
 const HERO_PHOTO = heroImg.url;
 
-const ratingNl = aggregateRating.ratingValue.toString().replace(".", ",");
 
 // Homepage-FAQ: vragen die álle bezoekers hebben. De uitgebreide
 // stroomstoringvragen (inclusief de Liander-uitleg) staan op
@@ -128,7 +127,7 @@ const fixedJobs = [
   {
     to: "/perilex-amsterdam",
     title: "Perilex / kookgroep",
-    price: perilexAmount("existing_connection_standard", "nl"),
+    price: perilexConsumerAmount("existing_connection_standard", "nl"),
     unit: "bestaande geschikte aansluiting en werkende groep",
     points: ["Inductie, oven & fornuis", "Fabrikantschema leidend", "Nieuwe aanleg na offerte"],
   },
@@ -195,7 +194,7 @@ function RatePanel() {
       <h3 className="t-h3">Uurtarief &amp; storingen</h3>
       <div className="mt-4 inline-flex rounded-full border border-border bg-background p-1 t-meta font-bold">
         {[
-          { key: false, label: "Ma–vr 08:00–18:00" },
+          { key: false, label: <>Ma–vr <span className="whitespace-nowrap">08:00–18:00</span></> },
           { key: true, label: "Avond, weekend & feestdag" },
         ].map((opt) => (
           <button
@@ -231,14 +230,13 @@ function RatePanel() {
       </ul>
       <p className="mt-4 flex flex-wrap items-center gap-2 t-meta font-semibold text-foreground">
         <StarRating />
-        {ratingNl} uit {aggregateRating.reviewCount}{" "}
         <a
           href={business.googleReviewsUrl}
           target="_blank"
           rel="noopener nofollow"
-          className="font-medium text-primary underline underline-offset-4"
+          className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
         >
-          Google-reviews
+          {ratingLine("nl")}
         </a>
       </p>
     </div>
@@ -260,7 +258,7 @@ function Home() {
           <div className="flex max-w-xl flex-col justify-center">
             <a
               href={telHref}
-              className="gtm-cta-call inline-flex w-fit items-center gap-2 rounded-full bg-destructive px-3.5 py-1.5 t-meta font-bold text-destructive-foreground shadow-md ring-1 ring-destructive/70"
+              className="gtm-cta-call inline-flex w-fit items-center min-h-11 gap-2 rounded-full bg-destructive px-3.5 t-meta font-bold text-destructive-foreground shadow-md ring-1 ring-destructive/70"
               data-gtm="cta-call"
               data-gtm-location="home-hero-urgency"
               onClick={() => track("call", "home-hero-urgency")}
@@ -287,7 +285,7 @@ function Home() {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
                 href={telHref}
-                className="gtm-cta-call inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-destructive px-6 text-base font-black text-destructive-foreground shadow-lg transition hover:brightness-110 sm:text-lg"
+                className="gtm-cta-call inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-destructive px-6 text-base font-black text-destructive-foreground shadow-lg transition hover:brightness-90 sm:text-lg"
                 data-gtm="cta-call"
                 data-gtm-location="home-hero-primary"
                 onClick={() => track("call", "home-hero-primary")}
@@ -314,14 +312,14 @@ function Home() {
             {/* Bewijs direct onder de knoppen */}
             <p className="mt-4 flex flex-wrap items-center gap-2 t-meta font-semibold text-foreground">
               <StarRating />
-              {ratingNl} uit {aggregateRating.reviewCount} Google-reviews
+              {ratingLine("nl")}
               <a
                 href={business.googleReviewsUrl}
                 target="_blank"
                 rel="noopener nofollow"
-                className="font-medium text-primary underline underline-offset-4"
+                className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
               >
-                lees de reviews op Google
+                lees de reviews
               </a>
             </p>
 
@@ -346,7 +344,7 @@ function Home() {
             <p className="mt-5 t-meta">
               <a
                 href="#diensten"
-                className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline"
               >
                 Bekijk onze diensten
                 <ArrowRight className="h-4 w-4" />
@@ -390,7 +388,7 @@ function Home() {
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <a
                 href={telHref}
-                className="gtm-cta-call inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-destructive px-4 t-meta font-bold text-destructive-foreground shadow-sm transition hover:brightness-110"
+                className="gtm-cta-call inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-destructive px-4 t-meta font-bold text-destructive-foreground shadow-sm transition hover:brightness-90"
                 data-gtm="cta-call"
                 data-gtm-location="home-split-urgent"
                 onClick={() => track("call", "home-split-urgent")}

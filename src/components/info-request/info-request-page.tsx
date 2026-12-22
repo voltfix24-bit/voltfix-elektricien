@@ -635,7 +635,7 @@ export function InfoRequestPage({
                             data-testid={`info-upload-${item.status}`}
                             className={`flex items-center gap-1 text-[13px] font-semibold ${
                               item.status === 'failed'
-                                ? 'text-destructive'
+                                ? 'text-destructive-ink'
                                 : item.status === 'uploaded'
                                   ? 'text-success'
                                   : 'text-muted-foreground'
@@ -737,7 +737,7 @@ export function InfoRequestPage({
         </section>
 
         {error && (
-          <p role="alert" className="text-[15px] text-destructive">
+          <p role="alert" className="text-[15px] text-destructive-ink">
             {error}
           </p>
         )}

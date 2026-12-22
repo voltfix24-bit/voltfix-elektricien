@@ -2,7 +2,7 @@ import { Check, Clock, Phone, CalendarClock, ClipboardCheck } from "lucide-react
 
 import { business, telHref, whatsappHref } from "@/lib/business";
 import { useTrackConversion } from "@/lib/analytics";
-import { perilexAmount, perilexConnectionTerms } from "@/lib/perilex-content";
+import { perilexConnectionTerms, perilexConsumerAmount } from "@/lib/perilex-content";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 
 
@@ -16,7 +16,7 @@ const copy = {
     mostChosen: "Meest gekozen",
     card1: {
       title: "Perilex aansluiten",
-      price: perilexAmount("existing_connection_standard", "nl"),
+      price: perilexConsumerAmount("existing_connection_standard", "nl"),
       unit: "Bij bestaande geschikte aansluiting",
       points: [
         "Aanwezige stekker op het apparaat aansluiten",
@@ -44,14 +44,14 @@ const copy = {
     schouw: {
       title: "Nog niets voorbereid of twijfel je over de situatie?",
       body: "We komen eerst langs om te bepalen wat er nodig is. We controleren onder andere de groepenkast, aanwezige leidingen, kabelroute en benodigde aansluiting. Daarna ontvang je een duidelijke offerte voor de complete werkzaamheden.",
-      price: `Schouw ${perilexAmount("site_survey", "nl")}`,
+      price: `Schouw ${perilexConsumerAmount("site_survey", "nl")}`,
       credit: "Bij opdracht wordt dit bedrag volledig verrekend met de eindfactuur.",
       badge: "Volledig verrekend bij uitvoering",
       cta: "Plan een schouw",
       msg: "Hallo VoltFix, ik wil graag een schouw inplannen voor een Perilex of kookgroep.",
     },
     footnote:
-      "De genoemde Perilex-bedragen zijn excl. btw. Nieuwe aanleg of aanpassing wordt beoordeeld en geoffreerd.",
+      "De genoemde Perilex-bedragen zijn incl. btw. Nieuwe aanleg of aanpassing wordt beoordeeld en geoffreerd.",
     response: "Beschikbaarheid wordt na beoordeling bevestigd",
     call: "Bel direct",
     whatsapp: "WhatsApp",
@@ -65,7 +65,7 @@ const copy = {
     mostChosen: "Most chosen",
     card1: {
       title: "Perilex connection",
-      price: perilexAmount("existing_connection_standard", "en"),
+      price: perilexConsumerAmount("existing_connection_standard", "en"),
       unit: "For an existing, suitable connection",
       points: [
         "Connect the existing plug to the appliance",
@@ -93,14 +93,14 @@ const copy = {
     schouw: {
       title: "Nothing prepared, or unsure about the situation?",
       body: "We visit first to determine what's needed. We check the fuse box, existing wiring, cable route and connection point. You then receive a clear quote for the full works.",
-      price: `On-site survey ${perilexAmount("site_survey", "en")}`,
+      price: `On-site survey ${perilexConsumerAmount("site_survey", "en")}`,
       credit: "If you place the order afterwards, the full amount is credited on the final invoice.",
       badge: "Fully credited when we carry out the work",
       cta: "Book a survey",
       msg: "Hi VoltFix, I'd like to book an on-site survey for a Perilex or cooker circuit.",
     },
     footnote:
-      "These are fixed connection rates excluding VAT. New installation or alterations are assessed and quoted.",
+      "These are fixed connection rates including VAT. New installation or alterations are assessed and quoted.",
     response: "Availability is confirmed after assessment",
     call: "Call now",
     whatsapp: "WhatsApp",
@@ -151,7 +151,7 @@ export function PerilexPriceSection({ lang = "nl" }: Props) {
               onClick={() => track("whatsapp", `${loc}-card1`)}
               data-gtm="cta-whatsapp"
               data-gtm-location={`${loc}-card1`}
-              className="gtm-cta-whatsapp mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 text-sm font-bold text-white shadow-sm transition hover:brightness-110"
+              className="gtm-cta-whatsapp mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-whatsapp px-4 text-sm font-bold text-whatsapp-foreground shadow-sm transition hover:brightness-90"
             >
               <WhatsAppIcon className="h-4 w-4" ariaLabel="WhatsApp" /> {c.card1.cta}
             </a>
@@ -179,7 +179,7 @@ export function PerilexPriceSection({ lang = "nl" }: Props) {
               onClick={() => track("whatsapp", `${loc}-card2`)}
               data-gtm="cta-whatsapp"
               data-gtm-location={`${loc}-card2`}
-              className="gtm-cta-whatsapp mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 text-sm font-bold text-white shadow-sm transition hover:brightness-110"
+              className="gtm-cta-whatsapp mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-whatsapp px-4 text-sm font-bold text-whatsapp-foreground shadow-sm transition hover:brightness-90"
             >
               <WhatsAppIcon className="h-4 w-4" ariaLabel="WhatsApp" /> {c.card2.cta}
             </a>
@@ -235,7 +235,7 @@ export function PerilexPriceSection({ lang = "nl" }: Props) {
               onClick={() => track("call", `${loc}-cta`)}
               data-gtm="cta-call"
               data-gtm-location={`${loc}-cta`}
-              className="gtm-cta-call inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-destructive px-5 text-sm font-bold text-destructive-foreground shadow-sm transition hover:brightness-110"
+              className="gtm-cta-call inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-destructive px-5 text-sm font-bold text-destructive-foreground shadow-sm transition hover:brightness-90"
             >
               <Phone className="h-4 w-4" /> {c.call} {business.phoneDisplay}
             </a>
@@ -251,7 +251,7 @@ export function PerilexPriceSection({ lang = "nl" }: Props) {
               onClick={() => track("whatsapp", `${loc}-cta`)}
               data-gtm="cta-whatsapp"
               data-gtm-location={`${loc}-cta`}
-              className="gtm-cta-whatsapp inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#25D366] px-5 text-sm font-bold text-white shadow-sm transition hover:brightness-110"
+              className="gtm-cta-whatsapp inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-whatsapp px-5 text-sm font-bold text-whatsapp-foreground shadow-sm transition hover:brightness-90"
             >
               <WhatsAppIcon className="h-4 w-4" ariaLabel="WhatsApp" /> {c.whatsapp}
             </a>

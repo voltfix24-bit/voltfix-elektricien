@@ -7,6 +7,7 @@ import {
   isPastDate,
   normalisePlanning,
   planningError,
+  planningIssueField,
   planningPreferenceSchema,
   planningSummary,
   type PlanningPreference,
@@ -73,5 +74,22 @@ describe('planningsvoorkeur', () => {
     expect(planningError({ ...base, kind: 'specific_date', date: '2020-01-01', daypart: 'any' }, 'nl')).toContain('verstreken');
     expect(planningError({ ...base, kind: 'specific_date', date: future }, 'nl')).toContain('dagdeel');
     expect(planningError({ ...base, kind: 'specific_date', date: future, daypart: 'any' }, 'nl')).toBe('');
+  });
+
+  it('wijst bij elke melding het veld aan dat moet veranderen, en alleen dan', () => {
+    const cases: [PlanningPreference, 'date' | 'daypart' | null][] = [
+      [base, null],
+      [{ ...base, kind: 'asap' }, null],
+      [{ ...base, kind: 'specific_date' }, 'date'],
+      [{ ...base, kind: 'specific_date', date: '2027-02-29', daypart: 'any' }, 'date'],
+      [{ ...base, kind: 'specific_date', date: '2020-01-01' }, 'date'],
+      [{ ...base, kind: 'specific_date', date: future }, 'daypart'],
+      [{ ...base, kind: 'specific_date', date: future, daypart: 'any' }, null],
+    ];
+    for (const [planning, field] of cases) {
+      expect(planningIssueField(planning)).toBe(field);
+      expect(planningError(planning, 'nl') === '').toBe(field === null);
+      expect(planningError(planning, 'en') === '').toBe(field === null);
+    }
   });
 });

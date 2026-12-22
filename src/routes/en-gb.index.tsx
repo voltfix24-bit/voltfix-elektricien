@@ -33,8 +33,8 @@ import { whatsappMessageFor } from "@/lib/whatsapp-messages";
 import { absoluteUrl, altLinks, faqSchema, imageObjectSchema, ldScript, pageMeta, ratesSchema, warrantySchema } from "@/lib/seo";
 import { useTrackConversion } from "@/lib/analytics";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
-import { aggregateRating } from "@/data/reviews";
-import { perilexAmount } from "@/lib/perilex-content";
+import { ratingLine } from "@/data/reviews";
+import { perilexConsumerAmount } from "@/lib/perilex-content";
 
 import {
   allInSublabelEn,
@@ -52,7 +52,6 @@ import { GuideLinks } from "@/components/guide-links";
 const enPath = "/en-gb";
 const HERO_PHOTO = heroImg.url;
 
-const ratingEn = aggregateRating.ratingValue.toString();
 
 // Homepage-FAQ: vragen die álle bezoekers hebben. De uitgebreide
 // stroomstoringvragen (inclusief de Liander-uitleg) staan op
@@ -130,7 +129,7 @@ const fixedJobs = [
   {
     to: "/en-gb/perilex-amsterdam",
     title: "Perilex / cooker circuit",
-    price: perilexAmount("existing_connection_standard", "en"),
+    price: perilexConsumerAmount("existing_connection_standard", "en"),
     unit: "existing suitable socket and working circuit",
     points: ["Hobs, ovens & cookers", "Manufacturer diagram leads", "New installation quoted"],
   },
@@ -201,7 +200,7 @@ function RatePanel() {
         className="mt-4 grid grid-cols-2 rounded-2xl border border-border bg-background p-1"
       >
         <ToggleGroupItem value="day" className="h-auto min-h-11 whitespace-normal rounded-xl px-2 py-2 t-meta font-bold data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
-          Mon–Fri 08:00–18:00
+          <span>Mon–Fri <span className="whitespace-nowrap">08:00–18:00</span></span>
         </ToggleGroupItem>
         <ToggleGroupItem value="evening" className="h-auto min-h-11 whitespace-normal rounded-xl px-2 py-2 t-meta font-bold data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
           Evenings, weekends &amp; holidays
@@ -224,14 +223,13 @@ function RatePanel() {
       </ul>
       <p className="mt-4 flex flex-wrap items-center gap-2 t-meta font-semibold text-foreground">
         <StarRating />
-        {ratingEn} from {aggregateRating.reviewCount}{" "}
         <a
           href={business.googleReviewsUrl}
           target="_blank"
           rel="noopener nofollow"
-          className="font-medium text-primary underline underline-offset-4"
+          className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
         >
-          Google reviews
+          {ratingLine("en")}
         </a>
       </p>
     </div>
@@ -253,7 +251,7 @@ function Home() {
           <div className="flex max-w-xl flex-col justify-center">
             <a
               href={telHref}
-              className="gtm-cta-call inline-flex w-fit items-center gap-2 rounded-full bg-destructive px-3.5 py-1.5 t-meta font-bold text-destructive-foreground shadow-md ring-1 ring-destructive/70"
+              className="gtm-cta-call inline-flex w-fit items-center min-h-11 gap-2 rounded-full bg-destructive px-3.5 t-meta font-bold text-destructive-foreground shadow-md ring-1 ring-destructive/70"
               data-gtm="cta-call"
               data-gtm-location="home-hero-urgency"
               onClick={() => track("call", "home-hero-urgency")}
@@ -280,7 +278,7 @@ function Home() {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
                 href={telHref}
-                className="gtm-cta-call inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-destructive px-6 text-base font-black text-destructive-foreground shadow-lg transition hover:brightness-110 sm:text-lg"
+                className="gtm-cta-call inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-destructive px-6 text-base font-black text-destructive-foreground shadow-lg transition hover:brightness-90 sm:text-lg"
                 data-gtm="cta-call"
                 data-gtm-location="home-hero-primary"
                 onClick={() => track("call", "home-hero-primary")}
@@ -307,14 +305,14 @@ function Home() {
             {/* Bewijs direct onder de knoppen */}
             <p className="mt-4 flex flex-wrap items-center gap-2 t-meta font-semibold text-foreground">
               <StarRating />
-              {ratingEn} from {aggregateRating.reviewCount} Google reviews
+              {ratingLine("en")}
               <a
                 href={business.googleReviewsUrl}
                 target="_blank"
                 rel="noopener nofollow"
-                className="font-medium text-primary underline underline-offset-4"
+                className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
               >
-                read the reviews on Google
+                read the reviews
               </a>
             </p>
 
@@ -339,7 +337,7 @@ function Home() {
             <p className="mt-5 t-meta">
               <a
                 href="#services"
-                className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline"
               >
                 Explore our services
                 <ArrowRight className="h-4 w-4" />
@@ -383,7 +381,7 @@ function Home() {
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <a
                 href={telHref}
-                className="gtm-cta-call inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-destructive px-4 t-meta font-bold text-destructive-foreground shadow-sm transition hover:brightness-110"
+                className="gtm-cta-call inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-destructive px-4 t-meta font-bold text-destructive-foreground shadow-sm transition hover:brightness-90"
                 data-gtm="cta-call"
                 data-gtm-location="home-split-urgent"
                 onClick={() => track("call", "home-split-urgent")}

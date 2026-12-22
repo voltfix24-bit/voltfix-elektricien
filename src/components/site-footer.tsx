@@ -6,6 +6,7 @@ import { CertificationFooterMark } from "@/components/certifications";
 
 import { useTrackConsent, useTrackConversion, useTrackSocialClick } from "@/lib/analytics";
 import { business, instagramHref, linkedinHref, mailHref, telHref } from "@/lib/business";
+import { keepFloatClear } from "@/lib/float-clear";
 import { EN_SLUG_OVERRIDES, useLocale, usePathname, useT } from "@/lib/i18n";
 import { locations } from "@/data/locations";
 
@@ -79,7 +80,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`VoltFix op ${s.label}`}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white hover:text-primary-hover"
+                className="flex size-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white hover:text-primary-hover"
                 data-gtm="cta-social"
                 data-gtm-event="social_click"
                 data-gtm-location="footer"
@@ -149,11 +150,11 @@ export function SiteFooter() {
           <h3 className="text-sm font-semibold uppercase tracking-wide text-white">
             {t.footerContact}
           </h3>
-          <ul className="mt-4 space-y-3 text-sm">
+          <ul className="mt-2 text-sm">
             <li>
               <a
                 href={telHref}
-                className="flex items-center gap-2 text-white hover:text-white/80 gtm-cta-call"
+                className="inline-flex min-h-11 items-center gap-2 text-white hover:text-white/80 gtm-cta-call"
                 data-gtm="cta-call"
                 data-gtm-location="footer"
                 onClick={() => track("call", "footer")}
@@ -162,7 +163,7 @@ export function SiteFooter() {
               </a>
             </li>
             <li>
-              <a href={mailHref} className="flex items-center gap-2 text-white hover:text-white/80">
+              <a href={mailHref} className="inline-flex min-h-11 items-center gap-2 text-white hover:text-white/80">
                 <Mail className="h-4 w-4 text-white" /> {business.email}
               </a>
             </li>
@@ -173,8 +174,9 @@ export function SiteFooter() {
 
       <CertificationFooterMark />
 
-      <div className="border-t border-white/15">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 pb-24 t-meta text-white/70 sm:flex-row sm:items-start sm:justify-between lg:pb-5">
+      {/* De vaste balk onderin krijgt hier zijn ruimte, na de laatste link van de pagina. */}
+      <div ref={keepFloatClear} className="border-t border-white/15">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 pb-[calc(var(--mobile-cta-h,4rem)+1.25rem)] pt-5 t-meta text-white/70 sm:flex-row sm:items-start sm:justify-between lg:pb-5">
           <div className="space-y-1 leading-relaxed">
             <p>© {new Date().getFullYear()} VoltFix</p>
             {locale === "en" ? (

@@ -75,6 +75,8 @@ export const firstHourAllInEn = (n: number) => `€${n} first hour all-in`;
 // Sublabels + vaste voetregels
 export const allInSublabelNl = "eerste uur, all-in — voorrijden inbegrepen";
 export const allInSublabelEn = "first hour, all-in — call-out included";
+export const callOutIncludedNl = "Voorrijden is inbegrepen.";
+export const callOutIncludedEn = "Call-out is included.";
 export const firstHourNoteNl =
   "Het eerste uur staat vast, daarna rekenen we per 15 minuten.";
 export const firstHourNoteEn =
@@ -154,7 +156,7 @@ export type RatesContent = {
 export const ratesNl: RatesContent = {
   title: "Tarieven & garantie",
   intro:
-    "Transparante, citeerbare tarieven voor onze elektricien in Amsterdam. U weet vooraf waar u aan toe bent.",
+    "Duidelijke tarieven voor onze elektricien in Amsterdam. U weet vooraf waar u aan toe bent.",
   items: [
     {
       label: "Uurtarief kantooruren",
@@ -164,12 +166,12 @@ export const ratesNl: RatesContent = {
     {
       label: "Storing (ook spoed binnen kantooruren)",
       price: firstHourAllInNl(prices.emergencyFirstHour),
-      note: `${emergencyOfficeHoursNoteNl} ${allInSublabelNl}. ${firstHourNoteNl}`,
+      note: `${emergencyOfficeHoursNoteNl} ${callOutIncludedNl} ${firstHourNoteNl}`,
     },
     {
       label: "Avond, nacht & weekend",
       price: firstHourAllInNl(prices.offHoursFirstHour),
-      note: `${offHoursReasonNoteNl} ${allInSublabelNl}. ${firstHourNoteNl}`,
+      note: `${offHoursReasonNoteNl} ${callOutIncludedNl} ${firstHourNoteNl}`,
     },
     {
       label: "Garantie",
@@ -183,7 +185,7 @@ export const ratesNl: RatesContent = {
 export const ratesEn: RatesContent = {
   title: "Rates & warranty",
   intro:
-    "Transparent, quotable rates for our electrician in Amsterdam. You know where you stand up front.",
+    "Clear rates for our electrician in Amsterdam. You know where you stand up front.",
 
   items: [
     {
@@ -194,12 +196,12 @@ export const ratesEn: RatesContent = {
     {
       label: "Fault (incl. emergency in office hours)",
       price: firstHourAllInEn(prices.emergencyFirstHour),
-      note: `${emergencyOfficeHoursNoteEn} ${allInSublabelEn}. ${firstHourNoteEn}`,
+      note: `${emergencyOfficeHoursNoteEn} ${callOutIncludedEn} ${firstHourNoteEn}`,
     },
     {
       label: "Evening, night & weekend",
       price: firstHourAllInEn(prices.offHoursFirstHour),
-      note: `${offHoursReasonNoteEn} ${allInSublabelEn}. ${firstHourNoteEn}`,
+      note: `${offHoursReasonNoteEn} ${callOutIncludedEn} ${firstHourNoteEn}`,
     },
     {
       label: "Warranty",

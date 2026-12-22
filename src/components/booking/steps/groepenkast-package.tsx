@@ -42,7 +42,7 @@ export function GroepenkastOptionsStep({ lang, options, toggle, extraGroups, set
           <span className="block text-sm text-muted-foreground">{en ? `${groupMoney(groupExtraGroupPrice, lang)} per extra circuit, all-in` : `${groupMoney(groupExtraGroupPrice, lang)} per extra groep, all-in`}</span>
         </span>
         <span className="flex shrink-0 items-center gap-2">
-          <button type="button" onClick={() => setExtraGroups(clamp(extraGroups - 1))} disabled={extraGroups <= 0} aria-label={en ? 'Remove one extra circuit' : 'Eén extra groep minder'} className="flex size-11 items-center justify-center rounded-md border border-border text-foreground disabled:opacity-40"><Minus className="size-4" /></button>
+          <button type="button" onClick={() => setExtraGroups(clamp(extraGroups - 1))} disabled={extraGroups <= 0} aria-label={en ? 'Remove one extra circuit' : 'Eén extra groep minder'} className="flex size-11 items-center justify-center rounded-md border border-input text-foreground disabled:opacity-40"><Minus className="size-4" /></button>
           <output aria-live="polite" className="w-8 text-center text-lg font-bold tabular-nums">{extraGroups}</output>
           <button type="button" onClick={() => setExtraGroups(clamp(extraGroups + 1))} disabled={extraGroups >= groupExtraGroupsMax} aria-label={en ? 'Add one extra circuit' : 'Eén extra groep meer'} className="flex size-11 items-center justify-center rounded-md border border-primary text-primary disabled:opacity-40"><Plus className="size-4" /></button>
         </span>

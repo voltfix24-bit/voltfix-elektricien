@@ -1,4 +1,4 @@
-import { aggregateRating } from "@/data/reviews";
+import { ratingLine } from "@/data/reviews";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -12,7 +12,8 @@ import {
 
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Phone } from "lucide-react";
 import { trackAdPageView } from "@/lib/ad-visit-tracker";
 
 import appCss from "../styles.css?url";
@@ -26,29 +27,47 @@ import { GtmNoScript } from "@/components/gtm-noscript";
 import { CookieConsentBanner } from "@/components/cookie-consent-banner";
 import { Toaster } from "@/components/ui/sonner";
 import { localBusinessSchema, ldScript, ogImage } from "@/lib/seo";
-import { LANG_STORAGE_KEY, otherLangPath, useLocale, usePathname } from "@/lib/i18n";
+import { counterpartPath, LANG_STORAGE_KEY, useLocale, usePathname } from "@/lib/i18n";
+import { business, telHref } from "@/lib/business";
 import { getAnalyticsHeadScripts } from "@/lib/analytics";
 import { installContactClickFallback } from "@/lib/contact-click-fallback";
 import { captureAdClick } from "@/lib/ad-click";
 import { flushPendingConsent } from "@/lib/consent";
 import { initTrafficContext } from "@/lib/conversion-context";
 
-function NotFoundComponent() {
+const recoveryButton =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors";
+const recoveryPrimary = `${recoveryButton} bg-primary text-primary-foreground hover:bg-primary/90`;
+const recoveryOutline = `${recoveryButton} border border-input bg-background text-foreground hover:bg-accent`;
+
+function RecoveryCall({ en }: { en: boolean }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <a href={telHref} className={`${recoveryOutline} whitespace-nowrap`}>
+      <Phone className="h-4 w-4" aria-hidden />
+      {en ? "Call" : "Bel"} {business.phoneDisplay}
+    </a>
+  );
+}
+
+function NotFoundComponent() {
+  const en = useLocale() === "en";
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center bg-background px-4 py-12">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Pagina niet gevonden</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Deze pagina bestaat niet of is verplaatst.
+        <p className="text-7xl font-bold text-foreground" aria-hidden>404</p>
+        <h1 className="mt-4 text-xl font-semibold text-foreground">
+          {en ? "Page not found" : "Pagina niet gevonden"}
+        </h1>
+        <p className="mt-2 text-base text-muted-foreground">
+          {en
+            ? "This page does not exist or has moved. Need an electrician? Call us or go to the homepage."
+            : "Deze pagina bestaat niet of is verplaatst. Een elektricien nodig? Bel ons of ga naar de homepage."}
         </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Naar de homepage
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <Link to={en ? "/en-gb" : "/"} className={recoveryPrimary}>
+            {en ? "Go to the homepage" : "Naar de homepage"}
           </Link>
+          <RecoveryCall en={en} />
         </div>
       </div>
     </div>
@@ -58,18 +77,21 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const en = useLocale() === "en";
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Deze pagina laadde niet
+          {en ? "This page did not load" : "Deze pagina laadde niet"}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Er ging iets mis. Probeer te verversen of ga terug naar de homepage.
+        <p className="mt-2 text-base text-muted-foreground">
+          {en
+            ? "Something went wrong. Try again, or call us if it is urgent."
+            : "Er ging iets mis. Probeer het opnieuw, of bel ons als het haast heeft."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -77,25 +99,23 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className={recoveryPrimary}
           >
-            Opnieuw proberen
+            {en ? "Try again" : "Opnieuw proberen"}
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Naar home
+          <RecoveryCall en={en} />
+          <a href={en ? "/en-gb" : "/"} className={recoveryOutline}>
+            {en ? "Go to the homepage" : "Naar de homepage"}
           </a>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
 export const SITE_TITLE = "Elektricien Amsterdam – 24/7 spoed | VoltFix";
 export const SITE_DESCRIPTION =
-  `VoltFix is je elektricien in Amsterdam: 24/7 spoed, groepenkast en perilex. Vaste prijs vooraf, ${aggregateRating.ratingValue.toString().replace(".", ",")}/5 uit ${aggregateRating.reviewCount} reviews. Bel of app direct.`;
+  `VoltFix is je elektricien in Amsterdam: 24/7 spoed, groepenkast en perilex. Vaste prijs vooraf, ${ratingLine("nl")}. Bel of app direct.`;
 
 // Legacy URL's (hoofdletter-varianten én oude paden): permanent 301 naar de
 // huidige canonieke kleine-letter-URL. Sleutels altijd lowercase.
@@ -283,14 +303,16 @@ function RootComponent() {
   // Restore the visitor's saved language preference on first mount:
   // if the stored locale differs from the current URL, redirect to the
   // equivalent page in the preferred language. Runs once per full page load.
+  // No equivalent page (district, signing link, backoffice) = stay here. The query and
+  // hash move along: they hold the ad click and the section that was asked for.
   useEffect(() => {
     try {
       const stored = window.localStorage.getItem(LANG_STORAGE_KEY);
       if (stored !== "nl" && stored !== "en") return;
       if (stored === locale) return;
-      const target = otherLangPath(pathname);
-      if (target && target !== pathname) {
-        window.location.replace(target);
+      const target = counterpartPath(pathname);
+      if (target) {
+        window.location.replace(target + window.location.search + window.location.hash);
       }
     } catch {
       // ignore storage access errors (private mode, etc.)
@@ -299,16 +321,37 @@ function RootComponent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const mainRef = useRef<HTMLElement>(null);
+
   return (
     <QueryClientProvider client={queryClient}>
       <div className="flex min-h-screen flex-col">
-        {!isBackoffice && <SiteHeader />}
-        <div className={isBackoffice ? "flex-1" : "flex-1 pb-16 lg:pb-0"}>
-          {/* Required: nested routes render here. */}
-          <Outlet />
-        </div>
-        {!isBackoffice && <GlobalBookingSection />}
-        {!isBackoffice && <SiteFooter />}
+        {isBackoffice ? (
+          // Backoffice en losse klantpagina's hebben hun eigen <main>.
+          <div className="flex-1">
+            <Outlet />
+          </div>
+        ) : (
+          <>
+            <a
+              href="#inhoud"
+              onClick={(event) => {
+                event.preventDefault();
+                mainRef.current?.focus();
+              }}
+              className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[110] focus:rounded-md focus:bg-background focus:px-4 focus:py-3 focus:font-semibold focus:text-primary focus:shadow-lg focus:ring-2 focus:ring-ring"
+            >
+              {locale === "en" ? "Skip to content" : "Naar de inhoud"}
+            </a>
+            <SiteHeader />
+            <main id="inhoud" ref={mainRef} tabIndex={-1} className="flex-1 scroll-mt-16 outline-none">
+              {/* Required: nested routes render here. */}
+              <Outlet />
+              <GlobalBookingSection />
+            </main>
+            <SiteFooter />
+          </>
+        )}
       </div>
       {!isBackoffice && <MobileCtaBar />}
       {!isBackoffice && <WhatsAppFloat />}

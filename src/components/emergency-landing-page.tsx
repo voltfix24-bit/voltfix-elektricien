@@ -27,8 +27,10 @@ import { ServiceFaq, type Faq } from "@/components/service-faq";
 import { ServiceQuickLinks } from "@/components/service-quick-links";
 import { TechnicianByline } from "@/components/technician-byline";
 import { Testimonials } from "@/components/testimonials";
+import { keepTogether } from "@/components/keep-together";
+import { keepFloatClear } from "@/lib/float-clear";
 import { TrustRow } from "@/components/trust-row";
-import { aggregateRating } from "@/data/reviews";
+import { aggregateRating, ratingLine } from "@/data/reviews";
 import { useTrackConversion } from "@/lib/analytics";
 import { business, telHref, whatsappHref } from "@/lib/business";
 import { contactQuoteHref } from "@/lib/job-prefill";
@@ -85,15 +87,13 @@ export function EmergencyLandingPage({ path, image, imageAlt, faqs, children, ti
   const callLabel = en
     ? `Call Now: ${business.phoneDisplay}`
     : `Bel Nu Direct: ${business.phoneDisplay}`;
-  const rating = en
-    ? `${aggregateRating.ratingValue} from ${aggregateRating.reviewCount} Google reviews`
-    : `${aggregateRating.ratingValue.toString().replace(".", ",")} uit ${aggregateRating.reviewCount} Google-reviews`;
+  const rating = ratingLine(locale);
   const money = en ? eurEn : eurNl;
 
   const heroActions = (
     <>
       <Button asChild variant="call" size="xl" className="mt-6 h-auto min-h-14 w-full whitespace-normal px-5 py-3 text-base sm:w-fit">
-      <a href={telHref} className="gtm-cta-call" data-gtm="cta-call" data-gtm-location="emergency-hero" onClick={() => track("call", "emergency-hero")}><Phone aria-hidden />{callLabel}</a>
+      <a href={telHref} className="gtm-cta-call" data-gtm="cta-call" data-gtm-location="emergency-hero" onClick={() => track("call", "emergency-hero")}><Phone aria-hidden /><span>{keepTogether(callLabel)}</span></a>
     </Button>
     {showWhatsapp && (
       <Button asChild variant="outlineBrand" size="xl" className="mt-3 h-auto min-h-14 w-full whitespace-normal px-5 py-3 text-base sm:ml-3 sm:w-fit">
@@ -134,7 +134,7 @@ export function EmergencyLandingPage({ path, image, imageAlt, faqs, children, ti
               href={business.googleReviewsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${arrivalByPhone ? "mt-5" : "mt-3"} flex max-w-full flex-wrap items-center gap-2 text-sm font-semibold text-white underline-offset-4 hover:underline`}
+              className={`${arrivalByPhone ? "mt-5" : "mt-3"} flex min-h-11 max-w-full flex-wrap items-center gap-2 text-sm font-semibold text-white underline-offset-4 hover:underline`}
             >
               <StarRating value={aggregateRating.ratingValue} className="text-white" />
               <span>{rating}</span>
@@ -142,7 +142,7 @@ export function EmergencyLandingPage({ path, image, imageAlt, faqs, children, ti
             </a>
 
 
-            <dl data-wa-float-clear className="mt-6 grid max-w-2xl grid-cols-1 overflow-hidden rounded-lg border border-white/25 bg-white/10 backdrop-blur-sm sm:grid-cols-2">
+            <dl ref={keepFloatClear} className="mt-6 grid max-w-2xl grid-cols-1 overflow-hidden rounded-lg border border-white/25 bg-white/10 backdrop-blur-sm sm:grid-cols-2">
               <div className="p-4 sm:p-5">
                 <dt className="text-sm font-semibold text-white/80">{arrivalByPhone ? (en ? "Weekdays, daytime" : "Werkdagen overdag") : en ? "Daytime" : "Overdag"}</dt>
                 <dd className="mt-1 text-2xl font-bold text-white">{money(prices.emergencyFirstHour)} {arrivalByPhone ? (en ? "incl. VAT" : "incl. btw") : "all-in"}</dd>
@@ -227,7 +227,7 @@ function EmergencyAssurance({ en, arrivalByPhone }: { en: boolean; arrivalByPhon
           ))}
         </div>
 
-        <div data-wa-float-clear className="mt-10 grid overflow-hidden rounded-lg border border-border md:grid-cols-2">
+        <div ref={keepFloatClear} className="mt-10 grid overflow-hidden rounded-lg border border-border md:grid-cols-2">
           <div className="bg-muted p-6">
             <p className="text-sm font-bold uppercase text-muted-foreground">{en ? "Some call-out services" : "Andere partijen"}</p>
             <p className="mt-2 font-semibold text-foreground">{en ? "Low headline price, with hidden call-out costs added later." : "Een lage lokprijs, met verborgen voorrijkosten achteraf."}</p>
@@ -258,8 +258,7 @@ function EmergencyAssurance({ en, arrivalByPhone }: { en: boolean; arrivalByPhon
                 className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 font-bold text-foreground underline-offset-4 hover:underline"
               >
                 <Star className="h-5 w-5 shrink-0 fill-current text-primary" aria-hidden />
-                <span className="text-lg">{en ? `${aggregateRating.ratingValue} out of 5` : `${aggregateRating.ratingValue.toString().replace(".", ",")} uit 5`}</span>
-                <span className="text-sm font-semibold text-muted-foreground">{en ? `${aggregateRating.reviewCount} Google reviews` : `${aggregateRating.reviewCount} Google-reviews`}</span>
+                <span className="text-lg">{ratingLine(en ? "en" : "nl")}</span>
                 <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
               </a>
               <span className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 font-bold text-foreground">
@@ -328,7 +327,7 @@ function EmergencyProcess({ en, callLabel, arrivalByPhone }: { en: boolean; call
         </ol>
         <div className="mt-10 flex justify-center">
           <Button asChild variant="call" size="xl" className="h-auto min-h-14 w-full whitespace-normal px-5 py-3 text-base sm:w-fit">
-            <a href={telHref} className="gtm-cta-call" data-gtm="cta-call" data-gtm-location="emergency-process" onClick={() => track("call", "emergency-process")}><Phone aria-hidden />{callLabel}</a>
+            <a href={telHref} className="gtm-cta-call" data-gtm="cta-call" data-gtm-location="emergency-process" onClick={() => track("call", "emergency-process")}><Phone aria-hidden /><span>{keepTogether(callLabel)}</span></a>
           </Button>
         </div>
       </div>

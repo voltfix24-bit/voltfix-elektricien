@@ -7,7 +7,7 @@ import { TechnicianByline } from "@/components/technician-byline";
 import { business } from "@/lib/business";
 import { prices, warranties, eurEn, perHourEn } from "@/lib/pricing";
 import { absoluteUrl, altLinks, breadcrumbSchema, faqSchema, ldScript, pageMeta } from "@/lib/seo";
-import { perilexAmount } from "@/lib/perilex-content";
+import { perilexConsumerAmount } from "@/lib/perilex-content";
 
 const nlPath = "/veelgestelde-vragen";
 const enPath = "/en-gb/faq";
@@ -39,7 +39,7 @@ export const faqsEn: Faq[] = [
   },
   {
     q: "What does connecting a perilex or cooker circuit cost?",
-    a: `Connecting a Perilex plug to an appliance costs ${perilexAmount("existing_connection_standard", "en")} when a suitable socket and working circuit already exist. A new cable, circuit, socket or consumer-unit change is assessed and quoted first.`,
+    a: `Connecting a Perilex plug to an appliance costs ${perilexConsumerAmount("existing_connection_standard", "en")} when a suitable socket and working circuit already exist. A new cable, circuit, socket or consumer-unit change is assessed and quoted first.`,
   },
   {
     q: "Can you install an EV charger?",

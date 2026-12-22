@@ -41,18 +41,18 @@ export function SiteHeader() {
     ? "text-primary [text-decoration:underline] [text-decoration-color:var(--iris-deep)] [text-decoration-thickness:2px] [text-underline-offset:6px]"
     : "text-butter";
   const langBtnCls = isLight
-    ? "inline-flex items-center gap-1.5 rounded-md border border-foreground/20 px-2.5 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-foreground/5"
-    : "inline-flex items-center gap-1.5 rounded-md border border-white/40 px-2.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10";
+    ? "inline-flex h-11 items-center gap-1.5 rounded-md border border-foreground/20 px-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-foreground/5"
+    : "inline-flex h-11 items-center gap-1.5 rounded-md border border-white/40 px-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10";
   const mobileBtnCls = isLight
-    ? "inline-flex h-10 w-10 items-center justify-center rounded-md border border-foreground/20 text-foreground lg:hidden"
-    : "inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/40 text-white lg:hidden";
+    ? "inline-flex size-11 items-center justify-center rounded-md border border-foreground/20 text-foreground lg:hidden"
+    : "inline-flex size-11 items-center justify-center rounded-md border border-white/40 text-white lg:hidden";
 
   const logoSrc = isLight ? logoPrimair : logoInvers;
 
   return (
     <header className={headerCls}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-        <Link to={t.homeTo} className="flex items-center" aria-label="VoltFix home">
+        <Link to={t.homeTo} className="flex h-11 items-center" aria-label="VoltFix home">
           <img
             src={logoSrc}
             loading="eager"
@@ -90,7 +90,7 @@ export function SiteHeader() {
           </a>
           <a
             href={telHref}
-            className={`gtm-cta-call hidden items-center gap-2 rounded-md px-3.5 py-2 text-sm font-bold shadow-sm transition-transform hover:-translate-y-0.5 sm:flex bg-destructive text-destructive-foreground`}
+            className={`gtm-cta-call hidden h-11 items-center gap-2 rounded-md px-3.5 text-sm font-bold shadow-sm transition-transform hover:-translate-y-0.5 sm:flex bg-destructive text-destructive-foreground`}
             data-gtm="cta-call"
             data-gtm-location="header"
             onClick={() => track("call", "header")}
@@ -104,8 +104,8 @@ export function SiteHeader() {
             size="sm"
             className={
               isLight
-                ? "hidden bg-butter text-foreground border-butter hover:bg-butter/90 hover:text-foreground sm:inline-flex"
-                : "hidden bg-white text-primary border-white hover:bg-white/90 hover:text-primary sm:inline-flex"
+                ? "hidden h-11 bg-butter text-foreground border-butter hover:bg-butter/90 hover:text-foreground sm:inline-flex"
+                : "hidden h-11 bg-white text-primary border-white hover:bg-white/90 hover:text-primary sm:inline-flex"
             }
           >
             <a href={`${t.contactTo}#offerte`} className="gtm-cta-quote" data-gtm="cta-quote" data-gtm-location="header" onClick={() => track("quote", "header")}>
@@ -149,18 +149,6 @@ export function SiteHeader() {
                 {l.label}
               </Link>
             ))}
-            <a
-              href={switchTo}
-              className={
-                isLight
-                  ? "flex items-center gap-2 rounded-md px-3 py-3 text-base font-medium text-foreground/85 hover:bg-foreground/5 hover:text-primary"
-                  : "flex items-center gap-2 rounded-md px-3 py-3 text-base font-medium text-white/85 hover:bg-white/10 hover:text-white"
-              }
-              onClick={rememberLang}
-            >
-              <Globe className="h-4 w-4" />
-              {locale === "en" ? "Nederlands" : "English"}
-            </a>
             <a
               href={telHref}
               className={`gtm-cta-call mt-2 flex items-center gap-2 rounded-md px-3 py-3 text-base font-bold bg-destructive text-destructive-foreground`}

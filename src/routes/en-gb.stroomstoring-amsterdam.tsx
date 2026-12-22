@@ -34,7 +34,7 @@ const faqs = [
         </a>{" "}
         immediately. For urgent, unsafe damage to the meter or mains connection without fire or
         immediate danger to life, call Liander on{" "}
-        <a href="tel:08009009" className="font-medium text-primary hover:underline">
+        <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary hover:underline">
           0800 9009
         </a>
         . Only when there are no danger signs: check whether only your home or the whole street is
@@ -66,7 +66,7 @@ const faqs = [
         your home is affected, the cause may be in your own installation or in Liander's individual
         connection or main fuse. Never open or break any seals — if you suspect a blown main fuse,
         call Liander on{" "}
-        <a href="tel:08009009" className="font-medium text-primary hover:underline">
+        <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary hover:underline">
           0800 9009
         </a>
         . In a safe situation, our{" "}
@@ -126,7 +126,7 @@ const faqs = [
         </a>{" "}
         immediately. For urgent, unsafe damage to the meter or mains connection without fire or
         immediate danger to life, call Liander on{" "}
-        <a href="tel:08009009" className="font-medium text-primary hover:underline">
+        <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary hover:underline">
           0800 9009
         </a>
         .
@@ -223,7 +223,7 @@ function Page() {
         >
           <div className="mx-auto max-w-6xl px-4 py-6">
             <div className="rounded-xl border border-destructive/40 bg-background p-5 shadow-sm">
-              <h2 className="text-lg font-bold text-destructive">
+              <h2 className="text-lg font-bold text-destructive-ink">
                 Check for danger first — before touching anything
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-foreground">
@@ -236,7 +236,7 @@ function Page() {
                   <strong>Fire or immediate danger:</strong> move to a safe place and call{" "}
                   <a
                     href="tel:112"
-                    className="font-semibold text-destructive underline underline-offset-4"
+                    className="whitespace-nowrap font-semibold text-destructive-ink underline underline-offset-4"
                   >
                     112
                   </a>{" "}
@@ -278,13 +278,13 @@ function Page() {
         <p>
           The first step is to find out where the problem lies. If the whole street is dark, it's
           likely a network fault with grid operator Liander, which you can report on{" "}
-          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+          <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">
             0800 9009
           </a>
           . If only your home is affected, the cause may be in your own installation or in
           Liander's individual connection or main fuse. Never open or break any seals — if you
           suspect a blown main fuse, call Liander on{" "}
-          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+          <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">
             0800 9009
           </a>
           . Only when there are no danger signs should you check your fuse box to see whether an RCD
@@ -313,7 +313,7 @@ function Page() {
           </a>{" "}
           immediately. For urgent, unsafe damage to the meter or mains connection without fire or
           immediate danger to life, call Liander on{" "}
-          <a href="tel:08009009" className="font-medium text-primary underline underline-offset-4">
+          <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">
             0800 9009
           </a>
           .

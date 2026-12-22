@@ -1,14 +1,18 @@
 import { appendFormTest } from "@/lib/form-test-link";
-import { useMemo, useRef, useState } from "react";
-import { CalendarClock, CalendarPlus, CheckCircle2, Clock, Phone, Sparkles, Zap } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CalendarClock, CalendarPlus, CheckCircle2, Phone, Sparkles, Zap } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   amsterdamNow,
   buildDayOption,
+  canStillRequest,
+  closedDayParts,
   generateDayOptions,
+  openSlots,
   parseKey,
+  SURCHARGE_FROM_HOUR,
   type DayOption,
   type Lang,
   type SlotOption,
@@ -18,7 +22,13 @@ import { cn } from "@/lib/utils";
 import { appendAdClick } from "@/lib/ad-click";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { trackConversion as trackConversionEvent, trackLeadSuccess } from "@/lib/analytics";
-import { classifyThrown, postBookingForm, submitFailureMessage } from "@/lib/booking/submit-feedback";
+import {
+  classifyThrown,
+  postBookingForm,
+  SUBMIT_TIMEOUT_MS,
+  submitFailureMessage,
+  UPLOAD_TIMEOUT_MS,
+} from "@/lib/booking/submit-feedback";
 import { useTurnstileToken } from "@/lib/booking/use-turnstile-token";
 import { isBlockedPhoneRegion } from "@/lib/phone-region";
 import { eurEn, eurNl, prices } from "@/lib/pricing";
@@ -34,20 +44,32 @@ interface Props {
 
 type Step = "pick" | "contact" | "done";
 
+// 16 px voorkomt dat Safari op de iPhone inzoomt zodra je een veld aantikt.
+const inputClass = "h-11 w-full rounded-lg border border-input bg-background px-3 text-base";
+
 const COPY = {
   nl: {
     title: "Vraag een tijd aan",
     subtitle: "Geef je voorkeur door — we bevestigen de definitieve tijd persoonlijk",
     chosenDate: "Gekozen datum",
+    timesLabel: "Voorkeurstijd (aankomst in dit uur)",
     pickOther: "Andere datum kiezen…",
     pickOtherActive: "Andere datum kiezen",
     eveningSurcharge: `avondtoeslag ${eurNl(prices.eveningSurcharge)}`,
-    full: "vol",
-    fullPart: {
-      morning: "Ochtend volgeboekt",
-      afternoon: "Middag volgeboekt",
-      evening: "Avond volgeboekt",
+    eveningShort: `+ ${eurNl(prices.eveningSurcharge)}`,
+    eveningNote: `+ ${eurNl(prices.eveningSurcharge)} = avondtoeslag vanaf ${SURCHARGE_FROM_HOUR}:00 uur.`,
+    partOver: {
+      morning: "De ochtend is voorbij.",
+      afternoon: "De middag is voorbij.",
+      evening: "De avond is voorbij.",
     },
+    partClosed: {
+      morning: "Voor vanochtend kun je geen tijd meer aanvragen.",
+      afternoon: "Voor vanmiddag kun je geen tijd meer aanvragen.",
+      evening: "Voor vanavond kun je geen tijd meer aanvragen.",
+    },
+    choiceLapsed:
+      "De tijd die je koos kan niet meer. Kies een nieuwe voorkeurstijd; je gegevens blijven staan.",
     ctaContinue: "Verder — vul je gegevens in",
     ctaPickFirst: "Kies eerst een voorkeurstijd",
     change: "wijzig",
@@ -106,15 +128,24 @@ const COPY = {
     title: "Request a time",
     subtitle: "Send us your preference — we confirm the final time personally",
     chosenDate: "Chosen date",
+    timesLabel: "Preferred time (arrival within this hour)",
     pickOther: "Pick another date…",
     pickOtherActive: "Pick another date",
     eveningSurcharge: `evening surcharge ${eurEn(prices.eveningSurcharge)}`,
-    full: "full",
-    fullPart: {
-      morning: "Morning fully booked",
-      afternoon: "Afternoon fully booked",
-      evening: "Evening fully booked",
+    eveningShort: `+ ${eurEn(prices.eveningSurcharge)}`,
+    eveningNote: `+ ${eurEn(prices.eveningSurcharge)} = evening surcharge from ${SURCHARGE_FROM_HOUR}:00.`,
+    partOver: {
+      morning: "The morning has passed.",
+      afternoon: "The afternoon has passed.",
+      evening: "The evening has passed.",
     },
+    partClosed: {
+      morning: "You can no longer request a time for this morning.",
+      afternoon: "You can no longer request a time for this afternoon.",
+      evening: "You can no longer request a time for this evening.",
+    },
+    choiceLapsed:
+      "The time you picked is no longer possible. Pick a new preferred time; your details are kept.",
     ctaContinue: "Continue — enter your details",
     ctaPickFirst: "Pick a preferred time first",
     change: "change",
@@ -217,7 +248,8 @@ function UrgentBanner({
 }: {
   t: (typeof COPY)[Lang];
   scheduleMessage: string;
-  onStillBook: () => void;
+  /** Weglaten in de gegevensstap: daar staan de velden er al onder. */
+  onStillBook?: () => void;
   trackConversion: (kind: "whatsapp" | "call") => void;
 }) {
 
@@ -239,7 +271,7 @@ function UrgentBanner({
               onClick={() => trackConversion("whatsapp")}
               data-conversion="whatsapp"
               data-source="schedule_picker_urgent"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-whatsapp px-4 text-sm font-bold text-whatsapp-foreground shadow-sm transition hover:brightness-110"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-whatsapp px-4 text-sm font-bold text-whatsapp-foreground shadow-sm transition hover:brightness-90"
             >
               <WhatsAppIcon className="h-4 w-4" ariaLabel="WhatsApp" /> {t.urgentWhatsApp}
             </a>
@@ -254,22 +286,50 @@ function UrgentBanner({
             </a>
           </div>
 
-          <button
-            type="button"
-            onClick={onStillBook}
-            className="mt-3 t-meta font-semibold text-primary underline underline-offset-2 transition hover:text-primary/80"
-          >
-            {t.stillBook}
-          </button>
+          {onStillBook && (
+            <button
+              type="button"
+              onClick={onStillBook}
+              className="mt-1 inline-flex min-h-11 items-center t-meta font-semibold text-primary underline underline-offset-2 transition hover:text-primary/80"
+            >
+              {t.stillBook}
+            </button>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
+/**
+ * De klok van Amsterdam per uur, want per heel uur vallen er vandaag tijden af. Ook bij terugkeer
+ * naar de pagina: een telefoon zet timers in de achtergrond stil.
+ */
+function useAmsterdamHour(): [Date, (now: Date) => void] {
+  const [now, setNow] = useState(() => amsterdamNow());
+  useEffect(() => {
+    const refresh = () => {
+      const fresh = amsterdamNow();
+      setNow((shown) =>
+        shown.toDateString() === fresh.toDateString() && shown.getHours() === fresh.getHours()
+          ? shown
+          : fresh,
+      );
+    };
+    const timer = window.setInterval(refresh, 30_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  return [now, setNow];
+}
+
 export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
   const t = COPY[lang];
-  const quickDays = useMemo(() => generateDayOptions(amsterdamNow(), lang), [lang]);
+  const [now, setNow] = useAmsterdamHour();
+  const quickDays = useMemo(() => generateDayOptions(now, lang), [now, lang]);
 
   const [customDate, setCustomDate] = useState<Date | undefined>();
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -277,23 +337,26 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
   const quickKeys = useMemo(() => new Set(quickDays.map((d) => d.key)), [quickDays]);
   const customDay = useMemo<DayOption | null>(() => {
     if (!customDate) return null;
-    const day = buildDayOption(customDate, amsterdamNow(), lang);
-    if (quickKeys.has(day.key)) return null;
+    const day = buildDayOption(customDate, now, lang);
+    if (quickKeys.has(day.key) || day.key < (quickDays[0]?.key ?? "")) return null;
     return day;
-  }, [customDate, quickKeys, lang]);
+  }, [customDate, quickDays, quickKeys, now, lang]);
 
   const days = useMemo<DayOption[]>(
     () => (customDay ? [...quickDays, customDay] : quickDays),
     [quickDays, customDay],
   );
 
-  // Open standaard op de eerste dag met minstens drie vrije tijden, niet op
-  // vandaag: een rij "vol"-blokken leest als "geen tijd voor mij".
+  // Open standaard op de eerste dag met minstens drie tijden: één losse tijd aan
+  // het eind van vandaag leest als "geen tijd voor mij".
   const defaultDayKey =
-    (quickDays.find((d) => d.slots.filter((s) => !s.full).length >= 3) ?? quickDays[0])?.key ?? "";
+    (quickDays.find((d) => openSlots(d).length >= 3) ?? quickDays[0])?.key ?? "";
   const [dayKey, setDayKey] = useState<string>(defaultDayKey);
   const [slotId, setSlotId] = useState<SlotOption["id"] | null>(null);
   const [step, setStep] = useState<Step>("pick");
+  const [choiceLapsed, setChoiceLapsed] = useState(false);
+  // De bevestiging toont wat er verstuurd is, ook als de klok daarna doorloopt.
+  const [sent, setSent] = useState<{ day: DayOption; slot: SlotOption } | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", email: "", postcode: "", address: "", notes: "" });
   const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -327,27 +390,40 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
   // Zelfde aanvraag = zelfde herhaalsleutel; nieuwe aanvraag = nieuwe sleutel.
   const idempotencyKeyRef = useRef("");
 
-  const activeDay: DayOption | undefined = days.find((d) => d.key === dayKey);
-  const activeSlot = activeDay?.slots.find((s) => s.id === slotId);
+  // Elke stap is veel korter of langer dan de vorige. Zonder dit staat de klant na
+  // "Verder" en na het versturen ver onder de keuze of de bevestiging.
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const shownStep = useRef<Step>("pick");
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    sectionRef.current?.scrollIntoView({ block: "start" });
+    sectionRef.current?.focus({ preventScroll: true });
+  }, [step]);
 
-  // Volle tijden verbergen we; is een heel dagdeel vol, dan vatten we dat in
-  // één regel samen ("Ochtend volgeboekt") in plaats van grijze blokken.
-  const freeSlots = (activeDay?.slots ?? []).filter((s) => !s.full);
-  const bookedParts = (
-    [
-      ["morning", (h: number) => h < 12],
-      ["afternoon", (h: number) => h >= 12 && h < 17],
-      ["evening", (h: number) => h >= 17],
-    ] as const
-  )
-    .filter(([, inPart]) => {
-      const part = (activeDay?.slots ?? []).filter((s) => inPart(Number(s.id.slice(0, 2))));
-      return part.length > 0 && part.every((s) => s.full);
-    })
-    .map(([key]) => t.fullPart[key]);
+  // De gekozen dag kan om middernacht of na de laatste tijd uit de lijst vallen.
+  const activeDay: DayOption | undefined =
+    days.find((d) => d.key === dayKey) ?? days.find((d) => d.key === defaultDayKey);
+  const freeSlots = openSlots(activeDay);
+  const activeSlot =
+    activeDay?.key === dayKey ? freeSlots.find((s) => s.id === slotId) : undefined;
+  const closedParts = activeDay
+    ? closedDayParts(activeDay, now).map(({ part, over }) =>
+        over ? t.partOver[part] : t.partClosed[part],
+      )
+    : [];
 
-  const minCalendarDate = new Date();
-  minCalendarDate.setHours(0, 0, 0, 0);
+  // Loopt de gekozen tijd af terwijl de pagina openstaat, dan vragen we opnieuw om een
+  // voorkeur. Wat de klant al heeft ingevuld blijft staan.
+  const choiceGone = slotId !== null && !activeSlot;
+  useEffect(() => {
+    if (!choiceGone || submitting || step === "done") return;
+    setSlotId(null);
+    setChoiceLapsed(true);
+    setStep("pick");
+  }, [choiceGone, submitting, step]);
+
+  const minCalendarDate = quickDays[0] ? parseKey(quickDays[0].key) : new Date();
   const maxCalendarDate = new Date();
   maxCalendarDate.setDate(maxCalendarDate.getDate() + 60);
 
@@ -356,7 +432,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
       ? buildScheduleMessage(t, location, activeDay, activeSlot, form)
       : "";
 
-  const urgent = Boolean(activeDay && activeSlot && isWithin48Hours(activeDay, activeSlot, amsterdamNow()));
+  const urgent = Boolean(activeDay && activeSlot && isWithin48Hours(activeDay, activeSlot, now));
 
   function trackConversion(kind: "whatsapp" | "call") {
     // Centrale trackingfunctie i.p.v. losse dataLayer-pushes: klikken blijven
@@ -372,6 +448,12 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!activeDay || !activeSlot || submitting || sendingRef.current) return;
+    // Net over het hele uur heen: de keuze valt af voordat er iets verstuurd wordt.
+    const pressedAt = amsterdamNow();
+    if (!canStillRequest(activeDay.key, activeSlot.id, pressedAt)) {
+      setNow(pressedAt);
+      return;
+    }
     if (!consent) {
       setError(t.consentRequired);
       return;
@@ -394,6 +476,12 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
     try {
       // Vers token van de beveiligingscontrole; zonder token wordt niets verstuurd.
       const turnstileToken = await requestSecurityToken();
+      // Die controle kan tientallen seconden duren: de tijd kan intussen vervallen zijn.
+      const sendingAt = amsterdamNow();
+      if (!canStillRequest(activeDay.key, activeSlot.id, sendingAt)) {
+        setNow(sendingAt);
+        return;
+      }
       const fd = new FormData();
       if (turnstileToken) fd.append("turnstileToken", turnstileToken);
       fd.append("name", form.name);
@@ -426,6 +514,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
 
       // Alleen een uitdrukkelijke bevestiging van de server telt als geslaagd.
       const data = await postBookingForm<{ success?: boolean; id?: string }>("/api/public/quote-request", fd, {
+        timeoutMs: photos.length ? UPLOAD_TIMEOUT_MS : SUBMIT_TIMEOUT_MS,
         onRejected: (status) => {
           if (status === 409) idempotencyKeyRef.current = "";
         },
@@ -442,6 +531,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
       }
       idempotencyKeyRef.current = "";
       setFailures(0);
+      setSent({ day: activeDay, slot: activeSlot });
       setStep("done");
     } catch (err) {
       const failure = classifyThrown(err);
@@ -456,10 +546,15 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
   }
 
 
-  if (step === "done") {
-    const doneWa = activeDay && activeSlot ? scheduleMessage : t.waIntro;
+  if (step === "done" && sent) {
+    const doneWa = buildScheduleMessage(t, location, sent.day, sent.slot, form);
     return (
-      <section className="rounded-2xl border-2 border-primary/20 bg-primary/5 p-6 shadow-sm sm:p-8">
+      <section
+        ref={sectionRef}
+        tabIndex={-1}
+        role="status"
+        className="scroll-mt-24 rounded-2xl border-2 border-primary/20 bg-primary/5 p-6 shadow-sm outline-none sm:p-8"
+      >
         <div className="flex items-start gap-3">
           <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-primary" />
           <div className="w-full">
@@ -467,7 +562,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
             <p className="mt-2 text-sm text-muted-foreground">
               {t.donePrefix(form.name || t.doneYou, form.phone)}
               <strong>
-                {activeDay?.label.toLowerCase()} {activeDay?.dateLabel} · {activeSlot?.label} ({activeSlot?.time})
+                {sent.day.label.toLowerCase()} {sent.day.dateLabel} · {sent.slot.label} ({sent.slot.time})
               </strong>{" "}
               {t.doneSuffix}
             </p>
@@ -483,7 +578,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
                 onClick={() => trackConversion("whatsapp")}
                 data-conversion="whatsapp"
                 data-source="schedule_picker_done"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-whatsapp px-4 text-sm font-bold text-whatsapp-foreground shadow-sm transition hover:brightness-110"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-whatsapp px-4 text-sm font-bold text-whatsapp-foreground shadow-sm transition hover:brightness-90"
               >
                 <WhatsAppIcon className="h-4 w-4" ariaLabel="WhatsApp" /> {t.whatsapp}
               </a>
@@ -504,14 +599,19 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
   }
 
   return (
-    <section className="rounded-2xl border border-border bg-background p-5 shadow-sm sm:p-7">
+    <section
+      ref={sectionRef}
+      tabIndex={-1}
+      aria-label={t.title}
+      className="scroll-mt-24 rounded-2xl border border-border bg-background p-5 shadow-sm outline-none sm:p-7"
+    >
       {/* Onzichtbare Turnstile-widget (anti-spam) */}
       <div ref={turnstileRef} className="hidden" aria-hidden="true" />
       <div className="mb-4 flex items-center gap-2">
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-butter text-butter-foreground">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-butter text-butter-foreground">
           <CalendarClock className="h-5 w-5" />
         </span>
-        <div>
+        <div className="min-w-0">
           <h3 className="text-lg font-bold leading-tight text-foreground sm:text-xl">{t.title}</h3>
           <p className="t-meta text-muted-foreground">{t.subtitle}</p>
         </div>
@@ -519,30 +619,44 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
 
       {step === "pick" && (
         <>
+          {choiceLapsed && !slotId && (
+            <p role="status" className="mb-3 text-sm font-semibold text-foreground">
+              {t.choiceLapsed}
+            </p>
+          )}
           {/* Dagkeuze */}
-          <div className={cn("grid gap-2", days.length >= 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
+          {/* Op een smalle telefoon onder elkaar: "Overmorgen" past daar niet in een kolom. */}
+          <div
+            className={cn(
+              "grid gap-2",
+              days.length >= 4
+                ? "min-[375px]:grid-cols-2 sm:grid-cols-4"
+                : "min-[375px]:grid-cols-3",
+            )}
+          >
             {days.map((d) => {
-              const active = d.key === dayKey;
+              const active = d.key === activeDay?.key;
               const isCustom = customDay?.key === d.key;
               return (
                 <button
                   key={d.key}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     setDayKey(d.key);
                     setSlotId(null);
                   }}
                   className={cn(
-                    "flex flex-col items-center justify-center rounded-xl border-2 px-2 py-3 text-center transition",
+                    "flex min-h-11 items-center justify-between gap-1 rounded-xl border-2 px-3 py-2 text-center transition min-[375px]:flex-col min-[375px]:justify-center min-[375px]:px-1 min-[375px]:py-3",
                     active
                       ? "border-primary bg-primary/5 text-primary"
-                      : "border-border bg-background text-foreground hover:border-primary/40",
+                      : "border-input bg-background text-foreground hover:border-primary",
                   )}
                 >
-                  <span className="t-meta font-bold uppercase tracking-wide">
+                  <span className="text-[13px] font-bold leading-tight">
                     {isCustom ? t.chosenDate : d.label}
                   </span>
-                  <span className="mt-0.5 text-sm font-semibold">
+                  <span className="whitespace-nowrap text-sm font-semibold leading-tight">
                     {d.dayName} {d.dateLabel}
                   </span>
                 </button>
@@ -556,7 +670,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-primary/40 bg-primary/5 px-3 py-1.5 t-meta font-semibold text-primary transition hover:bg-primary/10"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-dashed border-primary/60 bg-primary/5 px-4 py-1.5 t-meta font-semibold text-primary transition hover:bg-primary/10"
                 >
                   <CalendarPlus className="h-3.5 w-3.5" />
                   {customDay ? t.pickOtherActive : t.pickOther}
@@ -569,8 +683,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
                   onSelect={(d) => {
                     if (!d) return;
                     setCustomDate(d);
-                    const day = buildDayOption(d, amsterdamNow(), lang);
-                    setDayKey(day.key);
+                    setDayKey(buildDayOption(d, now, lang).key);
                     setSlotId(null);
                     setCalendarOpen(false);
                   }}
@@ -583,54 +696,76 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
             </Popover>
           </div>
 
-          {/* Slotkeuze — alleen vrije 1-uurs aankomstslots */}
-          <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {/* Slotkeuze — 1-uurs aankomstslots die vandaag nog kunnen, en alle tijden daarna */}
+          <p id="schedule-times" className="mt-4 t-meta text-muted-foreground">
+            {t.timesLabel}
+          </p>
+          <div
+            role="group"
+            aria-labelledby="schedule-times"
+            className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4"
+          >
             {freeSlots.map((s) => {
               const active = s.id === slotId;
               return (
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => setSlotId(s.id)}
+                  aria-pressed={active}
+                  onClick={() => {
+                    if (activeDay) setDayKey(activeDay.key);
+                    setSlotId(s.id);
+                    setChoiceLapsed(false);
+                  }}
                   className={cn(
-                    "relative flex flex-col items-start gap-0.5 rounded-xl border-2 p-2.5 text-left transition sm:p-3",
+                    "relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1.5 py-2 text-center transition",
                     active
                       ? "border-primary bg-primary/5"
-                      : "border-border bg-background hover:border-primary/40",
+                      : "border-input bg-background hover:border-primary",
                   )}
                 >
-                  <span className="flex items-center gap-1 text-sm font-bold">
-                    <Clock className="h-3.5 w-3.5" /> {s.label}
+                  <span className="whitespace-nowrap text-[13px] font-bold min-[375px]:text-sm">
+                    {s.label.replace(" – ", "–")}
                   </span>
-                  <span className="t-meta leading-tight text-muted-foreground">{s.time}</span>
                   {s.surcharge && (
-                    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-butter/70 px-1.5 py-0.5 t-meta font-bold text-butter-foreground">
-                      <Sparkles className="h-3 w-3" /> {t.eveningSurcharge}
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-butter/70 px-2 py-0.5 t-meta font-bold text-butter-foreground">
+                      <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span aria-hidden="true">{t.eveningShort}</span>
+                      <span className="sr-only">{t.eveningSurcharge}</span>
                     </span>
                   )}
                 </button>
               );
             })}
           </div>
-          {bookedParts.length > 0 && (
-            <p className="mt-2 t-meta text-muted-foreground">{bookedParts.join(" · ")}</p>
+          {freeSlots.some((s) => s.surcharge) && (
+            <p className="mt-2 t-meta text-muted-foreground">{t.eveningNote}</p>
+          )}
+          {closedParts.length > 0 && (
+            <p className="mt-2 t-meta text-muted-foreground">{closedParts.join(" ")}</p>
           )}
           <p data-testid="schedule-preference-note" className="mt-2 t-meta text-muted-foreground">
             {t.preferenceNote}
           </p>
 
+          {!slotId && (
+            <p id="schedule-pick-first" className="mt-5 text-sm font-semibold text-foreground">
+              {t.ctaPickFirst}
+            </p>
+          )}
           <button
             type="button"
             disabled={!slotId}
+            aria-describedby={slotId ? undefined : "schedule-pick-first"}
             onClick={() => setStep("contact")}
             className={cn(
-              "mt-5 inline-flex h-12 w-full items-center justify-center rounded-xl px-5 text-sm font-bold shadow-sm transition",
+              "inline-flex h-12 w-full items-center justify-center rounded-xl px-5 text-sm font-bold shadow-sm transition",
               slotId
-                ? "bg-whatsapp text-whatsapp-foreground hover:brightness-110"
-                : "cursor-not-allowed bg-muted text-muted-foreground",
+                ? "mt-5 bg-primary text-primary-foreground hover:bg-primary/90"
+                : "mt-2 cursor-not-allowed bg-muted text-foreground/70",
             )}
           >
-            {slotId ? t.ctaContinue : t.ctaPickFirst}
+            {t.ctaContinue}
           </button>
 
           {/* Snelle route tonen bij keuzes binnen 48 uur */}
@@ -680,7 +815,6 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
             <UrgentBanner
               t={t}
               scheduleMessage={scheduleMessage}
-              onStillBook={() => {}}
               trackConversion={trackConversion}
             />
           )}
@@ -693,7 +827,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
             <button
               type="button"
               onClick={() => setStep("pick")}
-              className="mt-1 t-meta font-medium text-primary underline underline-offset-2"
+              className="inline-flex min-h-11 items-center t-meta font-medium text-primary underline underline-offset-2"
             >
               {t.change}
             </button>
@@ -712,7 +846,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
                 placeholder={t.name}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                className={inputClass}
               />
             </div>
             <div className="space-y-1">
@@ -728,7 +862,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
                 placeholder={t.phone}
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                className={inputClass}
               />
             </div>
             <div className="space-y-1">
@@ -743,7 +877,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
                 placeholder={t.postcode}
                 value={form.postcode}
                 onChange={(e) => setForm({ ...form, postcode: e.target.value })}
-                className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                className={inputClass}
               />
             </div>
             <div className="space-y-1">
@@ -758,7 +892,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
                 placeholder={t.address}
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
-                className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                className={inputClass}
               />
             </div>
           </div>
@@ -774,7 +908,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
               placeholder={t.email}
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm"
+              className={inputClass}
             />
           </div>
           <div className="space-y-1">
@@ -788,7 +922,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
               placeholder={t.notes}
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              className="w-full rounded-lg border border-border bg-background p-3 text-sm"
+              className="w-full rounded-lg border border-input bg-background p-3 text-base"
             />
           </div>
 
@@ -802,7 +936,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
               accept="image/jpeg,image/png"
               multiple
               onChange={(e) => pickPhotos(Array.from(e.target.files ?? []))}
-              className="w-full rounded-lg border border-border bg-background p-2 t-meta"
+              className="w-full rounded-lg border border-input bg-background p-2 t-meta"
             />
             <p className="t-meta text-muted-foreground">{t.photosHint}</p>
             {photos.length > 0 && (
@@ -815,12 +949,12 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
 
 
 
-          <label className="flex items-start gap-2 t-meta text-muted-foreground">
+          <label className="flex min-h-11 items-start gap-3 py-1 t-meta text-muted-foreground">
             <input
               type="checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-primary"
+              className="mt-0.5 h-5 w-5 shrink-0 rounded border-input accent-primary"
               required
             />
             <span>{t.consent}</span>
@@ -833,8 +967,8 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
             className={cn(
               "mt-1 inline-flex h-12 w-full items-center justify-center rounded-xl px-5 text-sm font-bold shadow-sm transition",
               submitting
-                ? "cursor-wait bg-muted text-muted-foreground"
-                : "bg-whatsapp text-whatsapp-foreground hover:brightness-110",
+                ? "cursor-wait bg-muted text-foreground/70"
+                : "bg-primary text-primary-foreground hover:bg-primary/90",
             )}
           >
             {submitting ? t.reserving : t.reserve}
@@ -844,7 +978,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
           {error && (
             <p
               role="alert"
-              className="rounded-lg border border-destructive/40 bg-destructive/5 p-2 text-center t-meta text-destructive"
+              className="rounded-lg border border-destructive/40 bg-destructive/5 p-2 text-center t-meta text-destructive-ink"
             >
               {error}
             </p>
@@ -887,7 +1021,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
               onClick={() => trackConversion("whatsapp")}
               data-conversion="whatsapp"
               data-source="schedule_picker_contact"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-whatsapp px-4 text-sm font-bold text-whatsapp-foreground shadow-sm transition hover:brightness-110"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-whatsapp px-4 text-sm font-bold text-whatsapp-foreground shadow-sm transition hover:brightness-90"
             >
               <WhatsAppIcon className="h-4 w-4" ariaLabel="WhatsApp" /> {t.whatsapp}
             </a>

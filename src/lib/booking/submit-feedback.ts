@@ -24,6 +24,8 @@ export type SubmitFailureKind =
 export const SECURITY_MOUNT_TIMEOUT_MS = 10_000;
 export const SECURITY_TOKEN_TIMEOUT_MS = 20_000;
 export const SUBMIT_TIMEOUT_MS = 45_000;
+/** Foto's kunnen samen tientallen MB's zijn: over mobiel internet duurt dat langer. */
+export const UPLOAD_TIMEOUT_MS = 180_000;
 
 export class SubmitFailure extends Error {
   readonly kind: SubmitFailureKind;

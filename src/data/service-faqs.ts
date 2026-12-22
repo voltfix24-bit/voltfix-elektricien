@@ -20,7 +20,7 @@ import {
   firstHourNoteNl,
   firstHourNoteEn,
 } from "@/lib/pricing";
-import { perilexAmount } from "@/lib/perilex-content";
+import { perilexConsumerAmount } from "@/lib/perilex-content";
 
 export type FaqItem = { q: string; a: string };
 
@@ -115,7 +115,7 @@ export const priceProcessFaqs = {
     perilex: [
       {
         q: "Wat kost het aansluiten van een perilex stopcontact?",
-        a: `Een Perilex-stekker op een apparaat aansluiten kost ${perilexAmount("existing_connection_standard", "nl")} bij een bestaande geschikte wandcontactdoos en werkende groep. Nieuwe bekabeling, een nieuwe groep of een nieuw aansluitpunt wordt beoordeeld en geoffreerd.`,
+        a: `Een Perilex-stekker op een apparaat aansluiten kost ${perilexConsumerAmount("existing_connection_standard", "nl")} bij een bestaande geschikte wandcontactdoos en werkende groep. Nieuwe bekabeling, een nieuwe groep of een nieuw aansluitpunt wordt beoordeeld en geoffreerd.`,
       },
       {
         q: "Hoe lang duurt het aansluiten van perilex en hoe gaat het in zijn werk?",
@@ -123,7 +123,7 @@ export const priceProcessFaqs = {
       },
       {
         q: "Moet ik zelf materiaal kopen voor de perilex-aansluiting?",
-        a: "Dat hangt af van de situatie. Het tarief van €120 excl. btw geldt voor het aansluiten van de stekker op het apparaat bij een bestaande geschikte wandcontactdoos en werkende groep. Bij nieuw werk staat in de offerte welke werkzaamheden en materialen zijn opgenomen.",
+        a: `Dat hangt af van de situatie. Het tarief van ${perilexConsumerAmount("existing_connection_standard", "nl")} geldt voor het aansluiten van de stekker op het apparaat bij een bestaande geschikte wandcontactdoos en werkende groep. Bij nieuw werk staat in de offerte welke werkzaamheden en materialen zijn opgenomen.`,
       },
     ],
     laadpaal: [
@@ -239,7 +239,7 @@ export const priceProcessFaqs = {
     perilex: [
       {
         q: "How much does connecting a perilex socket cost?",
-        a: `Connecting a Perilex plug to an appliance costs ${perilexAmount("existing_connection_standard", "en")} when a suitable socket and working circuit already exist. New cabling, a new circuit or a new connection point is assessed and quoted.`,
+        a: `Connecting a Perilex plug to an appliance costs ${perilexConsumerAmount("existing_connection_standard", "en")} when a suitable socket and working circuit already exist. New cabling, a new circuit or a new connection point is assessed and quoted.`,
       },
       {
         q: "How long does a perilex connection take and how does it work?",
@@ -247,7 +247,7 @@ export const priceProcessFaqs = {
       },
       {
         q: "Do I need to buy materials myself?",
-        a: "That depends on the situation. The €120 excl. VAT rate covers connecting the plug to the appliance where a suitable socket and working circuit already exist. For new work, the quote states which work and materials are included.",
+        a: `That depends on the situation. The ${perilexConsumerAmount("existing_connection_standard", "en")} rate covers connecting the plug to the appliance where a suitable socket and working circuit already exist. For new work, the quote states which work and materials are included.`,
       },
     ],
     laadpaal: [

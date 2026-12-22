@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { groupBookingMessage, groupBookingSchema, groupChips, groupFaqs, groupMoney, groupOptions, groupPackages, groupTotal } from './groepenkast';
-import { aggregateRating } from '@/data/reviews';
+import { ratingLine } from '@/data/reviews';
 import { redactLeadText } from './lead-privacy';
 
 const booking = { packageId: 'single', optionIds: ['induction', 'solar'], photoReview: 'photo', postalCode: '1068 TD', houseNumber: '963', street: 'Teststraat', city: 'Amsterdam', planning: { schemaVersion: 1, mode: 'preference', kind: 'flexible', date: null, daypart: null } };
@@ -45,8 +45,8 @@ describe('Fuse box packages NL and EN', () => {
     expect(groupMoney(1095, 'en')).toBe('€1,095');
   });
   it('renders the live Google rating, never a hardcoded 4,9', () => {
-    expect(groupChips.nl[0]).toContain(`${aggregateRating.ratingValue.toString().replace('.', ',')}/5 uit ${aggregateRating.reviewCount} Google-reviews`);
-    expect(groupChips.en[0]).toContain(`${aggregateRating.ratingValue}/5 from ${aggregateRating.reviewCount} Google reviews`);
+    expect(groupChips.nl[0]).toBe(ratingLine('nl'));
+    expect(groupChips.en[0]).toBe(ratingLine('en'));
     expect(groupChips.nl[0]).not.toContain('4,9');
   });
 });

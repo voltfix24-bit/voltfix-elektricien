@@ -45,7 +45,8 @@
   --muted-foreground: #4B5563;
   --muted: #F1F0F6;
   --border: #E5E7EB;
-  --input: #D1D5DB;
+  /* Rand van velden en keuzeknoppen: minstens 3:1, kaarten (--border) blijven licht */
+  --input: #858A97;
   --primary: #4B16C9;
   --primary-hover: #3D0FA8;
   --primary-foreground: #FFFFFF;
@@ -56,11 +57,9 @@
   --ring: #7C4DEA;
   --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
+  --destructive-ink: #B91C1C;
   --whatsapp: #15803D;
   --whatsapp-foreground: #FFFFFF;
-  /* WhatsApp-merkgroen: alleen voor de zwevende WhatsApp-knop, bewust afwijkend van CTA-groen */
-  --whatsapp-brand: #25D366;
-  --whatsapp-brand-foreground: #FFFFFF;
   --success: #16A34A;
   /* Amber blijft uitsluitend voor de belangrijkste pagina-CTA */
   --cta: #FFB000;
@@ -128,6 +127,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-ink: var(--destructive-ink);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -135,8 +135,6 @@
 
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-foreground: var(--whatsapp-foreground);
-  --color-whatsapp-brand: var(--whatsapp-brand);
-  --color-whatsapp-brand-foreground: var(--whatsapp-brand-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -199,19 +197,21 @@
   --butter: oklch(0.955 0.15 100);
   --butter-foreground: oklch(0.25 0.2 285);
 
-  /* Urgent red — call/spoed CTAs (#EF2555) */
-  --destructive: oklch(0.6 0.235 11);
+  /* Urgent red — call/spoed CTAs. Net donker genoeg voor witte tekst (4,6:1);
+     laat het bij aanwijzen donkerder worden, niet lichter. */
+  --destructive: oklch(0.585 0.235 11);
   --destructive-foreground: oklch(0.99 0.005 250);
+  /* Rode tekst op een licht of roze vlak */
+  --destructive-ink: oklch(0.53 0.21 11);
 
   --border: oklch(0.92 0.015 285);
-  --input: oklch(0.89 0.017 285);
+  /* Rand van velden en keuzeknoppen: minstens 3:1, ook op --surface. Kaarten houden --border. */
+  --input: oklch(0.64 0.03 285);
   --ring: oklch(0.32 0.22 285);
 
   /* WhatsApp — donkerder groen voor AA-contrast met witte tekst */
   --whatsapp: #15803D;
   --whatsapp-foreground: #FFFFFF;
-  --whatsapp-brand: #25D366;
-  --whatsapp-brand-foreground: #FFFFFF;
 
   /* Success — geslaagd/afgerond, afgestemd op WhatsApp-groen */
   --success: oklch(0.52 0.14 150);
@@ -248,6 +248,8 @@
 
   html {
     scroll-behavior: smooth;
+    /* Een veld of fout die in beeld wordt gebracht, mag niet onder de vaste balk landen. */
+    scroll-padding-bottom: calc(var(--mobile-cta-h, 0px) + 1rem);
   }
 
   body {
@@ -262,6 +264,12 @@
     font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: -0.02em;
+  }
+
+  /* De standaard van Tailwind (halve tekstkleur) haalt geen 4,5:1. */
+  ::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
   }
 }
 

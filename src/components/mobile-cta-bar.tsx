@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { ArrowRight, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { keepTogether } from "@/components/keep-together";
 import { useRouterState } from "@tanstack/react-router";
 import { getBookingActive, getBookingActiveServer, setBookingActive, subscribeBookingActive } from "@/lib/booking-active";
 import { getPerilexSticky, getPerilexStickyServer, requestPerilexBooking, subscribePerilexSticky } from "@/lib/perilex-sticky";
@@ -28,7 +29,7 @@ export function MobileCtaBar() {
   // De belbalk blijft altijd zichtbaar; de cookiemelding staat erboven.
   if (isEmergencyPage) {
     return <div ref={barRef} className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
-      <Button asChild variant="call" size="xl" className="h-auto min-h-12 w-full whitespace-normal px-3 py-3"><a href={telHref} className="gtm-cta-call flex items-center justify-center gap-2" data-gtm="cta-call" data-gtm-location="emergency-mobile-bar" onClick={() => track("call", "emergency-mobile-bar")}><Phone className="h-5 w-5" aria-hidden />{locale === "en" ? `Call Now: ${business.phoneDisplay}` : `Bel Nu Direct: ${business.phoneDisplay}`}</a></Button>
+      <Button asChild variant="call" size="xl" className="h-auto min-h-12 w-full whitespace-normal px-3 py-3"><a href={telHref} className="gtm-cta-call flex items-center justify-center gap-2" data-gtm="cta-call" data-gtm-location="emergency-mobile-bar" onClick={() => track("call", "emergency-mobile-bar")}><Phone className="h-5 w-5" aria-hidden /><span>{keepTogether(locale === "en" ? `Call Now: ${business.phoneDisplay}` : `Bel Nu Direct: ${business.phoneDisplay}`)}</span></a></Button>
     </div>;
   }
   if (["/perilex-amsterdam", "/en-gb/perilex-amsterdam"].includes(pathname.replace(/\/+$/, ""))) {
@@ -49,14 +50,14 @@ export function MobileCtaBar() {
     <div ref={barRef} className="fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t border-border bg-white shadow-[0_-6px_20px_-10px_rgba(0,0,0,0.25)] lg:hidden">
       <a
         href={telHref}
-        className="gtm-cta-call flex flex-1 items-center justify-center gap-2 bg-destructive py-3 text-sm font-bold text-destructive-foreground"
+        className="gtm-cta-call flex flex-1 items-center justify-center gap-2 bg-destructive pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 text-sm font-bold text-destructive-foreground"
         data-gtm="cta-call"
         data-gtm-location="mobile-bar"
         onClick={() => track("call", "mobile-bar")}
       >
         <Phone className="h-5 w-5" />
         <span>
-          {t.callDirect} · {business.phoneDisplay}
+          {t.callDirect} · <span className="whitespace-nowrap">{business.phoneDisplay}</span>
         </span>
       </a>
       <a
@@ -64,7 +65,7 @@ export function MobileCtaBar() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={t.whatsapp}
-        className="gtm-cta-whatsapp flex w-16 shrink-0 items-center justify-center bg-whatsapp text-whatsapp-foreground"
+        className="gtm-cta-whatsapp flex w-16 shrink-0 items-center justify-center bg-whatsapp pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 text-whatsapp-foreground"
         data-gtm="cta-whatsapp"
         data-gtm-location="mobile-bar"
         onClick={() => track("whatsapp", "mobile-bar")}

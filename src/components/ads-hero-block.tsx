@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useTrackConversion } from "@/lib/analytics";
 import { business, telHref } from "@/lib/business";
 
-import { aggregateRating } from "@/data/reviews";
+import { ratingLine } from "@/data/reviews";
 import { eurEn, eurNl, fromEn, fromNl, perHourEn, perHourNl, prices, vatConsumerNoteEn, vatConsumerNoteNl } from "@/lib/pricing";
 
 type Props = {
@@ -23,9 +23,7 @@ type Props = {
 export function AdsHeroBlock({ locale = "nl", extraTrust, mode = "emergency" }: Props) {
   const en = locale === "en";
   const money = en ? eurEn : eurNl;
-  const rating = en
-    ? `${aggregateRating.ratingValue} from ${aggregateRating.reviewCount} reviews`
-    : `${aggregateRating.ratingValue.toString().replace(".", ",")} uit ${aggregateRating.reviewCount} reviews`;
+  const rating = ratingLine(locale);
   const trust = en
     ? [rating, "Techniek Nederland member", "Works to NEN 1010", "English-speaking", "12-month warranty"]
     : [rating, "Lid van Techniek Nederland", "Werkt volgens NEN 1010", "VCA**", "12 mnd garantie", "Geen callcenter"];
@@ -137,9 +135,7 @@ export function CallQuoteActions({ locale = "nl", plannedFirst = false }: { loca
 /** Alleen de trust-punten (voor pagina's die al een prijsblok in de hero hebben). */
 export function AdsTrustList({ locale = "nl" }: { locale?: "nl" | "en" }) {
   const en = locale === "en";
-  const rating = en
-    ? `${aggregateRating.ratingValue} from ${aggregateRating.reviewCount} reviews`
-    : `${aggregateRating.ratingValue.toString().replace(".", ",")} uit ${aggregateRating.reviewCount} reviews`;
+  const rating = ratingLine(locale);
   const trust = en
     ? [rating, "Techniek Nederland member", "Works to NEN 1010", "English-speaking", "12-month warranty"]
     : [rating, "Lid van Techniek Nederland", "Werkt volgens NEN 1010", "VCA**", "12 mnd garantie", "Geen callcenter"];

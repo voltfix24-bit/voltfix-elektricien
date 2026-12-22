@@ -1,7 +1,7 @@
 import { BadgeCheck, CalendarCheck, ShieldCheck, Star, Zap } from "lucide-react";
 
 import { business } from "@/lib/business";
-import { aggregateRating } from "@/data/reviews";
+import { aggregateRating, ratingScore } from "@/data/reviews";
 
 type Lang = "nl" | "en";
 
@@ -9,8 +9,8 @@ const COPY: Record<Lang, { items: { label: string; sub: string }[] }> = {
   nl: {
     items: [
       {
-        label: `${aggregateRating.ratingValue.toString().replace(".", ",")} ★`,
-        sub: `${aggregateRating.reviewCount} beoordelingen op Google`,
+        label: `${ratingScore("nl")} ★`,
+        sub: `${aggregateRating.reviewCount} reviews op Google`,
       },
       { label: `KvK ${business.kvk}`, sub: "geregistreerd" },
       { label: "NEN 1010", sub: "conform" },
@@ -21,7 +21,7 @@ const COPY: Record<Lang, { items: { label: string; sub: string }[] }> = {
   en: {
     items: [
       {
-        label: `${aggregateRating.ratingValue} ★`,
+        label: `${ratingScore("en")} ★`,
         sub: `${aggregateRating.reviewCount} reviews on Google`,
       },
       { label: `CoC ${business.kvk}`, sub: "registered" },

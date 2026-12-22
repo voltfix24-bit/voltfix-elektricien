@@ -6,7 +6,13 @@ import { cn } from '@/lib/utils';
 
 const inputClass = 'mt-2 h-12 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
-/** Alleen de adresvelden: herbruikbaar in de stap én in het inline overzicht. */
+/**
+ * Alleen de adresvelden: herbruikbaar in de stap én in het inline overzicht.
+ *
+ * Alleen de straat krijgt het adreskenmerk: een toestel bewaart straat en
+ * huisnummer samen ("Keizersgracht 123") en zette dat anders in beide velden.
+ * Na het huisnummer vult de opzoeking de straat zonder nummer in.
+ */
 export function AddressFields({ lang, fields, setField, onLookup, lookup, confirmed }: {
   lang: GroupLocale;
   fields: { postalCode: string; houseNumber: string; street: string; city: string };
@@ -23,7 +29,7 @@ export function AddressFields({ lang, fields, setField, onLookup, lookup, confir
   return <div className="grid min-w-0 gap-3">
     <div className="grid grid-cols-2 gap-3">
       <label className="min-w-0 text-sm font-semibold">Postcode<input required pattern="[1-9][0-9]{3}\s?[A-Za-z]{2}" maxLength={7} autoComplete="postal-code" value={fields.postalCode} onChange={e => setField('postalCode', e.target.value.toUpperCase())} onBlur={onLookup} className={inputClass} /></label>
-      <label className="min-w-0 text-sm font-semibold">{en ? 'House number' : 'Huisnummer'}<input required maxLength={18} pattern="[0-9]{1,5}.*" autoComplete="address-line1" value={fields.houseNumber} onChange={e => setField('houseNumber', e.target.value)} onBlur={onLookup} className={inputClass} /></label>
+      <label className="min-w-0 text-sm font-semibold">{en ? 'House number' : 'Huisnummer'}<input required maxLength={18} pattern="[0-9]{1,5}.*" autoComplete="off" value={fields.houseNumber} onChange={e => setField('houseNumber', e.target.value)} onBlur={onLookup} className={inputClass} /></label>
     </div>
     {lookup && <p className={cn('text-sm', confirmed ? 'text-success' : 'text-muted-foreground')} role="status">{lookup}</p>}
     <div className="grid gap-3 sm:grid-cols-2">
@@ -35,7 +41,7 @@ export function AddressFields({ lang, fields, setField, onLookup, lookup, confir
 
 /** Gedeelde adres- en planningsstap: adres plus de gedeelde datum/dagdeelvoorkeur. */
 export function AddressStep({
-  lang, fields, setField, onLookup, lookup, confirmed, planning, setPlanning, purpose, planningIssue, routeNotice,
+  lang, fields, setField, onLookup, lookup, confirmed, planning, setPlanning, purpose, planningIssue, attempt, routeNotice,
 }: {
   lang: GroupLocale;
   fields: { postalCode: string; houseNumber: string; street: string; city: string };
@@ -47,6 +53,7 @@ export function AddressStep({
   setPlanning: (next: PlanningPreference) => void;
   purpose: AppointmentPurpose;
   planningIssue?: string;
+  attempt?: number;
   routeNotice?: string;
 }) {
   return <div className="grid min-w-0 gap-3">
@@ -57,6 +64,7 @@ export function AddressStep({
       setPlanning={setPlanning}
       purpose={purpose}
       error={planningIssue}
+      attempt={attempt}
       routeNotice={routeNotice}
     />
   </div>;

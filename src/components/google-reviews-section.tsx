@@ -1,7 +1,7 @@
 import { BadgeCheck, ExternalLink, Star } from "lucide-react";
 
 import { featuredReviews } from "@/data/featured-reviews";
-import { aggregateRating } from "@/data/reviews";
+import { ratingLine, reviewMonth } from "@/data/reviews";
 import { business } from "@/lib/business";
 import { useLocale, useT } from "@/lib/i18n";
 
@@ -10,15 +10,6 @@ export function GoogleReviewsSection() {
   const t = useT();
 
   const isEn = locale === "en";
-  const ratingValue = isEn
-    ? aggregateRating.ratingValue.toString()
-    : aggregateRating.ratingValue.toString().replace(".", ",");
-  const ratingLabel = isEn
-    ? `${ratingValue} / 5.0`
-    : `${ratingValue} / 5,0`;
-  const reviewCountLabel = isEn
-    ? `from ${aggregateRating.reviewCount} Google reviews`
-    : `uit ${aggregateRating.reviewCount} Google-reviews`;
   const ctaLabel = isEn ? "View on Google" : "Bekijk op Google";
   const badgeLabel = isEn ? "Google review" : "Google-review";
 
@@ -40,12 +31,7 @@ export function GoogleReviewsSection() {
                   <Star key={i} className="h-5 w-5 fill-current" />
                 ))}
               </div>
-              <span className="t-body font-bold text-foreground">
-                {ratingLabel}
-              </span>
-              <span className="t-meta text-muted-foreground">
-                {reviewCountLabel}
-              </span>
+              <span className="t-body font-bold text-foreground">{ratingLine(locale)}</span>
             </div>
           </div>
 
@@ -53,7 +39,7 @@ export function GoogleReviewsSection() {
             href={business.googleReviewsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-card px-4 py-2 t-meta font-semibold text-foreground transition hover:border-primary/50 hover:bg-card/80"
+            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-border bg-card px-4 py-2 t-meta font-semibold text-foreground transition hover:border-primary/50 hover:bg-card/80"
           >
             <ExternalLink className="h-4 w-4 text-primary" aria-hidden />
             {ctaLabel}
@@ -65,12 +51,10 @@ export function GoogleReviewsSection() {
           role="list"
           aria-label={isEn ? "Customer reviews" : "Klantreviews"}
         >
-          {featuredReviews.map((review, index) => {
-            const text = isEn ? review.en : review.nl;
-            const date = isEn ? review.dateEn : review.dateNl;
+          {featuredReviews(locale).map((review) => {
             return (
               <article
-                key={index}
+                key={`${review.name}-${review.date}`}
                 className="snap-start min-w-[85vw] shrink-0 rounded-2xl border border-border bg-card p-6 shadow-sm transition hover:shadow-md md:min-w-0"
                 role="listitem"
               >
@@ -80,16 +64,30 @@ export function GoogleReviewsSection() {
                   ))}
                 </div>
 
-                <blockquote className="mt-4 t-body leading-relaxed text-foreground">
-                  “{text}”
+                {/* Letterlijke tekst uit de bron; lange reviews worden zichtbaar afgekapt met "…". */}
+                <blockquote
+                  lang={review.lang}
+                  className="mt-4 line-clamp-[8] t-body leading-relaxed text-foreground"
+                >
+                  “{review.text}”
                 </blockquote>
+                {review.translation && (
+                  <p lang="en" className="mt-2 line-clamp-6 t-meta italic text-muted-foreground">
+                    <span className="font-medium not-italic">English: </span>
+                    “{review.translation}”
+                  </p>
+                )}
 
                 <footer className="mt-6 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate t-body font-semibold text-foreground">
-                      {review.author}
+                      {review.name}
                     </p>
-                    <p className="t-meta text-muted-foreground">{date}</p>
+                    <p className="t-meta text-muted-foreground">
+                      <time dateTime={review.date.slice(0, 7)}>
+                        {reviewMonth(review.date, locale)}
+                      </time>
+                    </p>
                   </div>
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2.5 py-1 t-fine font-medium text-muted-foreground">
                     <BadgeCheck className="h-3.5 w-3.5 text-primary" aria-hidden />

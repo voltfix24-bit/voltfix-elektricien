@@ -11,7 +11,7 @@ import {
 } from "./business";
 import { EN_SLUG_OVERRIDES, NL_PATHS } from "./i18n";
 import { prices, warranties } from "./pricing";
-import { perilexCatalog } from "./booking/pricing-catalog";
+import { perilexAmountIncVatEur } from "./perilex-content";
 
 export { absoluteUrl } from "./business";
 
@@ -131,8 +131,8 @@ const offeredServices = [
     descriptionEn:
       "Fixed connection rate for an induction hob, cooker or oven where a suitable Perilex socket and working circuit already exist. Travel costs included; Perilex plug and connection cable not included. New installation work is assessed and quoted.",
     path: "/perilex-amsterdam",
-    minPrice: perilexCatalog.rules.existing_connection_standard.amountExVatCents / 100,
-    valueAddedTaxIncluded: false,
+    // Consumentenprijs incl. btw, gelijk aan wat de pagina's tonen.
+    minPrice: perilexAmountIncVatEur("existing_connection_standard"),
   },
   {
     name: "Spoed elektricien 24/7",
@@ -185,12 +185,12 @@ function localizedService(
 
 // Prijsblok voor een Offer — validators verwachten price, priceSpecification
 // of priceRange. We publiceren de "vanaf"-prijs als minimum (incl. btw).
-function offerPriceSpecification(minPrice: number, valueAddedTaxIncluded = true) {
+function offerPriceSpecification(minPrice: number) {
   return {
     "@type": "PriceSpecification",
     priceCurrency: "EUR",
     minPrice,
-    valueAddedTaxIncluded,
+    valueAddedTaxIncluded: true,
   } as const;
 }
 
@@ -410,10 +410,7 @@ export function localBusinessSchema(locale: "nl" | "en" = "nl") {
           "@type": "Offer",
           url: `${business.url}${s.path}`,
           priceCurrency: "EUR",
-          priceSpecification: offerPriceSpecification(
-            raw.minPrice,
-            "valueAddedTaxIncluded" in raw ? raw.valueAddedTaxIncluded : true,
-          ),
+          priceSpecification: offerPriceSpecification(raw.minPrice),
           availability: "https://schema.org/InStock",
           itemOffered: {
             "@type": "Service",
@@ -715,10 +712,7 @@ export function locationServiceSchema(opts: {
           "@type": "Offer",
           url: `${business.url}${s.path}`,
           priceCurrency: "EUR",
-          priceSpecification: offerPriceSpecification(
-            raw.minPrice,
-            "valueAddedTaxIncluded" in raw ? raw.valueAddedTaxIncluded : true,
-          ),
+          priceSpecification: offerPriceSpecification(raw.minPrice),
           availability: "https://schema.org/InStock",
           itemOffered: {
             "@type": "Service",
