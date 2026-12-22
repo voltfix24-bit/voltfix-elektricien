@@ -86,3 +86,21 @@ describe("één aankomstboodschap zonder minuten, op de hele site", () => {
     expect(business.foundingDate).toBe("2023");
   });
 });
+describe("privacy van de monteurs: alleen voornamen", () => {
+  it("de gegevens voor zoekmachines noemen geen profiel, foto of diploma's van een persoon", async () => {
+    const { localBusinessSchema } = await import("./seo");
+    for (const locale of ["nl", "en"] as const) {
+      const graph = localBusinessSchema(locale)["@graph"] as Record<string, unknown>[];
+      const people = graph.filter((node) => node["@type"] === "Person");
+      expect(people.map((node) => node.name)).toEqual(["Hassan", "Nasser"]);
+      for (const node of people)
+        for (const key of ["sameAs", "image", "familyName", "alumniOf", "hasCredential"]) expect(node).not.toHaveProperty(key);
+    }
+  });
+
+  it("ook in de teamgegevens en in llms.txt staat er niets van", async () => {
+    const { readFileSync } = await import("node:fs");
+    const text = JSON.stringify(business.team) + readFileSync("public/llms.txt", "utf8");
+    expect(text).not.toMatch(/linkedin\.com\/in\/|\/images\/team\/|College|NIKTA|Stipel/i);
+  });
+});
