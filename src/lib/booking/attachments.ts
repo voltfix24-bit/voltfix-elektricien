@@ -201,6 +201,31 @@ export function attachmentStoragePath(draftId: string, attachmentId: string, mim
 
 export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+export type AttachmentChoice = { id: string; category: AttachmentCategory };
+
+/** Geen veld = oude pagina, [] = bewust niets, undefined = ongeldige invoer. */
+export function parseAttachmentSelection(form: FormData): AttachmentChoice[] | null | undefined {
+  const values = form.getAll('attachmentSelection');
+  if (!values.length) return null;
+  const [raw] = values;
+  if (values.length !== 1 || typeof raw !== 'string' || raw.length > 2048) return undefined;
+  try {
+    const entries: unknown = JSON.parse(raw);
+    if (!Array.isArray(entries) || entries.length > attachmentRules.perilex.maxFiles) return undefined;
+    const result: AttachmentChoice[] = [];
+    for (const entry of entries) {
+      if (typeof entry?.id !== 'string' || !uuidPattern.test(entry.id)) return undefined;
+      if (!isAttachmentCategory(entry.category)) return undefined;
+      const id = entry.id.toLowerCase();
+      if (result.some(item => item.id === id)) return undefined;
+      result.push({ id, category: entry.category });
+    }
+    return result.sort((a, b) => a.id.localeCompare(b.id));
+  } catch {
+    return undefined;
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* Validatie                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -260,6 +285,26 @@ export function validateAttachmentSet(sizes: readonly number[], rules: Attachmen
   const total = sizes.reduce((sum, size) => sum + size, 0);
   if (total > rules.maxTotalBytes) return { ok: false, issue: 'total_too_large' };
   return { ok: true };
+}
+
+/** Alleen bewaarde bestanden bezetten een plek. Gebruik altijd de maten uit opslag. */
+export function checkDraftUpload(
+  stored: readonly { attachment_id: string; size_bytes: number; content_hash: string | null }[],
+  selection: AttachmentChoice[] | null,
+  incoming: { id: string; size: number; hash: string },
+) {
+  const invalid = { ok: false, issue: 'invalid_request' } as const;
+  const ids = new Set(selection?.map(item => item.id));
+  const active = selection === null ? stored : stored.filter(row => ids.has(row.attachment_id));
+  if (selection !== null && active.length !== ids.size) return invalid;
+  const sameId = stored.find(row => row.attachment_id === incoming.id);
+  if (sameId && sameId.content_hash !== incoming.hash) return invalid;
+  const duplicate = sameId ?? stored.find(row => row.content_hash === incoming.hash);
+  const sizes = active.map(row => row.size_bytes);
+  if (!duplicate || !active.includes(duplicate)) sizes.push(duplicate?.size_bytes ?? incoming.size);
+  const check = validateAttachmentSet(sizes, attachmentRules.perilex);
+  if (!check.ok) return check;
+  return { ok: true, duplicateId: duplicate?.attachment_id } as const;
 }
 
 /* -------------------------------------------------------------------------- */

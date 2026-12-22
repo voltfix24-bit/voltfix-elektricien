@@ -9,7 +9,7 @@ import { PlanningPreferenceFields } from '@/components/booking/planning-preferen
 import { ContactStep } from '@/components/booking/steps/contact-step';
 import { PerilexAttachmentsStep } from '@/components/booking/steps/perilex-attachments';
 import { attachmentRulesFor, normaliseDeclaredMime, type AttachmentCategory } from '@/lib/booking/attachments';
-import { clientPreCheck, isHeicFile, prepareAttachmentFile, uploadAttachment, type AttachmentItem } from '@/lib/booking/attachment-upload';
+import { attachmentSelection, clientPreCheck, isHeicFile, prepareAttachmentFile, uploadAttachment, type AttachmentItem } from '@/lib/booking/attachment-upload';
 import { SummaryRow } from '@/components/booking/summary-row';
 import { PerilexIntakeStep, perilexAnswersSummary } from '@/components/booking/steps/perilex-intake';
 import { getBookingService } from '@/lib/booking/registry';
@@ -333,10 +333,26 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   async function startUpload(item: AttachmentItem) {
     if (!draftId.current) draftId.current = crypto.randomUUID();
     patchItem(item.id, { status: 'uploading', errorCode: undefined });
-    const outcome = await uploadAttachment({ draftId: draftId.current, item });
+    const outcome = await uploadAttachment({ draftId: draftId.current, item, items: itemsRef.current });
+    if (outcome.ok && itemsRef.current.some(other => other.id !== item.id && other.id === outcome.attachmentId)) {
+      removeItem(item.id);
+      return;
+    }
     patchItem(item.id, outcome.ok
-      ? { status: 'uploaded', errorCode: undefined }
+      ? { id: outcome.attachmentId, status: 'uploaded', errorCode: undefined }
       : { status: 'failed', errorCode: outcome.code });
+  }
+  /**
+   * De server heeft deze aanvraag al met andere gegevens. De volgende poging is dus een
+   * nieuwe aanvraag. De bestanden horen al bij de vorige en gaan daarom opnieuw mee, in
+   * een nieuw concept. Zonder dit weigert de server ze en loopt de klant vast.
+   */
+  function startNewRequest() {
+    idempotencyKey.current = '';
+    draftId.current = '';
+    const kept = itemsRef.current.filter(item => item.status === 'uploaded');
+    applyItems(itemsRef.current.map(item => (item.status === 'uploaded' ? { ...item, status: 'queued' } : item)));
+    for (const item of kept) void startUpload(item);
   }
   function addFiles(input: File[]) {
     setUploadIssue('');
@@ -345,11 +361,12 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
         // HEIC wordt in de browser omgezet; de voorselectie geldt dan voor de JPEG.
         const heic = isHeicFile(file);
         const placeholderId = crypto.randomUUID();
+        const category = itemsRef.current.length === 0 && result.route === 'photo_review' ? 'consumer_unit' : 'other';
         if (heic) {
           applyItems([...itemsRef.current, {
             id: placeholderId,
             file,
-            category: 'other' as AttachmentCategory,
+            category,
             name: file.name,
             size: file.size,
             mime: 'image/jpeg',
@@ -357,6 +374,8 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
           }]);
         }
         const prepared = await prepareAttachmentFile(file, attachmentRulesFor('perilex').imageTargetBytes);
+        const placeholder = itemsRef.current.find(entry => entry.id === placeholderId);
+        if (heic && !placeholder) continue;
         if (heic) applyItems(itemsRef.current.filter(entry => entry.id !== placeholderId));
         if (!prepared) { setUploadIssue('heic_conversion_failed'); continue; }
         const issue = clientPreCheck(prepared, itemsRef.current);
@@ -364,7 +383,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
         const item: AttachmentItem = {
           id: crypto.randomUUID(),
           file: prepared,
-          category: (itemsRef.current.length === 0 && result.route === 'photo_review' ? 'consumer_unit' : 'other') as AttachmentCategory,
+          category: placeholder?.category ?? category,
           name: prepared.name,
           size: prepared.size,
           mime: normaliseDeclaredMime(prepared.type) ?? prepared.type,
@@ -428,6 +447,11 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       return;
     }
 
+    const selection = attachmentSelection(itemsRef.current);
+    if (itemsRef.current.some(item => item.status !== 'uploaded' && item.status !== 'failed')) {
+      setError(en ? 'Wait for your files to finish uploading or remove them.' : 'Wacht tot je bestanden zijn opgeslagen of verwijder ze.');
+      return;
+    }
     submitting.current = true; setBusy(true);
     try {
       const turnstileToken = await requestSecurityToken();
@@ -439,7 +463,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
         city: fields.city.trim(),
         customerNote: customerNote.trim(),
         callbackRequested,
-        photoCount: items.filter(item => item.status === 'uploaded').length,
+        photoCount: selection.length,
         planning: normalisePlanning(planning),
       };
       const payload = service.payload(booking, lang);
@@ -455,14 +479,14 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID().replace(/-/g, '');
       body.append('idempotencyKey', idempotencyKey.current);
       body.append('catalogVersion', priceCatalogVersionFor('perilex'));
-      // Bestanden zijn al opgeslagen via de gecontroleerde uploadroute; hier
-      // gaat alleen het concept-id mee zodat de server ze kan koppelen.
+      // Ook na het verwijderen van de laatste foto expliciet een lege lijst sturen.
+      body.append('attachmentSelection', JSON.stringify(selection));
       if (draftId.current) body.append('attachmentDraftId', draftId.current);
       appendAdClick(body);
       appendFormTest(body);
       // Alleen een uitdrukkelijke bevestiging van de server telt als geslaagd.
       const data = await postBookingForm<{ success?: boolean; id?: string | number }>('/api/public/quote-request', body, {
-        onRejected: status => { if (status === 409) idempotencyKey.current = ''; },
+        onRejected: status => { if (status === 409) startNewRequest(); },
       });
       submitted.current = true;
       trackBooking('lead_submitted', { ...eventBase(), step, stepId: 'summary' });
