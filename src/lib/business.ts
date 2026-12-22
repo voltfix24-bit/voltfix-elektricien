@@ -100,22 +100,22 @@ export const business = {
     },
   ],
   // Vaste monteurs — zichtbare E-E-A-T-signalen (Person JSON-LD + byline).
+  // Alleen voornamen: geen achternaam, foto, persoonlijk profiel of diploma's (besluit eigenaar, 22-12-2026).
   team: [
     {
       id: "hassan",
       name: "Hassan",
       jobTitle: "Elektricien",
       jobTitleEn: "Electrician",
-      photo: "/images/team/hassan-monteur.jpg",
       // Gestart als elektricien in september 2010 — ervaring wordt hieruit berekend.
       careerStartYear: 2010,
       get yearsExperience() {
         return new Date().getFullYear() - 2010;
       },
       bioNl:
-        "Elektricien bij VoltFix, actief in de installatietechniek sinds 2010. VCA-gecertificeerd en opgeleid als Technicus Elektrotechniek (mbo niveau 4).",
+        "Elektricien bij VoltFix, actief in de installatietechniek sinds 2010 en VCA-gecertificeerd.",
       bioEn:
-        "Electrician at VoltFix, working in electrical installation since 2010. VCA-certified and trained as an Electrical Technician (MBO level 4).",
+        "Electrician at VoltFix, working in electrical installation since 2010 and VCA-certified.",
       knowsAbout: [
         "Elektrische installaties",
         "Groepenkast vervangen",
@@ -123,64 +123,6 @@ export const business = {
         "Inspectie NEN 1010 / NEN 3140",
         "Veiligheid",
       ],
-      // Publiek LinkedIn-profiel — gebruikt in Person sameAs.
-      linkedin: "https://www.linkedin.com/in/hassan-el-garrat-1956b9196",
-      // Alleen certificaten met een verifieerbare uitgever en geldigheidsdatum.
-      credentials: [
-        {
-          id: "vca-cert",
-          name: "VCA Veiligheid voor Operationeel Leidinggevenden (VOL-VCA)",
-          issuer: "NIKTA (Nederlands Instituut voor Kwaliteitszorg Training en Advies)",
-          issuerType: "Organization" as const,
-          category: "certification" as const,
-          validFrom: "2018-11-01",
-          validUntil: "2028-11-01",
-        },
-        {
-          id: "bei-bls-cert",
-          name: "BEI BLS AVP-LS Netten",
-          issuer: "Stipel",
-          issuerType: "Organization" as const,
-          category: "certification" as const,
-        },
-        {
-          id: "bei-bhs-cert",
-          name: "BEI BHS AVP MS Distributie",
-          issuer: "Stipel",
-          issuerType: "Organization" as const,
-          category: "certification" as const,
-        },
-        {
-          id: "mbo4-cert",
-          name: "Technicus Elektrotechniek (mbo niveau 4)",
-          issuer: "Deltion College",
-          issuerType: "EducationalOrganization" as const,
-          category: "degree" as const,
-          validFrom: "2024-02-01",
-        },
-        {
-          id: "mbo4-engineering-cert",
-          name: "Middenkader Engineering Installatietechniek (mbo niveau 4)",
-          issuer: "ROC van Amsterdam | Flevoland",
-          issuerType: "EducationalOrganization" as const,
-          category: "degree" as const,
-          validFrom: "2014-07-01",
-        },
-        {
-          id: "mbo3-cert",
-          name: "Eerste Monteur Laag- en Middenspanningsdistributie (mbo niveau 3)",
-          issuer: "Graafschap College",
-          issuerType: "EducationalOrganization" as const,
-          category: "degree" as const,
-          validFrom: "2020-09-01",
-        },
-      ],
-      alumniOf: [
-        { name: "Deltion College", url: "https://www.deltion.nl/" },
-        { name: "ROC van Amsterdam | Flevoland", url: "https://www.rocva.nl/" },
-        { name: "Graafschap College", url: "https://www.graafschapcollege.nl/" },
-      ],
-
     },
     {
       // Tweede monteur. Bewust zonder certificaat- of opleidingsclaims:
@@ -189,7 +131,6 @@ export const business = {
       name: "Nasser",
       jobTitle: "Elektricien",
       jobTitleEn: "Electrician",
-      photo: "",
       careerStartYear: null,
       bioNl:
         "Elektricien bij VoltFix. Voert dagelijks installatiewerk, storingen en groepenkastklussen uit in Amsterdam en directe omgeving, volgens NEN 1010.",
@@ -200,9 +141,6 @@ export const business = {
         "Groepenkast vervangen",
         "Storingsherstel",
       ],
-      linkedin: "",
-      credentials: [],
-      alumniOf: [],
     },
   ],
 

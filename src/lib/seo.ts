@@ -1174,7 +1174,6 @@ export function ldScript(obj: unknown) {
 // ---------------------------------------------------------------------------
 export function personSchema(memberId: string = "hassan", locale: "nl" | "en" = "nl") {
   const m = business.team.find((t) => t.id === memberId) ?? business.team[0];
-  const sameAs = [m.linkedin].filter(Boolean) as string[];
   return {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -1186,24 +1185,5 @@ export function personSchema(memberId: string = "hassan", locale: "nl" | "en" = 
     worksFor: { "@id": `${business.url}/#business` },
     knowsAbout: [...m.knowsAbout],
     knowsLanguage: ["nl", "en"],
-    ...(sameAs.length ? { sameAs } : {}),
-    ...(m.alumniOf?.length
-      ? {
-          alumniOf: m.alumniOf.map((a) => ({
-            "@type": "EducationalOrganization",
-            name: a.name,
-            url: a.url,
-          })),
-        }
-      : {}),
-    hasCredential: m.credentials.map((c) => ({
-      "@type": "EducationalOccupationalCredential",
-      "@id": `${business.url}/#${c.id}`,
-      name: c.name,
-      credentialCategory: "category" in c && c.category ? c.category : "certification",
-      recognizedBy: { "@type": c.issuerType, name: c.issuer },
-      ...("validFrom" in c && c.validFrom ? { validFrom: c.validFrom } : {}),
-      ...("validUntil" in c && c.validUntil ? { validUntil: c.validUntil } : {}),
-    })),
   };
 }

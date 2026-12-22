@@ -134,7 +134,7 @@ export function GroepenkastSurcharges({ lang }: { lang: GroupLocale }) {
 /** "Wie komt er langs?" — uitsluitend echte monteursdata. */
 export function GroepenkastTechnician({ lang }: { lang: GroupLocale }) {
   const en = lang === 'en';
-  const tech = business.team.find(t => t.photo && t.careerStartYear);
+  const tech = business.team.find(t => t.careerStartYear);
   return (
     <section aria-label={en ? 'Who will visit?' : 'Wie komt er langs?'} className="border-t border-border py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4">
@@ -142,7 +142,6 @@ export function GroepenkastTechnician({ lang }: { lang: GroupLocale }) {
         <h2 className="mt-2 text-3xl font-bold">{en ? 'Who will visit?' : 'Wie komt er langs?'}</h2>
         {tech ? (
           <div className="mt-5 flex flex-col gap-4 rounded-lg border border-border bg-card p-5 sm:flex-row sm:items-center">
-            <img src={tech.photo} alt={`${tech.name} — ${en ? tech.jobTitleEn : tech.jobTitle} VoltFix`} width={96} height={96} loading="lazy" className="size-20 shrink-0 rounded-full object-cover" />
             <div>
               <p className="text-lg font-bold">{tech.name} · {en ? tech.jobTitleEn : tech.jobTitle}</p>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{en ? tech.bioEn : tech.bioNl}</p>
