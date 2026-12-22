@@ -724,9 +724,6 @@ export const Route = createFileRoute('/api/public/quote-request')({
         if (selection === undefined || (!perilexSnapshot && (attachmentDraftId || selection !== null))) {
           return invalidFiles()
         }
-        const draft = await readDraftAttachments(supabase, attachmentDraftId, selection)
-        if (!draft.ok) return draft.status === 400 ? invalidFiles() : attachmentError()
-        const linkFiles = (id: string) => linkDraftAttachments(supabase, attachmentDraftId, draft.files, id)
         const requestHash = await sha256Hex(
           JSON.stringify({
             name: data.name,
@@ -743,6 +740,27 @@ export const Route = createFileRoute('/api/public/quote-request')({
             files: [...files, ...(meterCabinetPhoto && meterCabinetAllowed ? [meterCabinetPhoto] : [])].map(f => `${f.name}:${f.size}`),
           }),
         )
+        // Eerst herkennen of deze aanvraag al bestaat, dan pas de bestanden lezen. Na een
+        // verloren antwoord horen die bij de vorige aanvraag: met andere gegevens moet de
+        // klant dan 409 krijgen (nieuwe aanvraag) en geen bestandsfout waar hij in vastloopt.
+        const { data: existing } = idempotencyKey
+          ? await supabase
+              .from('quote_requests')
+              .select('id, request_hash')
+              .eq('idempotency_key', idempotencyKey)
+              .maybeSingle()
+          : { data: null }
+        if (existing?.request_hash && existing.request_hash !== requestHash) {
+          return jsonError(
+            409,
+            data.locale === 'en'
+              ? 'This request was already sent with different details. Please try again.'
+              : 'Deze aanvraag is al verstuurd met andere gegevens. Probeer opnieuw te versturen.',
+          )
+        }
+        const draft = await readDraftAttachments(supabase, attachmentDraftId, selection)
+        if (!draft.ok) return draft.status === 400 ? invalidFiles() : attachmentError()
+        const linkFiles = (id: string) => linkDraftAttachments(supabase, attachmentDraftId, draft.files, id)
 
         // Standaard Perilex-aanvraag doorzetten naar VoltFix Booking. Standaard
         // uit, alleen server-naar-server, pas ná opslag,
@@ -783,32 +801,17 @@ export const Route = createFileRoute('/api/public/quote-request')({
           }
         }
 
-        if (idempotencyKey) {
-          const { data: existing } = await supabase
-            .from('quote_requests')
-            .select('id, request_hash')
-            .eq('idempotency_key', idempotencyKey)
-            .maybeSingle()
-          if (existing) {
-            if (existing.request_hash && existing.request_hash !== requestHash) {
-              return jsonError(
-                409,
-                data.locale === 'en'
-                  ? 'This request was already sent with different details. Please try again.'
-                  : 'Deze aanvraag is al verstuurd met andere gegevens. Probeer opnieuw te versturen.',
-              )
-            }
-            // Herhaalde poging na een verloren antwoord: dezelfde aanvraag-ID,
-            // maar wel controleren of de opvolgtaken echt bestaan en draaien,
-            // én of de eerder geüploade bijlagen alsnog gekoppeld worden.
-            if (!await linkFiles(existing.id)) return attachmentError()
-            if (formTest) {
-              const { bindFormTestLink } = await import('@/lib/form-test-link.server')
-              await bindFormTestLink(supabase as any, formTest.linkId, existing.id)
-            }
-            await recoverFollowUp(supabase, existing.id, formTest ? null : data.email, Boolean(formTest))
-            return Response.json({ success: true, id: existing.id, duplicate: true })
+        if (existing) {
+          // Herhaalde poging na een verloren antwoord: dezelfde aanvraag-ID,
+          // maar wel controleren of de opvolgtaken echt bestaan en draaien,
+          // én of de eerder geüploade bijlagen alsnog gekoppeld worden.
+          if (!await linkFiles(existing.id)) return attachmentError()
+          if (formTest) {
+            const { bindFormTestLink } = await import('@/lib/form-test-link.server')
+            await bindFormTestLink(supabase as any, formTest.linkId, existing.id)
           }
+          await recoverFollowUp(supabase, existing.id, formTest ? null : data.email, Boolean(formTest))
+          return Response.json({ success: true, id: existing.id, duplicate: true })
         }
         if (draft.files.some(file => file.linkedTo)) return invalidFiles()
         const usableMeterCabinetPhoto = meterCabinetPhoto && meterCabinetAllowed && meterCabinetPhoto.size <= MAX_ATTACHMENT_BYTES && ALLOWED_MIME.has(meterCabinetPhoto.type)

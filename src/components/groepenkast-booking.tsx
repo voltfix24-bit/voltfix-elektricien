@@ -330,6 +330,13 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
   }
   // Verder, Terug en versturen wachten op een open wijziging: alleen die heeft Opslaan en Annuleren.
   const openChangeText = en ? 'Save or cancel your open change first.' : 'Sla je open wijziging eerst op of annuleer die.';
+  /** Een datum die intussen verstreken is: terug naar die stap, met de melding in beeld. */
+  function returnForExpiredDate() {
+    const expired = planningError(planning, lang);
+    if (expired) { setStep(4); setPlanningIssue(expired); reject(); }
+    return Boolean(expired);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
@@ -351,8 +358,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
       return;
     }
     if (step < steps.length) { trackBooking('booking_step_completed', { ...eventBase(), step, stepId: service.steps[step - 1] }); move(step + 1); return; }
-    // Een datum die intussen verstreken is: terug naar die stap, met de melding in beeld.
-    if (planningIssueText) { setStep(4); setPlanningIssue(planningIssueText); reject(); return; }
+    if (returnForExpiredDate()) return;
     const result = groupBookingSchema.safeParse({ packageId, optionIds: options, extraGroups, customerNote: customerNote.trim(), photoReview: photoRoute, postalCode: fields.postalCode, houseNumber: fields.houseNumber, street: fields.street, city: fields.city, planning: normalisePlanning(planning) });
     if (!result.success || (!photos.length && !survey && !later) || !fields.name.trim() || !fields.phone.trim() || !consent) {
       reject(en ? 'Complete all steps and confirm your consent.' : 'Vul alle stappen in en bevestig je toestemming.'); return;
@@ -360,6 +366,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
     submitting.current = true; setBusy(true);
     try {
       const turnstileToken = await requestSecurityToken();
+      if (returnForExpiredDate()) return;
       const payload = service.payload(result.data, lang);
       const body = new FormData();
       for (const key of ['name', 'phone', 'email', 'postalCode', 'hp'] as const) body.append(key, fields[key].trim());

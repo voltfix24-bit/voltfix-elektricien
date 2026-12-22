@@ -322,12 +322,18 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   /** Zet de bestanden van vóór de wijziging terug, met de stand van hun upload van nu. */
   function restoreItems(previous: AttachmentItem[]) {
     const current = new Map(itemsRef.current.map(item => [item.id, item]));
-    applyItems(previous.map(item => ({ ...item, ...current.get(item.id), category: item.category })));
+    const restored = previous.map(item => {
+      const now = current.get(item.id);
+      if (now) return { ...now, category: item.category };
+      // Weggehaald terwijl het nog werd klaargemaakt: met een nieuw nummer opnieuw beginnen.
+      return item.status === 'preparing' ? { ...item, id: crypto.randomUUID() } : item;
+    });
+    applyItems(restored);
     setUploadIssue('');
     // Weggehaald terwijl het nog bezig was: dat antwoord is verloren, dus opnieuw versturen.
-    for (const item of previous) {
+    for (const item of restored) {
       if (current.has(item.id) || item.status === 'uploaded' || item.status === 'failed') continue;
-      if (item.status === 'preparing') { removeItem(item.id); addFiles([item.file]); } else void startUpload(item);
+      if (item.status === 'preparing') void prepareItem(item); else void startUpload(item);
     }
   }
   async function startUpload(item: AttachmentItem) {
@@ -354,49 +360,50 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
     applyItems(itemsRef.current.map(item => (item.status === 'uploaded' ? { ...item, status: 'queued' } : item)));
     for (const item of kept) void startUpload(item);
   }
+  /**
+   * Elk gekozen bestand staat meteen in de lijst, ook terwijl de browser het nog
+   * verkleint of omzet. Haalt de klant het dan weg of annuleert hij de wijziging,
+   * dan vervalt het echt en komt het niet alsnog mee.
+   */
   function addFiles(input: File[]) {
     setUploadIssue('');
-    void (async () => {
-      for (const file of input) {
-        // HEIC wordt in de browser omgezet; de voorselectie geldt dan voor de JPEG.
-        const heic = isHeicFile(file);
-        const placeholderId = crypto.randomUUID();
-        const category = itemsRef.current.length === 0 && result.route === 'photo_review' ? 'consumer_unit' : 'other';
-        if (heic) {
-          applyItems([...itemsRef.current, {
-            id: placeholderId,
-            file,
-            category,
-            name: file.name,
-            size: file.size,
-            mime: 'image/jpeg',
-            status: 'preparing',
-          }]);
-        }
-        const prepared = await prepareAttachmentFile(file, attachmentRulesFor('perilex').imageTargetBytes);
-        const placeholder = itemsRef.current.find(entry => entry.id === placeholderId);
-        if (heic && !placeholder) continue;
-        if (heic) applyItems(itemsRef.current.filter(entry => entry.id !== placeholderId));
-        if (!prepared) { setUploadIssue('heic_conversion_failed'); continue; }
-        const issue = clientPreCheck(prepared, itemsRef.current);
-        if (issue) { setUploadIssue(issue); continue; }
-        const item: AttachmentItem = {
-          id: crypto.randomUUID(),
-          file: prepared,
-          category: placeholder?.category ?? category,
-          name: prepared.name,
-          size: prepared.size,
-          mime: normaliseDeclaredMime(prepared.type) ?? prepared.type,
-          status: 'queued',
-        };
-        applyItems([...itemsRef.current, item]);
-        setLater(false);
-        void startUpload(item);
-      }
-    })();
+    const added = input.map((file, index): AttachmentItem => ({
+      id: crypto.randomUUID(),
+      file,
+      category: index === 0 && itemsRef.current.length === 0 && result.route === 'photo_review' ? 'consumer_unit' : 'other',
+      name: file.name,
+      size: file.size,
+      mime: isHeicFile(file) ? 'image/jpeg' : normaliseDeclaredMime(file.type) ?? file.type,
+      status: 'preparing',
+    }));
+    applyItems([...itemsRef.current, ...added]);
+    void (async () => { for (const item of added) await prepareItem(item); })();
   }
-  function removeItem(id: string) { applyItems(itemsRef.current.filter(item => item.id !== id)); }
+  /** Maakt één bestand klaar en begint de upload, zolang het nog in de lijst staat. */
+  async function prepareItem({ id, file }: AttachmentItem) {
+    const prepared = await prepareAttachmentFile(file, attachmentRulesFor('perilex').imageTargetBytes);
+    if (!itemsRef.current.some(item => item.id === id)) return;
+    // Bestanden die nog wachten tellen niet mee: wie eerst gekozen is, krijgt de plaats.
+    const accepted = itemsRef.current.filter(item => item.id !== id && item.status !== 'preparing');
+    const issue = prepared ? clientPreCheck(prepared, accepted) : 'heic_conversion_failed';
+    if (!prepared || issue) { removeItem(id); setUploadIssue(issue ?? 'upload_failed'); return; }
+    patchItem(id, {
+      file: prepared,
+      name: prepared.name,
+      size: prepared.size,
+      mime: normaliseDeclaredMime(prepared.type) ?? prepared.type,
+      status: 'queued',
+    });
+    setLater(false);
+    const item = itemsRef.current.find(entry => entry.id === id);
+    if (item) void startUpload(item);
+  }
+  function removeItem(id: string) {
+    setUploadIssue('');
+    applyItems(itemsRef.current.filter(item => item.id !== id));
+  }
   function retryItem(id: string) {
+    setUploadIssue('');
     const item = itemsRef.current.find(entry => entry.id === id);
     if (item) void startUpload(item);
   }
@@ -405,6 +412,12 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   // Verder, Terug en versturen wachten op een open wijziging: alleen die heeft Opslaan en Annuleren.
   const openChangeText = en ? 'Save or cancel your open change first.' : 'Sla je open wijziging eerst op of annuleer die.';
 
+  /** Een datum die intussen verstreken is: terug naar die stap, met de melding in beeld. */
+  function returnForExpiredDate() {
+    const expired = planningError(planning, lang);
+    if (expired) { setStep(3); setPlanningIssue(expired); reject(); }
+    return Boolean(expired);
+  }
   /** Alleen de reden van een mislukte verzendpoging, zonder persoonsgegevens. */
   function trackSubmitFailed(reason: string) {
     trackBooking('booking_submit_failed', { ...eventBase(), step, stepId: 'summary', reason });
@@ -432,9 +445,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       move(step + 1);
       return;
     }
-    // Een datum die intussen verstreken is: terug naar die stap, met de melding in beeld.
-    const expired = planningError(planning, lang);
-    if (expired) { setStep(3); setPlanningIssue(expired); reject(); return; }
+    if (returnForExpiredDate()) return;
     if (!consent) {
       // De vink staat onderaan het overzicht en valt op kleinere schermen
       // onder de vaste onderbalk: erheen scrollen en de melding ernaast tonen.
@@ -449,12 +460,24 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
 
     const selection = attachmentSelection(itemsRef.current);
     if (itemsRef.current.some(item => item.status !== 'uploaded' && item.status !== 'failed')) {
-      setError(en ? 'Wait for your files to finish uploading or remove them.' : 'Wacht tot je bestanden zijn opgeslagen of verwijder ze.');
+      reject(en ? 'Wait for your files to finish uploading or remove them.' : 'Wacht tot je bestanden zijn opgeslagen of verwijder ze.');
+      return;
+    }
+    // Een bestand dat niet is opgeslagen gaat niet mee. Dat beslist de klant, niet het formulier.
+    if (selection.length < itemsRef.current.length) {
+      openEditor('photo');
+      setUploadIssue('not_saved');
+      requestAnimationFrame(() => {
+        const retry = content.current?.querySelector<HTMLElement>('[data-retry]');
+        retry?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        retry?.focus({ preventScroll: true });
+      });
       return;
     }
     submitting.current = true; setBusy(true);
     try {
       const turnstileToken = await requestSecurityToken();
+      if (returnForExpiredDate()) return;
       const booking = {
         answers: normalisePerilexAnswers(answers),
         postalCode: fields.postalCode.trim().toUpperCase(),
@@ -485,8 +508,9 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       appendAdClick(body);
       appendFormTest(body);
       // Alleen een uitdrukkelijke bevestiging van de server telt als geslaagd.
-      const data = await postBookingForm<{ success?: boolean; id?: string | number }>('/api/public/quote-request', body, {
-        onRejected: status => { if (status === 409) startNewRequest(); },
+      const data = await postBookingForm<{ success?: boolean; id?: string | number; code?: string }>('/api/public/quote-request', body, {
+        // Bij een gewijzigde prijs is er niets opgeslagen en blijven de bestanden bruikbaar.
+        onRejected: (status, { code }) => { if (status === 409 && code !== 'price_changed') startNewRequest(); },
       });
       submitted.current = true;
       trackBooking('lead_submitted', { ...eventBase(), step, stepId: 'summary' });

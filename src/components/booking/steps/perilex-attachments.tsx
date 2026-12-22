@@ -29,7 +29,7 @@ export const attachmentCopy = {
     category: 'Waar gaat dit bestand over?',
     remove: 'Verwijderen',
     retry: 'Opnieuw proberen',
-    statuses: { preparing: 'iPhone-foto omzetten…', queued: 'Klaar om te versturen', uploading: 'Bezig met uploaden…', uploaded: 'Opgeslagen', failed: 'Uploaden mislukt' },
+    statuses: { preparing: 'Klaarmaken…', queued: 'Klaar om te versturen', uploading: 'Bezig met uploaden…', uploaded: 'Opgeslagen', failed: 'Uploaden mislukt' },
     safety: 'Bij een warme aansluiting, brandlucht of vonken: bel ons eerst. Foto’s zijn dan niet belangrijk.',
     recommended: 'Aanbevolen: een foto van de groepenkast en van de plek van de aansluiting.',
     newInstall: 'Handig: een foto van de groepenkast, de plek van de aansluiting en — bij een keuken — de installatietekening.',
@@ -56,6 +56,7 @@ export const attachmentCopy = {
       service_disabled: 'Bijlagen zijn nu nog niet beschikbaar.',
       network_error: 'Geen verbinding. Probeer het opnieuw.',
       upload_failed: 'Uploaden mislukt. Probeer het opnieuw.',
+      not_saved: 'Niet elk bestand is opgeslagen. Probeer het opnieuw of verwijder het, en sla dat op. Daarna kun je versturen.',
     } as Record<string, string>,
   },
   en: {
@@ -73,7 +74,7 @@ export const attachmentCopy = {
     category: 'What does this file show?',
     remove: 'Remove',
     retry: 'Try again',
-    statuses: { preparing: 'Converting iPhone photo…', queued: 'Ready to send', uploading: 'Uploading…', uploaded: 'Saved', failed: 'Upload failed' },
+    statuses: { preparing: 'Preparing…', queued: 'Ready to send', uploading: 'Uploading…', uploaded: 'Saved', failed: 'Upload failed' },
     safety: 'If the connection is hot, smells burnt or sparks: call us first. Photos are not important then.',
     recommended: 'Recommended: a photo of the consumer unit and of the spot for the connection.',
     newInstall: 'Helpful: a photo of the consumer unit, the spot for the connection and — for a kitchen — the drawing.',
@@ -100,6 +101,7 @@ export const attachmentCopy = {
       service_disabled: 'Attachments are not available yet.',
       network_error: 'No connection. Please try again.',
       upload_failed: 'Upload failed. Please try again.',
+      not_saved: 'Not every file was saved. Try again or remove it, and save that. Then you can send your request.',
     } as Record<string, string>,
   },
 } as const;
@@ -197,7 +199,7 @@ export function PerilexAttachmentsStep({ lang, route, intent, items, addFiles, r
           <Thumb item={item} alt={copy.categories[item.category]} />
           <p className="min-w-0 flex-1 break-words text-sm font-semibold">{item.name}</p>
           <div className="flex shrink-0 gap-2">
-            {item.status === 'failed' && <Button type="button" size="icon" variant="outline" className="size-12" aria-label={`${copy.retry}: ${item.name}`} onClick={() => retryItem(item.id)}><RefreshCw /></Button>}
+            {item.status === 'failed' && <Button type="button" size="icon" variant="outline" className="size-12" data-retry="" aria-label={`${copy.retry}: ${item.name}`} onClick={() => retryItem(item.id)}><RefreshCw /></Button>}
             <Button type="button" size="icon" variant="secondary" className="size-12" aria-label={`${copy.remove}: ${item.name}`} onClick={() => removeItem(item.id)}><Trash2 /></Button>
           </div>
         </div>
