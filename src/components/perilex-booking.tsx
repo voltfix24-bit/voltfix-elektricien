@@ -39,6 +39,7 @@ import {
   type PlanningPreference,
 } from '@/lib/booking/planning';
 import { contactIssue, type ContactIssue } from '@/lib/booking/contact';
+import { isAddressAnswer } from '@/lib/contact-address';
 import type { GroupLocale } from '@/lib/groepenkast';
 import { telHref, whatsappHref } from '@/lib/business';
 import { WhatsAppIcon } from '@/components/icons/whatsapp-icon';
@@ -61,6 +62,7 @@ type EditorSnapshot = {
   planning: PlanningPreference;
   confirmedAddress: { key: string; street: string; city: string } | null;
   lookup: string;
+  items: AttachmentItem[];
 };
 
 /**
@@ -231,7 +233,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   function openEditor(id: EditorId) {
     if (editing === id) return;
     if (editing) { setEditError(en ? 'Save or cancel your current change first.' : 'Sla je huidige wijziging eerst op of annuleer die.'); return; }
-    snapshot.current = { answers, callbackRequested, later, customerNote, fields: { ...fields }, planning: { ...planning }, confirmedAddress, lookup };
+    snapshot.current = { answers, callbackRequested, later, customerNote, fields: { ...fields }, planning: { ...planning }, confirmedAddress, lookup, items: itemsRef.current };
     setEditError('');
     setContactProblem(null);
     setEditing(id);
@@ -244,29 +246,34 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
     requestAnimationFrame(() => { button?.focus({ preventScroll: true }); });
   }
   /**
-   * Annuleren zet de vorige waarden terug. Eerder bleef een half ingevulde of
-   * foute wijziging staan en ging die alsnog mee. Bestanden blijven staan: die
-   * zijn al geüpload en hebben een eigen verwijderknop.
+   * Annuleren zet de vorige waarden terug, ook de bestanden en hun categorie.
+   * Eerder bleef een half ingevulde of foute wijziging staan en ging die alsnog mee.
    */
   function cancelEditor(id: EditorId) {
     const previous = snapshot.current;
     if (previous) {
       setAnswers(previous.answers);
       setCallbackRequested(previous.callbackRequested);
-      if (!itemsRef.current.length) setLater(previous.later);
+      setLater(previous.later);
+      restoreItems(previous.items);
       setCustomerNote(previous.customerNote);
       setFields(previous.fields);
       setPlanning(previous.planning);
       setConfirmedAddress(previous.confirmedAddress);
       setLookup(previous.lookup);
     }
+    setPlanningIssue('');
     setContactProblem(null);
     closeEditor(id);
   }
   function saveEditor(id: EditorId) {
     let issue = '';
     if (id === 'intake' && !result.complete) issue = en ? 'Answer the question that is shown.' : 'Beantwoord de zichtbare vraag.';
-    if (id === 'planning') issue = planningError(planning, lang);
+    if (id === 'planning') {
+      const problem = planningError(planning, lang);
+      setPlanningIssue(problem);
+      if (problem) { setAttempt(previous => previous + 1); return; }
+    }
     if (id === 'address' && (!/^[1-9]\d{3}\s?[a-z]{2}$/i.test(fields.postalCode) || !fields.houseNumber.trim() || fields.street.trim().length < 2 || fields.city.trim().length < 2)) {
       issue = en ? 'Check your postcode, house number, street and city.' : 'Controleer je postcode, huisnummer, straat en woonplaats.';
     }
@@ -294,7 +301,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       if (!res.ok) throw new Error('lookup');
       const data = await res.json();
       const doc = data.response?.docs?.[0];
-      if (!doc?.woonplaatsnaam || !doc?.straatnaam) throw new Error('lookup');
+      if (!doc?.woonplaatsnaam || !doc?.straatnaam || !isAddressAnswer(doc, pc, fields.houseNumber)) throw new Error('lookup');
       // Intussen een ander adres ingevuld of geannuleerd: een laat antwoord telt niet meer.
       setFields(previous => {
         const currentKey = `${previous.postalCode.replace(/\s/g, '').toUpperCase()}-${parseInt(previous.houseNumber, 10)}`;
@@ -311,6 +318,17 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   function applyItems(next: AttachmentItem[]) { itemsRef.current = next; setItems(next); }
   function patchItem(id: string, patch: Partial<AttachmentItem>) {
     applyItems(itemsRef.current.map(item => (item.id === id ? { ...item, ...patch } : item)));
+  }
+  /** Zet de bestanden van vóór de wijziging terug, met de stand van hun upload van nu. */
+  function restoreItems(previous: AttachmentItem[]) {
+    const current = new Map(itemsRef.current.map(item => [item.id, item]));
+    applyItems(previous.map(item => ({ ...item, ...current.get(item.id), category: item.category })));
+    setUploadIssue('');
+    // Weggehaald terwijl het nog bezig was: dat antwoord is verloren, dus opnieuw versturen.
+    for (const item of previous) {
+      if (current.has(item.id) || item.status === 'uploaded' || item.status === 'failed') continue;
+      if (item.status === 'preparing') { removeItem(item.id); addFiles([item.file]); } else void startUpload(item);
+    }
   }
   async function startUpload(item: AttachmentItem) {
     if (!draftId.current) draftId.current = crypto.randomUUID();
@@ -365,6 +383,9 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   }
   function setItemCategory(id: string, category: AttachmentCategory) { patchItem(id, { category }); }
 
+  // Verder, Terug en versturen wachten op een open wijziging: alleen die heeft Opslaan en Annuleren.
+  const openChangeText = en ? 'Save or cancel your open change first.' : 'Sla je open wijziging eerst op of annuleer die.';
+
   /** Alleen de reden van een mislukte verzendpoging, zonder persoonsgegevens. */
   function trackSubmitFailed(reason: string) {
     trackBooking('booking_submit_failed', { ...eventBase(), step, stepId: 'summary', reason });
@@ -373,7 +394,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
-    if (editing) { reject(en ? 'Save or cancel your open change first.' : 'Sla je open wijziging eerst op of annuleer die.'); return; }
+    if (editing) { reject(openChangeText); return; }
     setError('');
     if (step === 1 && !result.complete) {
       reject(en ? 'Answer the question that is shown.' : 'Beantwoord de zichtbare vraag.');
@@ -392,6 +413,9 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       move(step + 1);
       return;
     }
+    // Een datum die intussen verstreken is: terug naar die stap, met de melding in beeld.
+    const expired = planningError(planning, lang);
+    if (expired) { setStep(3); setPlanningIssue(expired); reject(); return; }
     if (!consent) {
       // De vink staat onderaan het overzicht en valt op kleinere schermen
       // onder de vaste onderbalk: erheen scrollen en de melding ernaast tonen.
@@ -486,7 +510,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
     contentRef={content}
     headingRef={heading}
     widgetRef={widget}
-    onBack={() => move(step - 1)}
+    onBack={() => { if (editing) reject(openChangeText); else move(step - 1); }}
     doneFooter={<Button type="button" size="xl" className="w-full" onClick={onClose}>{en ? 'Back to page' : 'Terug naar pagina'}</Button>}
   >
     {done ? <div className="mx-auto max-w-xl py-6 sm:py-12" role="status">
@@ -614,7 +638,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
               buttonRef={editRefs.planning}
               error={editing === 'planning' ? editError : ''}
             >
-              <PlanningPreferenceFields lang={lang} planning={planning} setPlanning={setPlanning} purpose={purpose} />
+              <PlanningPreferenceFields lang={lang} planning={planning} setPlanning={next => { setPlanning(next); setPlanningIssue(''); }} purpose={purpose} error={planningIssue} attempt={attempt} />
             </SummaryRow>
             <SummaryRow
               lang={lang}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contactAddressKey, contactAddressLine } from "./contact-address";
+import { contactAddressKey, contactAddressLine, isAddressAnswer } from "./contact-address";
 
 const gevonden = {
   key: contactAddressKey("1000 aa", "12A")!,
@@ -33,5 +33,15 @@ describe("adres in het contactformulier", () => {
     expect(contactAddressKey("1000AA", "")).toBeNull();
     expect(contactAddressKey("1000AA", "bis")).toBeNull();
     expect(contactAddressKey("1000 aa", " 1h ")).toBe("1000AA|1H");
+  });
+
+  it("gebruikt alleen een antwoord dat bij de vraag hoort", () => {
+    const antwoord = { postcode: "1000AA", huisnummer: 12 };
+    expect(isAddressAnswer(antwoord, "1000 aa", "12")).toBe(true);
+    expect(isAddressAnswer(antwoord, "1000AA", "12B")).toBe(true);
+    expect(isAddressAnswer(antwoord, "1000AA", "13")).toBe(false);
+    expect(isAddressAnswer(antwoord, "1000AB", "12")).toBe(false);
+    expect(isAddressAnswer({}, "1000AA", "12")).toBe(false);
+    expect(isAddressAnswer(undefined, "1000AA", "12")).toBe(false);
   });
 });

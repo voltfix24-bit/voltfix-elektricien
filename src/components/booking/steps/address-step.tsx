@@ -9,9 +9,9 @@ const inputClass = 'mt-2 h-12 w-full min-w-0 rounded-md border border-input bg-b
 /**
  * Alleen de adresvelden: herbruikbaar in de stap én in het inline overzicht.
  *
- * Huisnummer en straat hebben bewust geen automatisch invullen: een toestel
- * bewaart straat en huisnummer samen ("Keizersgracht 123") en zette dat in
- * beide velden. Straat en plaats volgen al uit postcode en huisnummer.
+ * Alleen de straat krijgt het adreskenmerk: een toestel bewaart straat en
+ * huisnummer samen ("Keizersgracht 123") en zette dat anders in beide velden.
+ * Na het huisnummer vult de opzoeking de straat zonder nummer in.
  */
 export function AddressFields({ lang, fields, setField, onLookup, lookup, confirmed }: {
   lang: GroupLocale;
@@ -33,7 +33,7 @@ export function AddressFields({ lang, fields, setField, onLookup, lookup, confir
     </div>
     {lookup && <p className={cn('text-sm', confirmed ? 'text-success' : 'text-muted-foreground')} role="status">{lookup}</p>}
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className="block min-w-0 text-sm font-semibold">{en ? 'Street' : 'Straat'}<span className="relative block"><input required minLength={2} maxLength={120} autoComplete="off" value={fields.street} onChange={e => setField('street', e.target.value)} className={cn(inputClass, 'pr-10', streetConfirmed && 'border-success focus-visible:ring-success')} />{streetConfirmed && <Check className="absolute right-3 top-[calc(50%+0.25rem)] size-5 -translate-y-1/2 text-success" aria-hidden />}</span></label>
+      <label className="block min-w-0 text-sm font-semibold">{en ? 'Street' : 'Straat'}<span className="relative block"><input required minLength={2} maxLength={120} autoComplete="address-line1" value={fields.street} onChange={e => setField('street', e.target.value)} className={cn(inputClass, 'pr-10', streetConfirmed && 'border-success focus-visible:ring-success')} />{streetConfirmed && <Check className="absolute right-3 top-[calc(50%+0.25rem)] size-5 -translate-y-1/2 text-success" aria-hidden />}</span></label>
       <label className="block min-w-0 text-sm font-semibold">{en ? 'City' : 'Woonplaats'}<span className="relative block"><input required minLength={2} maxLength={80} autoComplete="address-level2" value={fields.city} onChange={e => setField('city', e.target.value)} className={cn(inputClass, 'pr-10', cityConfirmed && 'border-success focus-visible:ring-success')} />{cityConfirmed && <Check className="absolute right-3 top-[calc(50%+0.25rem)] size-5 -translate-y-1/2 text-success" aria-hidden />}</span></label>
     </div>
   </div>;

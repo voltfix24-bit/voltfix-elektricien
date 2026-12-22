@@ -22,7 +22,13 @@ import { cn } from "@/lib/utils";
 import { appendAdClick } from "@/lib/ad-click";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { trackConversion as trackConversionEvent, trackLeadSuccess } from "@/lib/analytics";
-import { classifyThrown, postBookingForm, submitFailureMessage } from "@/lib/booking/submit-feedback";
+import {
+  classifyThrown,
+  postBookingForm,
+  SUBMIT_TIMEOUT_MS,
+  submitFailureMessage,
+  UPLOAD_TIMEOUT_MS,
+} from "@/lib/booking/submit-feedback";
 import { useTurnstileToken } from "@/lib/booking/use-turnstile-token";
 import { isBlockedPhoneRegion } from "@/lib/phone-region";
 import { eurEn, eurNl, prices } from "@/lib/pricing";
@@ -470,6 +476,12 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
     try {
       // Vers token van de beveiligingscontrole; zonder token wordt niets verstuurd.
       const turnstileToken = await requestSecurityToken();
+      // Die controle kan tientallen seconden duren: de tijd kan intussen vervallen zijn.
+      const sendingAt = amsterdamNow();
+      if (!canStillRequest(activeDay.key, activeSlot.id, sendingAt)) {
+        setNow(sendingAt);
+        return;
+      }
       const fd = new FormData();
       if (turnstileToken) fd.append("turnstileToken", turnstileToken);
       fd.append("name", form.name);
@@ -502,6 +514,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
 
       // Alleen een uitdrukkelijke bevestiging van de server telt als geslaagd.
       const data = await postBookingForm<{ success?: boolean; id?: string }>("/api/public/quote-request", fd, {
+        timeoutMs: photos.length ? UPLOAD_TIMEOUT_MS : SUBMIT_TIMEOUT_MS,
         onRejected: (status) => {
           if (status === 409) idempotencyKeyRef.current = "";
         },

@@ -77,7 +77,7 @@ export function BookingShell({
                 {statusNote && <span data-testid="group-total-note" className="mt-0.5 block text-xs leading-tight text-muted-foreground tabular-nums">{statusNote}</span>}
               </div>
               <div className="flex grow items-center gap-2">
-                {step > 1 && <Button type="button" variant="outline" size="icon" className="h-12 w-12 shrink-0" onClick={onBack} aria-label={en ? 'Back' : 'Terug'}><ArrowLeft /></Button>}
+                {step > 1 && <Button type="button" variant="outline" size="icon" className="h-12 w-12 shrink-0" disabled={busy} onClick={onBack} aria-label={en ? 'Back' : 'Terug'}><ArrowLeft /></Button>}
                 <Button type="submit" form={formId} size="xl" disabled={busy || blocked} className="h-auto min-h-12 max-w-[13rem] grow whitespace-normal px-4 py-3 leading-snug max-[374px]:max-w-none sm:max-w-none">
                   {busy ? <Loader2 className="animate-spin" /> : step === total ? <ShieldCheck /> : null}
                   {busy ? (en ? 'Sending…' : 'Versturen…') : blocked ? blockedLabel : ctaLabel}

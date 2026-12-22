@@ -20,9 +20,10 @@ import { groupBookingSchema, groupDisclaimer, groupExtraGroupPrice, groupExtraGr
 import { appointmentPurposeFor, emptyPlanning, normalisePlanning, planningError, planningPreferenceSchema, planningSummary, type PlanningPreference } from '@/lib/booking/planning';
 import { prices } from '@/lib/pricing';
 import { priceCatalogVersion } from '@/lib/booking/activation';
-import { mountInvisibleTurnstile, turnstileEnabled } from '@/lib/turnstile';
+import { useTurnstileToken } from '@/lib/booking/use-turnstile-token';
+import { isAddressAnswer } from '@/lib/contact-address';
 import { contactIssue, type ContactIssue } from '@/lib/booking/contact';
-import { classifyResponse, classifyThrown, SECURITY_TOKEN_TIMEOUT_MS, SubmitFailure, submitFailureMessage, withDeadline } from '@/lib/booking/submit-feedback';
+import { classifyThrown, postBookingForm, SUBMIT_TIMEOUT_MS, submitFailureMessage, UPLOAD_TIMEOUT_MS } from '@/lib/booking/submit-feedback';
 import { trackLeadSuccess } from '@/lib/analytics';
 import { telHref, whatsappHref } from '@/lib/business';
 
@@ -84,7 +85,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
   const ctaLabels = service.stepCta(lang);
   const heading = useRef<HTMLHeadingElement>(null);
   const widget = useRef<HTMLDivElement>(null);
-  const token = useRef<(() => Promise<string>) | null>(null);
+  const requestSecurityToken = useTurnstileToken(widget);
   const submitting = useRef(false);
   const content = useRef<HTMLDivElement>(null);
   const started = useRef(false);
@@ -130,17 +131,6 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
     postalArea: postalArea(fields.postalCode),
   });
 
-  useEffect(() => {
-    if (!widget.current || !turnstileEnabled) return;
-    let disposed = false;
-    let cleanup: (() => void) | undefined;
-    mountInvisibleTurnstile(widget.current).then(mounted => {
-      if (!mounted) return;
-      if (disposed) { mounted.unmount(); return; }
-      token.current = mounted.getToken; cleanup = mounted.unmount;
-    }).catch(() => { token.current = null; });
-    return () => { disposed = true; cleanup?.(); token.current = null; };
-  }, []);
   useEffect(() => { setError(''); }, [step]);
   // Concept met alleen niet-persoonlijke keuzes (pakket, opties, route, planningsvoorkeur).
   useEffect(() => {
@@ -260,7 +250,11 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
       const address = groupBookingSchema.safeParse({ packageId: packageId || 'unknown', optionIds: options, extraGroups, customerNote, photoReview: photoRoute, postalCode: fields.postalCode, houseNumber: fields.houseNumber, street: fields.street, city: fields.city, planning: emptyPlanning });
       if (!address.success) issue = en ? 'Check your postcode, house number, street and city.' : 'Controleer je postcode, huisnummer, straat en woonplaats.';
     }
-    if (id === 'planning') issue = planningError(planning, lang);
+    if (id === 'planning') {
+      const problem = planningError(planning, lang);
+      setPlanningIssue(problem);
+      if (problem) { setAttempt(previous => previous + 1); return; }
+    }
     if (id === 'contact') {
       const problem = contactIssue(fields, lang);
       setContactProblem(problem);
@@ -285,7 +279,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
       if (!res.ok) throw new Error('lookup');
       const data = await res.json();
       const doc = data.response?.docs?.[0];
-      if (!doc?.woonplaatsnaam || !doc?.straatnaam) throw new Error('lookup');
+      if (!doc?.woonplaatsnaam || !doc?.straatnaam || !isAddressAnswer(doc, pc, fields.houseNumber)) throw new Error('lookup');
       setFields(previous => {
         const currentKey = `${previous.postalCode.replace(/\s/g, '').toUpperCase()}-${parseInt(previous.houseNumber, 10)}`;
         if (currentKey !== lookupKey) return previous;
@@ -334,10 +328,12 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
     if (next.length) { setSurvey(false); setLater(false); }
     if (added > 0) trackBooking('photo_added', { ...eventBase(), step, stepId: 'photo' });
   }
+  // Verder, Terug en versturen wachten op een open wijziging: alleen die heeft Opslaan en Annuleren.
+  const openChangeText = en ? 'Save or cancel your open change first.' : 'Sla je open wijziging eerst op of annuleer die.';
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
-    if (editing) { reject(en ? 'Save or cancel your open change first.' : 'Sla je open wijziging eerst op of annuleer die.'); return; }
+    if (editing) { reject(openChangeText); return; }
     if (priceChange && step === steps.length) { reject(en ? 'Confirm the new price first.' : 'Bevestig eerst de nieuwe prijs.'); return; }
     setError('');
     if (step === 1 && !packageId) { reject(en ? 'Choose a package or the photo-check option.' : 'Kies een pakket of de optie voor fotocontrole.'); return; }
@@ -363,12 +359,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
     }
     submitting.current = true; setBusy(true);
     try {
-      let turnstileToken = '';
-      if (turnstileEnabled) {
-        if (!token.current) throw new SubmitFailure('security_unavailable');
-        turnstileToken = await withDeadline(token.current(), SECURITY_TOKEN_TIMEOUT_MS, 'security_timeout')
-          .catch(reason => { throw reason instanceof SubmitFailure ? reason : new SubmitFailure('security_rejected'); });
-      }
+      const turnstileToken = await requestSecurityToken();
       const payload = service.payload(result.data, lang);
       const body = new FormData();
       for (const key of ['name', 'phone', 'email', 'postalCode', 'hp'] as const) body.append(key, fields[key].trim());
@@ -386,20 +377,25 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
       for (const photo of photos) body.append('attachments', photo);
       appendAdClick(body);
       appendFormTest(body);
-      const response = await fetch('/api/public/quote-request', { method: 'POST', body });
-      const data = await response.json().catch(() => ({}));
-      // 409: dezelfde sleutel met gewijzigde gegevens. Een nieuwe sleutel maakt
-      // een gecontroleerde tweede poging mogelijk, zonder stille overschrijving.
-      if (response.status === 409) idempotencyKey.current = '';
-      if (response.status === 409 && data.code === 'price_changed') {
-        setPriceChange({ total: data.price?.totalEur ?? null });
-        // Nieuwe catalogusversie overnemen: na bevestigen stuurt de klant deze
-        // mee, dus de herbevestiging slaagt zonder de pagina te verversen.
-        if (typeof data.price?.catalogVersion === 'string') setAcceptedCatalog(data.price.catalogVersion);
-        reject(data.error);
-        return;
-      }
-      if (!response.ok || !data.success) throw classifyResponse(response.status, data);
+      const data = await postBookingForm<{
+        success?: boolean;
+        id?: string | number;
+        code?: string;
+        price?: { totalEur?: number | null; catalogVersion?: string };
+      }>('/api/public/quote-request', body, {
+        timeoutMs: photos.length ? UPLOAD_TIMEOUT_MS : SUBMIT_TIMEOUT_MS,
+        onRejected: (status, answer) => {
+          if (status !== 409) return;
+          // 409: dezelfde sleutel met gewijzigde gegevens. Een nieuwe sleutel maakt
+          // een gecontroleerde tweede poging mogelijk, zonder stille overschrijving.
+          idempotencyKey.current = '';
+          if (answer.code !== 'price_changed') return;
+          setPriceChange({ total: answer.price?.totalEur ?? null });
+          // Nieuwe catalogusversie overnemen: na bevestigen stuurt de klant deze
+          // mee, dus de herbevestiging slaagt zonder de pagina te verversen.
+          if (typeof answer.price?.catalogVersion === 'string') setAcceptedCatalog(answer.price.catalogVersion);
+        },
+      });
       submitted.current = true;
       trackBooking('lead_submitted', { ...eventBase(), step, stepId: 'summary' });
       if (data.id) trackLeadSuccess({ type: 'schedule', leadId: String(data.id), language: lang, pagePath: window.location.pathname, location: 'groepenkast-booking', ga4Lead: true });
@@ -435,7 +431,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
     contentRef={content}
     headingRef={heading}
     widgetRef={widget}
-    onBack={() => move(step - 1)}
+    onBack={() => { if (editing) reject(openChangeText); else move(step - 1); }}
     doneFooter={<Button type="button" size="xl" className="w-full" onClick={close}>{en ? 'Back to page' : 'Terug naar pagina'}</Button>}
   >
     {done ? <div className="mx-auto max-w-xl py-6 sm:py-12" role="status">
@@ -575,6 +571,8 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
                 planning={planning}
                 setPlanning={next => { setPlanning(next); setPlanningIssue(''); setRouteNotice(''); setEditError(''); }}
                 purpose={purpose}
+                error={planningIssue}
+                attempt={attempt}
                 routeNotice={routeNotice}
               />
             </SummaryRow>

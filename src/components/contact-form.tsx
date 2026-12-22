@@ -25,8 +25,14 @@ import {
   postBookingForm,
   SUBMIT_TIMEOUT_MS,
   submitFailureMessage,
+  UPLOAD_TIMEOUT_MS,
 } from "@/lib/booking/submit-feedback";
-import { contactAddressKey, contactAddressLine, type FoundAddress } from "@/lib/contact-address";
+import {
+  contactAddressKey,
+  contactAddressLine,
+  type FoundAddress,
+  isAddressAnswer,
+} from "@/lib/contact-address";
 import { cn } from "@/lib/utils";
 
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
@@ -44,17 +50,24 @@ async function lookupAddress(
   const res = await fetch(url, { signal });
   if (!res.ok) return null;
   const json = (await res.json()) as {
-    response?: { docs?: Array<{ straatnaam?: string; woonplaatsnaam?: string }> };
+    response?: {
+      docs?: Array<{
+        straatnaam?: string;
+        woonplaatsnaam?: string;
+        postcode?: string;
+        huisnummer?: number;
+      }>;
+    };
   };
   const doc = json.response?.docs?.[0];
   if (!doc?.straatnaam || !doc?.woonplaatsnaam) return null;
+  if (!isAddressAnswer(doc, postcode, houseNumber)) return null;
   return { key, street: doc.straatnaam, city: doc.woonplaatsnaam };
 }
 
 const MAX_FILES = 3;
 const MAX_BYTES = 20 * 1024 * 1024;
 const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
-const UPLOAD_TIMEOUT_MS = 180_000;
 
 type LocalStrings = {
   attachments: string;
@@ -86,6 +99,7 @@ type LocalStrings = {
   reassurance: string;
   errPhoneRegion: string;
   errMessageRequired: string;
+  messageHint: string;
   meterPhoto: string;
   meterPhotoHint: string;
   remove: string;
@@ -136,6 +150,7 @@ const LOCAL_NL: LocalStrings = {
   reassurance: "Gratis & vrijblijvend • Reactie binnen 60 minuten",
   errPhoneRegion: "Dit telefoonnummer wordt niet geaccepteerd.",
   errMessageRequired: "Beschrijf kort wat er moet gebeuren (minimaal 5 tekens).",
+  messageHint: "Een paar woorden is genoeg (minimaal 5 tekens).",
   meterPhoto: "Foto van je meterkast (optioneel)",
   meterPhotoHint:
     "Handig voor ons — dan weten we vooraf of er ruimte is en welke onderdelen we meenemen.",
@@ -175,6 +190,7 @@ const LOCAL_EN: LocalStrings = {
   reassurance: "Free & no obligation • Reply within 60 minutes",
   errPhoneRegion: "This phone number is not accepted.",
   errMessageRequired: "Please describe briefly what needs doing (at least 5 characters).",
+  messageHint: "A few words is enough (at least 5 characters).",
   meterPhoto: "Photo of your fuse box (optional)",
   meterPhotoHint: "This tells us beforehand whether there is room and which parts to bring.",
   remove: "Remove",
@@ -202,6 +218,9 @@ export function ContactForm() {
   // proberen) houdt dezelfde sleutel; pas na succes of bij gewijzigde
   // gegevens (409) krijgt een nieuwe aanvraag een nieuwe sleutel.
   const idempotencyKeyRef = useRef("");
+  // Adresregel van de vorige poging. Komt het gevonden adres pas daarna binnen, dan mag
+  // dat dezelfde aanvraag niet veranderen: de server zou er een tweede van maken.
+  const sentAddressRef = useRef<{ typed: string; line: string } | null>(null);
 
   // De bevestiging is veel korter dan het formulier: zonder dit blijft de klant
   // ver onder de bevestiging staan.
@@ -382,7 +401,12 @@ export function ContactForm() {
     fd.set("email", values.email ?? "");
     fd.set("postalCode", values.postcode ?? "");
     fd.set("jobType", values.klus);
-    const addressLine = contactAddressLine(address, values.postcode, values.huisnummer);
+    const typed = `${values.postcode}|${values.huisnummer ?? ""}`;
+    const addressLine =
+      sentAddressRef.current?.typed === typed
+        ? sentAddressRef.current.line
+        : contactAddressLine(address, values.postcode, values.huisnummer);
+    sentAddressRef.current = { typed, line: addressLine };
     const messageWithAddress = [
       addressLine ? `Adres: ${addressLine}` : null,
       values.bericht || null,
@@ -408,10 +432,11 @@ export function ContactForm() {
         "/api/public/quote-request",
         fd,
         {
-          // Foto's kunnen samen tientallen MB's zijn: over mobiel internet duurt dat langer.
           timeoutMs: files.length || meterCabinetPhoto ? UPLOAD_TIMEOUT_MS : SUBMIT_TIMEOUT_MS,
           onRejected: (status) => {
-            if (status === 409) idempotencyKeyRef.current = "";
+            if (status !== 409) return;
+            idempotencyKeyRef.current = "";
+            sentAddressRef.current = null;
           },
         },
       );
@@ -422,6 +447,7 @@ export function ContactForm() {
       setState("success");
       toast.success(l.successTitle);
       idempotencyKeyRef.current = "";
+      sentAddressRef.current = null;
       reset();
       setFiles([]);
       setMeterCabinetPhoto(null);
@@ -642,7 +668,12 @@ export function ContactForm() {
             </select>
           </Field>
 
-          <Field label={f.message} htmlFor="cf-bericht" error={errors.bericht?.message}>
+          <Field
+            label={f.message}
+            htmlFor="cf-bericht"
+            hint={l.messageHint}
+            error={errors.bericht?.message}
+          >
             <Textarea
               id="cf-bericht"
               rows={3}
@@ -839,15 +870,19 @@ export function ContactForm() {
 function Field({
   label,
   htmlFor,
+  hint,
   error,
   children,
 }: {
   label?: string;
   htmlFor?: string;
+  /** Wat er vooraf bekend moet zijn. Maakt plaats voor de fout, zodat er nooit twee zinnen staan. */
+  hint?: string;
   error?: string;
   children: React.ReactNode;
 }) {
   const errorId = error && htmlFor ? `${htmlFor}-error` : undefined;
+  const hintId = hint && !error && htmlFor ? `${htmlFor}-hint` : undefined;
   return (
     <div className="min-w-0 space-y-1.5">
       {label && (
@@ -859,9 +894,14 @@ function Field({
       {isValidElement<React.AriaAttributes>(children)
         ? cloneElement(children, {
             "aria-invalid": error ? true : undefined,
-            "aria-describedby": errorId,
+            "aria-describedby": errorId ?? hintId,
           })
         : children}
+      {hint && !error && (
+        <p id={hintId} className="t-meta text-muted-foreground">
+          {hint}
+        </p>
+      )}
       {error && (
         <p id={errorId} className="t-meta text-destructive-ink">
           {error}

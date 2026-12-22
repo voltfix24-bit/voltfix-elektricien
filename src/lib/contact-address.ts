@@ -32,3 +32,18 @@ export function contactAddressLine(
     .filter(Boolean)
     .join(" ");
 }
+
+/**
+ * Hoort dit antwoord van de adresdienst bij de vraag? De toevoeging telt niet mee:
+ * die blijft zoals de klant hem typte en verandert straat en plaats niet.
+ */
+export function isAddressAnswer(
+  doc: { postcode?: string; huisnummer?: number | string } | undefined,
+  postcode: string,
+  houseNumber: string,
+): boolean {
+  return (
+    compact(doc?.postcode) === compact(postcode) &&
+    Number(doc?.huisnummer) === parseInt(houseNumber, 10)
+  );
+}
