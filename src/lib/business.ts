@@ -113,9 +113,9 @@ export const business = {
         return new Date().getFullYear() - 2010;
       },
       bioNl:
-        "Elektricien bij VoltFix, actief in de installatietechniek sinds 2010. VCA-gecertificeerd en opgeleid als Technicus Elektrotechniek (mbo niveau 4).",
+        "Elektricien bij VoltFix, actief in de installatietechniek sinds 2010 en VCA-gecertificeerd.",
       bioEn:
-        "Electrician at VoltFix, working in electrical installation since 2010. VCA-certified and trained as an Electrical Technician (MBO level 4).",
+        "Electrician at VoltFix, working in electrical installation since 2010 and VCA-certified.",
       knowsAbout: [
         "Elektrische installaties",
         "Groepenkast vervangen",

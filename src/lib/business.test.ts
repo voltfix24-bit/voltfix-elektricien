@@ -87,20 +87,31 @@ describe("één aankomstboodschap zonder minuten, op de hele site", () => {
   });
 });
 describe("privacy van de monteurs: alleen voornamen", () => {
-  it("de gegevens voor zoekmachines noemen geen profiel, foto of diploma's van een persoon", async () => {
-    const { localBusinessSchema } = await import("./seo");
-    for (const locale of ["nl", "en"] as const) {
-      const graph = localBusinessSchema(locale)["@graph"] as Record<string, unknown>[];
-      const people = graph.filter((node) => node["@type"] === "Person");
-      expect(people.map((node) => node.name)).toEqual(["Hassan", "Nasser"]);
-      for (const node of people)
-        for (const key of ["sameAs", "image", "familyName", "alumniOf", "hasCredential"]) expect(node).not.toHaveProperty(key);
+  // Een vaste lijst van wat mag, zodat elk nieuw veld hier eerst langs moet.
+  it("de teamgegevens hebben alleen toegestane velden en één naam per persoon", () => {
+    const allowed = ["id", "name", "jobTitle", "jobTitleEn", "careerStartYear", "yearsExperience", "bioNl", "bioEn", "knowsAbout"];
+    for (const member of business.team) {
+      expect(allowed).toEqual(expect.arrayContaining(Object.keys(member)));
+      expect(member.name).toMatch(/^\p{Lu}\p{Ll}+$/u);
     }
   });
 
-  it("ook in de teamgegevens en in llms.txt staat er niets van", async () => {
+  it("de gegevens voor zoekmachines noemen niets anders van een persoon", async () => {
+    const { localBusinessSchema } = await import("./seo");
+    const allowed = ["@id", "@type", "name", "jobTitle", "description", "worksFor", "knowsAbout", "knowsLanguage"];
+    for (const locale of ["nl", "en"] as const) {
+      const graph = localBusinessSchema(locale)["@graph"] as Record<string, unknown>[];
+      const people = graph.filter((node) => node["@type"] === "Person");
+      expect(people.map((node) => node.name)).toEqual(business.team.map((member) => member.name));
+      for (const node of people) expect(allowed).toEqual(expect.arrayContaining(Object.keys(node)));
+    }
+  });
+
+  it("de openbare teksten over monteurs noemen geen opleiding of persoonlijk profiel", async () => {
     const { readFileSync } = await import("node:fs");
-    const text = JSON.stringify(business.team) + readFileSync("public/llms.txt", "utf8");
-    expect(text).not.toMatch(/linkedin\.com\/in\/|\/images\/team\/|College|NIKTA|Stipel/i);
+    const { faqsNl } = await import("@/routes/veelgestelde-vragen");
+    const { faqsEn } = await import("@/routes/en-gb.faq");
+    const text = JSON.stringify([business.team, faqsNl, faqsEn]) + readFileSync("public/llms.txt", "utf8");
+    expect(text).not.toMatch(/linkedin\.com\/in\/|\bmbo\b|college|diploma|opgeleid|trained as/i);
   });
 });

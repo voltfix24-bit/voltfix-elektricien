@@ -1,6 +1,6 @@
 // Echte Google reviews van VoltFix (Amsterdam).
 // Gemiddeld: 5,0 / 5 op basis van 81 reviews (Google Bedrijfsprofiel, 26 oktober 2026).
-// Privacy: achternamen van klanten en monteurs worden afgekort tot de eerste letter (AVG).
+// Privacy: achternamen van klanten worden afgekort tot de eerste letter (AVG); die van een monteur wordt (…).
 // Engelse versies zijn vertalingen van de originele Nederlandse quotes.
 
 import type { Locale } from "@/lib/i18n";
@@ -170,8 +170,8 @@ export const reviews: Review[] = [
     rating: 5,
     categories: ["spoed"],
     lang: "en",
-    nl: "Geweldige service! We hadden op vrijdagavond een noodgeval en ze stuurden binnen een uur een elektricien. Ze moesten terugkomen voor een vervolgprobleem en waren ook heel flexibel met de afspraaktijd. De elektricien (G.) was een echte professional en heel vriendelijk.",
-    en: "Great service! Had an emergency on a Friday evening and they sent and electrician in 1 hour. They had to come back for a follow-up issue, and were very flexible with the time for the appointment as well. The electrician (G.) was a great professional and very friendly.",
+    nl: "Geweldige service! We hadden op vrijdagavond een noodgeval en ze stuurden binnen een uur een elektricien. Ze moesten terugkomen voor een vervolgprobleem en waren ook heel flexibel met de afspraaktijd. De elektricien (…) was een echte professional en heel vriendelijk.",
+    en: "Great service! Had an emergency on a Friday evening and they sent and electrician in 1 hour. They had to come back for a follow-up issue, and were very flexible with the time for the appointment as well. The electrician (…) was a great professional and very friendly.",
   },
   {
     name: "Verhoeven-Chi B.V.",
