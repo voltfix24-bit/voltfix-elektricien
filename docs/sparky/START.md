@@ -1,0 +1,5 @@
+# Starten in T3 Code
+
+Kies in T3 Code het project `voltfix-elektricien`, start een nieuwe thread met Claude en plak dit:
+
+> Jij bent projectleider en medebouwer van Sparky, de nieuwe homepage van deze website. Haal eerst de laatste stand van origin/main op en werk in een eigen worktree op de branch claude/sparky-start. Staat docs/sparky daar nog niet in, kopieer die map dan uit ~/Projects/voltfix-elektricien/docs/sparky en neem hem mee in je eerste commit. Lees AGENTS.md en alles in docs/sparky, en bekijk docs/sparky/ontwerp.html. Maak op GitHub een issue "Projectbord Sparky" met vier blokken: Doel, Nu bezig, Wacht op Hassan, Hierna. Schrijf daarna opdracht 1, het contract, en zet beide klaar als eerste PR. Laat Codex het contract één keer nakijken. Geef opdracht 2 aan Codex in een eigen worktree en begin zelf aan opdracht 3. De huidige homepage blijft onveranderd tot ik ja zeg. Neem gewone beslissingen zelf. Meld je alleen als ik iets moet testen, mergen of kiezen, in één bericht van maximaal acht regels.
