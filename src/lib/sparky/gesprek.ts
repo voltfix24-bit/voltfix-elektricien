@@ -41,6 +41,8 @@ export type Stand = {
   voorkeur: Voorkeur | null;
   eigenWoorden: string;
   antwoordTekst: string;
+  /** Wat de klant het laatst zei of aantikte. Staat boven het antwoord. */
+  zin: string;
 };
 export type Gesprek = Stand & { pad: Stand[] };
 
@@ -56,11 +58,14 @@ const leeg: Stand = {
   voorkeur: null,
   eigenWoorden: "",
   antwoordTekst: "",
+  zin: "",
 };
 export const nieuwGesprek = (): Gesprek => ({ ...leeg, pad: [] });
 
 export type Actie =
   | { type: "opnieuw" }
+  /** Een stap met de woorden van de klant erbij. */
+  | { type: "met"; zin: string; actie: Actie }
   | { type: "naar"; stap: Stap; tekst?: string }
   | {
       type: "dienst";
@@ -114,6 +119,15 @@ function door(g: Stand): Partial<Stand> {
       vraag: v.code,
       kamer: v.huis?.apparaten && v.huis.kamers.length === 1 ? v.huis.kamers[0] : null,
     };
+  // Zit de hele straat zonder stroom, dan is er geen elektricien nodig.
+  const buren = g.antwoorden["buren"];
+  if (g.dienst === "storing" && buren?.soort === "keuze" && buren.code === "ook")
+    return {
+      stap: "opgelost",
+      vraag: null,
+      kamer: null,
+      check: { vermoeden: "straat", antwoord: 0 },
+    };
   if (def.controle && !g.check) return { stap: "check", vraag: null, kamer: null };
   return { stap: "uitkomst", vraag: null, kamer: null };
 }
@@ -140,10 +154,16 @@ function wijzigPlek(g: Gesprek, doe: (p: Plek) => Plek): Gesprek {
 
 export function doe(g: Gesprek, a: Actie): Gesprek {
   switch (a.type) {
+    case "met":
+      return { ...doe(g, a.actie), zin: a.zin };
     case "opnieuw":
       return nieuwGesprek();
     case "naar":
-      return zet(g, { stap: a.stap, ...(a.tekst === undefined ? {} : { antwoordTekst: a.tekst }) });
+      return zet(g, {
+        stap: a.stap,
+        zin: "",
+        ...(a.tekst === undefined ? {} : { antwoordTekst: a.tekst }),
+      });
     case "dienst": {
       const def = DIENSTEN[a.dienst];
       const codes = new Set(def.vragen.map((v) => v.code));

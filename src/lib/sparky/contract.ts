@@ -200,7 +200,16 @@ export type BerichtAntwoord =
   | { soort: "reclame" };
 export type KantoorVraag = { id: string; tekst: string; antwoord: string | null };
 
+/** Wat een elektricien antwoordt als die op afstand meekijkt. */
+export type Advies = {
+  tekst: string;
+  knoppen: [string, string];
+  /** Bij de eerste knop is het opgelost. */
+  eersteLostOp: boolean;
+};
+
 export type SparkyDienst = {
+  kijkMee(v: { antwoorden: Antwoorden; fotos: Foto[]; taal: Taal }): Promise<Advies>;
   bericht(v: {
     berichtId: string;
     tekst: string;

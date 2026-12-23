@@ -4,11 +4,13 @@ import { prices } from "@/lib/pricing";
 import { isPostcode, plaatsInGebied, schoonPostcode } from "@/lib/sparky/adres";
 import {
   T,
+  type Advies,
   type Blok,
   type Contact,
   type Dienst,
   type Foto,
   type FotoCategorie,
+  type Kamer,
   type KantoorVraag,
   type Optie,
   type Prijs,
@@ -26,7 +28,7 @@ import { huisVan, plekVan, type Actie, type Gesprek } from "@/lib/sparky/gesprek
 import { APPARATEN, KAMERS } from "@/lib/sparky/huis";
 import { bedrag, werkdagen } from "@/lib/sparky/tarief";
 import { leesVoorkeur, werkbonRegels } from "@/lib/sparky/werkbon";
-import { BlokView } from "./bouw";
+import { BlokView, Puntjes, Wie } from "./bouw";
 import { Huis } from "./huis";
 import { Fasen, Voorbeeld } from "./voorbeeld";
 
@@ -34,6 +36,8 @@ export type Omgeving = {
   g: Gesprek;
   taal: Taal;
   doe: (a: Actie) => void;
+  /** Korte reactie op het vorige antwoord, of leeg. */
+  ack: string;
   sluit: () => void;
   bel: (e: React.MouseEvent) => void;
   fotos: Foto[];
@@ -41,18 +45,24 @@ export type Omgeving = {
   haalWeg: (id: string) => void;
 };
 
+/** Eén beurt van Sparky of de elektricien: wat die zegt, met hooguit één vraag eronder. */
 const Kaart = ({
+  taal,
   kop,
   uitleg,
+  elektricien,
   children,
 }: {
+  taal: Taal;
   kop: string;
   uitleg?: string;
+  elektricien?: boolean;
   children?: ReactNode;
 }) => (
-  <section className="kaart">
+  <section className="beurt">
+    <Wie taal={taal} elektricien={elektricien} />
     <h2>{kop}</h2>
-    {uitleg ? <p className="stil">{uitleg}</p> : null}
+    {uitleg ? <p className="uitleg">{uitleg}</p> : null}
     {children}
   </section>
 );
@@ -91,33 +101,33 @@ export function Begin({ o, start }: { o: Omgeving; start: (a: Actie) => void }) 
   const t = (x: Tekst) => x[o.taal];
   return (
     <>
-      <p className="bij">{t(T("Wat is er aan de hand?", "What's going on?"))}</p>
+      <p className="bij">
+        {t(T("Vertel het maar. Wat is er aan de hand?", "Tell me. What's going on?"))}
+      </p>
       <div className="pillen">
         <button onClick={() => start({ type: "dienst", dienst: "storing" })}>
-          {t(T("Er doet iets het niet", "Something isn't working"))}
-        </button>
-        <button
-          onClick={() => start({ type: "dienst", dienst: "storing", ingevuld: heelHuisUit() })}
-        >
-          {t(T("Alles is donker", "Everything is dark"))}
+          {t(T("Ik heb een storing", "I have a power problem"))}
         </button>
         <button onClick={() => start({ type: "naar", stap: "diensten" })}>
           {t(T("Iets laten doen", "Get a job done"))}
-        </button>
-        <button onClick={() => start({ type: "naar", stap: "kantoorvraag" })}>
-          {t(T("Vraag over mijn klus", "Question about my job"))}
         </button>
         <button className="heet" onClick={() => start({ type: "naar", stap: "gevaar" })}>
           {t(T("Ik ruik brandlucht", "I smell burning"))}
         </button>
       </div>
+      <button className="link" onClick={() => start({ type: "naar", stap: "kantoorvraag" })}>
+        {t(T("Vraag over mijn afspraak of factuur", "Question about my appointment or invoice"))}
+      </button>
     </>
   );
 }
 
 export function Diensten({ o }: { o: Omgeving }) {
   return (
-    <Kaart kop={o.taal === "nl" ? "Wat wil je laten doen?" : "What would you like done?"}>
+    <Kaart
+      taal={o.taal}
+      kop={o.taal === "nl" ? "Wat wil je laten doen?" : "What would you like done?"}
+    >
       <div className="keuze">
         {(Object.keys(DIENSTEN) as Dienst[])
           .filter((d) => d !== "storing")
@@ -143,16 +153,7 @@ export function VraagScherm({ o, v }: { o: Omgeving; v: Vraag }) {
   if (v.soort === "huis" && v.huis)
     return v.huis.apparaten ? <HuisVraag o={o} v={v} /> : <VertrekVraag o={o} v={v} />;
   return (
-    <Kaart kop={v.titel[o.taal]} uitleg={v.uitleg?.[o.taal]}>
-      {v.code === "meterkast" ? (
-        <Huis
-          taal={o.taal}
-          antwoord={{ soort: "huis", alles: false, plekken: [] }}
-          kamer="meterkast"
-          stand="kapot"
-          kiesbaar={[]}
-        />
-      ) : null}
+    <Kaart taal={o.taal} kop={o.ack + v.titel[o.taal]} uitleg={v.uitleg?.[o.taal]}>
       {v.voorbeeld && v.soort !== "foto" ? <Voorbeeld soort={v.voorbeeld} /> : null}
       {v.soort === "keuze" ? <Keuze o={o} v={v} /> : null}
       {v.soort === "meer" ? <Meer o={o} v={v} /> : null}
@@ -408,6 +409,11 @@ function FotoVraag({ o, v }: { o: Omgeving; v: Vraag }) {
           </>
         )}
       </div>
+      {o.g.dienst === "storing" && !mijn.length ? (
+        <button className="link" onClick={() => o.doe({ type: "naar", stap: "gevaar" })}>
+          {nl ? "Ik ruik of hoor iets vreemds" : "I smell or hear something odd"}
+        </button>
+      ) : null}
     </>
   );
 }
@@ -448,106 +454,102 @@ function HuisVraag({ o, v }: { o: Omgeving; v: Vraag }) {
   const toonAnders = andersOpen || Boolean(plek?.anders);
   const verder = () => veilig(o, plek?.anders ?? "", () => doe({ type: "verder" }));
   const leeg = !huis.alles && !huis.plekken.length;
-  const weetNiet = () =>
-    doe({ type: "antwoord", antwoord: { soort: "huis", alles: false, plekken: [] } });
-  const kop = !g.kamer || h.kamers.length === 1 ? v.titel[taal] : KAMERS[g.kamer].naam[taal];
-  const uitleg = !g.kamer
-    ? nl
-      ? "Tik het vertrek aan."
-      : "Tap the room."
-    : kapot
-      ? nl
-        ? "Tik aan wat het niet doet."
-        : "Tap what isn't working."
-      : nl
-        ? "Tik aan wat er komt."
-        : "Tap everything you'll have.";
-  return (
-    <Kaart kop={kop} uitleg={uitleg}>
-      <Huis
-        taal={taal}
-        antwoord={huis}
-        kamer={g.kamer}
-        stand={h.stand}
-        kiesbaar={h.kamers}
-        opKamer={(kamer) => doe({ type: "kamer", kamer })}
-        opApparaat={(apparaat) => doe({ type: "apparaat", apparaat })}
-      />
-      {g.kamer ? (
-        <>
-          <div className={`chips${kapot ? "" : " wens"}`}>
-            {kapot ? (
-              <button
-                className="niks"
-                aria-pressed={Boolean(plek?.alles)}
-                onClick={() => doe({ type: "alles_hier" })}
-              >
-                {nl ? "Niks doet het hier" : "Nothing works here"}
-              </button>
-            ) : null}
-            {KAMERS[g.kamer].apparaten.map((a) => (
-              <button
-                key={a}
-                aria-pressed={Boolean(plek?.apparaten.includes(a))}
-                onClick={() => doe({ type: "apparaat", apparaat: a })}
-              >
-                {APPARATEN[a].naam[taal]}
-              </button>
-            ))}
-            <button
-              aria-pressed={toonAnders}
-              onClick={() => {
-                if (toonAnders) doe({ type: "anders", tekst: null });
-                zetAnders(!toonAnders);
-              }}
-            >
-              {nl ? "Iets anders" : "Something else"}
-            </button>
-          </div>
-          {toonAnders ? (
-            <input
-              className="los1"
-              autoFocus={andersOpen}
-              maxLength={80}
-              value={plek?.anders ?? ""}
-              onChange={(e) => doe({ type: "anders", tekst: e.target.value })}
-              aria-label={nl ? "Wat dan?" : "What is it?"}
-              placeholder={nl ? "Wat dan?" : "What is it?"}
-            />
-          ) : null}
-          <Knoppen>
-            {h.kamers.length > 1 ? (
-              <button onClick={() => doe({ type: "huis" })}>
-                {nl ? "Ander vertrek" : "Other room"}
-              </button>
-            ) : (
-              <button onClick={weetNiet}>{WEET_NIET[taal]}</button>
-            )}
-            <button className="ja" disabled={leeg} onClick={verder}>
-              {VERDER[taal]}
-            </button>
-          </Knoppen>
-        </>
-      ) : (
-        <>
-          <Knoppen>
-            <button aria-pressed={huis.alles} onClick={() => doe({ type: "alles" })}>
-              {huis.alles ? (nl ? "Toch niet alles" : "Not everything") : h.alles?.[taal]}
-            </button>
-            <button className="ja" disabled={leeg} onClick={() => doe({ type: "verder" })}>
-              {VERDER[taal]}
-            </button>
-          </Knoppen>
+  const antwoord = (alles: boolean) =>
+    doe({ type: "antwoord", antwoord: { soort: "huis", alles, plekken: [] } });
+
+  if (!g.kamer)
+    return (
+      <Kaart taal={taal} kop={o.ack + v.titel[taal]}>
+        <Huis
+          taal={taal}
+          antwoord={huis}
+          kamer={null}
+          stand={h.stand}
+          kiesbaar={h.kamers}
+          opKamer={(kamer) => doe({ type: "kamer", kamer })}
+        />
+        <div className="kn">
           {leeg ? (
-            <button className="link" onClick={weetNiet}>
-              {WEET_NIET[taal]}
+            <button onClick={() => antwoord(false)}>{WEET_NIET[taal]}</button>
+          ) : (
+            <button className="ja" onClick={verder}>
+              {VERDER[taal]}
             </button>
-          ) : null}
-        </>
-      )}
+          )}
+          {leeg && h.alles ? <button onClick={() => antwoord(true)}>{h.alles[taal]}</button> : null}
+        </div>
+      </Kaart>
+    );
+  return (
+    <Kaart
+      taal={taal}
+      kop={
+        h.kamers.length === 1
+          ? o.ack + v.titel[taal]
+          : nl
+            ? `Oké, ${plekNaam(g.kamer, taal)}. Wat werkt er niet?`
+            : `Okay, ${plekNaam(g.kamer, taal)}. What isn't working?`
+      }
+    >
+      <div className="chips">
+        {kapot ? (
+          <button aria-pressed={Boolean(plek?.alles)} onClick={() => doe({ type: "alles_hier" })}>
+            {nl ? "Niks doet het" : "Nothing works"}
+          </button>
+        ) : null}
+        {KAMERS[g.kamer].apparaten.map((a) => (
+          <button
+            key={a}
+            aria-pressed={Boolean(plek?.apparaten.includes(a))}
+            onClick={() => doe({ type: "apparaat", apparaat: a })}
+          >
+            {APPARATEN[a].naam[taal]}
+          </button>
+        ))}
+        <button
+          aria-pressed={toonAnders}
+          onClick={() => {
+            if (toonAnders) doe({ type: "anders", tekst: null });
+            zetAnders(!toonAnders);
+          }}
+        >
+          {nl ? "Iets anders" : "Something else"}
+        </button>
+      </div>
+      {toonAnders ? (
+        <input
+          className="los1"
+          autoFocus={andersOpen}
+          maxLength={80}
+          value={plek?.anders ?? ""}
+          onChange={(e) => doe({ type: "anders", tekst: e.target.value })}
+          aria-label={nl ? "Wat dan?" : "What is it?"}
+          placeholder={nl ? "Wat dan?" : "What is it?"}
+        />
+      ) : null}
+      <Knoppen>
+        {leeg ? (
+          <button onClick={() => antwoord(false)}>{WEET_NIET[taal]}</button>
+        ) : (
+          <button className="ja" onClick={verder}>
+            {VERDER[taal]}
+          </button>
+        )}
+      </Knoppen>
+      {h.kamers.length > 1 && !leeg ? (
+        <button className="link" onClick={() => doe({ type: "huis" })}>
+          {nl ? "Ook in een ander deel van het huis" : "Also in another part of the house"}
+        </button>
+      ) : null}
     </Kaart>
   );
 }
+/** "de keuken", "het washok", "buiten". */
+const plekNaam = (k: Kamer, taal: Taal): string => {
+  const naam = KAMERS[k].naam[taal].toLowerCase();
+  if (k === "buiten") return naam;
+  return taal === "en" ? `the ${naam}` : `${k === "washok" ? "het" : "de"} ${naam}`;
+};
 
 function VertrekVraag({ o, v }: { o: Omgeving; v: Vraag }) {
   const { g, taal, doe } = o;
@@ -565,7 +567,8 @@ function VertrekVraag({ o, v }: { o: Omgeving; v: Vraag }) {
   );
   return (
     <Kaart
-      kop={v.titel[taal]}
+      taal={taal}
+      kop={o.ack + v.titel[taal]}
       uitleg={taal === "nl" ? "Je mag er meer aantikken." : "You can tap more than one."}
     >
       <Huis
@@ -598,37 +601,72 @@ function VertrekVraag({ o, v }: { o: Omgeving; v: Vraag }) {
 }
 
 /* ---------- Check, uitkomst en wanneer ---------- */
-export function Check({ o }: { o: Omgeving }) {
+/** Een elektricien kijkt eerst op afstand mee. */
+export function Check({ o, advies }: { o: Omgeving; advies: Advies | null }) {
+  const nl = o.taal === "nl";
   const c = o.g.dienst ? DIENSTEN[o.g.dienst].controle?.(o.g.antwoorden) : null;
   if (!c) return null;
-  const t = (x: Tekst) => x[o.taal];
+  const foto = o.fotos.find((f) => !f.pdf);
+  const overslaan = (tekst: string) => (
+    <button className="link" onClick={() => o.doe({ type: "naar", stap: "uitkomst" })}>
+      {tekst}
+    </button>
+  );
+  if (!advies)
+    return (
+      <Kaart
+        taal={o.taal}
+        kop={
+          foto
+            ? nl
+              ? "Dank je. Een elektricien bekijkt je foto."
+              : "Thanks. An electrician is looking at your photo."
+            : nl
+              ? "Dank je. Een elektricien kijkt met je mee."
+              : "Thanks. An electrician is looking into it."
+        }
+        uitleg={
+          nl
+            ? "Misschien kunnen we je op afstand al helpen."
+            : "We may be able to help you remotely."
+        }
+      >
+        {foto ? (
+          <img className="meekijk" src={foto.url} alt={nl ? "Jouw foto" : "Your photo"} />
+        ) : null}
+        <p className="denkt" role="status">
+          <Puntjes />
+          {nl ? "Even geduld" : "One moment"}
+        </p>
+        {overslaan(nl ? "Liever niet wachten" : "I'd rather not wait")}
+      </Kaart>
+    );
+  const [zegt, doeDit] = advies.tekst.split("\n\n");
   return (
-    <>
-      <Kaart kop={t(c.titel)}>
-        <p>{t(c.uitleg)}</p>
-        <p className="tip">{t(c.check)}</p>
-        <div className="kn">
-          {c.antwoorden.map((a, i) => (
-            <button
-              key={a.nl}
-              onClick={() =>
-                o.doe({
+    <Kaart taal={o.taal} elektricien kop={zegt} uitleg={doeDit}>
+      <div className="kn">
+        {advies.knoppen.map((k, i) => (
+          <button
+            key={k}
+            onClick={() =>
+              o.doe({
+                type: "met",
+                zin: k,
+                actie: {
                   type: "check",
                   vermoeden: c.vermoeden,
                   antwoord: i as 0 | 1,
-                  klaar: c.eersteLostOp && i === 0,
-                })
-              }
-            >
-              {t(a)}
-            </button>
-          ))}
-        </div>
-        <button className="link" onClick={() => o.doe({ type: "naar", stap: "uitkomst" })}>
-          {o.taal === "nl" ? "Dat kan of durf ik niet" : "I can't or don't dare to"}
-        </button>
-      </Kaart>
-    </>
+                  klaar: advies.eersteLostOp && i === 0,
+                },
+              })
+            }
+          >
+            {k}
+          </button>
+        ))}
+      </div>
+      {overslaan(nl ? "Dat kan of durf ik niet" : "I can't or don't dare to")}
+    </Kaart>
   );
 }
 
@@ -636,38 +674,36 @@ export function Opgelost({ o }: { o: Omgeving }) {
   const nl = o.taal === "nl";
   const straat = o.g.check?.vermoeden === "straat";
   return (
-    <>
-      <Kaart
-        kop={
-          straat
-            ? nl
-              ? "Bel Liander: 0800 9009"
-              : "Call Liander: 0800 9009"
-            : nl
-              ? "Dan heb je ons niet nodig"
-              : "Then you don't need us"
-        }
-      >
-        <p>
-          {straat
-            ? nl
-              ? "De netbeheerder lost dit op. Kijk ook op liander.nl/storingen."
-              : "The grid operator fixes this. Also see liander.nl/storingen."
-            : nl
-              ? "Komt het terug? Zolang deze pagina open staat, weet ik nog wat je hebt verteld."
-              : "If it comes back, I still know what you told me while this page is open."}
-        </p>
-        <div className="kn">
-          <button onClick={() => o.doe({ type: "naar", stap: "uitkomst" })}>
-            {nl ? "Toch een monteur" : "Send someone anyway"}
-          </button>
-          <button className="ja" onClick={o.sluit}>
-            {nl ? "Bedankt" : "Thanks"}
-          </button>
-        </div>
-      </Kaart>
-      <p className="bij">{nl ? "Kosten: niets" : "Cost: nothing"}</p>
-    </>
+    <Kaart
+      taal={o.taal}
+      kop={
+        straat
+          ? nl
+            ? "Dan is het een storing in de straat."
+            : "Then it's an outage in your street."
+          : nl
+            ? "Mooi, dan heb je ons niet nodig."
+            : "Great, then you don't need us."
+      }
+      uitleg={
+        straat
+          ? nl
+            ? "De netbeheerder lost dit op. Bel Liander: 0800 9009."
+            : "The grid operator fixes this. Call Liander: 0800 9009."
+          : nl
+            ? "Komt het terug, dan helpen we je graag verder."
+            : "If it comes back, we're happy to help."
+      }
+    >
+      <div className="kn">
+        <button className="ja" onClick={o.sluit}>
+          {nl ? "Bedankt" : "Thanks"}
+        </button>
+      </div>
+      <button className="link" onClick={() => o.doe({ type: "naar", stap: "uitkomst" })}>
+        {nl ? "Toch een elektricien laten komen" : "Have an electrician come anyway"}
+      </button>
+    </Kaart>
   );
 }
 
@@ -699,65 +735,78 @@ export function UitkomstScherm({ o }: { o: Omgeving }) {
   const u = def.uitkomst(g.antwoorden, new Date());
   const p = prijsMetExtras(g, u);
   const euro = (n: number) => bedrag(n * 100, taal);
+  const erin = [
+    ...(p?.vorm === "eerste_uur"
+      ? [
+          nl
+            ? `Op werkdagen tussen 8 en 18 uur ${euro(prices.emergencyFirstHour)}, anders ${euro(prices.offHoursFirstHour)}. Met btw.`
+            : `Weekdays between 8 am and 6 pm ${euro(prices.emergencyFirstHour)}, otherwise ${euro(prices.offHoursFirstHour)}. VAT included.`,
+        ]
+      : []),
+    ...u.letOp.map((x) => x[taal]),
+  ];
   return (
-    <>
-      <Kaart kop={u.titel[taal]}>
-        {p ? (
-          <div>
-            <div className="prijs">
-              <small>{VORM[p.vorm][taal]}</small>
-              <span key={p.totaalCenten}>{bedrag(p.totaalCenten, taal)}</span>
-            </div>
-            {p.vorm === "eerste_uur" ? (
-              <p className="stil" style={{ marginTop: 9 }}>
-                {nl
-                  ? `Tarief van dit moment. Op werkdagen tussen 8 en 18 uur ${euro(prices.emergencyFirstHour)}, anders ${euro(prices.offHoursFirstHour)}. Met btw.`
-                  : `Rate right now. Weekdays between 8 am and 6 pm ${euro(prices.emergencyFirstHour)}, otherwise ${euro(prices.offHoursFirstHour)}. VAT included.`}
-              </p>
-            ) : null}
+    <Kaart taal={taal} kop={u.titel[taal]}>
+      {p ? (
+        <div className="prijs">
+          <small>{VORM[p.vorm][taal]}</small>
+          <span key={p.totaalCenten}>{bedrag(p.totaalCenten, taal)}</span>
+        </div>
+      ) : null}
+      {u.schouwprijs ? (
+        <p className="regel">
+          <span>{nl ? "Schouw bij jou thuis" : "Visit to your home"}</span>
+          <b>{bedrag(u.schouwprijs.totaalCenten, taal)}</b>
+        </p>
+      ) : null}
+      {p ? null : <Lijst regels={erin} />}
+      {p && erin.length ? (
+        <details>
+          <summary>{nl ? "Hoe zit dit bedrag in elkaar?" : "What's in this amount?"}</summary>
+          <Lijst regels={erin} />
+        </details>
+      ) : null}
+      {def.extras ? (
+        <details>
+          <summary>
+            {def.extras.titel[taal]}
+            {g.extras.length ? ` (${g.extras.length})` : ""}
+          </summary>
+          <div className="keuze vink">
+            {def.extras.opties.map((x) => (
+              <button
+                key={x.code}
+                aria-pressed={g.extras.includes(x.code)}
+                onClick={() => o.doe({ type: "extra", code: x.code })}
+              >
+                <i>
+                  <Vink />
+                </i>
+                <span>{x.naam[taal]}</span>
+                {x.prijs ? <b>+ {euro(x.prijs)}</b> : null}
+              </button>
+            ))}
           </div>
-        ) : null}
-        {u.schouwprijs ? (
-          <p className="regel">
-            <span>{nl ? "Schouw bij jou thuis" : "Visit to your home"}</span>
-            <b>{bedrag(u.schouwprijs.totaalCenten, taal)}</b>
-          </p>
-        ) : null}
-        <ul className="letop">
-          {u.letOp.map((x) => (
-            <li key={x.nl}>{x[taal]}</li>
-          ))}
-        </ul>
-        {def.extras ? (
-          <>
-            <h3>{def.extras.titel[taal]}</h3>
-            <div className="keuze vink">
-              {def.extras.opties.map((x) => (
-                <button
-                  key={x.code}
-                  aria-pressed={g.extras.includes(x.code)}
-                  onClick={() => o.doe({ type: "extra", code: x.code })}
-                >
-                  <i>
-                    <Vink />
-                  </i>
-                  <span>{x.naam[taal]}</span>
-                  {x.prijs ? <b>+ {euro(x.prijs)}</b> : null}
-                </button>
-              ))}
-            </div>
-          </>
-        ) : null}
-        <Knoppen>
-          <button onClick={o.sluit}>{nl ? "Nu niet" : "Not now"}</button>
-          <button className="ja" onClick={() => o.doe({ type: "verder" })}>
-            {nl ? "Ja, graag" : "Yes, please"}
-          </button>
-        </Knoppen>
-      </Kaart>
-    </>
+        </details>
+      ) : null}
+      <div className="kn">
+        <button className="ja" onClick={() => o.doe({ type: "verder" })}>
+          {nl ? "Kies een moment" : "Pick a moment"}
+        </button>
+      </div>
+      <button className="link" onClick={o.sluit}>
+        {nl ? "Nu niet" : "Not now"}
+      </button>
+    </Kaart>
   );
 }
+const Lijst = ({ regels }: { regels: string[] }) => (
+  <ul className="letop">
+    {regels.map((x) => (
+      <li key={x}>{x}</li>
+    ))}
+  </ul>
+);
 
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -784,6 +833,7 @@ export function Wanneer({ o }: { o: Omgeving }) {
         ];
   return (
     <Kaart
+      taal={taal}
       kop={nl ? "Wanneer komt het uit?" : "When suits you?"}
       uitleg={
         nl
@@ -992,7 +1042,7 @@ export function Klaar({
   };
   if (bon)
     return (
-      <Kaart kop="Zo krijgt kantoor het">
+      <Kaart taal={o.taal} kop="Zo krijgt kantoor het">
         <Bon regels={werkbonRegels(werkbon, contact, o.fotos)} />
         <div className="kn">
           <button onClick={() => zetBon(false)}>{nl ? "Terug" : "Back"}</button>
@@ -1002,6 +1052,7 @@ export function Klaar({
   return (
     <>
       <Kaart
+        taal={o.taal}
         kop={nl ? "Je aanvraag is binnen" : "We have your request"}
         uitleg={
           nl
@@ -1025,11 +1076,6 @@ export function Klaar({
           </button>
         </div>
       </Kaart>
-      <p className="bij">
-        {nl
-          ? "Ik zie het licht. De monteur straks ook."
-          : "I see the light. Your electrician will too."}
-      </p>
     </>
   );
 }
@@ -1069,32 +1115,25 @@ export function Gevaar({ o }: { o: Omgeving }) {
 /* ---------- Vragen stellen ---------- */
 export function VerderMet({ o, voorstel }: { o: Omgeving; voorstel: Dienst | null }) {
   const nl = o.taal === "nl";
-  const start = (dienst: Dienst) => o.doe({ type: "dienst", dienst });
   if (o.g.dienst)
     return (
       <div className="kn">
-        <button className="ja" onClick={() => o.doe({ type: "terug" })}>
-          {nl ? "Verder met mijn aanvraag" : "Back to my request"}
+        <button onClick={() => o.doe({ type: "terug" })}>
+          {nl ? "Verder waar we waren" : "Back to where we were"}
         </button>
       </div>
     );
-  if (voorstel)
-    return (
-      <div className="kn">
-        <button className="ja" onClick={() => start(voorstel)}>
-          {nl ? "Ja, regel dit voor mij" : "Yes, arrange this for me"}
-        </button>
-      </div>
-    );
+  if (!voorstel) return null;
   return (
-    <div className="kn">
-      <button onClick={() => start("storing")}>
-        {nl ? "Er is een storing" : "I have a problem"}
-      </button>
-      <button onClick={() => o.doe({ type: "naar", stap: "diensten" })}>
-        {nl ? "Iets laten doen" : "Get a job done"}
-      </button>
-    </div>
+    <button className="link" onClick={() => o.doe({ type: "dienst", dienst: voorstel })}>
+      {voorstel === "storing"
+        ? nl
+          ? "Heb je nu een storing?"
+          : "Do you have a problem right now?"
+        : nl
+          ? "Wil je dit laten doen?"
+          : "Would you like this done?"}
+    </button>
   );
 }
 
@@ -1108,13 +1147,12 @@ export function AntwoordScherm({
   blok: Blok | null;
 }) {
   return (
-    <>
-      <section className="kaart">
-        {blok ? <BlokView blok={blok} taal={o.taal} /> : null}
-        <p style={{ whiteSpace: "pre-line" }}>{o.g.antwoordTekst}</p>
-        <VerderMet o={o} voorstel={voorstel} />
-      </section>
-    </>
+    <section className="beurt">
+      <Wie taal={o.taal} />
+      {blok ? <BlokView blok={blok} taal={o.taal} /> : null}
+      <p className={blok ? "uitleg" : "zegt"}>{o.g.antwoordTekst}</p>
+      <VerderMet o={o} voorstel={voorstel} />
+    </section>
   );
 }
 
@@ -1124,6 +1162,7 @@ export function Nagevraagd({ o, vraag }: { o: Omgeving; vraag: KantoorVraag | un
   return (
     <>
       <Kaart
+        taal={o.taal}
         kop={
           binnen
             ? nl
@@ -1152,17 +1191,8 @@ export function Nagevraagd({ o, vraag }: { o: Omgeving; vraag: KantoorVraag | un
               : "I'm not sure about this. The reply appears here, so keep this page open."}
           </p>
         )}
-        <VerderMet o={o} voorstel={null} />
+        {o.g.dienst ? <VerderMet o={o} voorstel={null} /> : null}
       </Kaart>
-      <p className="bij">
-        {binnen
-          ? nl
-            ? "Wil je nog iets weten?"
-            : "Anything else?"
-          : nl
-            ? "Liever eerlijk dan gokken"
-            : "Honest beats guessing"}
-      </p>
     </>
   );
 }

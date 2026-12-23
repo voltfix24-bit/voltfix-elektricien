@@ -4,6 +4,7 @@ import { aggregateRating } from "@/data/reviews";
 import {
   leegContact,
   T,
+  type Advies,
   type BerichtAntwoord,
   type Blok,
   type Contact,
@@ -29,17 +30,9 @@ import {
 } from "@/lib/sparky/gesprek";
 import { herken, isVraag, taalVan } from "@/lib/sparky/herken";
 import { stuurBij } from "@/lib/sparky/bijsturen";
-import {
-  Denkt,
-  DENKTIJD,
-  Lijn,
-  lijnTekst,
-  tips,
-  useVoorbeeldzin,
-  Verhaal,
-  VOORBEELDEN,
-  Zin,
-} from "./bouw";
+import { Denkt, DENKTIJD, useVoorbeeldzin, VOORBEELDEN, Zin } from "./bouw";
+import { KAMERS } from "@/lib/sparky/huis";
+import { leesAntwoord } from "@/lib/sparky/werkbon";
 import { Lamp } from "./lamp";
 import { Logo } from "./logo";
 import {
@@ -97,25 +90,46 @@ function maakWerkbon(g: Gesprek, taal: Taal, whatsapp: boolean): Werkbon | null 
   };
 }
 
-/** Hoe hard de lamp brandt. */
-function sterkte(g: Gesprek): number {
-  if (g.stap === "vraag" && g.dienst)
-    return 0.12 + 0.48 * (g.klaar.length / DIENSTEN[g.dienst].vragen.length);
-  return {
-    begin: 0.05,
-    diensten: 0.1,
-    vraag: 0.1,
-    antwoord: 0.3,
-    nagevraagd: 0.3,
-    kantoorvraag: 0.2,
-    check: 0.6,
-    uitkomst: 0.72,
-    wanneer: 0.82,
-    adres: 0.9,
-    klaar: 1,
-    opgelost: 1,
-    gevaar: 0,
-  }[g.stap];
+/** Wat de klant met een tik zegt. Null: geen beurt in het gesprek, dan reageert het scherm meteen. */
+function zinVan(a: Actie, g: Gesprek, taal: Taal): string | null {
+  const v = huidigeVraag(g);
+  const nl = taal === "nl";
+  switch (a.type) {
+    case "antwoord":
+      if (a.open || !v) return null;
+      if (a.antwoord.soort === "foto")
+        return a.antwoord.overgeslagen
+          ? nl
+            ? "Ik heb nu geen foto"
+            : "I don't have a photo right now"
+          : nl
+            ? "Hier is mijn foto"
+            : "Here's my photo";
+      return leesAntwoord(v, a.antwoord, taal);
+    case "verder":
+      if (g.stap === "uitkomst") return nl ? "Ik wil een afspraak" : "I'd like an appointment";
+      return v && g.antwoorden[v.code] ? leesAntwoord(v, g.antwoorden[v.code], taal) : null;
+    case "kamer":
+      return v?.huis?.apparaten ? KAMERS[a.kamer].naam[taal] : null;
+    case "dienst":
+      return DIENSTEN[a.dienst].naam[taal];
+    default:
+      return null;
+  }
+}
+
+/** Een korte reactie, zodat de klant merkt dat het antwoord is aangekomen. */
+function reactie(g: Gesprek, bijgesteld: boolean): Tekst | null {
+  if (g.stap !== "vraag" || !g.zin) return null;
+  if (bijgesteld) return T("Oké, aangepast.", "Okay, changed.");
+  if (g.dienst === "storing" && g.vraag === "waar")
+    return g.kamer ? null : T("Wat vervelend.", "Sorry to hear that.");
+  return [
+    T("Goed.", "Sure."),
+    T("Oké.", "Okay."),
+    T("Duidelijk.", "Got it."),
+    T("Dank je.", "Thanks."),
+  ][g.klaar.length % 4];
 }
 
 export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
@@ -128,9 +142,10 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
   const [mijn, zetMijn] = useState<string[]>([]);
   const [gelezen, zetGelezen] = useState<string[]>([]);
   const [tekst, zetTekst] = useState("");
-  const [bezig, zetBezig] = useState(false);
-  /** De laatste zin van de klant, om te laten zien wat ermee gebeurt. */
-  const [zin, zetZin] = useState("");
+  /** De beurt van de klant waar Sparky nu op reageert. */
+  const [denkt, zetDenkt] = useState<{ zin: string; lang: boolean } | null>(null);
+  const bezig = denkt !== null;
+  const [advies, zetAdvies] = useState<Advies | null>(null);
   const [blok, zetBlok] = useState<Blok | null>(null);
   /** Hoe diep het gesprek was toen er iets werd bijgesteld. */
   const [bijgesteld, zetBijgesteld] = useState(-1);
@@ -160,7 +175,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
   const opnieuw = () => {
     beurt.current++;
     sleutel.current = "";
-    zetBezig(false);
+    zetDenkt(null);
     zetVoorstel(null);
     zetVerstuurd(null);
     zetBijgesteld(-1);
@@ -179,7 +194,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
   };
   const naDicht = () => {
     beurt.current++;
-    zetBezig(false);
+    zetDenkt(null);
     document.documentElement.style.overflow = "";
     zetOpen(false);
   };
@@ -234,6 +249,13 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
         ),
       );
     zetFotos([...fotos, ...nieuw]);
+    if (
+      nieuw.length &&
+      nieuw.length === lijst.length &&
+      g.stap !== "begin" &&
+      vraag?.soort !== "foto"
+    )
+      zetMelding(t(T("Je foto gaat mee.", "Your photo is attached.")));
   };
   const haalWeg = (id: string) => {
     const f = fotos.find((x) => x.id === id);
@@ -242,22 +264,28 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
   };
 
   /* ---------- Eigen woorden ---------- */
-  /** Laat zien dat de zin gelezen wordt en zet daarna het volgende onderdeel neer. */
-  const bouw = async (actie: Actie, bij = -1) => {
+  /** Toont eerst wat de klant zei, wacht even en reageert dan. */
+  const volg = async (actie: Actie, zin: string, lang = false, bij = -1) => {
     const ik = ++beurt.current;
-    zetBezig(true);
-    await new Promise((r) => setTimeout(r, DENKTIJD()));
+    zetDenkt({ zin, lang });
+    await new Promise((r) => setTimeout(r, lang ? DENKTIJD.bericht : DENKTIJD.tik));
     if (ik !== beurt.current) return;
-    zetBezig(false);
+    zetDenkt(null);
     zetBijgesteld(bij);
-    stuur(actie);
+    stuur({ type: "met", zin, actie });
+  };
+  const tik = (a: Actie) => {
+    if (bezig) return;
+    if (a.type === "met") return void volg(a.actie, a.zin);
+    const zin = zinVan(a, g, taal);
+    if (zin === null) return stuur(a);
+    void volg(a, zin);
   };
   const zeg = async (ruw: string, vers = false) => {
     const q = ruw.trim().slice(0, 400);
     if (!q || (bezig && !vers)) return;
     const g = vers ? nieuwGesprek() : gesprek;
     const vraag = huidigeVraag(g);
-    zetZin(q);
     zetBlok(null);
     const nieuweTaal = taalVan(q, taal);
     if (nieuweTaal !== taal) opTaal(nieuweTaal);
@@ -269,49 +297,57 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
         ? vraag.opties?.find((x) => x.code === "weet_niet")
         : vraag.opties?.find((x) => [x.naam.nl, x.naam.en].some((n) => n.toLowerCase() === plat));
       if (optie && vraag.soort === "keuze" && !optie.invul)
-        return stuur(
-          optie.gevaar
-            ? { type: "naar", stap: "gevaar" }
-            : { type: "antwoord", antwoord: { soort: "keuze", code: optie.code } },
-        );
+        return optie.gevaar
+          ? stuur({ type: "naar", stap: "gevaar" })
+          : volg({ type: "antwoord", antwoord: { soort: "keuze", code: optie.code } }, q, true);
       if (vraag.soort === "tekst")
-        return stuur({ type: "antwoord", antwoord: { soort: "tekst", tekst: q.slice(0, 120) } });
+        return volg(
+          { type: "antwoord", antwoord: { soort: "tekst", tekst: q.slice(0, 120) } },
+          q,
+          true,
+        );
     }
     const bij = stuurBij(g, q);
-    if (bij) return bouw(bij, bij.type === "bijwerken" ? g.pad.length + 1 : -1);
+    if (bij) return volg(bij, q, true, bij.type === "bijwerken" ? g.pad.length + 1 : -1);
     const h = herken(q);
     const defect = h?.dienst === "storing" && !/kost|prijs|cost|price|how much/i.test(q);
     if (h && (!isVraag(q) || defect)) {
       if (["antwoord", "nagevraagd", "opgelost"].includes(g.stap) && !g.dienst) opnieuw();
-      return bouw(herkendNaarActie(h, q));
+      return volg(herkendNaarActie(h, q), q, true);
     }
     zetVoorstel(h?.dienst ?? null);
     if (!isVraag(q) && q.split(/\s+/).length < 3)
-      return stuur({
-        type: "naar",
-        stap: "antwoord",
-        tekst: T(
-          "Vertel me iets meer. Wat doet het niet, of wat wil je laten doen?",
-          "Tell me a bit more. What isn't working, or what do you need done?",
-        )[nieuweTaal],
-      });
+      return volg(
+        {
+          type: "naar",
+          stap: "antwoord",
+          tekst: T(
+            "Ik wil je goed begrijpen. Wat doet het niet, of wat wil je laten doen?",
+            "I want to get this right. What isn't working, or what do you need done?",
+          )[nieuweTaal],
+        },
+        q,
+        true,
+      );
 
     const ik = ++beurt.current;
     const berichtId = crypto.randomUUID();
-    zetBezig(true);
+    zetDenkt({ zin: q, lang: true });
     let r: BerichtAntwoord | null = null;
     try {
+      const rust = new Promise((klaar) => setTimeout(klaar, DENKTIJD.bericht));
       r = await dienst.bericht({
         berichtId,
         tekst: q,
         taal: nieuweTaal,
         ...(g.dienst ? { dienst: g.dienst } : {}),
       });
+      await rust;
     } catch {
       /* hieronder afgehandeld */
     }
     if (ik !== beurt.current) return;
-    zetBezig(false);
+    zetDenkt(null);
     if (!r) {
       zetTekst(q);
       return zetMelding(
@@ -323,22 +359,30 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
     }
     if (r.soort === "gevaar") return stuur({ type: "naar", stap: "gevaar" });
     if (r.soort === "dienst")
-      return stuur({ type: "dienst", dienst: r.dienst, ingevuld: r.ingevuld, woorden: q });
+      return stuur({
+        type: "met",
+        zin: q,
+        actie: { type: "dienst", dienst: r.dienst, ingevuld: r.ingevuld, woorden: q },
+      });
     if (r.soort === "nagevraagd") {
       zetMijn((m) => [...m, berichtId]);
       return stuur({ type: "naar", stap: "nagevraagd", tekst: r.vraagId });
     }
     if (r.soort === "antwoord") zetBlok(r.blok ?? null);
     stuur({
-      type: "naar",
-      stap: "antwoord",
-      tekst:
-        r.soort === "antwoord"
-          ? r.tekst
-          : T(
-              "Deze chat is er voor klanten met een vraag over elektra.",
-              "This chat is for customers with an electrical question.",
-            )[nieuweTaal],
+      type: "met",
+      zin: q,
+      actie: {
+        type: "naar",
+        stap: "antwoord",
+        tekst:
+          r.soort === "antwoord"
+            ? r.tekst
+            : T(
+                "Deze chat is er voor klanten met een vraag over elektra.",
+                "This chat is for customers with an electrical question.",
+              )[nieuweTaal],
+      },
     });
   };
   const vraagKantoor = async (q: string, kenmerk: string) => {
@@ -357,6 +401,24 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
     stuur({ type: "naar", stap: "klaar" });
     return true;
   };
+
+  /* ---------- Een elektricien kijkt mee ---------- */
+  const kijktMee = open && g.stap === "check";
+  const inhoud = JSON.stringify(g.antwoorden);
+  useEffect(() => {
+    if (!kijktMee) return;
+    let weg = false;
+    zetAdvies(null);
+    dienst
+      .kijkMee({ antwoorden: JSON.parse(inhoud) as Gesprek["antwoorden"], fotos, taal })
+      .then((x) => !weg && zetAdvies(x))
+      .catch(() => !weg && stuur({ type: "naar", stap: "uitkomst" }));
+    return () => {
+      weg = true;
+    };
+    // De foto's staan vast zodra de klant hier is.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kijktMee, inhoud, taal, dienst]);
 
   /* ---------- Antwoord van kantoor ---------- */
   const kijktNaar = open && g.stap === "nagevraagd" ? g.antwoordTekst : "";
@@ -383,23 +445,30 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
       ),
     );
   };
-  const o: Omgeving = { g, taal, doe: stuur, sluit, bel, fotos, kiesFoto, haalWeg };
+  const ack = reactie(g, bijgesteld === g.pad.length);
+  const o: Omgeving = {
+    g,
+    taal,
+    doe: tik,
+    ack: ack ? `${t(ack)} ` : "",
+    sluit,
+    bel,
+    fotos,
+    kiesFoto,
+    haalWeg,
+  };
   const aan = g.stap === "klaar" || g.stap === "opgelost";
   const nacht = g.dienst === "storing" && huisVan(g, "waar").alles && !aan;
-  const metTyp = !bezig && !["gevaar", "adres", "klaar", "kantoorvraag"].includes(g.stap);
+  const metTyp = !["gevaar", "adres", "klaar", "kantoorvraag"].includes(g.stap);
   const voorbeeldzin = useVoorbeeldzin(taal, !open);
-  /** Op deze schermen is Sparky zelf het middelpunt. */
-  const groot = ["begin", "gevaar", "klaar", "opgelost", "nagevraagd", "kantoorvraag"].includes(
-    g.stap,
-  );
-  const lijn = lijnTekst(g, bijgesteld === g.pad.length);
-  const voorstellen = metTyp ? tips(g, voorstel, zin) : [];
-  const klein = g.stap === "vraag" && (vraag?.soort === "huis" || vraag?.code === "meterkast");
-  const los = g.stap === "vraag" && vraag?.soort === "foto" ? [] : fotos;
+  const metLamp = ["begin", "klaar"].includes(g.stap);
+  const metZin = ["vraag", "check", "uitkomst", "wanneer", "antwoord", "opgelost"].includes(g.stap);
+  // Alleen bij het begin staat de foto nog nergens anders op het scherm.
+  const los = g.stap === "begin" ? fotos : [];
   const terug = () => {
     if (bezig) {
       beurt.current++;
-      return zetBezig(false);
+      return zetDenkt(null);
     }
     stuur({ type: "terug" });
   };
@@ -511,7 +580,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
             <span className="logo" role="img" aria-label="VoltFix">
               <Logo />
             </span>
-            {taalKnop}
+            {g.stap === "begin" && !bezig ? taalKnop : null}
             {belKnop}
             <button onClick={sluit} aria-label={t(T("Sluiten", "Close"))}>
               <Kruis />
@@ -523,8 +592,8 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
             </p>
           ) : null}
           <div className="podium" ref={podium}>
-            <div className={`spel${klein ? " klein" : ""}`} ref={spel} tabIndex={-1}>
-              {groot && !bezig ? <Lamp sterkte={sterkte(g)} aan={aan} /> : null}
+            <div className="spel" ref={spel} tabIndex={-1}>
+              {metLamp && !bezig ? <Lamp sterkte={0.05} aan={aan} /> : null}
               {nieuws && g.stap !== "gevaar" ? (
                 <button
                   className="nieuws"
@@ -533,17 +602,15 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
                   {t(NIEUWS)}
                 </button>
               ) : null}
-              {bezig ? null : <Verhaal g={g} taal={taal} doe={stuur} />}
-              {!bezig && g.stap === "antwoord" && zin ? <Zin tekst={zin} /> : null}
-              {lijn && !bezig ? <Lijn tekst={t(lijn)} sterkte={sterkte(g)} /> : null}
-              {bezig ? (
-                <Denkt tekst={zin} taal={taal} />
+              {!bezig && metZin && g.zin ? <Zin tekst={g.zin} /> : null}
+              {denkt ? (
+                <Denkt tekst={denkt.zin} taal={taal} lang={denkt.lang} />
               ) : (
                 {
-                  begin: () => <Begin o={o} start={stuur} />,
+                  begin: () => <Begin o={o} start={tik} />,
                   diensten: () => <Diensten o={o} />,
                   vraag: () => (vraag ? <VraagScherm key={vraag.code} o={o} v={vraag} /> : null),
-                  check: () => <Check o={o} />,
+                  check: () => <Check o={o} advies={advies} />,
                   opgelost: () => <Opgelost o={o} />,
                   uitkomst: () => <UitkomstScherm o={o} />,
                   wanneer: () => <Wanneer o={o} />,
@@ -587,23 +654,15 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
                 </button>
               </div>
             ) : null}
-            {voorstellen.length ? (
-              <div className="tips">
-                {voorstellen.map((x) => (
-                  <button key={x.nl} type="button" onClick={() => void zeg(t(x))}>
-                    {t(x)}
-                  </button>
-                ))}
-              </div>
-            ) : null}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                if (bezig) return;
                 const q = tekst;
                 zetTekst("");
                 veld.current?.blur();
                 if (!q.trim() && fotos.length && g.stap === "begin")
-                  return stuur({ type: "dienst", dienst: "storing" });
+                  return tik({ type: "dienst", dienst: "storing" });
                 void zeg(q);
               }}
             >
@@ -638,7 +697,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
                 placeholder={
                   g.stap === "begin"
                     ? t(T("Bijv. de vaatwasser doet niks", "E.g. the dishwasher is dead"))
-                    : t(T("Vraag of verander iets", "Ask or change anything"))
+                    : t(T("Typ je antwoord of vraag", "Type an answer or question"))
                 }
               />
               <button aria-label={t(T("Verstuur", "Send"))}>
@@ -689,14 +748,11 @@ const Pillen = ({
   diensten: () => void;
 }) => (
   <div className="pillen">
-    {VOORBEELDEN.slice(0, 3).map((x) => (
+    {VOORBEELDEN.slice(0, 2).map((x) => (
       <button key={x.nl} onClick={() => zeg(x[taal])}>
         {x[taal]}
       </button>
     ))}
-    <button onClick={() => zeg(T("Alles is donker", "Everything is dark")[taal])}>
-      {T("Alles is donker", "Everything is dark")[taal]}
-    </button>
-    <button onClick={diensten}>{T("Alle klussen", "All jobs")[taal]}</button>
+    <button onClick={diensten}>{T("Iets laten doen", "Get a job done")[taal]}</button>
   </div>
 );

@@ -23,7 +23,11 @@ const dienst = (d: Dienst, ingevuld: Antwoorden = {}): Actie => ({
   dienst: d,
   ingevuld,
 });
-const wasmachine: Antwoorden = { waar: waar("washok", "wasmachine"), merkt: keuze("slaat") };
+const wasmachine: Antwoorden = {
+  waar: waar("washok", "wasmachine"),
+  merkt: keuze("slaat"),
+  foto_meterkast: foto,
+};
 const kast: Antwoorden = {
   reden: keuze("te_weinig"),
   wensen: { soort: "meer", codes: ["koken", "zon"] },
@@ -62,21 +66,18 @@ const SCHERMEN: [string, [string, Actie[], boolean?][]][] = [
     [
       ["Het huis", [dienst("storing")]],
       ["Keuken van dichtbij", [dienst("storing"), { type: "kamer", kamer: "keuken" }]],
-      ["Alles is donker", [dienst("storing"), { type: "alles" }]],
+      ["Hele huis zonder stroom", [dienst("storing", heelHuisUit())]],
       ["Wat merk je?", [dienst("storing", { waar: waar("keuken", "vaatwasser") })]],
       ["In de meterkast", [dienst("storing"), { type: "kamer", kamer: "meterkast" }]],
       [
         "Foto vragen",
-        [dienst("storing", { waar: waar("keuken", "vaatwasser"), merkt: keuze("weet_niet") })],
+        [dienst("storing", { waar: waar("keuken", "vaatwasser"), merkt: keuze("niks") })],
       ],
-      ["Zelf checken", naarCheck],
+      ["Elektricien kijkt mee", naarCheck],
       ["Opgelost", [...naarCheck, { type: "check", vermoeden: "lek", antwoord: 0, klaar: true }]],
       [
         "Storing in de straat",
-        [
-          dienst("storing", heelHuisUit()),
-          { type: "check", vermoeden: "straat", antwoord: 0, klaar: true },
-        ],
+        [dienst("storing", heelHuisUit()), { type: "antwoord", antwoord: keuze("ook") }],
       ],
     ],
   ],
@@ -150,6 +151,8 @@ const SCHERMEN: [string, [string, Actie[], boolean?][]][] = [
 ];
 
 const ZINNEN = [
+  "Ik heb in een deel van mijn woning geen stroom",
+  "Het hele huis heeft geen stroom",
   "De vaatwasser in de keuken doet niks",
   "De wasmachine gaat aan en alles valt uit",
   "Wat kost een groepenkast?",

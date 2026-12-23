@@ -48,8 +48,8 @@ const ANTWOORDEN: Regel[] = [
     /groepenkast|meterkast|fuse ?box/i,
     (t) =>
       t === "nl"
-        ? `Een nieuwe groepenkast kost vanaf ${e(prices.groepenkast1Phase, t)} met 1 fase en vanaf ${e(prices.groepenkast3Phase, t)} met 3 fasen. Dat is met materiaal, montage en btw. De vaste prijs hoor je na een foto.`
-        : `A new fuse box starts at ${e(prices.groepenkast1Phase, t)} for 1 phase and ${e(prices.groepenkast3Phase, t)} for 3 phases, including materials, fitting and VAT. You get the fixed price after a photo.`,
+        ? "Dit is met materiaal, montage en btw. De vaste prijs hoor je na een foto."
+        : "Materials, fitting and VAT are included. You get the fixed price after a photo.",
     {
       soort: "prijzen",
       regels: [
@@ -72,8 +72,8 @@ const ANTWOORDEN: Regel[] = [
     /laadpaal|charger/i,
     (t) =>
       t === "nl"
-        ? `Een laadpaal installeren kost vanaf ${e(prices.laadpaal1PhaseFrom, t)} op 1 fase en vanaf ${e(prices.laadpaal3PhaseFrom, t)} op 3 fasen, met een eigen groep. De laadpaal zelf zit er niet bij.`
-        : `Installing a charger starts at ${e(prices.laadpaal1PhaseFrom, t)} on 1 phase and ${e(prices.laadpaal3PhaseFrom, t)} on 3 phases, with its own circuit. The charger itself is not included.`,
+        ? "Dit is het installeren met een eigen groep. De laadpaal zelf zit er niet bij."
+        : "This covers installation with its own circuit. The charger itself is not included.",
     {
       soort: "prijzen",
       regels: [
@@ -110,16 +110,16 @@ const ANTWOORDEN: Regel[] = [
     /waar werk|werkgebied|kom(en|t) .*in|which area|where do you/i,
     (t) =>
       t === "nl"
-        ? "We werken in Amsterdam, Zaandam, Diemen, Amstelveen en Weesp. Woon je daarbuiten? Vraag het gerust, dan kijkt kantoor of we kunnen komen."
-        : "We work in Amsterdam, Zaandam, Diemen, Amstelveen and Weesp. Live elsewhere? Just ask and the office will check.",
+        ? "Woon je daarbuiten? Vraag het gerust, dan kijkt kantoor of we kunnen komen."
+        : "Live elsewhere? Just ask and the office will check.",
     { soort: "gebied", plaatsen: ["Amsterdam", "Zaandam", "Diemen", "Amstelveen", "Weesp"] },
   ],
   [
     /kost|prijs|tarief|cost|price|rate|how much/i,
     (t) =>
       t === "nl"
-        ? `Een storing kost ${e(prices.emergencyFirstHour, t)} voor het eerste uur op werkdagen overdag, daarbuiten ${e(prices.offHoursFirstHour, t)}. Voorrijden zit erin. Gepland werk is ${e(prices.hourly, t)} per uur. Je hoort de prijs altijd vooraf.`
-        : `A repair call is ${e(prices.emergencyFirstHour, t)} for the first hour on weekdays, otherwise ${e(prices.offHoursFirstHour, t)}, call-out included. Planned work is ${e(prices.hourly, t)} per hour. You always hear the price upfront.`,
+        ? "Dit is het eerste uur, met voorrijden en btw. Je hoort de prijs altijd vooraf."
+        : "This is the first hour, with call-out and VAT. You always hear the price upfront.",
     { soort: "tijden", overdag: prices.emergencyFirstHour, daarbuiten: prices.offHoursFirstHour },
   ],
 ];
@@ -169,6 +169,25 @@ export function maakProefdienst() {
       });
   };
   const dienst: SparkyDienst = {
+    // In het echt leest hier een elektricien mee. De preview geeft een voorbeeldantwoord.
+    async kijkMee({ antwoorden, fotos, taal }) {
+      await wacht(5000);
+      const c = DIENSTEN.storing.controle!(antwoorden)!;
+      const nl = taal === "nl";
+      const gezien = fotos.length
+        ? nl
+          ? "Ik heb je foto bekeken."
+          : "I've looked at your photo."
+        : nl
+          ? "Ik heb je antwoorden bekeken."
+          : "I've read your answers.";
+      const let_op = /^losse_|^cv$/.test(c.vermoeden) ? ` ${c.uitleg[taal]}` : "";
+      return {
+        tekst: `${gezien} ${c.titel[taal]}.${let_op}\n\n${c.check[taal]}`,
+        knoppen: [c.antwoorden[0][taal], c.antwoorden[1][taal]],
+        eersteLostOp: c.eersteLostOp,
+      };
+    },
     async bericht({ berichtId, tekst, taal, dienst: klus }) {
       await wacht(900);
       if (RECLAME.test(tekst)) return { soort: "reclame" };

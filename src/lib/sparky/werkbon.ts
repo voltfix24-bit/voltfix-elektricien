@@ -12,6 +12,7 @@ export const ROUTE = {
 } as const;
 const LABEL: Record<string, string> = {
   waar: "Werkt niet",
+  buren: "Buren",
   merkt: "Merkt",
   meterkast: "Meterkast",
   reden: "Reden",
@@ -77,7 +78,9 @@ function lees(v: Vraag, a: Antwoord, taal: Taal): string {
           const dingen = p.alles
             ? [taal === "nl" ? "alles" : "everything"]
             : [
-                ...p.apparaten.map((x) => APPARATEN[x].naam[taal].toLowerCase()),
+                ...p.apparaten.map((x) =>
+                  APPARATEN[x].naam[taal].toLowerCase().replace("eén", "één"),
+                ),
                 ...(p.anders ? [p.anders] : []),
               ];
           return v.huis.kamers.length === 1 ? dingen.join(", ") : `${kamer}: ${dingen.join(", ")}`;

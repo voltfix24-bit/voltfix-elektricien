@@ -42,20 +42,27 @@ function controle(a: Antwoorden): Controle {
     en = ding?.naam.en.toLowerCase();
   const kabel = ding?.soort === "a" || ding?.soort === "v";
 
-  if (allesUit(a))
+  if (allesUit(a) && keuze(a, "buren") === "ook")
     return c(
       "straat",
-      T("Misschien ligt het niet aan jou", "It may not be you"),
+      T("Storing in de straat", "Outage in your street"),
+      T("De netbeheerder lost dit op.", "The grid operator fixes this."),
+      T("Kijk op de site van de netbeheerder.", "Check the grid operator's website."),
+      ["Meetset"],
+    );
+  if (allesUit(a))
+    return c(
+      "groep_uit",
       T(
-        "Alles viel tegelijk uit. Dat kan een storing in de straat zijn.",
-        "Everything went out at once. That can be an outage in your street.",
+        "Waarschijnlijk staat de hoofd- of aardlekschakelaar uit",
+        "The main or safety switch is probably off",
       ),
+      T("Dan valt het hele huis uit.", "That cuts the whole house."),
       T(
-        "Kijk uit het raam. Hebben de buren licht?",
-        "Look outside. Do your neighbours have light?",
+        "Staat er een schakelaar omlaag? Zet hem één keer terug. Valt hij weer uit, laat hem dan uit.",
+        "Is a switch down? Reset it once. If it trips again, leave it off.",
       ),
       ["Aardlekschakelaar", "Hoofdschakelaar", "Meetset"],
-      [T("Zij ook niet", "They're out too"), T("Zij wel", "They have light")],
     );
   if (mk === "terug" || keuze(a, "merkt") === "slaat")
     return c(
@@ -213,18 +220,29 @@ export const storing: DienstDefinitie = {
     {
       code: "waar",
       soort: "huis",
-      titel: T("Waar doet iets het niet?", "Where is something not working?"),
+      titel: T("In welk deel van je huis?", "Which part of your home?"),
       huis: {
         kamers: [...kamers],
         apparaten: true,
         stand: "kapot",
-        alles: T("Alles is uit", "Everything is out"),
+        alles: T("In het hele huis", "The whole house"),
       },
+    },
+    {
+      code: "buren",
+      soort: "keuze",
+      titel: T("Hebben je buren wel stroom?", "Do your neighbours have power?"),
+      opties: [
+        o("wel", "Ja, zij wel", "Yes, they do"),
+        o("ook", "Nee, zij ook niet", "No, theirs is out too"),
+        weetNiet,
+      ],
+      tonenAls: allesUit,
     },
     {
       code: "merkt",
       soort: "keuze",
-      titel: T("Wat merk je?", "What do you notice?"),
+      titel: T("Wat merk je precies?", "What exactly do you notice?"),
       opties: [
         o("niks", "Doet helemaal niks", "Does nothing at all"),
         o("slaat", "Laat de stroom uitvallen", "Trips the power"),
@@ -252,17 +270,28 @@ export const storing: DienstDefinitie = {
         }),
         weetNiet,
       ],
-      tonenAls: (a) => !allesUit(a) && (veelUit(a) || metMeterkast(a)),
+      tonenAls: (a) => !allesUit(a) && metMeterkast(a),
     },
     {
       ...vraagMeterkast,
-      tonenAls: (a) => keuze(a, "meterkast") === "weet_niet" || keuze(a, "merkt") === "weet_niet",
+      titel: T(
+        "We kijken eerst of we je op afstand kunnen helpen.",
+        "Let's first see if we can help you remotely.",
+      ),
+      uitleg: T(
+        "Stuur een foto van je meterkast, met de deur open. Een elektricien kijkt met je mee.",
+        "Send a photo of your fuse box with the door open. An electrician will look with you.",
+      ),
+      tonenAls: (a) => keuze(a, "buren") !== "ook",
     },
   ],
   controle,
   uitkomst: (_a, nu) => ({
     route: "monteur",
-    titel: T("Zal ik een monteur aanvragen?", "Shall I request an electrician?"),
+    titel: T(
+      "Dan kijken we er graag bij jou thuis naar.",
+      "Then we'd like to take a look at your home.",
+    ),
     prijs: prijs("eerste_uur", isKantoortijd(nu) ? "emergencyFirstHour" : "offHoursFirstHour"),
     schouwprijs: null,
     letOp: [T("Wordt het meer, dan hoor je dat eerst.", "If it becomes more, you hear it first.")],

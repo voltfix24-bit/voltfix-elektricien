@@ -14,7 +14,7 @@ export type Herkend = { dienst: Dienst; ingevuld: Antwoorden; kamer: Kamer | nul
 export const STUK =
   /doe(t|n) (het |hij |er |ze )?(\S+ ){0,3}(niet|niks)|werkt (\S+ )?niet|\bkapot|\bstuk\b|valt? (\S+ ){0,4}uit\b|slaat (\S+ ){0,3}(uit|door)|springt|klapt|knipper|flikker|geen (stroom|licht)|storing|kortsluit|not work|isn'?t working|doesn'?t work|\bdead\b|broken|trip(s|ping|ped)|flicker|goes? out|no (power|light)|power cut|outage/i;
 export const ALLES =
-  /\b(alles|heel het huis|het hele huis|hele huis|everything|whole house)\b.*(uit|donker|geen stroom|out|dark)|^geen stroom|overal donker|no power|power is out/i;
+  /\b(alles|heel het huis|het hele huis|hele huis|everything|whole house)\b.*(uit|donker|geen stroom|out|dark|no power)|(geen stroom|no power).*(hele huis|overal|whole house|everywhere)|overal (donker|geen stroom)/i;
 const AANLEG =
   /erbij|aanleg|aansluit|plaats|ophang|installe|extra|verplaats|nieuwe?\b|vervang|add|fit|hang|install|new|move|replace/i;
 export const isVraag = (q: string) =>

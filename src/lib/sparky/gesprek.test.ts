@@ -75,10 +75,34 @@ describe("alle diensten", () => {
 
 describe("gesprek", () => {
   const speel = (...a: Actie[]) => a.reduce(doe, nieuwGesprek());
-  it("gaat na 'alles is donker' meteen naar de check", () => {
-    expect(speel({ type: "dienst", dienst: "storing", ingevuld: heelHuisUit() }).stap).toBe(
-      "check",
-    );
+  it("vraagt bij 'alles is donker' eerst naar de buren", () => {
+    const start: Actie = { type: "dienst", dienst: "storing", ingevuld: heelHuisUit() };
+    expect(speel(start).vraag).toBe("buren");
+    const buren = (code: string): Actie => ({
+      type: "antwoord",
+      antwoord: { soort: "keuze", code },
+    });
+    expect(speel(start, buren("ook"))).toMatchObject({
+      stap: "opgelost",
+      check: { vermoeden: "straat" },
+    });
+    expect(speel(start, buren("wel")).vraag).toBe("foto_meterkast");
+  });
+  it("vraagt door bij een deel zonder stroom: plek, apparaat, foto, elektricien", () => {
+    const h = herken("ik heb in een deel van mijn woning geen stroom")!;
+    const g = speel({ type: "dienst", dienst: h.dienst, ingevuld: h.ingevuld });
+    expect(g.vraag).toBe("waar");
+    const stappen: Actie[] = [
+      { type: "kamer", kamer: "keuken" },
+      { type: "apparaat", apparaat: "oven" },
+      { type: "verder" },
+      { type: "antwoord", antwoord: { soort: "keuze", code: "niks" } },
+    ];
+    const na = stappen.reduce(doe, g);
+    expect(na.vraag).toBe("foto_meterkast");
+    expect(
+      doe(na, { type: "antwoord", antwoord: { soort: "foto", overgeslagen: false } }).stap,
+    ).toBe("check");
   });
   it("neemt gedeelde antwoorden mee naar een andere dienst", () => {
     const g = speel(
