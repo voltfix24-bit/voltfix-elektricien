@@ -1,0 +1,133 @@
+<style>
+#home{color:var(--diep);background:var(--licht)}
+#home section>div,#home footer>div{max-width:1080px;margin:0 auto;padding:clamp(44px,7vw,84px) 18px}
+#home h2{font-size:clamp(30px,4.6vw,46px);line-height:1.06;text-wrap:balance}
+#home .lead{font-size:17px;max-width:36em;margin-top:12px}
+.mom{background:var(--geel)}.mom :focus-visible{outline-color:var(--paars)}
+.mom ul{list-style:none;padding:0;margin-top:22px;border-top:2px solid var(--paars)}
+.mom li button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;background:none;border:0;border-bottom:2px solid var(--paars);padding:17px 0;font-size:clamp(19px,2.6vw,26px);font-weight:700;line-height:1.25;color:var(--paars)}
+.mom svg{flex:none}
+.vh{background:#fff;border-radius:24px;overflow:hidden;border:1px solid var(--lijn);margin-top:26px}
+.vh>svg{display:block;width:100%;height:100%;min-height:230px}
+.vh .t{padding:22px 20px 24px;display:flex;flex-direction:column;gap:14px}
+.vh h3{font-size:clamp(25px,3vw,34px);line-height:1.1;text-wrap:balance}
+.vh h4{margin:0;font-size:16px;color:var(--paars)}
+.vh details{background:var(--licht);border-radius:14px;padding:4px 16px}.vh details[open]{padding-bottom:14px}.vh summary{justify-content:space-between;gap:12px}.vh summary::after{content:"+";font-size:26px;line-height:1}.vh details[open] summary::after{content:"\2212"}.vh details p+p{margin-top:10px}
+.feit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid var(--lijn);padding-top:14px}.feit b{display:block;font-size:19px;line-height:1.25}
+@media(min-width:820px){.vh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vh:nth-of-type(even)>svg{order:2}.vh .t{padding:34px}}
+.pr{background:#fff}.pr ul{list-style:none;padding:0;margin-top:22px;display:grid;gap:0 40px}
+.pr li button{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;text-align:left;background:none;border:0;border-top:1px solid var(--lijn);padding:16px 0}
+.pr li b{font-size:19px}.pr li strong{font-size:23px;font-weight:800;color:var(--paars)}.pr li span{flex-basis:100%;color:var(--grijs);font-size:15px}
+@media(min-width:760px){.pr ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rv{background:var(--paars);color:#fff}.rv blockquote{margin:0;font-size:clamp(32px,5.4vw,56px);line-height:1.08;font-weight:800;letter-spacing:-.03em;text-wrap:balance}.rv p{margin-top:16px;color:#DCD2F5}.rv p strong{color:#fff}
+.zk dl{margin:22px 0 0;display:grid;gap:18px 40px}.zk dt{font-size:20px;font-weight:800}.zk dd{margin:2px 0 0}
+@media(min-width:760px){.zk dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.eind{background:var(--geel)}.eind :focus-visible{outline-color:var(--paars)}.eind .vraag{background:#fff;border-radius:20px;padding:8px;margin-top:22px;max-width:640px}.eind .vraag button{background:var(--paars);color:#fff}.eind .k{margin-top:14px}
+#home footer{background:var(--diep);color:#DCD2F5;font-size:15px}#home footer>div{padding-block:32px}#home footer strong{color:#fff}
+</style>
+<div id="home">
+<section class="mom"><div>
+<h2>Herken je dit?</h2>
+<ul>
+<li><button data-do="herken" data-v="uitval|De wasmachine gaat aan en het licht valt uit">De wasmachine gaat aan en het licht valt uit.<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></li>
+<li><button data-do="herken" data-v="koken|De nieuwe kookplaat staat al drie dagen in de doos">De nieuwe kookplaat staat al drie dagen in de doos.<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></li>
+<li><button data-do="herken" data-v="kast|Er kan geen groep meer bij in de meterkast">Er kan geen groep meer bij in de meterkast.<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></li>
+<li><button data-do="gevaar2">Het stopcontact voelt warm aan.<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></li>
+</ul>
+</div></section>
+
+<section><div>
+<h2>Drie huizen, drie raadsels</h2>
+<p class="lead">Elektra gaat zelden precies zoals bedacht. Dit gebeurde er tussen het eerste bericht en het licht dat weer aanging.</p>
+<p style="margin-top:12px"><span class="merk twijfel">Verzonnen voorbeelden voor deze preview</span></p>
+
+<article class="vh">
+<svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Regen op een buitenmuur met een stopcontact waar water in loopt">
+<rect width="400" height="320" fill="#1F0163"/><rect y="70" width="400" height="250" fill="#4A2B8C"/><rect y="70" width="400" height="10" fill="#2D0D70"/>
+<g fill="#593A9C"><rect x="0" y="96" width="92" height="30"/><rect x="100" y="96" width="92" height="30"/><rect x="300" y="96" width="100" height="30"/><rect x="0" y="172" width="70" height="30"/><rect x="310" y="210" width="90" height="30"/><rect x="0" y="248" width="110" height="30"/><rect x="290" y="286" width="110" height="34"/></g>
+<path d="M200 0V120" stroke="#120536" stroke-width="12"/>
+<rect x="146" y="124" width="116" height="132" rx="14" fill="#120536" opacity=".45"/><rect x="138" y="116" width="116" height="132" rx="14" fill="#F6F4FC"/><path d="M132 116h128l-10-20H142z" fill="#DDD5F0"/>
+<circle cx="196" cy="184" r="42" fill="#DDD5F0"/><circle cx="196" cy="184" r="34" fill="#fff"/><circle cx="182" cy="184" r="5.5" fill="#1D1238"/><circle cx="210" cy="184" r="5.5" fill="#1D1238"/>
+<path d="M226 100c-3 26 8 40-4 62-7 13-3 24-8 30" fill="none" stroke="#7FB2E5" stroke-width="7" stroke-linecap="round"/>
+<g stroke="#7FB2E5" stroke-width="4" stroke-linecap="round"><path d="M40 20l-10 34M96 40l-10 34M60 130l-10 34M110 200l-10 34M30 220l-10 34M300 24l-10 34M350 70l-10 34M330 150l-10 34M376 180l-10 34M286 262l-10 34M150 270l-10 34M250 20l-8 28"/></g>
+</svg>
+<div class="t">
+<h3>Waarom viel de stroom alleen uit als het regende?</h3>
+<p>Vrijdagavond in Amsterdam-Noord. De derde keer die maand donker, midden in een kinderfeestje. Een uur later deed alles het weer.</p>
+<div><h4>Wat er tegenzat</h4><p>Toen de monteur kwam, was het droog. Elke groep mat goed. Er was niets te vinden.</p></div>
+<details><summary>Hoe het afliep</summary><p>Hij vroeg wat er buiten hing. Achter de schuur zat een oud stopcontact, half onder de klimop. Bij regen liep er water in en schakelde de aardlek uit.</p><p>Het stopcontact is vervangen door een waterdicht exemplaar.</p></details>
+<div class="feit"><div><span class="stil">Betaald</span><b>€ 183</b><span class="stil">€&nbsp;145 eerste uur, €&nbsp;38 materiaal</span></div><div><span class="stil">Resultaat</span><b>Blijft aan, ook als het regent</b></div></div>
+<button class="k" data-do="herken" data-v="uitval|Bij mij valt de stroom ook steeds uit">Valt bij jou ook steeds iets uit?</button>
+</div></article>
+
+<article class="vh">
+<svg viewBox="0 0 400 320" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Oude meterkast met draaistoppen en één gele kabel die nergens heen lijkt te gaan">
+<rect width="400" height="320" fill="#C9B8F0"/><path d="M0 0h52v320H0z" fill="#A78FE0"/><path d="M52 0l22 14v292l-22 14z" fill="#8E73D1"/>
+<rect x="116" y="58" width="204" height="150" rx="8" fill="#1D1238" opacity=".22"/><rect x="106" y="48" width="204" height="150" rx="8" fill="#4B3A2F"/><rect x="106" y="48" width="204" height="12" rx="6" fill="#6A5445"/>
+<g fill="#F6F4FC"><circle cx="146" cy="98" r="22"/><circle cx="208" cy="98" r="22"/><circle cx="270" cy="98" r="22"/><circle cx="146" cy="158" r="22"/><circle cx="208" cy="158" r="22"/><circle cx="270" cy="158" r="22"/></g>
+<g fill="#CFC6E3"><circle cx="146" cy="98" r="11"/><circle cx="208" cy="98" r="11"/><circle cx="270" cy="98" r="11"/><circle cx="146" cy="158" r="11"/><circle cx="208" cy="158" r="11"/><circle cx="270" cy="158" r="11"/></g>
+<g fill="none" stroke="#5D5178" stroke-width="9"><path d="M140 198v122M166 198v122M192 198v122"/></g>
+<path d="M270 198c0 50-60 30-50 70 8 30 90 20 180-10" fill="none" stroke="#FFD95A" stroke-width="11" stroke-linecap="round"/>
+<path d="M328 226h60l10 14-10 14h-60z" fill="#fff"/><text x="352" y="248" font-family="Plus Jakarta Sans,sans-serif" font-size="24" font-weight="800" fill="#330295" text-anchor="middle">?</text>
+</svg>
+<div class="t">
+<h3>De oven paste. De meterkast niet.</h3>
+<p>In Weesp stond een nieuwe keuken klaar. In de meterkast zaten nog zes draaistoppen en geen plek voor een zevende groep.</p>
+<div><h4>Wat er tegenzat</h4><p>Eén kabel stond op geen enkele lijst. De bewoners wisten niet waar hij heen ging. De vorige eigenaar ook niet.</p></div>
+<details><summary>Waar ging die kabel heen?</summary><p>Naar een schuurtje dat al jaren weg was. De kabel eindigde onder de tegels, met nog spanning erop.</p><p>De monteur heeft hem afgekoppeld voordat de nieuwe kast erin ging. De oven kreeg een eigen groep.</p></details>
+<div class="feit"><div><span class="stil">Betaald</span><b>€ 695</b><span class="stil">Vooraf afgesproken, met materiaal</span></div><div><span class="stil">Resultaat</span><b>Nieuwe kast, eigen groep voor de oven</b></div></div>
+<button class="k" data-do="herken" data-v="kast|Ik heb nog een oude groepenkast">Heb jij ook nog een oude kast?</button>
+</div></article>
+
+<article class="vh">
+<svg viewBox="0 0 400 320" preserveAspectRatio="xMinYMid slice" role="img" aria-label="Boormachine voor een muur, met een stalen balk verborgen achter het metselwerk">
+<rect width="400" height="320" fill="#FFD95A"/><rect x="214" width="186" height="320" fill="#E9A58F"/>
+<g fill="#D98A72"><rect x="214" y="6" width="80" height="36"/><rect x="302" y="6" width="98" height="36"/><rect x="214" y="50" width="38" height="36"/><rect x="260" y="50" width="84" height="36"/><rect x="352" y="50" width="48" height="36"/><rect x="214" y="94" width="80" height="36"/><rect x="302" y="94" width="98" height="36"/><rect x="214" y="190" width="80" height="36"/><rect x="302" y="190" width="98" height="36"/><rect x="214" y="234" width="38" height="36"/><rect x="260" y="234" width="84" height="36"/><rect x="352" y="234" width="48" height="36"/><rect x="214" y="278" width="80" height="42"/><rect x="302" y="278" width="98" height="42"/></g>
+<path d="M270 0h64v18h-22v284h22v18h-64v-18h22V18h-22z" fill="#5D5178"/><path d="M270 0h64v7h-64zM292 18h7v284h-7z" fill="#83769F"/>
+<path d="M176 156h114" stroke="#1D1238" stroke-width="8"/><path d="M280 140l14-12M284 158h20M280 174l14 12" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+<path d="M150 138h28v36h-28z" fill="#1D1238"/><path d="M26 124q0-14 14-14h96q16 0 16 16v44q0 14-14 14H92l14 76q2 14-12 14H60q-10 0-12-10L34 184q-8-4-8-14z" fill="#330295"/><path d="M26 124q0-14 14-14h96q16 0 16 16v6H26z" fill="#5B2BC4"/><path d="M98 190h16v22q-10 4-14-4z" fill="#E0005A"/><rect x="44" y="260" width="70" height="28" rx="6" fill="#1D1238"/>
+</svg>
+<div class="t">
+<h3>De muur die op geen enkele tekening klopte</h3>
+<p>Een gezin in Diemen wilde koken op inductie, met later een laadpaal. Daarvoor was een kast met 3 fasen nodig, en één gat door de muur.</p>
+<div><h4>Wat er tegenzat</h4><p>Na vier centimeter stuitte de boor op staal. Midden in de route zat een balk die op geen tekening stond.</p></div>
+<details><summary>Hoe kwam de kabel er toch?</summary><p>Niet door de muur, maar eromheen. De monteur stopte, tekende een route langs het plafond van de berging en overlegde eerst met de bewoners.</p><p>De kabel ligt nu netjes in een goot. Voor de laadpaal is al ruimte in de kast.</p></details>
+<div class="feit"><div><span class="stil">Betaald</span><b>€ 845</b><span class="stil">Verzwaring door Liander apart</span></div><div><span class="stil">Resultaat</span><b>3 fasen en ruimte voor een laadpaal</b></div></div>
+<button class="k" data-do="herken" data-v="koken|Ik wil ook overstappen op inductie">Wil jij ook overstappen op inductie?</button>
+</div></article>
+</div></section>
+
+<section class="pr"><div>
+<h2>Je weet de prijs voordat we beginnen</h2>
+<p class="lead">Duurt het langer of is er materiaal nodig? Dan stopt de monteur en hoor je eerst het bedrag.</p>
+<ul>
+<li><button data-do="flow" data-v="uitval"><b>Storing</b><strong>€ 120</strong><span>Eerste uur met voorrijden. In avond, weekend en op feestdagen € 145.</span></button></li>
+<li><button data-do="flow" data-v="koken"><b>Inductie aansluiten</b><strong>€ 145,20</strong><span>Op een geschikt perilex-stopcontact met werkende groep.</span></button></li>
+<li><button data-do="flow" data-v="kast"><b>Nieuwe groepenkast</b><strong>vanaf € 695</strong><span>Met materiaal, montage en btw.</span></button></li>
+<li><button data-do="flow" data-v="laadpaal"><b>Laadpaal installeren</b><strong>vanaf € 650</strong><span>Met eigen groep, zonder de laadpaal zelf.</span></button></li>
+</ul>
+</div></section>
+
+<section class="rv"><div>
+<blockquote lang="en">“He came back twice free of charge”</blockquote>
+<p><strong>Andrea G. over Hassan</strong>, Google-review uit juni 2024. Gemiddeld 5,0 uit 81 reviews.</p>
+</div></section>
+
+<section class="zk"><div>
+<h2>Wie er bij je aanbelt</h2>
+<dl>
+<div><dt>Een vakman uit de buurt</dt><dd>15 jaar actief in Amsterdam. We komen ook in Zaandam, Diemen, Amstelveen en Weesp.</dd></div>
+<div><dt>Garantie op papier</dt><dd>12 maanden op het werk en 2 jaar op materialen.</dd></div>
+<div><dt>Volgens de norm</dt><dd>We werken volgens NEN 1010, zijn VCA-gecertificeerd en lid van Techniek Nederland.</dd></div>
+<div><dt>Dag en nacht een mens</dt><dd>Bij spoed bel je een monteur. Je hoort meteen wanneer hij er kan zijn.</dd></div>
+</dl>
+</div></section>
+
+<section class="eind"><div>
+<h2>En wat gebeurt er bij jou thuis?</h2>
+<p class="lead">Vertel het in één zin. Dan weet je zo wat het kan zijn en wat het kost.</p>
+<div style="max-width:640px;margin-top:22px"><button class="balk" data-do="open"><span>Vertel het Sparky</span><i><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></i></button></div>
+<button class="k rood" data-do="bel">Liever bellen: 06 83 83 06 70</button>
+</div></section>
+<footer><div><strong>VoltFix, elektricien in Amsterdam</strong><br>info@voltfix.nl<br>KvK 95572589</div></footer>
+</div>

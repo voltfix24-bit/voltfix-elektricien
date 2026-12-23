@@ -1,0 +1,13 @@
+body{margin:0;background:#D6CBF3;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth}
+.proefbalk{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;background:#1D1238;color:#fff;padding:8px 12px 8px 16px;font:600 14px/1.25 "Plus Jakarta Sans",system-ui,sans-serif}
+.proefbalk span{flex:1 1 0}.proefbalk button{flex:none;border:0;border-radius:20px;min-height:40px;padding:4px 14px;background:#ffffff24;color:#fff;font:inherit;cursor:pointer}.proefbalk button b{color:#FFD95A;margin-left:4px}
+.proefbalk button:focus-visible{outline:3px solid #FFD95A;outline-offset:2px}
+.sparky.schermlijst{padding:18px 16px 60px;min-height:100dvh}.schermlijst>div{max-width:600px;margin:0 auto 22px}.schermlijst h1{font-size:28px;margin:0 0 6px}.schermlijst h2{font-size:18px;margin:0 0 10px}.schermlijst .pillen{justify-content:flex-start}
+#home a,#home button{cursor:pointer}
+#home *{box-sizing:border-box}
+/* Verbergt de website maar niet het venster van Sparky, dat in de bovenste laag staat. */
+.weg>.sparky>:not(dialog),.weg>.sparky:last-child{display:none!important}
+#home .k{border:0;border-radius:26px;min-height:52px;padding:10px 20px;font-weight:700;background:var(--paars);color:#fff}.k.rood{background:var(--rood)}
+#home .merk{display:inline-block;border-radius:8px;padding:2px 9px;font-size:13px;font-weight:700;background:#FFF3C4;color:#5B4300}
+#home details summary{cursor:pointer;font-weight:700;color:var(--paars);min-height:44px;display:flex;align-items:center;list-style:none}

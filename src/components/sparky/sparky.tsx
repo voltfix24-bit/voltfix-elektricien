@@ -1,0 +1,681 @@
+import { useEffect, useImperativeHandle, useReducer, useRef, useState, type Ref } from "react";
+import { telHref } from "@/lib/business";
+import { aggregateRating } from "@/data/reviews";
+import {
+  leegContact,
+  T,
+  type BerichtAntwoord,
+  type Contact,
+  type Dienst,
+  type Foto,
+  type FotoCategorie,
+  type KantoorVraag,
+  type SparkyDienst,
+  type Taal,
+  type Tekst,
+  type Werkbon,
+} from "@/lib/sparky/contract";
+import { DIENSTEN } from "@/lib/sparky/diensten";
+import { heelHuisUit } from "@/lib/sparky/diensten/storing";
+import { vindGevaar } from "@/lib/sparky/gevaar";
+import {
+  doe,
+  herkendNaarActie,
+  huidigeVraag,
+  huisVan,
+  nieuwGesprek,
+  type Actie,
+  type Gesprek,
+} from "@/lib/sparky/gesprek";
+import { herken, isVraag, taalVan } from "@/lib/sparky/herken";
+import { leesAntwoord } from "@/lib/sparky/werkbon";
+import { Lamp } from "./lamp";
+import { Logo } from "./logo";
+import {
+  AntwoordScherm,
+  Adres,
+  Begin,
+  Check,
+  Diensten,
+  Gevaar,
+  KantoorVraagScherm,
+  Klaar,
+  Kruis,
+  Nagevraagd,
+  Opgelost,
+  prijsMetExtras,
+  UitkomstScherm,
+  VraagScherm,
+  Wanneer,
+  type Omgeving,
+} from "./schermen";
+import "./sparky.css";
+import { useToetsenbord } from "./toetsenbord";
+
+export type SparkyHandvat = { open: (acties?: Actie[], contact?: Partial<Contact>) => void };
+type Props = {
+  taal: Taal;
+  opTaal: (t: Taal) => void;
+  dienst: SparkyDienst;
+  /** Alleen voor een preview: vangt bellen op in plaats van echt te bellen. */
+  opBel?: () => void;
+  ref?: Ref<SparkyHandvat>;
+};
+const MAX_FOTOS = 8;
+const MAX_MB = 10;
+
+function maakWerkbon(g: Gesprek, taal: Taal, whatsapp: boolean): Werkbon | null {
+  if (!g.dienst || !g.voorkeur) return null;
+  const def = DIENSTEN[g.dienst];
+  const u = def.uitkomst(g.antwoorden, new Date());
+  const c = def.controle?.(g.antwoorden);
+  return {
+    versie: 1,
+    dienst: g.dienst,
+    dienstVersie: def.versie,
+    taal,
+    antwoorden: g.antwoorden,
+    check: g.check ?? (c ? { vermoeden: c.vermoeden, antwoord: null } : null),
+    extras: g.extras,
+    eigenWoorden: g.eigenWoorden,
+    voorkeur: g.voorkeur,
+    getoond: { route: u.route, prijs: prijsMetExtras(g, u) },
+    whatsapp,
+  };
+}
+
+/** Hoe hard de lamp brandt. */
+function sterkte(g: Gesprek): number {
+  if (g.stap === "vraag" && g.dienst)
+    return 0.12 + 0.48 * (g.klaar.length / DIENSTEN[g.dienst].vragen.length);
+  return {
+    begin: 0.05,
+    diensten: 0.1,
+    vraag: 0.1,
+    antwoord: 0.3,
+    nagevraagd: 0.3,
+    kantoorvraag: 0.2,
+    check: 0.6,
+    uitkomst: 0.72,
+    wanneer: 0.82,
+    adres: 0.9,
+    klaar: 1,
+    opgelost: 1,
+    gevaar: 0,
+  }[g.stap];
+}
+
+function Spoor({ g, taal, doe: stuur }: { g: Gesprek; taal: Taal; doe: (a: Actie) => void }) {
+  const rij = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (rij.current) rij.current.scrollLeft = rij.current.scrollWidth;
+  });
+  if (!g.dienst || !["vraag", "check", "uitkomst", "wanneer"].includes(g.stap) || g.kamer)
+    return null;
+  const def = DIENSTEN[g.dienst];
+  const klaar = def.vragen.filter(
+    (v) =>
+      g.klaar.includes(v.code) &&
+      v.code !== g.vraag &&
+      g.antwoorden[v.code] &&
+      (v.tonenAls?.(g.antwoorden) ?? true),
+  );
+  const wijzig = taal === "nl" ? "Wijzig" : "Edit";
+  if (g.dienst === "storing" && !klaar.length) return null;
+  return (
+    <div
+      className="spoor"
+      ref={rij}
+      role="group"
+      aria-label={
+        taal === "nl" ? "Jouw antwoorden, tik om te wijzigen" : "Your answers, tap to edit"
+      }
+    >
+      {g.dienst === "storing" ? null : (
+        <button
+          onClick={() => stuur({ type: "naar", stap: "diensten" })}
+          aria-label={`${wijzig}: ${def.naam[taal]}`}
+        >
+          {def.naam[taal]}
+        </button>
+      )}
+      {klaar.map((v) => {
+        const tekst =
+          v.soort === "foto"
+            ? `${v.kort?.[taal] ?? "Foto"}${(g.antwoorden[v.code] as { overgeslagen?: boolean }).overgeslagen ? (taal === "nl" ? ": geen" : ": none") : " ✓"}`
+            : leesAntwoord(v, g.antwoorden[v.code], taal);
+        return (
+          <button
+            key={v.code}
+            aria-label={`${wijzig}: ${tekst}`}
+            onClick={() => stuur({ type: "wijzig", code: v.code })}
+          >
+            {tekst}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
+  const [g, stuur] = useReducer(doe, undefined, nieuwGesprek);
+  const [open, zetOpen] = useState(false);
+  const [contact, zetContact] = useState(leegContact);
+  const [fotos, zetFotos] = useState<Foto[]>([]);
+  const [vragen, zetVragen] = useState<KantoorVraag[]>([]);
+  const [mijn, zetMijn] = useState<string[]>([]);
+  const [gelezen, zetGelezen] = useState<string[]>([]);
+  const [tekst, zetTekst] = useState("");
+  const [bezig, zetBezig] = useState(false);
+  const [melding, zetMelding] = useState("");
+  const [voorstel, zetVoorstel] = useState<Dienst | null>(null);
+  const [verstuurd, zetVerstuurd] = useState<Werkbon | null>(null);
+  const venster = useRef<HTMLDialogElement>(null);
+  const vak = useRef<HTMLDivElement>(null);
+  const podium = useRef<HTMLDivElement>(null);
+  const spel = useRef<HTMLDivElement>(null);
+  const veld = useRef<HTMLInputElement>(null);
+  const bestand = useRef<HTMLInputElement>(null);
+  const categorieen = useRef<readonly FotoCategorie[]>(["other"]);
+  const beurt = useRef(0);
+  const sleutel = useRef("");
+  const t = (x: Tekst) => x[taal];
+  useToetsenbord(vak);
+
+  useEffect(() => dienst.volgVragen(zetVragen), [dienst]);
+  useEffect(() => {
+    if (!melding) return;
+    const id = setTimeout(() => zetMelding(""), 5000);
+    return () => clearTimeout(id);
+  }, [melding]);
+
+  /* ---------- Openen en sluiten ---------- */
+  const opnieuw = () => {
+    beurt.current++;
+    sleutel.current = "";
+    zetBezig(false);
+    zetVoorstel(null);
+    zetVerstuurd(null);
+    stuur({ type: "opnieuw" });
+  };
+  const doeOpen = (acties?: Actie[], c?: Partial<Contact>) => {
+    if (acties || ["klaar", "opgelost", "gevaar", "antwoord"].includes(g.stap)) opnieuw();
+    if (g.stap === "klaar") zetFotos([]);
+    if (c) zetContact((oud) => ({ ...oud, ...c }));
+    acties?.forEach(stuur);
+    if (!venster.current?.open) venster.current?.showModal();
+    document.documentElement.style.overflow = "hidden";
+    zetOpen(true);
+    if (!acties && g.stap === "begin") veld.current?.focus();
+  };
+  const naDicht = () => {
+    beurt.current++;
+    zetBezig(false);
+    document.documentElement.style.overflow = "";
+    zetOpen(false);
+  };
+  const sluit = () => venster.current?.close();
+  useImperativeHandle(ref, () => ({ open: doeOpen }));
+  useEffect(() => () => void (document.documentElement.style.overflow = ""), []);
+
+  /* ---------- Elk nieuw scherm begint bovenaan ---------- */
+  const vraag = huidigeVraag(g);
+  const scherm = bezig ? "denkt" : `${g.stap}:${g.vraag ?? ""}`;
+  const vorig = useRef("begin:");
+  useEffect(() => {
+    podium.current?.scrollTo(0, 0);
+    if (vorig.current !== scherm && open && document.activeElement?.tagName !== "INPUT")
+      spel.current?.focus({ preventScroll: true });
+    vorig.current = scherm;
+  }, [scherm, g.kamer, open]);
+
+  /* ---------- Foto's ---------- */
+  const kiesFoto = (c: readonly FotoCategorie[] = ["other"]) => {
+    categorieen.current = c;
+    bestand.current?.click();
+  };
+  const voegToe = (lijst: File[]) => {
+    const soorten = categorieen.current;
+    const goed = lijst.filter(
+      (f) =>
+        (f.type.startsWith("image/") || f.type === "application/pdf") &&
+        f.size <= MAX_MB * 1024 * 1024,
+    );
+    const nieuw: Foto[] = [];
+    for (const f of goed.slice(0, MAX_FOTOS - fotos.length)) {
+      const alle = [...fotos, ...nieuw];
+      const categorie =
+        soorten.find((c) => !alle.some((x) => x.categorie === c)) ?? soorten[soorten.length - 1];
+      nieuw.push({
+        id: crypto.randomUUID(),
+        url: URL.createObjectURL(f),
+        naam: f.name,
+        categorie,
+        bestand: f,
+        pdf: f.type === "application/pdf",
+      });
+    }
+    if (nieuw.length < lijst.length)
+      zetMelding(
+        t(
+          T(
+            `Niet alles past. Kies foto's of een PDF, samen hoogstens ${MAX_FOTOS} en elk tot ${MAX_MB} MB.`,
+            `Not everything fits. Choose photos or a PDF, up to ${MAX_FOTOS} in total and ${MAX_MB} MB each.`,
+          ),
+        ),
+      );
+    zetFotos([...fotos, ...nieuw]);
+  };
+  const haalWeg = (id: string) => {
+    const f = fotos.find((x) => x.id === id);
+    if (f) URL.revokeObjectURL(f.url);
+    zetFotos(fotos.filter((x) => x.id !== id));
+  };
+
+  /* ---------- Eigen woorden ---------- */
+  const zeg = async (ruw: string) => {
+    const q = ruw.trim().slice(0, 400);
+    if (!q || bezig) return;
+    const nieuweTaal = taalVan(q, taal);
+    if (nieuweTaal !== taal) opTaal(nieuweTaal);
+    if (vindGevaar(q)) return stuur({ type: "naar", stap: "gevaar" });
+
+    if (g.stap === "vraag" && vraag && !isVraag(q)) {
+      const plat = q.toLowerCase();
+      const optie = /weet (ik )?(het )?niet|geen idee|don'?t know|no idea|not sure/i.test(q)
+        ? vraag.opties?.find((x) => x.code === "weet_niet")
+        : vraag.opties?.find((x) => [x.naam.nl, x.naam.en].some((n) => n.toLowerCase() === plat));
+      if (optie && vraag.soort === "keuze" && !optie.invul)
+        return stuur(
+          optie.gevaar
+            ? { type: "naar", stap: "gevaar" }
+            : { type: "antwoord", antwoord: { soort: "keuze", code: optie.code } },
+        );
+      if (vraag.soort === "tekst")
+        return stuur({ type: "antwoord", antwoord: { soort: "tekst", tekst: q.slice(0, 120) } });
+    }
+    const h = herken(q);
+    const defect = h?.dienst === "storing" && !/kost|prijs|cost|price|how much/i.test(q);
+    if (h && (!isVraag(q) || defect)) {
+      if (["antwoord", "nagevraagd", "opgelost"].includes(g.stap) && !g.dienst) opnieuw();
+      return stuur(herkendNaarActie(h, q));
+    }
+    zetVoorstel(h?.dienst ?? null);
+    if (!isVraag(q) && q.split(/\s+/).length < 3)
+      return stuur({
+        type: "naar",
+        stap: "antwoord",
+        tekst: T(
+          "Vertel me iets meer. Wat doet het niet, of wat wil je laten doen?",
+          "Tell me a bit more. What isn't working, or what do you need done?",
+        )[nieuweTaal],
+      });
+
+    const ik = ++beurt.current;
+    const berichtId = crypto.randomUUID();
+    zetBezig(true);
+    let r: BerichtAntwoord | null = null;
+    try {
+      r = await dienst.bericht({ berichtId, tekst: q, taal: nieuweTaal });
+    } catch {
+      /* hieronder afgehandeld */
+    }
+    if (ik !== beurt.current) return;
+    zetBezig(false);
+    if (!r) {
+      zetTekst(q);
+      return zetMelding(
+        T(
+          "Dat lukte niet. Je tekst staat er nog, probeer het opnieuw.",
+          "That didn't work. Your text is still there, please try again.",
+        )[nieuweTaal],
+      );
+    }
+    if (r.soort === "gevaar") return stuur({ type: "naar", stap: "gevaar" });
+    if (r.soort === "dienst")
+      return stuur({ type: "dienst", dienst: r.dienst, ingevuld: r.ingevuld, woorden: q });
+    if (r.soort === "nagevraagd") {
+      zetMijn((m) => [...m, berichtId]);
+      return stuur({ type: "naar", stap: "nagevraagd", tekst: r.vraagId });
+    }
+    stuur({
+      type: "naar",
+      stap: "antwoord",
+      tekst:
+        r.soort === "antwoord"
+          ? r.tekst
+          : T(
+              "Deze chat is er voor klanten met een vraag over elektra.",
+              "This chat is for customers with an electrical question.",
+            )[nieuweTaal],
+    });
+  };
+  const vraagKantoor = async (q: string, kenmerk: string) => {
+    const vraagId = crypto.randomUUID();
+    await dienst.vraag({ vraagId, tekst: q, taal, ...(kenmerk ? { kenmerk } : {}) });
+    zetMijn((m) => [...m, vraagId]);
+    stuur({ type: "naar", stap: "nagevraagd", tekst: vraagId });
+  };
+  const verstuur = async () => {
+    const werkbon = maakWerkbon(g, taal, contact.whatsapp);
+    if (!werkbon) return false;
+    sleutel.current ||= crypto.randomUUID();
+    const r = await dienst.verstuur({ werkbon, contact, fotos, idempotencyKey: sleutel.current });
+    if (!r.ok) return false;
+    zetVerstuurd(werkbon);
+    stuur({ type: "naar", stap: "klaar" });
+    return true;
+  };
+
+  /* ---------- Antwoord van kantoor ---------- */
+  const kijktNaar = open && g.stap === "nagevraagd" ? g.antwoordTekst : "";
+  const nieuws = vragen.find(
+    (v) => mijn.includes(v.id) && v.antwoord && !gelezen.includes(v.id) && v.id !== kijktNaar,
+  );
+  const huidigBeantwoord = vragen.some((v) => v.id === kijktNaar && v.antwoord);
+  useEffect(() => {
+    if (huidigBeantwoord) zetGelezen((l) => (l.includes(kijktNaar) ? l : [...l, kijktNaar]));
+  }, [huidigBeantwoord, kijktNaar]);
+  const NIEUWS = T("Kantoor heeft geantwoord", "The office has replied");
+
+  /* ---------- Scherm ---------- */
+  const bel = (e: React.MouseEvent) => {
+    if (!opBel) return;
+    e.preventDefault();
+    opBel();
+    zetMelding(
+      t(
+        T(
+          "Op de echte site belt deze knop meteen.",
+          "On the live site this button calls right away.",
+        ),
+      ),
+    );
+  };
+  const o: Omgeving = { g, taal, doe: stuur, sluit, bel, fotos, kiesFoto, haalWeg };
+  const aan = g.stap === "klaar" || g.stap === "opgelost";
+  const nacht = g.dienst === "storing" && huisVan(g, "waar").alles && !aan;
+  const klein = g.stap === "vraag" && (vraag?.soort === "huis" || vraag?.code === "meterkast");
+  const metTyp =
+    !bezig && !["gevaar", "adres", "klaar", "uitkomst", "wanneer", "kantoorvraag"].includes(g.stap);
+  const los = g.stap === "vraag" && vraag?.soort === "foto" ? [] : fotos;
+  const terug = () => {
+    if (bezig) {
+      beurt.current++;
+      return zetBezig(false);
+    }
+    stuur({ type: "terug" });
+  };
+  const taalKnop = (
+    <button
+      onClick={() => opTaal(taal === "nl" ? "en" : "nl")}
+      aria-label={taal === "nl" ? "Switch to English" : "Naar Nederlands"}
+    >
+      {taal === "nl" ? "EN" : "NL"}
+    </button>
+  );
+  const belKnop = (
+    <a className="rd" href={telHref} onClick={bel}>
+      {t(T("Bel", "Call"))}
+    </a>
+  );
+
+  return (
+    <div className="sparky" lang={taal}>
+      <header className="top">
+        <span className="logo" role="img" aria-label="VoltFix">
+          <Logo />
+        </span>
+        {taalKnop}
+        {belKnop}
+      </header>
+      <div className="hero">
+        <Lamp sterkte={0.05} />
+        <h1>
+          <small>{t(T("Elektricien Amsterdam", "Electrician in Amsterdam"))}</small>
+          {t(T("Wat is er aan de hand met je stroom?", "What's going on with your power?"))}
+        </h1>
+        <button className="balk" onClick={() => doeOpen()}>
+          <span>
+            {g.stap === "begin" || aan
+              ? t(T("Vertel het Sparky", "Tell Sparky"))
+              : t(T("Verder waar je was", "Continue where you left off"))}
+          </span>
+          <i>
+            <svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+          </i>
+        </button>
+        {nieuws ? (
+          <button
+            className="nieuws"
+            onClick={() => {
+              doeOpen();
+              stuur({ type: "naar", stap: "nagevraagd", tekst: nieuws.id });
+            }}
+          >
+            {t(NIEUWS)}
+          </button>
+        ) : null}
+        <Pillen taal={taal} start={(a) => doeOpen([a])} />
+        <p className="stil">
+          {t(
+            T(
+              `${aggregateRating.ratingValue.toFixed(1).replace(".", ",")} op Google, ${aggregateRating.reviewCount} reviews. Sparky is de chatbot van VoltFix.`,
+              `${aggregateRating.ratingValue.toFixed(1)} on Google, ${aggregateRating.reviewCount} reviews. Sparky is the VoltFix chatbot.`,
+            ),
+          )}
+        </p>
+      </div>
+
+      <dialog ref={venster} className="sparky-venster" onClose={naDicht} aria-label="Sparky">
+        <div
+          ref={vak}
+          className={`sp${g.stap === "gevaar" ? " gevaar" : nacht ? " nacht" : ""}`}
+          hidden={!open}
+        >
+          <div className="top">
+            {(g.pad.length && g.stap !== "klaar") || bezig ? (
+              <button onClick={terug} aria-label={t(T("Terug", "Back"))}>
+                <svg
+                  aria-hidden="true"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M15 5l-7 7 7 7" />
+                </svg>
+              </button>
+            ) : null}
+            <span className="logo" role="img" aria-label="VoltFix">
+              <Logo />
+            </span>
+            {taalKnop}
+            {belKnop}
+            <button onClick={sluit} aria-label={t(T("Sluiten", "Close"))}>
+              <Kruis />
+            </button>
+          </div>
+          {melding ? (
+            <p className="toast" role="status">
+              {melding}
+            </p>
+          ) : null}
+          <div className="podium" ref={podium}>
+            <div className={`spel${klein ? " klein" : ""}`} ref={spel} tabIndex={-1}>
+              <Lamp sterkte={bezig ? 0.2 : sterkte(g)} aan={aan} />
+              {nieuws && g.stap !== "gevaar" ? (
+                <button
+                  className="nieuws"
+                  onClick={() => stuur({ type: "naar", stap: "nagevraagd", tekst: nieuws.id })}
+                >
+                  {t(NIEUWS)}
+                </button>
+              ) : null}
+              {bezig ? null : <Spoor g={g} taal={taal} doe={stuur} />}
+              {bezig ? (
+                <p className="bij wacht" role="status">
+                  {t(T("Even kijken…", "Let me see…"))}
+                </p>
+              ) : (
+                {
+                  begin: () => <Begin o={o} start={stuur} />,
+                  diensten: () => <Diensten o={o} />,
+                  vraag: () => (vraag ? <VraagScherm key={vraag.code} o={o} v={vraag} /> : null),
+                  check: () => <Check o={o} />,
+                  opgelost: () => <Opgelost o={o} />,
+                  uitkomst: () => <UitkomstScherm o={o} />,
+                  wanneer: () => <Wanneer o={o} />,
+                  adres: () => (
+                    <Adres
+                      o={o}
+                      contact={contact}
+                      zet={(c) => zetContact((oud) => ({ ...oud, ...c }))}
+                      zoek={dienst.zoekAdres}
+                      verstuur={verstuur}
+                    />
+                  ),
+                  klaar: () => {
+                    const w = verstuurd ?? maakWerkbon(g, taal, contact.whatsapp);
+                    return w ? <Klaar o={o} werkbon={w} contact={contact} /> : null;
+                  },
+                  gevaar: () => <Gevaar o={o} />,
+                  antwoord: () => <AntwoordScherm o={o} voorstel={voorstel} />,
+                  nagevraagd: () => (
+                    <Nagevraagd o={o} vraag={vragen.find((v) => v.id === g.antwoordTekst)} />
+                  ),
+                  kantoorvraag: () => <KantoorVraagScherm o={o} vraag={vraagKantoor} />,
+                }[g.stap]()
+              )}
+            </div>
+          </div>
+          <div className="typ" hidden={!metTyp}>
+            {los.length ? (
+              <div className="bijl">
+                {los[0].pdf ? null : <img src={los[0].url} alt="" />}
+                <span>
+                  {los.length === 1
+                    ? t(T("Je foto gaat mee.", "Your photo is attached."))
+                    : t(T(`${los.length} foto's gaan mee.`, `${los.length} photos attached.`))}
+                </span>
+                <button
+                  onClick={() => haalWeg(los[los.length - 1].id)}
+                  aria-label={t(T("Laatste foto weghalen", "Remove last photo"))}
+                >
+                  <Kruis />
+                </button>
+              </div>
+            ) : null}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = tekst;
+                zetTekst("");
+                veld.current?.blur();
+                if (!q.trim() && fotos.length && g.stap === "begin")
+                  return stuur({ type: "dienst", dienst: "storing" });
+                void zeg(q);
+              }}
+            >
+              <button
+                type="button"
+                className="plus"
+                onClick={() => kiesFoto(vraag?.soort === "foto" ? vraag.fotos : undefined)}
+                aria-label={t(T("Foto toevoegen", "Add a photo"))}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+              <input
+                ref={veld}
+                className="q"
+                value={tekst}
+                onChange={(e) => zetTekst(e.target.value)}
+                maxLength={400}
+                enterKeyHint="send"
+                autoComplete="off"
+                aria-label={t(T("Bericht aan Sparky", "Message Sparky"))}
+                placeholder={
+                  g.stap === "begin"
+                    ? t(T("Bijv. de vaatwasser doet niks", "E.g. the dishwasher is dead"))
+                    : t(T("Of typ het zelf", "Or type it yourself"))
+                }
+              />
+              <button aria-label={t(T("Verstuur", "Send"))}>
+                <svg
+                  aria-hidden="true"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 19V5M5 12l7-7 7 7" />
+                </svg>
+              </button>
+            </form>
+            <p className="label">
+              {t(T("Sparky is de chatbot van VoltFix", "Sparky is the VoltFix chatbot"))}
+            </p>
+          </div>
+          <input
+            ref={bestand}
+            type="file"
+            accept="image/*,application/pdf"
+            multiple
+            hidden
+            onChange={(e) => {
+              const l = [...(e.target.files ?? [])];
+              e.target.value = "";
+              if (l.length) voegToe(l);
+            }}
+          />
+        </div>
+      </dialog>
+    </div>
+  );
+}
+
+const Pillen = ({ taal, start }: { taal: Taal; start: (a: Actie) => void }) => (
+  <div className="pillen">
+    <button onClick={() => start({ type: "dienst", dienst: "storing" })}>
+      {T("Er doet iets het niet", "Something isn't working")[taal]}
+    </button>
+    <button onClick={() => start({ type: "dienst", dienst: "storing", ingevuld: heelHuisUit() })}>
+      {T("Alles is donker", "Everything is dark")[taal]}
+    </button>
+    <button onClick={() => start({ type: "naar", stap: "diensten" })}>
+      {T("Iets laten doen", "Get a job done")[taal]}
+    </button>
+  </div>
+);

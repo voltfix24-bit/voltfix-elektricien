@@ -1,0 +1,117 @@
+import { APPARATEN, KAMERS } from "./huis";
+import {
+  kamers,
+  type Antwoorden,
+  type Apparaat,
+  type Dienst,
+  type Kamer,
+  type Plek,
+  type Taal,
+} from "./contract";
+
+export type Herkend = { dienst: Dienst; ingevuld: Antwoorden; kamer: Kamer | null };
+
+const STUK =
+  /doe(t|n) (het |hij |er |ze )?(\S+ ){0,3}(niet|niks)|werkt (\S+ )?niet|\bkapot|\bstuk\b|valt? (\S+ ){0,4}uit\b|slaat (\S+ ){0,3}(uit|door)|springt|klapt|knipper|flikker|geen (stroom|licht)|storing|kortsluit|not work|isn'?t working|doesn'?t work|\bdead\b|broken|trip(s|ping|ped)|flicker|goes? out|no (power|light)|power cut|outage/i;
+const ALLES =
+  /\b(alles|heel het huis|het hele huis|hele huis|everything|whole house)\b.*(uit|donker|geen stroom|out|dark)|^geen stroom|overal donker|no power|power is out/i;
+const AANLEG =
+  /erbij|aanleg|aansluit|plaats|ophang|installe|extra|verplaats|nieuwe?\b|vervang|add|fit|hang|install|new|move|replace/i;
+export const isVraag = (q: string) =>
+  /\?|^(wat kost|hoeveel|hoe |kunnen|kun |kan |werken|doen jullie|what|how|do you|can you|is there)/i.test(
+    q.trim(),
+  );
+
+/** Haalt codes uit eigen woorden. Kan het niet met zekerheid, dan null. */
+export function herken(q: string): Herkend | null {
+  const plekKamers = kamers.filter((k) => KAMERS[k].herken.test(q));
+  let app = (Object.keys(APPARATEN) as Apparaat[]).filter((a) => APPARATEN[a].herken.test(q));
+  app = app.filter(
+    (a) =>
+      !(a === "licht" && app.includes("buitenlicht")) &&
+      !(a === "stop" && (app.includes("stops") || app.includes("buitenstop"))),
+  );
+  const klus = (dienst: Dienst, ingevuld: Antwoorden = {}): Herkend => ({
+    dienst,
+    ingevuld: { ...gedeeld(q), ...ingevuld },
+    kamer: null,
+  });
+
+  if (ALLES.test(q) && !app.length && !plekKamers.length)
+    return {
+      dienst: "storing",
+      ingevuld: { waar: { soort: "huis", alles: true, plekken: [] } },
+      kamer: null,
+    };
+
+  if (!STUK.test(q)) {
+    if (/renov|verbouw|hele woning/i.test(q)) return klus("renovatie");
+    if (/nieuwe keuken|new kitchen/i.test(q)) return klus("keuken");
+    if (/groepenkast|stoppenkast|meterkast|fuse ?box|groepen ?tekort/i.test(q))
+      return klus("groepenkast", wensen(q));
+    if (/keuring|keuren|inspectie|inspection/i.test(q)) return klus("keuring");
+    if (/laadpaal|laadpunt|ev charger|charging point/i.test(q)) return klus("laadpaal");
+    if (/perilex|inductie|kookplaat|fornuis|induction|\bhob\b|cooker/i.test(q))
+      return klus("perilex");
+    if (
+      AANLEG.test(q) &&
+      /stopcontact|lamp|spot|dimmer|verlicht|licht|\bgroep\b|outlet|socket|light|circuit/i.test(q)
+    )
+      return klus("stopcontact_verlichting");
+    return null;
+  }
+
+  const plekken: Plek[] = [];
+  for (const a of app) {
+    let waar = plekKamers.filter((k) => KAMERS[k].apparaten.includes(a));
+    if (!waar.length) {
+      const kan = kamers.filter((k) => KAMERS[k].apparaten.includes(a));
+      if (kan.length === 1 || a === "wasmachine" || a === "droger") waar = [kan[0]];
+    }
+    for (const k of waar) {
+      const p = plekken.find((x) => x.kamer === k);
+      if (p) p.apparaten.push(a);
+      else plekken.push({ kamer: k, alles: false, apparaten: [a], anders: "" });
+    }
+  }
+  const merkt = /slaat|klapt|valt.*uit|springt|aardlek|trip|goes? out/i.test(q)
+    ? "slaat"
+    : /knipper|flikker|af en toe|flicker/i.test(q)
+      ? "knippert"
+      : /niks|niet|kapot|stuk|dead|not|broken/i.test(q)
+        ? "niks"
+        : "";
+  return {
+    dienst: "storing",
+    ingevuld: {
+      ...(plekken.length ? { waar: { soort: "huis" as const, alles: false, plekken } } : {}),
+      ...(merkt ? { merkt: { soort: "keuze" as const, code: merkt } } : {}),
+    },
+    kamer: plekken.length ? null : (plekKamers.find((k) => k !== "meterkast") ?? null),
+  };
+}
+
+function gedeeld(q: string): Antwoorden {
+  if (/\b(3|drie|three)[ -]?(fase|phase)/i.test(q))
+    return { fasen: { soort: "keuze", code: "drie" } };
+  if (/\b(1|één|een|one|single)[ -]?(fase|phase)/i.test(q))
+    return { fasen: { soort: "keuze", code: "een" } };
+  return {};
+}
+function wensen(q: string): Antwoorden {
+  const codes = [
+    ["koken", /inductie|elektrisch koken|kookplaat|induction|\bhob\b/i],
+    ["zon", /zonnepan|solar/i],
+    ["laadpaal", /laadpaal|laadpunt|charger/i],
+    ["warmtepomp", /warmtepomp|heat pump/i],
+  ].flatMap(([c, r]) => ((r as RegExp).test(q) ? [c as string] : []));
+  return codes.length ? { wensen: { soort: "meer", codes } } : {};
+}
+
+/** Alleen wisselen als de tekst duidelijk in de andere taal is. */
+export function taalVan(q: string, nu: Taal): Taal {
+  const en = (q.match(/\b(the|my|not|is|working|have|how|much|need|what|when|and|want)\b/gi) ?? [])
+    .length;
+  const nl = (q.match(/\b(de|het|een|mijn|niet|als|hoe|wat|ik|en|kost|doet|wil)\b/gi) ?? []).length;
+  return en >= 2 && en > nl ? "en" : nl >= 2 && nl > en ? "nl" : nu;
+}

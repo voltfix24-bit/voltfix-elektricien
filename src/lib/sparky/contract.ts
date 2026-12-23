@@ -1,0 +1,218 @@
+import type { AttachmentCategory } from "@/lib/booking/attachments";
+
+/** Types en codes uit docs/sparky/CONTRACT.md. Alleen vaste codes, teksten staan in de definities. */
+export type Taal = "nl" | "en";
+export type Tekst = { nl: string; en: string };
+export const T = (nl: string, en: string): Tekst => ({ nl, en });
+
+export const diensten = [
+  "storing",
+  "groepenkast",
+  "perilex",
+  "laadpaal",
+  "keuken",
+  "renovatie",
+  "stopcontact_verlichting",
+  "keuring",
+] as const;
+export type Dienst = (typeof diensten)[number];
+
+export const kamers = [
+  "zolder",
+  "slaapkamer",
+  "badkamer",
+  "woonkamer",
+  "keuken",
+  "washok",
+  "meterkast",
+  "buiten",
+] as const;
+export type Kamer = (typeof kamers)[number];
+export const kamersBinnen = kamers.filter((k) => k !== "buiten");
+
+export type Apparaat =
+  | "kookplaat"
+  | "oven"
+  | "vaatwasser"
+  | "quooker"
+  | "afzuigkap"
+  | "koelkast"
+  | "wasmachine"
+  | "droger"
+  | "boiler"
+  | "vloer"
+  | "handdoek"
+  | "ventilator"
+  | "tv"
+  | "dimmer"
+  | "airco"
+  | "cv"
+  | "zon"
+  | "tuinhuis"
+  | "buitenlicht"
+  | "buitenstop"
+  | "laadpaal"
+  | "deurbel"
+  | "licht"
+  | "stop"
+  | "stops";
+
+export type GevaarSoort = "rook" | "vonken" | "brandlucht" | "schok" | "water" | "hitte" | "overig";
+export type FotoCategorie = AttachmentCategory;
+
+export type Plek = { kamer: Kamer; alles: boolean; apparaten: Apparaat[]; anders: string };
+export type Antwoord =
+  | { soort: "keuze"; code: string; tekst?: string }
+  | { soort: "meer"; codes: string[] }
+  | { soort: "aantal"; aantallen: Record<string, number> }
+  | { soort: "huis"; alles: boolean; plekken: Plek[] }
+  | { soort: "tekst"; tekst: string }
+  | { soort: "foto"; overgeslagen: boolean };
+export type Antwoorden = Record<string, Antwoord>;
+
+export type Optie = {
+  code: string;
+  naam: Tekst;
+  /** Deze keuze stopt het gesprek. */
+  gevaar?: GevaarSoort;
+  /** Sluit de andere keuzes uit, zoals "Niets extra". */
+  alleen?: boolean;
+  /** Vraagt na het tikken om één korte aanvulling. */
+  invul?: Tekst;
+  tekening?: "een_fase" | "drie_fasen";
+  /** Bedrag in hele euro's inclusief btw, uit pricing.ts. */
+  prijs?: number;
+};
+
+export type Vraag = {
+  code: string;
+  titel: Tekst;
+  uitleg?: Tekst;
+  kort?: Tekst;
+  soort: Antwoord["soort"];
+  opties?: Optie[];
+  huis?: { kamers: Kamer[]; apparaten: boolean; stand: "kapot" | "wens"; alles?: Tekst };
+  fotos?: FotoCategorie[];
+  voorbeeld?: "meterkast" | "typeplaatje" | "tekening";
+  invoer?: Tekst;
+  tonenAls?: (a: Antwoorden) => boolean;
+};
+
+export type Prijs = {
+  vorm: "eerste_uur" | "vast" | "vanaf" | "per_uur" | "richtprijs";
+  regels: { sleutel: string; aantal: number; centen: number }[];
+  totaalCenten: number;
+};
+export type Route = "monteur" | "vaste_prijs" | "offerte_op_afstand" | "fotobeoordeling" | "schouw";
+export type Uitkomst = {
+  route: Route;
+  titel: Tekst;
+  prijs: Prijs | null;
+  schouwprijs: Prijs | null;
+  letOp: Tekst[];
+};
+
+export type Vermoeden =
+  | "straat"
+  | "lek"
+  | "groep_uit"
+  | "stop_doorgebrand"
+  | "losse_draad"
+  | "losse_verbinding"
+  | "lamp"
+  | "vocht_buiten"
+  | "cv"
+  | "zonnepanelen"
+  | "apparaat_of_voeding"
+  | "meten";
+export type Controle = {
+  vermoeden: Vermoeden;
+  titel: Tekst;
+  uitleg: Tekst;
+  check: Tekst;
+  antwoorden: [Tekst, Tekst];
+  /** Bij het eerste antwoord is geen monteur nodig. */
+  eersteLostOp: boolean;
+  materiaal: string[];
+};
+
+export type DienstDefinitie = {
+  dienst: Dienst;
+  versie: number;
+  naam: Tekst;
+  vragen: Vraag[];
+  controle?: (a: Antwoorden) => Controle | null;
+  uitkomst: (a: Antwoorden, nu: Date) => Uitkomst;
+  extras?: { titel: Tekst; opties: Optie[] };
+};
+
+export type Voorkeur =
+  | { soort: "zsm" | "vandaag" | "morgen" | "deze_week" | "maand" | "later" }
+  | { soort: "datum"; datum: string };
+
+export type Contact = {
+  postcode: string;
+  huisnummer: string;
+  straat: string;
+  plaats: string;
+  naam: string;
+  telefoon: string;
+  whatsapp: boolean;
+};
+export const leegContact: Contact = {
+  postcode: "",
+  huisnummer: "",
+  straat: "",
+  plaats: "",
+  naam: "",
+  telefoon: "",
+  whatsapp: false,
+};
+
+export type Werkbon = {
+  versie: 1;
+  dienst: Dienst;
+  dienstVersie: number;
+  taal: Taal;
+  antwoorden: Antwoorden;
+  check: { vermoeden: Vermoeden; antwoord: 0 | 1 | null } | null;
+  extras: string[];
+  eigenWoorden: string;
+  voorkeur: Voorkeur;
+  getoond: { route: Route; prijs: Prijs | null };
+  whatsapp: boolean;
+};
+
+export type BerichtAntwoord =
+  | { soort: "gevaar"; gevaar: GevaarSoort }
+  | { soort: "dienst"; dienst: Dienst; ingevuld: Antwoorden }
+  | { soort: "antwoord"; tekst: string }
+  | { soort: "nagevraagd"; vraagId: string }
+  | { soort: "reclame" };
+export type KantoorVraag = { id: string; tekst: string; antwoord: string | null };
+
+export type SparkyDienst = {
+  bericht(v: { berichtId: string; tekst: string; taal: Taal }): Promise<BerichtAntwoord>;
+  vraag(v: { vraagId: string; tekst: string; taal: Taal; kenmerk?: string }): Promise<void>;
+  /** Meldt de vragen aan kantoor, nu en bij elke wijziging. Geeft een stopfunctie terug. */
+  volgVragen(bij: (vragen: KantoorVraag[]) => void): () => void;
+  sluit(): Promise<void>;
+  verstuur(a: {
+    werkbon: Werkbon;
+    contact: Contact;
+    fotos: Foto[];
+    idempotencyKey: string;
+  }): Promise<{ ok: true; aanvraagId: string | null } | { ok: false; code: string }>;
+  zoekAdres(
+    postcode: string,
+    huisnummer: string,
+  ): Promise<{ straat: string; plaats: string } | null>;
+};
+export type Foto = {
+  id: string;
+  url: string;
+  naam: string;
+  categorie: FotoCategorie;
+  bestand: File;
+  pdf: boolean;
+};
