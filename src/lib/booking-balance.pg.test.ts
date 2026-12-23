@@ -181,6 +181,45 @@ describe.skipIf(!socket)("leadkosten uit Booking op het monteurssaldo", () => {
     expect(await balance()).toBe(5000);
   });
 
+  it("telt het adres na het wachten op de monteur opnieuw, bij een eerste afschrijving en een herhaling", async () => {
+    const twin = (tx: postgres.TransactionSql) =>
+      tx`insert into contractors (name, email) values ('Dubbel', 'A@example.test')`;
+    const swap = async (tx: postgres.TransactionSql) => {
+      await tx`update contractors set email = 'oud@example.test' where id = ${A}`;
+      await tx`update contractors set email = 'a@example.test' where id = ${B}`;
+    };
+    const off = (tx: postgres.TransactionSql) =>
+      tx`update contractors set is_active = false where id = ${A}`;
+    for (const [change, first, repeat] of [
+      [twin, { ok: false, reason: "ambiguous", closed: true }, { ok: false, reason: "ambiguous" }],
+      // Het adres hoort intussen bij B: een nieuwe sleutel gaat van B af, een oude niet.
+      [swap, { ok: true, replay: false, balance_cents: 3000 }, { ok: false, reason: "conflict" }],
+      [off, { ok: false, reason: "inactive", closed: true }, { ok: false, reason: "inactive" }],
+    ] as const) {
+      const key = randomUUID();
+      await charge(key);
+      let waiting: Promise<Row>[] = [];
+      await db.begin(async (tx) => {
+        await tx`select 1 from contractors where id = ${A} for update`;
+        waiting = [charge(randomUUID()), charge(key)];
+        await expect
+          .poll(async () => {
+            const [row] = await db`select count(*)::int as n from pg_stat_activity
+              where datname = ${name} and wait_event_type = 'Lock'`;
+            return row!["n"];
+          })
+          .toBe(2);
+        await change(tx);
+      });
+      expect(await Promise.all(waiting)).toEqual([first, repeat]);
+      expect(await balance()).toBe(3000);
+      await db`delete from contractors where name = 'Dubbel'`;
+      await db`update contractors set email = 'oud@example.test' where id = ${A}`;
+      await db`update contractors set email = 'b@example.test' where id = ${B}`;
+      await db`update contractors set email = 'a@example.test', is_active = true, balance_cents = 5000 where id = ${A}`;
+    }
+  });
+
   it("vraagt bij een herhaling geen nieuw saldo", async () => {
     const key = randomUUID();
     await charge(key);

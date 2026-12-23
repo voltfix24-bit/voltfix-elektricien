@@ -25,6 +25,7 @@ DECLARE
   v_charge public.booking_charges%ROWTYPE;
   v_contractor public.contractors%ROWTYPE;
   v_known boolean;
+  v_locked uuid[];
   v_ids uuid[];
   v_reason text;
 BEGIN
@@ -39,9 +40,15 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'reason', 'closed', 'closed', true);
   END IF;
 
-  SELECT array_agg(id) INTO v_ids FROM public.contractors WHERE lower(btrim(email)) = v_email;
+  -- Eerst vergrendelen, dan opnieuw tellen: tijdens het wachten kan het adres bij een ander of bij meer monteurs zijn gezet.
+  LOOP
+    SELECT array_agg(x.id ORDER BY x.id) INTO v_locked FROM
+      (SELECT id FROM public.contractors WHERE lower(btrim(email)) = v_email ORDER BY id FOR UPDATE) x;
+    SELECT array_agg(id ORDER BY id) INTO v_ids FROM public.contractors WHERE lower(btrim(email)) = v_email;
+    EXIT WHEN v_ids IS NOT DISTINCT FROM v_locked;
+  END LOOP;
   IF cardinality(v_ids) = 1 THEN
-    SELECT * INTO v_contractor FROM public.contractors WHERE id = v_ids[1] AND lower(btrim(email)) = v_email FOR UPDATE;
+    SELECT * INTO v_contractor FROM public.contractors WHERE id = v_ids[1];
   END IF;
   -- Ook bij een herhaling: de monteur kan sinds het afschrijven zijn stopgezet of een ander adres hebben. Alleen het saldo
   -- telt dan niet meer, want er is al betaald.
