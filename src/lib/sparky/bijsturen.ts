@@ -18,7 +18,7 @@ export function momentUit(g: Stand, q: string, nu = new Date()): Actie | null {
     const blok = blokUit(q, kan);
     if (blok) return { type: "voorkeur", voorkeur: { soort: "datum", datum, blok } };
     if (datum === g.datum && g.stap === "tijd") return null;
-    // Kan die dag niet, dan laat de kalender zien welke dagen wel kunnen.
+    // Kan die dag niet, dan laat de datumkiezer zien welke dagen wel kunnen.
     return kan.length ? { type: "dag", datum } : { type: "naar", stap: "dag" };
   }
   if (/andere dag|another day|other day/i.test(q)) return { type: "naar", stap: "dag" };

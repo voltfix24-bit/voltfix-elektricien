@@ -134,6 +134,7 @@ export function werkbonRegels(
         : "Geen bedrag genoemd",
     ],
     ["Voorkeur", leesVoorkeur(w.voorkeur, "nl")],
+    ...(w.getoond.route === "schouw" ? [["Tijd nodig", "1 uur"] as [string, string]] : []),
     [
       "Adres",
       `${contact.straat} ${contact.huisnummer}, ${contact.postcode.toUpperCase()} ${contact.plaats}`,

@@ -9,7 +9,7 @@ import { isFeestdag, isKantoorklok, prijs } from "./tarief";
  */
 const OVERDAG: Tijdblok[] = ["08-10", "10-12", "12-14", "14-16", "16-18"];
 const AVOND: Tijdblok[] = ["18-20"];
-const WEKEN = 5;
+const WEKEN = 8;
 
 const twee = (n: number) => String(n).padStart(2, "0");
 export const isoDag = (d: Date) =>
@@ -42,13 +42,11 @@ export function tijdblokken(dienst: Dienst, datum: string, nu = new Date()): Tij
   ];
 }
 
-/** Hele weken, van maandag tot en met zondag, met wat er te kiezen is. */
-export function kalender(dienst: Dienst, nu = new Date()): { datum: string; kan: boolean }[] {
-  const terug = (amsterdamNow(nu).getDay() + 6) % 7;
-  return Array.from({ length: WEKEN * 7 }, (_, i) => {
-    const datum = overDagen(i - terug, nu);
-    return { datum, kan: tijdblokken(dienst, datum, nu).length > 0 };
-  });
+/** De dagen om doorheen te schuiven: na morgen, en alleen dagen waarop er echt iets kan. */
+export function andereDagen(dienst: Dienst, nu = new Date()): string[] {
+  return Array.from({ length: WEKEN * 7 }, (_, i) => overDagen(i + 2, nu)).filter(
+    (datum) => tijdblokken(dienst, datum, nu).length > 0,
+  );
 }
 
 export const tariefOp = (datum: string, blok: Tijdblok) => {
@@ -72,7 +70,7 @@ export function leesBlok(b: Tijdblok, taal: Taal): string {
   if (b === "overdag")
     return taal === "nl" ? "Overdag, tijd maakt niet uit" : "Daytime, any time is fine";
   const [van, tot] = b.split("-");
-  return `${van}:00 ${taal === "nl" ? "tot" : "to"} ${tot}:00`;
+  return taal === "nl" ? `Tussen ${van}:00 en ${tot}:00` : `Between ${van}:00 and ${tot}:00`;
 }
 
 /* ---------- Een moment in eigen woorden ---------- */

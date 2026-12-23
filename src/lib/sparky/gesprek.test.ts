@@ -6,7 +6,7 @@ import { vindGevaar } from "./gevaar";
 import { doe, huidigeVraag, nieuwGesprek, terugNaar, type Actie, type Stand } from "./gesprek";
 import { momentUit, stuurBij } from "./bijsturen";
 import { begrepen, herken } from "./herken";
-import { dagUit, kalender, leesBlok, overDagen, tariefOp, tijdblokken } from "./moment";
+import { andereDagen, dagUit, leesBlok, overDagen, tariefOp, tijdblokken } from "./moment";
 import { leesVoorkeur } from "./werkbon";
 
 /** Alle zinnige antwoorden op een vraag, zodat elke route wordt gelopen. */
@@ -269,7 +269,7 @@ describe("een moment kiezen", () => {
       voorkeur: { soort: "datum", datum: "2026-12-29", blok: "10-12" },
     });
     expect(g.stap).toBe("adres");
-    expect(leesVoorkeur(g.voorkeur!, "nl")).toBe("dinsdag 29 december, 10:00 tot 12:00");
+    expect(leesVoorkeur(g.voorkeur!, "nl")).toBe("dinsdag 29 december, tussen 10:00 en 12:00");
     // Wijzigen van de dag laat de oude dag en tijd aangevinkt staan.
     expect(terugNaar(g, 2)).toMatchObject({
       stap: "dag",
@@ -294,13 +294,16 @@ describe("een moment kiezen", () => {
     expect(tariefOp("2026-12-25", "10-12")).toBe("offHoursFirstHour");
     expect(tariefOp("2026-12-27", "overdag")).toBe("offHoursFirstHour");
   });
-  it("begint de kalender op maandag en laat het verleden niet kiezen", () => {
-    const k = kalender("storing", nu);
-    expect(k).toHaveLength(35);
-    expect(k.slice(0, 3)).toEqual([
-      { datum: "2026-12-21", kan: false },
-      { datum: "2026-12-22", kan: false },
-      { datum: "2026-12-23", kan: true },
+  it("laat alleen schuiven door dagen die kunnen, vanaf overmorgen", () => {
+    expect(andereDagen("storing", nu)).toHaveLength(56);
+    expect(andereDagen("storing", nu)[0]).toBe("2026-12-25");
+    // Kerst, het weekend en nieuwjaar vallen weg bij gepland werk.
+    expect(andereDagen("laadpaal", nu).slice(0, 5)).toEqual([
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-04",
     ]);
   });
   it.each([
@@ -326,5 +329,6 @@ describe("een moment kiezen", () => {
     });
     expect(momentUit(klaar, "wat kost het morgen?", nu)).toBeNull();
   });
-  it("leest een tijdvak voor", () => expect(leesBlok("08-10", "en")).toBe("08:00 to 10:00"));
+  it("leest een tijdvak voor", () =>
+    expect(leesBlok("08-10", "en")).toBe("Between 08:00 and 10:00"));
 });

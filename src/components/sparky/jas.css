@@ -512,50 +512,75 @@
     border-top: 1px solid var(--lijn);
   }
 
-  /* kalender */
-  .kalender {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px;
-    text-align: center;
+  /* datumkiezer: vegen door de dagen */
+  .dagen .maand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
   }
-  .kalender .maand {
-    grid-column: 1 / -1;
-    text-align: left;
-    font-weight: 600;
-    font-size: 14px;
-  }
-  .kalender .maand::first-letter {
-    text-transform: uppercase;
-  }
-  .kalender button {
-    border: 0;
-    border-radius: 13px;
-    min-height: 44px;
-    padding: 0;
-    background: var(--licht);
+  .maand b {
+    margin-right: auto;
+    font-size: 14.5px;
     font-weight: 650;
-    font-size: 15px;
-    line-height: 1.05;
   }
-  .kalender button:hover:not(:disabled) {
-    background: #ece8f6;
+  .maand button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--licht);
   }
-  .kalender button:disabled {
-    background: none;
-    color: #8a8399;
-    font-weight: 450;
+  .maand button:disabled {
+    opacity: 0.35;
     cursor: default;
   }
-  .kalender [aria-pressed="true"]:not(:disabled) {
+  .strook {
+    position: relative;
+    display: flex;
+    gap: 7px;
+    margin-inline: -17px;
+    padding: 3px 17px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 17px;
+    scrollbar-width: none;
+  }
+  .strook::-webkit-scrollbar {
+    display: none;
+  }
+  .strook button {
+    flex: none;
+    display: grid;
+    gap: 3px;
+    justify-items: center;
+    width: 58px;
+    padding: 11px 0;
+    border: 0;
+    border-radius: 18px;
+    background: var(--licht);
+    line-height: 1.15;
+    scroll-snap-align: start;
+  }
+  .strook button:hover {
+    background: #ece8f6;
+  }
+  .strook b {
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .strook small {
+    font-size: 13px;
+  }
+  .strook [aria-pressed="true"] {
     background: var(--inkt);
     color: #fff;
   }
-  .kalender i {
-    display: block;
-    font-size: 11px;
-    font-style: normal;
-    font-weight: 550;
+  .strook [aria-pressed="true"] small {
+    color: inherit;
   }
 
   /* de chat: de lamp blijft staan, de berichten schuiven eronderdoor */

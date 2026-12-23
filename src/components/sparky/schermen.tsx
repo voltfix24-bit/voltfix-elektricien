@@ -25,7 +25,7 @@ import { vindGevaar } from "@/lib/sparky/gevaar";
 import { huisVan, plekVan, type Actie, type Gesprek } from "@/lib/sparky/gesprek";
 import { APPARATEN, KAMERS } from "@/lib/sparky/huis";
 import {
-  kalender,
+  andereDagen,
   leesBlok,
   leesDag,
   overDagen,
@@ -907,11 +907,13 @@ const Lijst = ({ regels }: { regels: string[] }) => (
 );
 
 export const hoofdletter = (x: string) => x[0].toUpperCase() + x.slice(1);
+/** Komen we eerst kijken? Dan gaat het moment over de schouw, en die duurt een uur. */
+const isSchouw = (g: Gesprek) =>
+  g.dienst !== null && DIENSTEN[g.dienst].uitkomst(g.antwoorden, new Date()).route === "schouw";
+const BEVESTIGT = T("Kantoor bevestigt de tijd.", "The office confirms the time.");
+const UUR = T("Voor de schouw trekken we een uur uit.", "We set aside an hour for the visit.");
+
 /** De drie stappen naar een moment: wanneer, welke dag en hoe laat. */
-const VOORKEUR_UITLEG = T(
-  "Dit is je voorkeur. Kantoor bevestigt de tijd.",
-  "This is your preference. The office confirms the time.",
-);
 export function Wanneer({ o }: { o: Omgeving }) {
   const { g, taal } = o;
   if (!g.dienst) return null;
@@ -919,6 +921,7 @@ export function Wanneer({ o }: { o: Omgeving }) {
   const nl = taal === "nl";
   const v = g.voorkeur;
   const oud = v?.soort === "datum" ? v.datum : null;
+  const schouw = isSchouw(g);
   const [vandaag, morgen] = [overDagen(0), overDagen(1)];
   const rij = (naam: string, gekozen: boolean, actie: Actie) => (
     <button aria-pressed={gekozen} onClick={() => o.doe({ type: "met", zin: naam, actie })}>
@@ -929,8 +932,20 @@ export function Wanneer({ o }: { o: Omgeving }) {
   return (
     <Kaart
       taal={taal}
-      kop={nl ? "Wanneer komt het uit?" : "When suits you?"}
-      uitleg={VOORKEUR_UITLEG[taal]}
+      kop={
+        schouw
+          ? nl
+            ? "Wanneer kunnen we komen kijken?"
+            : "When can we come and take a look?"
+          : nl
+            ? "Wanneer komt het uit?"
+            : "When suits you?"
+      }
+      uitleg={
+        schouw
+          ? `${UUR[taal]} ${BEVESTIGT[taal]}`
+          : `${nl ? "Dit is je voorkeur." : "This is your preference."} ${BEVESTIGT[taal]}`
+      }
     >
       <div className="keuze">
         {rij(leesVoorkeur({ soort: "zsm" }, taal), v?.soort === "zsm", {
@@ -962,10 +977,6 @@ export function Dag({ o }: { o: Omgeving }) {
   const { g, taal } = o;
   if (!g.dienst) return null;
   const nl = taal === "nl";
-  const dagen = kalender(g.dienst);
-  const vorm = (opties: Intl.DateTimeFormatOptions, datum: string) =>
-    new Intl.DateTimeFormat(nl ? "nl-NL" : "en-GB", opties).format(vanIso(datum));
-  const maanden = [...new Set(dagen.map((d) => vorm({ month: "long" }, d.datum)))];
   return (
     <Kaart
       taal={taal}
@@ -974,31 +985,91 @@ export function Dag({ o }: { o: Omgeving }) {
         g.dienst === "storing"
           ? undefined
           : nl
-            ? "Dit werk plannen we op werkdagen."
-            : "We plan this work on weekdays."
+            ? "We komen hiervoor op werkdagen."
+            : "We come for this on weekdays."
       }
     >
-      <div className="kalender">
-        <p className="maand">{maanden.join(nl ? " en " : " and ")}</p>
-        {dagen.slice(0, 7).map((d) => (
-          <small key={d.datum} aria-hidden="true">
-            {vorm({ weekday: "short" }, d.datum).slice(0, 2)}
-          </small>
-        ))}
-        {dagen.map((d) => (
+      <Dagen
+        taal={taal}
+        dagen={andereDagen(g.dienst)}
+        gekozen={g.datum}
+        kies={(datum) => o.doe({ type: "dag", datum })}
+      />
+    </Kaart>
+  );
+}
+
+/** Dagen op een rij om doorheen te vegen. De maand erboven schuift mee. */
+function Dagen({
+  taal,
+  dagen,
+  gekozen,
+  kies,
+}: {
+  taal: Taal;
+  dagen: string[];
+  gekozen: string | null;
+  kies: (datum: string) => void;
+}) {
+  const nl = taal === "nl";
+  const rij = useRef<HTMLDivElement>(null);
+  const [eerste, zetEerste] = useState(0);
+  const [eind, zetEind] = useState(false);
+  const vorm = (opties: Intl.DateTimeFormatOptions, datum: string) =>
+    new Intl.DateTimeFormat(nl ? "nl-NL" : "en-GB", opties).format(vanIso(datum));
+  const meet = () => {
+    const el = rij.current;
+    if (!el) return;
+    const stap = el.scrollWidth / dagen.length;
+    zetEerste(Math.min(dagen.length - 1, Math.max(0, Math.round(el.scrollLeft / stap))));
+    zetEind(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+  };
+  useEffect(() => {
+    const el = rij.current;
+    const knop = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (el && knop) el.scrollLeft = knop.offsetLeft - (el.clientWidth - knop.offsetWidth) / 2;
+  }, []);
+  const schuif = (kant: 1 | -1) =>
+    rij.current?.scrollBy({ left: kant * rij.current.clientWidth * 0.8, behavior: "smooth" });
+  const pijl = (kant: 1 | -1, naam: string, uit: boolean) => (
+    <button aria-label={naam} disabled={uit} onClick={() => schuif(kant)}>
+      <svg
+        aria-hidden="true"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d={kant < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+      </svg>
+    </button>
+  );
+  return (
+    <div className="dagen">
+      <div className="maand">
+        <b>{hoofdletter(vorm({ month: "long", year: "numeric" }, dagen[eerste]))}</b>
+        {pijl(-1, nl ? "Eerdere dagen" : "Earlier days", eerste === 0)}
+        {pijl(1, nl ? "Latere dagen" : "Later days", eind)}
+      </div>
+      <div className="strook" ref={rij} onScroll={meet}>
+        {dagen.map((datum) => (
           <button
-            key={d.datum}
-            disabled={!d.kan}
-            aria-label={leesDag(d.datum, taal)}
-            aria-pressed={g.datum === d.datum}
-            onClick={() => o.doe({ type: "dag", datum: d.datum })}
+            key={datum}
+            aria-label={leesDag(datum, taal)}
+            aria-pressed={gekozen === datum}
+            onClick={() => kies(datum)}
           >
-            {vanIso(d.datum).getDate()}
-            {vanIso(d.datum).getDate() === 1 ? <i>{vorm({ month: "short" }, d.datum)}</i> : null}
+            <small>{vorm({ weekday: "short" }, datum).slice(0, nl ? 2 : 3)}</small>
+            <b>{vanIso(datum).getDate()}</b>
+            <small>{vorm({ month: "short" }, datum).replace(".", "").slice(0, 3)}</small>
           </button>
         ))}
       </div>
-    </Kaart>
+    </div>
   );
 }
 
@@ -1014,13 +1085,19 @@ export function Tijd({ o }: { o: Omgeving }) {
       // Koos de klant "Morgen", dan is de datum erbij prettig. Anders staat hij er al.
       zegt={g.zin === dag ? "" : `${dag}.`}
       kop={nl ? "Hoe laat komt het uit?" : "What time suits you?"}
-      uitleg={
-        dienst === "storing"
-          ? nl
-            ? "Het bedrag is voor het eerste uur, met voorrijden. Kantoor bevestigt de tijd."
-            : "The amount is for the first hour, call-out included. The office confirms the time."
-          : VOORKEUR_UITLEG[taal]
-      }
+      uitleg={[
+        nl ? "Tussen die tijden komt er iemand langs." : "Someone comes by between those times.",
+        ...(dienst === "storing"
+          ? [
+              nl
+                ? "Het bedrag is voor het eerste uur, met voorrijden."
+                : "The amount is for the first hour, call-out included.",
+            ]
+          : isSchouw(g)
+            ? [UUR[taal]]
+            : []),
+        BEVESTIGT[taal],
+      ].join(" ")}
     >
       <div className="keuze">
         {tijdblokken(dienst, datum).map((blok) => (
@@ -1250,6 +1327,14 @@ export function Klaar({
           regels={[
             [nl ? "Wat" : "What", naam(werkbon)],
             [nl ? "Wanneer" : "When", leesVoorkeur(werkbon.voorkeur, o.taal)],
+            ...(werkbon.getoond.route === "schouw"
+              ? [
+                  [nl ? "Schouw" : "Visit", nl ? "Duurt een uur" : "Takes an hour"] as [
+                    string,
+                    string,
+                  ],
+                ]
+              : []),
             ...(werkbon.getoond.prijs?.vorm === "eerste_uur"
               ? [
                   [
