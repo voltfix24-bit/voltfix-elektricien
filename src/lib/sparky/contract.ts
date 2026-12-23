@@ -183,16 +183,31 @@ export type Werkbon = {
   whatsapp: boolean;
 };
 
+/** Een onderdeel dat Sparky zelf bij een antwoord zet. Alleen vaste soorten, met echte bedragen. */
+export type Blok =
+  | {
+      soort: "prijzen";
+      regels: { naam: Tekst; euro: number; vanaf: boolean; tekening?: Optie["tekening"] }[];
+    }
+  | { soort: "tijden"; overdag: number; daarbuiten: number }
+  | { soort: "gebied"; plaatsen: string[] };
+
 export type BerichtAntwoord =
   | { soort: "gevaar"; gevaar: GevaarSoort }
   | { soort: "dienst"; dienst: Dienst; ingevuld: Antwoorden }
-  | { soort: "antwoord"; tekst: string }
+  | { soort: "antwoord"; tekst: string; blok?: Blok }
   | { soort: "nagevraagd"; vraagId: string }
   | { soort: "reclame" };
 export type KantoorVraag = { id: string; tekst: string; antwoord: string | null };
 
 export type SparkyDienst = {
-  bericht(v: { berichtId: string; tekst: string; taal: Taal }): Promise<BerichtAntwoord>;
+  bericht(v: {
+    berichtId: string;
+    tekst: string;
+    taal: Taal;
+    /** De klus waar het gesprek over gaat, zodat "wat kost dit?" klopt. */
+    dienst?: Dienst;
+  }): Promise<BerichtAntwoord>;
   vraag(v: { vraagId: string; tekst: string; taal: Taal; kenmerk?: string }): Promise<void>;
   /** Meldt de vragen aan kantoor, nu en bij elke wijziging. Geeft een stopfunctie terug. */
   volgVragen(bij: (vragen: KantoorVraag[]) => void): () => void;

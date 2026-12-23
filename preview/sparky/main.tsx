@@ -149,6 +149,14 @@ const SCHERMEN: [string, [string, Actie[], boolean?][]][] = [
   ],
 ];
 
+const ZINNEN = [
+  "De vaatwasser in de keuken doet niks",
+  "De wasmachine gaat aan en alles valt uit",
+  "Wat kost een groepenkast?",
+  "Wat kost een storing?",
+  "Waar werken jullie?",
+];
+
 const proef = maakProefdienst();
 const PLAAT: Record<string, Dienst> = {
   koken: "perilex",
@@ -232,6 +240,16 @@ function App() {
             <p>
               Tik een scherm aan. Je kunt daar gewoon verder klikken. Sluiten brengt je hier terug.
             </p>
+          </div>
+          <div>
+            <h2>Sparky bouwt mee</h2>
+            <div className="pillen">
+              {ZINNEN.map((z) => (
+                <button key={z} onClick={() => sparky.current?.open([], undefined, z)}>
+                  {z}
+                </button>
+              ))}
+            </div>
           </div>
           {SCHERMEN.map(([kop, lijst]) => (
             <div key={kop}>

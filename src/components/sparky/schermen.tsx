@@ -4,6 +4,7 @@ import { prices } from "@/lib/pricing";
 import { isPostcode, plaatsInGebied, schoonPostcode } from "@/lib/sparky/adres";
 import {
   T,
+  type Blok,
   type Contact,
   type Dienst,
   type Foto,
@@ -25,6 +26,7 @@ import { huisVan, plekVan, type Actie, type Gesprek } from "@/lib/sparky/gesprek
 import { APPARATEN, KAMERS } from "@/lib/sparky/huis";
 import { bedrag, werkdagen } from "@/lib/sparky/tarief";
 import { leesVoorkeur, werkbonRegels } from "@/lib/sparky/werkbon";
+import { BlokView } from "./bouw";
 import { Huis } from "./huis";
 import { Fasen, Voorbeeld } from "./voorbeeld";
 
@@ -626,7 +628,6 @@ export function Check({ o }: { o: Omgeving }) {
           {o.taal === "nl" ? "Dat kan of durf ik niet" : "I can't or don't dare to"}
         </button>
       </Kaart>
-      <p className="bij">{o.taal === "nl" ? "Probeer dit eerst" : "Try this first"}</p>
     </>
   );
 }
@@ -705,7 +706,7 @@ export function UitkomstScherm({ o }: { o: Omgeving }) {
           <div>
             <div className="prijs">
               <small>{VORM[p.vorm][taal]}</small>
-              {bedrag(p.totaalCenten, taal)}
+              <span key={p.totaalCenten}>{bedrag(p.totaalCenten, taal)}</span>
             </div>
             {p.vorm === "eerste_uur" ? (
               <p className="stil" style={{ marginTop: 9 }}>
@@ -754,7 +755,6 @@ export function UitkomstScherm({ o }: { o: Omgeving }) {
           </button>
         </Knoppen>
       </Kaart>
-      <p className="bij">{nl ? "Jij beslist, vooraf" : "You decide, upfront"}</p>
     </>
   );
 }
@@ -1098,14 +1098,22 @@ export function VerderMet({ o, voorstel }: { o: Omgeving; voorstel: Dienst | nul
   );
 }
 
-export function AntwoordScherm({ o, voorstel }: { o: Omgeving; voorstel: Dienst | null }) {
+export function AntwoordScherm({
+  o,
+  voorstel,
+  blok,
+}: {
+  o: Omgeving;
+  voorstel: Dienst | null;
+  blok: Blok | null;
+}) {
   return (
     <>
       <section className="kaart">
+        {blok ? <BlokView blok={blok} taal={o.taal} /> : null}
         <p style={{ whiteSpace: "pre-line" }}>{o.g.antwoordTekst}</p>
         <VerderMet o={o} voorstel={voorstel} />
       </section>
-      <p className="bij">{o.taal === "nl" ? "Wil je nog iets weten?" : "Anything else?"}</p>
     </>
   );
 }

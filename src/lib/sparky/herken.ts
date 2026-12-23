@@ -11,9 +11,9 @@ import {
 
 export type Herkend = { dienst: Dienst; ingevuld: Antwoorden; kamer: Kamer | null };
 
-const STUK =
+export const STUK =
   /doe(t|n) (het |hij |er |ze )?(\S+ ){0,3}(niet|niks)|werkt (\S+ )?niet|\bkapot|\bstuk\b|valt? (\S+ ){0,4}uit\b|slaat (\S+ ){0,3}(uit|door)|springt|klapt|knipper|flikker|geen (stroom|licht)|storing|kortsluit|not work|isn'?t working|doesn'?t work|\bdead\b|broken|trip(s|ping|ped)|flicker|goes? out|no (power|light)|power cut|outage/i;
-const ALLES =
+export const ALLES =
   /\b(alles|heel het huis|het hele huis|hele huis|everything|whole house)\b.*(uit|donker|geen stroom|out|dark)|^geen stroom|overal donker|no power|power is out/i;
 const AANLEG =
   /erbij|aanleg|aansluit|plaats|ophang|installe|extra|verplaats|nieuwe?\b|vervang|add|fit|hang|install|new|move|replace/i;
@@ -22,15 +22,72 @@ export const isVraag = (q: string) =>
     q.trim(),
   );
 
-/** Haalt codes uit eigen woorden. Kan het niet met zekerheid, dan null. */
-export function herken(q: string): Herkend | null {
-  const plekKamers = kamers.filter((k) => KAMERS[k].herken.test(q));
-  let app = (Object.keys(APPARATEN) as Apparaat[]).filter((a) => APPARATEN[a].herken.test(q));
-  app = app.filter(
+export const kamersUit = (q: string): Kamer[] => kamers.filter((k) => KAMERS[k].herken.test(q));
+export function apparatenUit(q: string): Apparaat[] {
+  const app = (Object.keys(APPARATEN) as Apparaat[]).filter((a) => APPARATEN[a].herken.test(q));
+  return app.filter(
     (a) =>
       !(a === "licht" && app.includes("buitenlicht")) &&
       !(a === "stop" && (app.includes("stops") || app.includes("buitenstop"))),
   );
+}
+/** Zet apparaten in het vertrek waar ze horen. Is dat niet zeker, dan blijft het weg. */
+export function plaats(app: Apparaat[], plekKamers: Kamer[]): Plek[] {
+  const plekken: Plek[] = [];
+  for (const a of app) {
+    let waar = plekKamers.filter((k) => KAMERS[k].apparaten.includes(a));
+    if (!waar.length) {
+      const kan = kamers.filter((k) => KAMERS[k].apparaten.includes(a));
+      if (kan.length === 1 || a === "wasmachine" || a === "droger") waar = [kan[0]];
+    }
+    for (const k of waar) {
+      const p = plekken.find((x) => x.kamer === k);
+      if (p) p.apparaten.push(a);
+      else plekken.push({ kamer: k, alles: false, apparaten: [a], anders: "" });
+    }
+  }
+  return plekken;
+}
+export function merktUit(q: string): string {
+  return /slaat|klapt|valt.*uit|springt|aardlek|trip|goes? out/i.test(q)
+    ? "slaat"
+    : /knipper|flikker|af en toe|flicker/i.test(q)
+      ? "knippert"
+      : /niks|niet|kapot|stuk|dead|not|broken/i.test(q)
+        ? "niks"
+        : "";
+}
+
+/** De stukken tekst die Sparky begrijpt, als [begin, eind]. */
+export function begrepen(q: string): [number, number][] {
+  const alle = [
+    ...Object.values(KAMERS).map((k) => k.herken),
+    ...Object.values(APPARATEN).map((a) => a.herken),
+    STUK,
+    /groepenkast|perilex|keuring|verbouw\w*|nieuwe keuken|\bspots?\b|\b[13] ?fasen?\b|alles|donker|kost|everything|dark|fuse ?box/i,
+  ]
+    .flatMap((r): [number, number][] => {
+      const m = r.exec(q);
+      if (!m) return [];
+      let [a, b] = [m.index, m.index + m[0].length];
+      while (a > 0 && /[\p{L}\d]/u.test(q[a - 1])) a--;
+      while (b < q.length && /[\p{L}\d]/u.test(q[b])) b++;
+      return [[a, b]];
+    })
+    .sort((x, y) => x[0] - y[0]);
+  const uit: [number, number][] = [];
+  for (const [a, b] of alle) {
+    const l = uit.at(-1);
+    if (l && a <= l[1]) l[1] = Math.max(l[1], b);
+    else uit.push([a, b]);
+  }
+  return uit;
+}
+
+/** Haalt codes uit eigen woorden. Kan het niet met zekerheid, dan null. */
+export function herken(q: string): Herkend | null {
+  const plekKamers = kamersUit(q);
+  const app = apparatenUit(q);
   const klus = (dienst: Dienst, ingevuld: Antwoorden = {}): Herkend => ({
     dienst,
     ingevuld: { ...gedeeld(q), ...ingevuld },
@@ -61,26 +118,8 @@ export function herken(q: string): Herkend | null {
     return null;
   }
 
-  const plekken: Plek[] = [];
-  for (const a of app) {
-    let waar = plekKamers.filter((k) => KAMERS[k].apparaten.includes(a));
-    if (!waar.length) {
-      const kan = kamers.filter((k) => KAMERS[k].apparaten.includes(a));
-      if (kan.length === 1 || a === "wasmachine" || a === "droger") waar = [kan[0]];
-    }
-    for (const k of waar) {
-      const p = plekken.find((x) => x.kamer === k);
-      if (p) p.apparaten.push(a);
-      else plekken.push({ kamer: k, alles: false, apparaten: [a], anders: "" });
-    }
-  }
-  const merkt = /slaat|klapt|valt.*uit|springt|aardlek|trip|goes? out/i.test(q)
-    ? "slaat"
-    : /knipper|flikker|af en toe|flicker/i.test(q)
-      ? "knippert"
-      : /niks|niet|kapot|stuk|dead|not|broken/i.test(q)
-        ? "niks"
-        : "";
+  const plekken = plaats(app, plekKamers);
+  const merkt = merktUit(q);
   return {
     dienst: "storing",
     ingevuld: {

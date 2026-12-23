@@ -4,7 +4,8 @@ import { DIENSTEN, volgendeVraag } from "./diensten";
 import { heelHuisUit } from "./diensten/storing";
 import { vindGevaar } from "./gevaar";
 import { doe, huidigeVraag, nieuwGesprek, type Actie } from "./gesprek";
-import { herken } from "./herken";
+import { stuurBij } from "./bijsturen";
+import { begrepen, herken } from "./herken";
 
 /** Alle zinnige antwoorden op een vraag, zodat elke route wordt gelopen. */
 function mogelijk(v: Vraag): Antwoord[] {
@@ -122,5 +123,51 @@ describe("eigen woorden", () => {
     });
     expect(herken("ik wil een laadpaal laten plaatsen")?.dienst).toBe("laadpaal");
     expect(herken("hallo daar")).toBeNull();
+  });
+});
+
+describe("bijsturen met eigen woorden", () => {
+  const start = (q: string) => {
+    const h = herken(q)!;
+    return doe(nieuwGesprek(), { type: "dienst", dienst: h.dienst, ingevuld: h.ingevuld });
+  };
+  const zeg = (g: ReturnType<typeof nieuwGesprek>, q: string) => {
+    const a = stuurBij(g, q);
+    return a ? doe(g, a) : null;
+  };
+  const vaatwasser = start("de vaatwasser doet niks");
+  it("vervangt het apparaat en houdt de rest", () => {
+    const g = zeg(vaatwasser, "nee, het is de oven");
+    expect(g?.antwoorden["waar"]).toMatchObject({ plekken: [{ apparaten: ["oven"] }] });
+    expect(g?.antwoorden["merkt"]).toEqual({ soort: "keuze", code: "niks" });
+  });
+  it("voegt iets toe bij 'ook'", () =>
+    expect(zeg(vaatwasser, "de oven ook")?.antwoorden["waar"]).toMatchObject({
+      plekken: [{ kamer: "keuken", apparaten: ["vaatwasser", "oven"] }],
+    }));
+  it("verhuist een lamp naar een ander vertrek", () =>
+    expect(
+      zeg(start("het licht in de badkamer doet het niet"), "nee, de slaapkamer")?.antwoorden[
+        "waar"
+      ],
+    ).toMatchObject({ plekken: [{ kamer: "slaapkamer", apparaten: ["licht"] }] }));
+  it("opent het vertrek als het apparaat daar niet past", () =>
+    expect(zeg(vaatwasser, "nee, de slaapkamer")).toMatchObject({
+      stap: "vraag",
+      vraag: "waar",
+      kamer: "slaapkamer",
+    }));
+  it("laat vragen en andere klussen met rust", () => {
+    expect(stuurBij(vaatwasser, "wat kost dit?")).toBeNull();
+    expect(stuurBij(vaatwasser, "ik wil een laadpaal laten plaatsen")).toBeNull();
+  });
+  it("neemt een voorkeur over bij de prijs", () =>
+    expect(zeg({ ...vaatwasser, stap: "uitkomst" }, "liever morgen")).toMatchObject({
+      stap: "adres",
+      voorkeur: { soort: "morgen" },
+    }));
+  it("wijst aan wat hij begrijpt", () => {
+    const q = "De vaatwasser doet niks";
+    expect(begrepen(q).map(([a, b]) => q.slice(a, b))).toEqual(["vaatwasser", "doet niks"]);
   });
 });

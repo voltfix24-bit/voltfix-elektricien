@@ -5,6 +5,7 @@ import {
   leegContact,
   T,
   type BerichtAntwoord,
+  type Blok,
   type Contact,
   type Dienst,
   type Foto,
@@ -16,7 +17,6 @@ import {
   type Werkbon,
 } from "@/lib/sparky/contract";
 import { DIENSTEN } from "@/lib/sparky/diensten";
-import { heelHuisUit } from "@/lib/sparky/diensten/storing";
 import { vindGevaar } from "@/lib/sparky/gevaar";
 import {
   doe,
@@ -28,7 +28,18 @@ import {
   type Gesprek,
 } from "@/lib/sparky/gesprek";
 import { herken, isVraag, taalVan } from "@/lib/sparky/herken";
-import { leesAntwoord } from "@/lib/sparky/werkbon";
+import { stuurBij } from "@/lib/sparky/bijsturen";
+import {
+  Denkt,
+  DENKTIJD,
+  Lijn,
+  lijnTekst,
+  tips,
+  useVoorbeeldzin,
+  Verhaal,
+  VOORBEELDEN,
+  Zin,
+} from "./bouw";
 import { Lamp } from "./lamp";
 import { Logo } from "./logo";
 import {
@@ -52,7 +63,9 @@ import {
 import "./sparky.css";
 import { useToetsenbord } from "./toetsenbord";
 
-export type SparkyHandvat = { open: (acties?: Actie[], contact?: Partial<Contact>) => void };
+export type SparkyHandvat = {
+  open: (acties?: Actie[], contact?: Partial<Contact>, zin?: string) => void;
+};
 type Props = {
   taal: Taal;
   opTaal: (t: Taal) => void;
@@ -105,61 +118,9 @@ function sterkte(g: Gesprek): number {
   }[g.stap];
 }
 
-function Spoor({ g, taal, doe: stuur }: { g: Gesprek; taal: Taal; doe: (a: Actie) => void }) {
-  const rij = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (rij.current) rij.current.scrollLeft = rij.current.scrollWidth;
-  });
-  if (!g.dienst || !["vraag", "check", "uitkomst", "wanneer"].includes(g.stap) || g.kamer)
-    return null;
-  const def = DIENSTEN[g.dienst];
-  const klaar = def.vragen.filter(
-    (v) =>
-      g.klaar.includes(v.code) &&
-      v.code !== g.vraag &&
-      g.antwoorden[v.code] &&
-      (v.tonenAls?.(g.antwoorden) ?? true),
-  );
-  const wijzig = taal === "nl" ? "Wijzig" : "Edit";
-  if (g.dienst === "storing" && !klaar.length) return null;
-  return (
-    <div
-      className="spoor"
-      ref={rij}
-      role="group"
-      aria-label={
-        taal === "nl" ? "Jouw antwoorden, tik om te wijzigen" : "Your answers, tap to edit"
-      }
-    >
-      {g.dienst === "storing" ? null : (
-        <button
-          onClick={() => stuur({ type: "naar", stap: "diensten" })}
-          aria-label={`${wijzig}: ${def.naam[taal]}`}
-        >
-          {def.naam[taal]}
-        </button>
-      )}
-      {klaar.map((v) => {
-        const tekst =
-          v.soort === "foto"
-            ? `${v.kort?.[taal] ?? "Foto"}${(g.antwoorden[v.code] as { overgeslagen?: boolean }).overgeslagen ? (taal === "nl" ? ": geen" : ": none") : " ✓"}`
-            : leesAntwoord(v, g.antwoorden[v.code], taal);
-        return (
-          <button
-            key={v.code}
-            aria-label={`${wijzig}: ${tekst}`}
-            onClick={() => stuur({ type: "wijzig", code: v.code })}
-          >
-            {tekst}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
-  const [g, stuur] = useReducer(doe, undefined, nieuwGesprek);
+  const [gesprek, stuur] = useReducer(doe, undefined, nieuwGesprek);
+  const g = gesprek;
   const [open, zetOpen] = useState(false);
   const [contact, zetContact] = useState(leegContact);
   const [fotos, zetFotos] = useState<Foto[]>([]);
@@ -168,6 +129,11 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
   const [gelezen, zetGelezen] = useState<string[]>([]);
   const [tekst, zetTekst] = useState("");
   const [bezig, zetBezig] = useState(false);
+  /** De laatste zin van de klant, om te laten zien wat ermee gebeurt. */
+  const [zin, zetZin] = useState("");
+  const [blok, zetBlok] = useState<Blok | null>(null);
+  /** Hoe diep het gesprek was toen er iets werd bijgesteld. */
+  const [bijgesteld, zetBijgesteld] = useState(-1);
   const [melding, zetMelding] = useState("");
   const [voorstel, zetVoorstel] = useState<Dienst | null>(null);
   const [verstuurd, zetVerstuurd] = useState<Werkbon | null>(null);
@@ -197,9 +163,10 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
     zetBezig(false);
     zetVoorstel(null);
     zetVerstuurd(null);
+    zetBijgesteld(-1);
     stuur({ type: "opnieuw" });
   };
-  const doeOpen = (acties?: Actie[], c?: Partial<Contact>) => {
+  const doeOpen = (acties?: Actie[], c?: Partial<Contact>, begin?: string) => {
     if (acties || ["klaar", "opgelost", "gevaar", "antwoord"].includes(g.stap)) opnieuw();
     if (g.stap === "klaar") zetFotos([]);
     if (c) zetContact((oud) => ({ ...oud, ...c }));
@@ -207,7 +174,8 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
     if (!venster.current?.open) venster.current?.showModal();
     document.documentElement.style.overflow = "hidden";
     zetOpen(true);
-    if (!acties && g.stap === "begin") veld.current?.focus();
+    if (begin) void zeg(begin, true);
+    else if (!acties && g.stap === "begin") veld.current?.focus();
   };
   const naDicht = () => {
     beurt.current++;
@@ -274,9 +242,23 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
   };
 
   /* ---------- Eigen woorden ---------- */
-  const zeg = async (ruw: string) => {
+  /** Laat zien dat de zin gelezen wordt en zet daarna het volgende onderdeel neer. */
+  const bouw = async (actie: Actie, bij = -1) => {
+    const ik = ++beurt.current;
+    zetBezig(true);
+    await new Promise((r) => setTimeout(r, DENKTIJD()));
+    if (ik !== beurt.current) return;
+    zetBezig(false);
+    zetBijgesteld(bij);
+    stuur(actie);
+  };
+  const zeg = async (ruw: string, vers = false) => {
     const q = ruw.trim().slice(0, 400);
-    if (!q || bezig) return;
+    if (!q || (bezig && !vers)) return;
+    const g = vers ? nieuwGesprek() : gesprek;
+    const vraag = huidigeVraag(g);
+    zetZin(q);
+    zetBlok(null);
     const nieuweTaal = taalVan(q, taal);
     if (nieuweTaal !== taal) opTaal(nieuweTaal);
     if (vindGevaar(q)) return stuur({ type: "naar", stap: "gevaar" });
@@ -295,11 +277,13 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
       if (vraag.soort === "tekst")
         return stuur({ type: "antwoord", antwoord: { soort: "tekst", tekst: q.slice(0, 120) } });
     }
+    const bij = stuurBij(g, q);
+    if (bij) return bouw(bij, bij.type === "bijwerken" ? g.pad.length + 1 : -1);
     const h = herken(q);
     const defect = h?.dienst === "storing" && !/kost|prijs|cost|price|how much/i.test(q);
     if (h && (!isVraag(q) || defect)) {
       if (["antwoord", "nagevraagd", "opgelost"].includes(g.stap) && !g.dienst) opnieuw();
-      return stuur(herkendNaarActie(h, q));
+      return bouw(herkendNaarActie(h, q));
     }
     zetVoorstel(h?.dienst ?? null);
     if (!isVraag(q) && q.split(/\s+/).length < 3)
@@ -317,7 +301,12 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
     zetBezig(true);
     let r: BerichtAntwoord | null = null;
     try {
-      r = await dienst.bericht({ berichtId, tekst: q, taal: nieuweTaal });
+      r = await dienst.bericht({
+        berichtId,
+        tekst: q,
+        taal: nieuweTaal,
+        ...(g.dienst ? { dienst: g.dienst } : {}),
+      });
     } catch {
       /* hieronder afgehandeld */
     }
@@ -339,6 +328,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
       zetMijn((m) => [...m, berichtId]);
       return stuur({ type: "naar", stap: "nagevraagd", tekst: r.vraagId });
     }
+    if (r.soort === "antwoord") zetBlok(r.blok ?? null);
     stuur({
       type: "naar",
       stap: "antwoord",
@@ -396,9 +386,15 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
   const o: Omgeving = { g, taal, doe: stuur, sluit, bel, fotos, kiesFoto, haalWeg };
   const aan = g.stap === "klaar" || g.stap === "opgelost";
   const nacht = g.dienst === "storing" && huisVan(g, "waar").alles && !aan;
+  const metTyp = !bezig && !["gevaar", "adres", "klaar", "kantoorvraag"].includes(g.stap);
+  const voorbeeldzin = useVoorbeeldzin(taal, !open);
+  /** Op deze schermen is Sparky zelf het middelpunt. */
+  const groot = ["begin", "gevaar", "klaar", "opgelost", "nagevraagd", "kantoorvraag"].includes(
+    g.stap,
+  );
+  const lijn = lijnTekst(g, bijgesteld === g.pad.length);
+  const voorstellen = metTyp ? tips(g, voorstel, zin) : [];
   const klein = g.stap === "vraag" && (vraag?.soort === "huis" || vraag?.code === "meterkast");
-  const metTyp =
-    !bezig && !["gevaar", "adres", "klaar", "uitkomst", "wanneer", "kantoorvraag"].includes(g.stap);
   const los = g.stap === "vraag" && vraag?.soort === "foto" ? [] : fotos;
   const terug = () => {
     if (bezig) {
@@ -436,10 +432,14 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
           <small>{t(T("Elektricien Amsterdam", "Electrician in Amsterdam"))}</small>
           {t(T("Wat is er aan de hand met je stroom?", "What's going on with your power?"))}
         </h1>
-        <button className="balk" onClick={() => doeOpen()}>
-          <span>
+        <button
+          className="balk"
+          onClick={() => doeOpen()}
+          aria-label={t(T("Vertel het Sparky", "Tell Sparky"))}
+        >
+          <span className={g.stap === "begin" || aan ? "schrijft" : ""}>
             {g.stap === "begin" || aan
-              ? t(T("Vertel het Sparky", "Tell Sparky"))
+              ? voorbeeldzin
               : t(T("Verder waar je was", "Continue where you left off"))}
           </span>
           <i>
@@ -469,7 +469,11 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
             {t(NIEUWS)}
           </button>
         ) : null}
-        <Pillen taal={taal} start={(a) => doeOpen([a])} />
+        <Pillen
+          taal={taal}
+          zeg={(x) => doeOpen([], undefined, x)}
+          diensten={() => doeOpen([{ type: "naar", stap: "diensten" }])}
+        />
         <p className="stil">
           {t(
             T(
@@ -520,7 +524,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
           ) : null}
           <div className="podium" ref={podium}>
             <div className={`spel${klein ? " klein" : ""}`} ref={spel} tabIndex={-1}>
-              <Lamp sterkte={bezig ? 0.2 : sterkte(g)} aan={aan} />
+              {groot && !bezig ? <Lamp sterkte={sterkte(g)} aan={aan} /> : null}
               {nieuws && g.stap !== "gevaar" ? (
                 <button
                   className="nieuws"
@@ -529,11 +533,11 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
                   {t(NIEUWS)}
                 </button>
               ) : null}
-              {bezig ? null : <Spoor g={g} taal={taal} doe={stuur} />}
+              {bezig ? null : <Verhaal g={g} taal={taal} doe={stuur} />}
+              {!bezig && g.stap === "antwoord" && zin ? <Zin tekst={zin} /> : null}
+              {lijn && !bezig ? <Lijn tekst={t(lijn)} sterkte={sterkte(g)} /> : null}
               {bezig ? (
-                <p className="bij wacht" role="status">
-                  {t(T("Even kijken…", "Let me see…"))}
-                </p>
+                <Denkt tekst={zin} taal={taal} />
               ) : (
                 {
                   begin: () => <Begin o={o} start={stuur} />,
@@ -557,7 +561,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
                     return w ? <Klaar o={o} werkbon={w} contact={contact} /> : null;
                   },
                   gevaar: () => <Gevaar o={o} />,
-                  antwoord: () => <AntwoordScherm o={o} voorstel={voorstel} />,
+                  antwoord: () => <AntwoordScherm o={o} voorstel={voorstel} blok={blok} />,
                   nagevraagd: () => (
                     <Nagevraagd o={o} vraag={vragen.find((v) => v.id === g.antwoordTekst)} />
                   ),
@@ -581,6 +585,15 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
                 >
                   <Kruis />
                 </button>
+              </div>
+            ) : null}
+            {voorstellen.length ? (
+              <div className="tips">
+                {voorstellen.map((x) => (
+                  <button key={x.nl} type="button" onClick={() => void zeg(t(x))}>
+                    {t(x)}
+                  </button>
+                ))}
               </div>
             ) : null}
             <form
@@ -625,7 +638,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
                 placeholder={
                   g.stap === "begin"
                     ? t(T("Bijv. de vaatwasser doet niks", "E.g. the dishwasher is dead"))
-                    : t(T("Of typ het zelf", "Or type it yourself"))
+                    : t(T("Vraag of verander iets", "Ask or change anything"))
                 }
               />
               <button aria-label={t(T("Verstuur", "Send"))}>
@@ -666,16 +679,24 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
   );
 }
 
-const Pillen = ({ taal, start }: { taal: Taal; start: (a: Actie) => void }) => (
+const Pillen = ({
+  taal,
+  zeg,
+  diensten,
+}: {
+  taal: Taal;
+  zeg: (zin: string) => void;
+  diensten: () => void;
+}) => (
   <div className="pillen">
-    <button onClick={() => start({ type: "dienst", dienst: "storing" })}>
-      {T("Er doet iets het niet", "Something isn't working")[taal]}
-    </button>
-    <button onClick={() => start({ type: "dienst", dienst: "storing", ingevuld: heelHuisUit() })}>
+    {VOORBEELDEN.slice(0, 3).map((x) => (
+      <button key={x.nl} onClick={() => zeg(x[taal])}>
+        {x[taal]}
+      </button>
+    ))}
+    <button onClick={() => zeg(T("Alles is donker", "Everything is dark")[taal])}>
       {T("Alles is donker", "Everything is dark")[taal]}
     </button>
-    <button onClick={() => start({ type: "naar", stap: "diensten" })}>
-      {T("Iets laten doen", "Get a job done")[taal]}
-    </button>
+    <button onClick={diensten}>{T("Alle klussen", "All jobs")[taal]}</button>
   </div>
 );

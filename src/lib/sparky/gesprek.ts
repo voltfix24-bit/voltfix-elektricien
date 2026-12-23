@@ -82,6 +82,8 @@ export type Actie =
   | { type: "voorkeur"; voorkeur: Voorkeur }
   | { type: "woorden"; tekst: string }
   | { type: "wijzig"; code: string }
+  /** Iets bijstellen met eigen woorden. Met kamer gaat het huis daar open. */
+  | { type: "bijwerken"; antwoorden: Antwoorden; kamer?: Kamer }
   | { type: "terug" }
   | { type: "stop" };
 
@@ -241,6 +243,20 @@ export function doe(g: Gesprek, a: Actie): Gesprek {
         vraag: a.code,
         kamer: v?.huis?.apparaten && v.huis.kamers.length === 1 ? v.huis.kamers[0] : null,
       });
+    }
+    case "bijwerken": {
+      const antwoorden = { ...g.antwoorden, ...a.antwoorden };
+      const klaar = [...new Set([...g.klaar, ...Object.keys(a.antwoorden)])];
+      if (a.kamer)
+        return zet(g, {
+          antwoorden,
+          klaar: klaar.filter((c) => c !== "waar"),
+          check: null,
+          stap: "vraag",
+          vraag: "waar",
+          kamer: a.kamer,
+        });
+      return vooruit(g, { antwoorden, klaar, check: null });
     }
     case "stop":
     case "terug": {

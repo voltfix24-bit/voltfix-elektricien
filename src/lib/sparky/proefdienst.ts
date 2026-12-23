@@ -1,6 +1,16 @@
 import { eurEn, eurNl, prices, warranties } from "@/lib/pricing";
 import { plaatsInGebied } from "./adres";
-import type { Contact, Foto, KantoorVraag, SparkyDienst, Taal, Werkbon } from "./contract";
+import {
+  T,
+  type Blok,
+  type Contact,
+  type Foto,
+  type KantoorVraag,
+  type SparkyDienst,
+  type Taal,
+  type Werkbon,
+} from "./contract";
+import { DIENSTEN } from "./diensten";
 
 /**
  * Nagemaakte achterkant voor de preview. Verstuurt niets en bewaart niets:
@@ -24,7 +34,7 @@ export type ProefStand = {
   kennis: ProefKennis[];
 };
 
-type Regel = [RegExp, (t: Taal) => string];
+type Regel = [RegExp, (t: Taal) => string, Blok?];
 const e = (n: number, t: Taal) => (t === "nl" ? eurNl(n) : eurEn(n));
 const ANTWOORDEN: Regel[] = [
   [
@@ -40,6 +50,23 @@ const ANTWOORDEN: Regel[] = [
       t === "nl"
         ? `Een nieuwe groepenkast kost vanaf ${e(prices.groepenkast1Phase, t)} met 1 fase en vanaf ${e(prices.groepenkast3Phase, t)} met 3 fasen. Dat is met materiaal, montage en btw. De vaste prijs hoor je na een foto.`
         : `A new fuse box starts at ${e(prices.groepenkast1Phase, t)} for 1 phase and ${e(prices.groepenkast3Phase, t)} for 3 phases, including materials, fitting and VAT. You get the fixed price after a photo.`,
+    {
+      soort: "prijzen",
+      regels: [
+        {
+          naam: T("1 fase", "1 phase"),
+          euro: prices.groepenkast1Phase,
+          vanaf: true,
+          tekening: "een_fase",
+        },
+        {
+          naam: T("3 fasen", "3 phases"),
+          euro: prices.groepenkast3Phase,
+          vanaf: true,
+          tekening: "drie_fasen",
+        },
+      ],
+    },
   ],
   [
     /laadpaal|charger/i,
@@ -47,6 +74,23 @@ const ANTWOORDEN: Regel[] = [
       t === "nl"
         ? `Een laadpaal installeren kost vanaf ${e(prices.laadpaal1PhaseFrom, t)} op 1 fase en vanaf ${e(prices.laadpaal3PhaseFrom, t)} op 3 fasen, met een eigen groep. De laadpaal zelf zit er niet bij.`
         : `Installing a charger starts at ${e(prices.laadpaal1PhaseFrom, t)} on 1 phase and ${e(prices.laadpaal3PhaseFrom, t)} on 3 phases, with its own circuit. The charger itself is not included.`,
+    {
+      soort: "prijzen",
+      regels: [
+        {
+          naam: T("1 fase", "1 phase"),
+          euro: prices.laadpaal1PhaseFrom,
+          vanaf: true,
+          tekening: "een_fase",
+        },
+        {
+          naam: T("3 fasen", "3 phases"),
+          euro: prices.laadpaal3PhaseFrom,
+          vanaf: true,
+          tekening: "drie_fasen",
+        },
+      ],
+    },
   ],
   [
     /garantie|warranty|guarantee/i,
@@ -68,6 +112,7 @@ const ANTWOORDEN: Regel[] = [
       t === "nl"
         ? "We werken in Amsterdam, Zaandam, Diemen, Amstelveen en Weesp. Woon je daarbuiten? Vraag het gerust, dan kijkt kantoor of we kunnen komen."
         : "We work in Amsterdam, Zaandam, Diemen, Amstelveen and Weesp. Live elsewhere? Just ask and the office will check.",
+    { soort: "gebied", plaatsen: ["Amsterdam", "Zaandam", "Diemen", "Amstelveen", "Weesp"] },
   ],
   [
     /kost|prijs|tarief|cost|price|rate|how much/i,
@@ -75,6 +120,7 @@ const ANTWOORDEN: Regel[] = [
       t === "nl"
         ? `Een storing kost ${e(prices.emergencyFirstHour, t)} voor het eerste uur op werkdagen overdag, daarbuiten ${e(prices.offHoursFirstHour, t)}. Voorrijden zit erin. Gepland werk is ${e(prices.hourly, t)} per uur. Je hoort de prijs altijd vooraf.`
         : `A repair call is ${e(prices.emergencyFirstHour, t)} for the first hour on weekdays, otherwise ${e(prices.offHoursFirstHour, t)}, call-out included. Planned work is ${e(prices.hourly, t)} per hour. You always hear the price upfront.`,
+    { soort: "tijden", overdag: prices.emergencyFirstHour, daarbuiten: prices.offHoursFirstHour },
   ],
 ];
 const RECLAME =
@@ -123,13 +169,14 @@ export function maakProefdienst() {
       });
   };
   const dienst: SparkyDienst = {
-    async bericht({ berichtId, tekst, taal }) {
+    async bericht({ berichtId, tekst, taal, dienst: klus }) {
       await wacht(900);
       if (RECLAME.test(tekst)) return { soort: "reclame" };
       const geleerd = stand.kennis.find((k) => k.akkoord && kaal(k.vraag) === kaal(tekst));
       if (geleerd) return { soort: "antwoord", tekst: geleerd.antwoord };
-      const r = ANTWOORDEN.find(([patroon]) => patroon.test(tekst));
-      if (r) return { soort: "antwoord", tekst: r[1](taal) };
+      const zoek = klus && /kost|cost/i.test(tekst) ? `${tekst} ${DIENSTEN[klus].naam.nl}` : tekst;
+      const r = ANTWOORDEN.find(([patroon]) => patroon.test(zoek));
+      if (r) return { soort: "antwoord", tekst: r[1](taal), ...(r[2] ? { blok: r[2] } : {}) };
       nieuweVraag(berichtId, tekst, taal);
       return { soort: "nagevraagd", vraagId: berichtId };
     },
