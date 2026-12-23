@@ -36,7 +36,8 @@ In opdracht 2 wijzigt Codex `src/routes/index.tsx`, `src/routes/en-gb.index.tsx`
 
 ## 4. Gesprek en eigenaar
 
-- Een gesprek ontstaat bij het eerste getypte bericht of de eerste vraag aan kantoor. Wie alleen tikt, laat niets achter tot de aanvraag.
+- De browser maakt vóór het eerste bericht of de eerste vraag één gesprek met `POST /api/public/sparky/gesprek` (body `{ "taal": "nl" }`, antwoord 204) en wacht daarop. Gelijktijdige aanroepen in de browser delen dezelfde belofte. Is er al een geldige cookie, dan blijft dat gesprek staan. `/bericht` en `/vraag` maken nooit zelf een gesprek: zonder geldige cookie is het 409 `geen_gesprek`.
+- Wie alleen tikt, laat niets achter tot de aanvraag.
 - De server maakt een willekeurige sleutel van 32 bytes en zet die in cookie `sparky_gesprek`: `HttpOnly; Secure; SameSite=Lax; Path=/api/public; Max-Age=2592000`. In de database staat alleen de SHA-256 ervan. Op `localhost` mag `Secure` weg.
 - Het pad is `/api/public`, zodat ook de aanvraagroute de cookie krijgt.
 - Alleen deze cookie geeft toegang. Een gesprek-id uit de browser wordt nooit gebruikt om iets op te zoeken. Zonder geldige cookie is er geen gesprek, ook geen melding dat het bestaat.
@@ -82,12 +83,14 @@ Volgorde op de server, zonder uitzondering:
 - Bij `reclame` wordt de tekst niet bewaard, niet geleerd en niet doorgestuurd.
 - Uitval van de AI is geen fout voor de klant: het antwoord wordt `nagevraagd`.
 - Dezelfde `berichtId` met andere tekst: 409 `ander_bericht`.
+- De browser mag eerst zelf herkennen met dezelfde functie als de server. Lukt dat, dan gaat er niets naar de server.
 - De browser controleert `vindGevaar` ook zelf, vóór het versturen. Het gevaarscherm werkt dus zonder internet. Tikken op `heet` of `gek` geeft hetzelfde scherm.
 
 | Code | HTTP | Browser doet |
 |---|---|---|
 | `ongeldig` | 400 | Tekst laten staan, vragen om het korter of anders te typen |
 | `geen_toegang` | 404 | Sparky-invoer verbergen, knoppen blijven |
+| `geen_gesprek` | 409 | Gesprek maken, één keer opnieuw met dezelfde `berichtId` |
 | `ander_bericht` | 409 | Nieuwe `berichtId`, één keer opnieuw |
 | `te_veel` | 429 | Melding, knoppen blijven werken |
 | `storing` | 503 | Melding, tekst laten staan, knoppen blijven werken |
@@ -109,6 +112,7 @@ type GesprekAntwoord = {
 }
 ```
 
+Herladen herstelt alleen de chatgeschiedenis en open vragen, niet de aangetikte stappen of foto's.
 De browser vraagt dit op bij openen, en bij een open vraag elke 15 seconden zolang de pagina zichtbaar is. Na 5 minuten elke minuut.
 
 ### `DELETE /api/public/sparky/gesprek`
@@ -127,7 +131,7 @@ type VraagAntwoord = { vraagId: string; status: 'open' } | { soort: 'gevaar'; ge
 - `tekst` is 1 t/m 1000 tekens. `kenmerk` is een naam of offertenummer, hoogstens 80 tekens. Het wordt apart bewaard en gaat nooit naar de AI.
 - Gevaarregel, limiet en herhalen werken als bij een bericht.
 - De klant ziet: "Ik vraag het na. Het antwoord komt hier in de chat." Geen tijd erbij en geen belaanbod.
-- Kantoor antwoordt via beheerfuncties (opdracht 7): `beantwoordVraag({ vraagId, tekst })`. Eén vraag heeft één antwoord; een tweede poging krijgt een nette melding.
+- Kantoor antwoordt via beheerfuncties (opdracht 7): `beantwoordVraag({ id, tekst })`. `id` is altijd de wereldwijd unieke `sparky_vragen.id`. De `vraagId` uit de browser dient alleen om herhalen te herkennen. Eén vraag heeft één antwoord; een tweede poging krijgt een nette melding.
 - Bij opslaan controleert de server bedragen en aankomsttijden. Klopt iets niet, dan ziet kantoor welk stuk en wordt niets verstuurd.
 - Een antwoord van kantoor geldt alleen voor die klant. "Gebruik voortaan ook" maakt een **voorstel**; pas na goedkeuring van Hassan is het een antwoord van Sparky.
 - Een melding buiten de backoffice (mail, Telegram, WhatsApp) zit hier niet in. Dat is een keuze voor Hassan.
@@ -138,7 +142,7 @@ type VraagAntwoord = { vraagId: string; status: 'open' } | { soort: 'gevaar'; ge
 - Er is hoogstens één goedgekeurde versie per antwoord. Goedkeuren laat de vorige vervallen. De inhoud van een goedgekeurde of vervallen versie kan niet meer wijzigen (databaseregel). Wie en wanneer wordt bewaard.
 - Een bedrag staat er als `{{prijs:emergencyFirstHour}}`. Toegestaan zijn de sleutels van `prices` in `src/lib/pricing.ts` en `perilex:<sleutel>` via `perilexConsumerAmount`. De opmaak volgt de taal.
 - Een los bedrag in de tekst (`€`, `euro`, `EUR`, `,-`) of een onbekende sleutel wordt bij opslaan geweigerd en bij tonen nogmaals tegengehouden.
-- Aankomsttijden worden geweigerd met dezelfde regels als `scripts/check-response-promise.mjs`. "Factuur binnen 14 dagen" mag.
+- Aankomsttijden worden geweigerd met de patronen uit `scripts/check-response-promise.mjs`, als gedeelde functie in `src/lib/sparky/`. Dat script zelf controleert alleen bestanden. "Factuur binnen 14 dagen" mag.
 
 ## 8. Werkbon en aanvraag
 
@@ -173,7 +177,7 @@ type Werkbon = {
 | `Klus` | `koken kast laadpaal stop licht` |
 | `Vermoeden` | `straat lek groep_uit stop_doorgebrand losse_draad losse_verbinding lamp vocht_buiten cv zonnepanelen apparaat_of_voeding meten` |
 | `GevaarSoort` | `rook vonken brandlucht schok water hitte overig` |
-| `Stap` | `begin waar wat hoe mk foto check opgelost klus klusvraag prijs wanneer adres klaar antwoord nagevraagd gevaar` |
+| `Stap` | `begin waar wat hoe mk foto check opgelost klus klusvraag prijs wanneer adres klaar antwoord nagevraagd kantoorvraag gevaar` |
 
 `heet` en `gek` uit het ontwerp komen niet in een werkbon: die stoppen het gesprek.
 
@@ -181,15 +185,26 @@ type Werkbon = {
 
 - `name`, `phone`, `postalCode`, `locale`, `sourcePath`, `turnstileToken`, `hp`, de klik- en toestemmingsvelden en `idempotencyKey`. De sleutel blijft gelijk bij opnieuw proberen en vernieuwt als de klant iets wijzigt.
 - Nieuw veld `sparkyBooking`: `{ "werkbon": Werkbon, "adres": { "straat", "huisnummer", "plaats" } }`. Dit sluit `groupBooking` en `perilexBooking` uit.
-- `jobType`, `message` en de voorkeur zet de server zelf, uit de werkbon. Wat de browser daar invult, telt niet.
-- De server rekent de getoonde prijs na. Klopt hij niet: het bestaande antwoord 409 `price_changed` en de klant bevestigt opnieuw. Kantooruren volgen de klok van Amsterdam, niet die van de telefoon.
+- `jobType`, `message` en de voorkeur zet de server zelf uit de werkbon, vóór de bestaande veldcontrole (die `jobType` verplicht). De browser stuurt ze niet mee.
+- De volledige werkbon en het adres worden opgeslagen en tellen mee in de controle op herhaling (`request_hash`).
+- De server bepaalt zelf sleutel en bedrag volgens de tabel hieronder en vergelijkt met `getoondePrijs`. Verschil: 409 `{ "success": false, "code": "price_changed", "error": string, "price": { "sleutel": string, "centen": number } | null }`. Er is dan niets opgeslagen. Het scherm toont de nieuwe prijs en vraagt opnieuw akkoord.
 - `koken` en `kast` gaan niet langs `sparkyBooking`. Die openen de bestaande perilex- en groepenkastaanvraag.
 - Een adres buiten het vaste gebied mag door. De server zet "buiten vast gebied" op de werkbon en de klant leest dat kantoor kijkt of we kunnen komen.
-- Slaagt de aanvraag, dan koppelt de server hem via de cookie aan het gesprek en wordt de status `aangevraagd`. Mislukt alleen dat koppelen, dan blijft de aanvraag gewoon geldig.
-- Een conversie telt pas na een geslaagd antwoord van de server, één keer, via de bestaande meting.
+- Alleen een echte, opgeslagen aanvraag met id wordt via de cookie aan het gesprek gekoppeld; de status wordt dan `aangevraagd`. Spam en piekbeveiliging geven ook `success: true`, maar zonder id. Dat gedrag blijft zo en de klant ziet hetzelfde scherm. Mislukt alleen dat koppelen, dan blijft de aanvraag gewoon geldig.
+- Een conversie telt alleen bij een antwoord met aanvraag-id, één keer per id, via de bestaande meting. Een herhaling telt niet opnieuw.
 - De gevaarregel loopt ook over `eigenWoorden` en `anders`. Bij gevaar wordt niets als gewone aanvraag opgeslagen; het antwoord is 422 `{ "code": "gevaar" }`.
 
-**Foto's**: hoogstens 3, in het bestaande veld `attachments`. JPEG, PNG, WebP of HEIC. De browser verkleint ze eerst met de bestaande functie en verwijdert zo ook locatiegegevens. Tot het versturen blijven ze alleen in de browser; na herladen moet de klant ze opnieuw kiezen. Een vraag aan kantoor heeft in stap 1 geen foto.
+| Aanvraag | Sleutel | Getoond als |
+|---|---|---|
+| Storing | `emergencyFirstHour`, buiten kantooruren `offHoursFirstHour` | vast eerste uur |
+| Klus `laadpaal`, elke keuze | `laadpaal1PhaseFrom` | vanaf |
+| Klus `licht`, elke keuze | `hourly` | per uur |
+| Klus `stop`, keuze 1 (eigen groep) | `groepenkastExtraGroupFrom` | vanaf |
+| Klus `stop`, keuze 0 of 2 | `null` | prijs vooraf na foto |
+
+Kantooruren zijn maandag t/m vrijdag 08:00 tot 18:00 op de klok van Amsterdam, behalve op Nieuwjaarsdag, tweede paasdag, Koningsdag, Hemelvaart, tweede pinksterdag en beide kerstdagen. Browser en server gebruiken dezelfde functie `prijsVoor(aanvraag, nu)` in `src/lib/sparky/tarief.ts` (Claude, opdracht 3). Het moment van versturen telt. Het scherm noemt altijd beide storingstarieven.
+
+**Foto's**: hoogstens 3, in het bestaande veld `attachments`. JPEG, PNG of WebP op de server. De browser verkleint ze en zet HEIC om met `prepareAttachmentFile`. Dat haalt locatiegegevens niet altijd weg; daarom verwijdert de server bij een Sparky-aanvraag altijd alle metadata vóór het opslaan (`image-sanitize.ts`). Lukt dat niet, dan wordt die foto geweigerd met een melding. Tot het versturen blijven ze alleen in de browser; na herladen moet de klant ze opnieuw kiezen. Een vraag aan kantoor heeft in stap 1 geen foto.
 
 ## 9. Maskeren
 
@@ -205,10 +220,10 @@ Alle namen beginnen met `sparky_`. RLS staat aan zonder regels voor bezoekers of
 |---|---|
 | `sparky_gesprekken` | `id`, `sleutel_hash` (uniek), `taal`, `status`, `ip_hash`, `quote_request_id`, `laatste_bericht_op`, `verloopt_op` |
 | `sparky_berichten` | `id`, `gesprek_id`, `bericht_id` (uniek per gesprek), `van`, `tekst` (gemaskeerd), `tekst_hash`, `uitkomst` (JSON), `antwoord_versie_id` |
-| `sparky_vragen` | `id`, `gesprek_id`, `vraag_id` (uniek per gesprek), `tekst`, `kenmerk`, `status`, `antwoord`, `beantwoord_door`, `beantwoord_op` |
+| `sparky_vragen` | `id`, `gesprek_id`, `vraag_id` (UUID uit de browser, uniek per gesprek), `tekst`, `kenmerk`, `status`, `antwoord`, `beantwoord_door`, `beantwoord_op` |
 | `sparky_antwoorden` | `id`, `code` (uniek), `onderwerp` |
 | `sparky_antwoord_versies` | `id`, `antwoord_id`, `versie`, `tekst_nl`, `tekst_en`, `bron`, `voorbeeldvragen`, `status`, `goedgekeurd_door`, `goedgekeurd_op` |
-| `sparky_kennisgaten` | `id`, `vraag_id`, `tekst` (gemaskeerd), `taal`, `aantal`, `status` (`open`, `voorstel`, `genegeerd`), `antwoord_id` |
+| `sparky_kennisgaten` | `id`, `vraag_id` (mag leeg, `on delete set null`), `tekst` (gemaskeerd), `taal`, `aantal`, `status` (`open`, `voorstel`, `genegeerd`), `antwoord_id` |
 
 `quote_request_id` verwijst naar `quote_requests` met `on delete set null`; die tabel zelf wijzigt niet. Alle tabellen hebben `aangemaakt_op`.
 
@@ -222,9 +237,10 @@ De testpagina gebruikt een nagemaakte `SparkyDienst` met dezelfde types:
 type SparkyDienst = {
   bericht(v: BerichtVraag): Promise<BerichtAntwoord>
   vraag(v: VraagVraag): Promise<VraagAntwoord>
+  start(taal: 'nl' | 'en'): Promise<void>
   gesprek(): Promise<GesprekAntwoord>
   sluit(): Promise<void>
-  verstuur(a: { werkbon: Werkbon; contact: Contact; fotos: File[]; idempotencyKey: string }): Promise<{ ok: true } | { ok: false; code: string }>
+  verstuur(a: { werkbon: Werkbon; contact: Contact; fotos: File[]; idempotencyKey: string }): Promise<{ ok: true; aanvraagId: string | null } | { ok: false; code: string; prijs?: Werkbon['getoondePrijs'] }>
 }
 type Contact = { naam: string; telefoon: string; postcode: string; huisnummer: string; straat: string; plaats: string }
 ```
@@ -236,5 +252,7 @@ De proefversie verstuurt en bewaart niets, en dat staat zichtbaar op de pagina. 
 - Bezoeker A kan met een geraden of gekopieerd id niets van bezoeker B lezen.
 - Een gevaarvraag roept de AI nul keer aan, ook in het Engels en via `/vraag`.
 - Een verzonnen bedrag of aankomsttijd bereikt de klant niet.
-- Tweemaal versturen met dezelfde sleutel geeft één bericht, één vraag of één aanvraag.
+- Tweemaal versturen met dezelfde sleutel geeft één bericht, één vraag of één aanvraag, ook tegelijk.
+- Een antwoord van kantoor komt alleen bij de juiste vraag, ook als twee klanten dezelfde `vraagId` stuurden.
+- Een foto met locatiegegevens wordt zonder die gegevens opgeslagen.
 - Met de schakelaar uit, leeg of fout is de homepage gelijk aan nu.
