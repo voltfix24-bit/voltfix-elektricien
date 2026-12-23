@@ -6,6 +6,7 @@ import type { Antwoorden, Dienst, Taal } from "@/lib/sparky/contract";
 import { DIENSTEN } from "@/lib/sparky/diensten";
 import { heelHuisUit } from "@/lib/sparky/diensten/storing";
 import type { Actie } from "@/lib/sparky/gesprek";
+import { overDagen } from "@/lib/sparky/moment";
 import { maakProefdienst } from "@/lib/sparky/proefdienst";
 import { EN } from "./engels.js";
 import onderkant from "./onderkant.html?raw";
@@ -53,7 +54,12 @@ const naarPrijs: Actie[] = [
   },
 ];
 const naarWanneer: Actie[] = [...naarPrijs, { type: "verder" }];
-const naarAdres: Actie[] = [...naarWanneer, { type: "voorkeur", voorkeur: { soort: "morgen" } }];
+const naarDag: Actie[] = [...naarWanneer, { type: "naar", stap: "dag" }];
+const naarTijd: Actie[] = [...naarWanneer, { type: "dag", datum: overDagen(1) }];
+const naarAdres: Actie[] = [
+  ...naarTijd,
+  { type: "voorkeur", voorkeur: { soort: "datum", datum: overDagen(1), blok: "10-12" } },
+];
 const VOORBEELD = {
   postcode: "1053 MV",
   huisnummer: "12",
@@ -156,6 +162,8 @@ const SCHERMEN: [string, [string, Actie[], boolean?][]][] = [
     "Afronden",
     [
       ["Wanneer", naarWanneer],
+      ["Welke dag", naarDag],
+      ["Hoe laat", naarTijd],
       ["Adres, leeg", naarAdres],
       ["Adres, ingevuld", naarAdres, true],
       ["Aanvraag binnen", [...naarAdres, { type: "naar", stap: "klaar" }], true],

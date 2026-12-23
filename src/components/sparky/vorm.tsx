@@ -66,6 +66,8 @@ const BIJ_STAP: Partial<Record<Stap, Tekst>> = {
   opgelost: T("Zo zien we het graag", "Just how we like it"),
   uitkomst: T("Jij beslist, vooraf", "You decide, upfront"),
   wanneer: T("Jij kiest, kantoor bevestigt", "You choose, the office confirms"),
+  dag: T("Kies wat jou past", "Pick what suits you"),
+  tijd: T("Jij kiest, kantoor bevestigt", "You choose, the office confirms"),
   adres: T("Bijna klaar", "Almost done"),
   klaar: T("Wij regelen het licht", "We'll bring back the light"),
   nagevraagd: T("Liever eerlijk dan gokken", "Honest beats guessing"),
@@ -97,8 +99,15 @@ export function lampsterkte(g: Stand): number {
   if (g.stap === "vraag" && g.dienst)
     return 0.1 + (0.5 * g.klaar.length) / Math.max(1, DIENSTEN[g.dienst].vragen.length);
   return (
-    { check: 0.62, uitkomst: 0.74, wanneer: 0.84, adres: 0.92, klaar: 1, opgelost: 1 }[
-      g.stap as string
-    ] ?? 0.06
+    {
+      check: 0.62,
+      uitkomst: 0.74,
+      wanneer: 0.8,
+      dag: 0.84,
+      tijd: 0.88,
+      adres: 0.92,
+      klaar: 1,
+      opgelost: 1,
+    }[g.stap as string] ?? 0.06
   );
 }

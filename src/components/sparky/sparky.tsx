@@ -34,6 +34,7 @@ import { herken, isVraag, taalVan } from "@/lib/sparky/herken";
 import { stuurBij } from "@/lib/sparky/bijsturen";
 import { Denkt, DENKTIJD, useVoorbeeldzin, VOORBEELDEN, Zin } from "./bouw";
 import { KAMERS } from "@/lib/sparky/huis";
+import { leesBlok, leesDag, opMoment } from "@/lib/sparky/moment";
 import { leesAntwoord, leesVoorkeur } from "@/lib/sparky/werkbon";
 import { Lamp } from "./lamp";
 import { Logo } from "./logo";
@@ -42,14 +43,17 @@ import {
   Adres,
   Begin,
   Check,
+  Dag,
   Diensten,
   Gevaar,
+  hoofdletter,
   KantoorVraagScherm,
   Klaar,
   Kruis,
   Nagevraagd,
   Opgelost,
   prijsMetExtras,
+  Tijd,
   UitkomstScherm,
   Voorbij,
   VraagScherm,
@@ -78,7 +82,7 @@ const MAX_MB = 10;
 function maakWerkbon(g: Gesprek, taal: Taal, whatsapp: boolean): Werkbon | null {
   if (!g.dienst || !g.voorkeur) return null;
   const def = DIENSTEN[g.dienst];
-  const u = def.uitkomst(g.antwoorden, new Date());
+  const u = opMoment(def.uitkomst(g.antwoorden, new Date()), g.voorkeur);
   const c = def.controle?.(g.antwoorden);
   return {
     versie: 1,
@@ -126,8 +130,13 @@ function zinVan(a: Actie, g: Gesprek, taal: Taal): string | null {
       return v
         ? `${watErNiet(g, v, taal)}. ${nl ? "En nog ergens anders" : "And somewhere else"}`
         : null;
+    case "dag":
+      return hoofdletter(leesDag(a.datum, taal));
     case "voorkeur":
-      return leesVoorkeur(a.voorkeur, taal);
+      // De dag staat dan al in de chat.
+      return a.voorkeur.soort === "datum" && g.stap === "tijd"
+        ? leesBlok(a.voorkeur.blok, taal)
+        : leesVoorkeur(a.voorkeur, taal);
     case "kamer":
       return v?.huis?.apparaten ? KAMERS[a.kamer].naam[taal] : null;
     case "dienst":
@@ -548,6 +557,10 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
         return <UitkomstScherm o={o} />;
       case "wanneer":
         return <Wanneer o={o} />;
+      case "dag":
+        return <Dag o={o} />;
+      case "tijd":
+        return <Tijd o={o} />;
       case "adres":
         return (
           <Adres
@@ -580,7 +593,9 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
     !verstuurd &&
     i > 0 &&
     (standen[i].getypt ||
-      ["begin", "diensten", "vraag", "check", "wanneer"].includes(standen[i - 1].stap));
+      ["begin", "diensten", "vraag", "check", "wanneer", "dag", "tijd"].includes(
+        standen[i - 1].stap,
+      ));
   /** De foto's die bij dit bericht hoorden. */
   const fotosBij = (i: number): Foto[] => {
     const v = i > 0 ? huidigeVraag(standen[i - 1]) : null;

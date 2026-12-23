@@ -16,7 +16,6 @@ import {
   type Taal,
   type Tekst,
   type Uitkomst,
-  type Voorkeur,
   type Vraag,
   type Werkbon,
 } from "@/lib/sparky/contract";
@@ -25,7 +24,16 @@ import { heelHuisUit } from "@/lib/sparky/diensten/storing";
 import { vindGevaar } from "@/lib/sparky/gevaar";
 import { huisVan, plekVan, type Actie, type Gesprek } from "@/lib/sparky/gesprek";
 import { APPARATEN, KAMERS } from "@/lib/sparky/huis";
-import { bedrag, werkdagen } from "@/lib/sparky/tarief";
+import {
+  kalender,
+  leesBlok,
+  leesDag,
+  overDagen,
+  tariefOp,
+  tijdblokken,
+  vanIso,
+} from "@/lib/sparky/moment";
+import { bedrag } from "@/lib/sparky/tarief";
 import { leesVoorkeur, werkbonRegels } from "@/lib/sparky/werkbon";
 import { BlokView, Puntjes, Wie, type Spreker } from "./bouw";
 import { Huis } from "./huis";
@@ -898,52 +906,135 @@ const Lijst = ({ regels }: { regels: string[] }) => (
   </ul>
 );
 
-const iso = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const hoofdletter = (x: string) => x[0].toUpperCase() + x.slice(1);
+/** De drie stappen naar een moment: wanneer, welke dag en hoe laat. */
+const VOORKEUR_UITLEG = T(
+  "Dit is je voorkeur. Kantoor bevestigt de tijd.",
+  "This is your preference. The office confirms the time.",
+);
 export function Wanneer({ o }: { o: Omgeving }) {
   const { g, taal } = o;
+  if (!g.dienst) return null;
+  const dienst = g.dienst;
   const nl = taal === "nl";
-  const nu = new Date();
-  const opDag =
-    g.dienst === "perilex" || g.dienst === "keuring" || g.dienst === "stopcontact_verlichting";
-  const opties: Voorkeur[] =
-    g.dienst === "storing"
-      ? [
-          { soort: "zsm" },
-          { soort: "vandaag" },
-          { soort: "morgen" },
-          ...(nu.getDay() >= 1 && nu.getDay() <= 4 ? [{ soort: "deze_week" } as const] : []),
-        ]
-      : [
-          { soort: "zsm" },
-          ...(opDag
-            ? werkdagen(nu, 4).map((d) => ({ soort: "datum" as const, datum: iso(d) }))
-            : [{ soort: "maand" } as const]),
-          { soort: "later" },
-        ];
+  const v = g.voorkeur;
+  const oud = v?.soort === "datum" ? v.datum : null;
+  const [vandaag, morgen] = [overDagen(0), overDagen(1)];
+  const rij = (naam: string, gekozen: boolean, actie: Actie) => (
+    <button aria-pressed={gekozen} onClick={() => o.doe({ type: "met", zin: naam, actie })}>
+      {naam}
+    </button>
+  );
+  const kan = (datum: string) => tijdblokken(dienst, datum).length > 0;
   return (
     <Kaart
       taal={taal}
       kop={nl ? "Wanneer komt het uit?" : "When suits you?"}
+      uitleg={VOORKEUR_UITLEG[taal]}
+    >
+      <div className="keuze">
+        {rij(leesVoorkeur({ soort: "zsm" }, taal), v?.soort === "zsm", {
+          type: "voorkeur",
+          voorkeur: { soort: "zsm" },
+        })}
+        {kan(vandaag)
+          ? rij(nl ? "Vandaag" : "Today", oud === vandaag, { type: "dag", datum: vandaag })
+          : null}
+        {kan(morgen)
+          ? rij(nl ? "Morgen" : "Tomorrow", oud === morgen, { type: "dag", datum: morgen })
+          : null}
+        {rij(nl ? "Een andere dag" : "Another day", oud !== null && oud > morgen, {
+          type: "naar",
+          stap: "dag",
+        })}
+        {dienst === "storing"
+          ? null
+          : rij(leesVoorkeur({ soort: "later" }, taal), v?.soort === "later", {
+              type: "voorkeur",
+              voorkeur: { soort: "later" },
+            })}
+      </div>
+    </Kaart>
+  );
+}
+
+export function Dag({ o }: { o: Omgeving }) {
+  const { g, taal } = o;
+  if (!g.dienst) return null;
+  const nl = taal === "nl";
+  const dagen = kalender(g.dienst);
+  const vorm = (opties: Intl.DateTimeFormatOptions, datum: string) =>
+    new Intl.DateTimeFormat(nl ? "nl-NL" : "en-GB", opties).format(vanIso(datum));
+  const maanden = [...new Set(dagen.map((d) => vorm({ month: "long" }, d.datum)))];
+  return (
+    <Kaart
+      taal={taal}
+      kop={nl ? "Welke dag komt het uit?" : "Which day suits you?"}
       uitleg={
-        nl
-          ? "Dit is je voorkeur. Kantoor bevestigt de tijd."
-          : "This is your preference. The office confirms the time."
+        g.dienst === "storing"
+          ? undefined
+          : nl
+            ? "Dit werk plannen we op werkdagen."
+            : "We plan this work on weekdays."
+      }
+    >
+      <div className="kalender">
+        <p className="maand">{maanden.join(nl ? " en " : " and ")}</p>
+        {dagen.slice(0, 7).map((d) => (
+          <small key={d.datum} aria-hidden="true">
+            {vorm({ weekday: "short" }, d.datum).slice(0, 2)}
+          </small>
+        ))}
+        {dagen.map((d) => (
+          <button
+            key={d.datum}
+            disabled={!d.kan}
+            aria-label={leesDag(d.datum, taal)}
+            aria-pressed={g.datum === d.datum}
+            onClick={() => o.doe({ type: "dag", datum: d.datum })}
+          >
+            {vanIso(d.datum).getDate()}
+            {vanIso(d.datum).getDate() === 1 ? <i>{vorm({ month: "short" }, d.datum)}</i> : null}
+          </button>
+        ))}
+      </div>
+    </Kaart>
+  );
+}
+
+export function Tijd({ o }: { o: Omgeving }) {
+  const { g, taal } = o;
+  if (!g.dienst || !g.datum) return null;
+  const { datum, dienst, voorkeur } = g;
+  const nl = taal === "nl";
+  const dag = hoofdletter(leesDag(datum, taal));
+  return (
+    <Kaart
+      taal={taal}
+      // Koos de klant "Morgen", dan is de datum erbij prettig. Anders staat hij er al.
+      zegt={g.zin === dag ? "" : `${dag}.`}
+      kop={nl ? "Hoe laat komt het uit?" : "What time suits you?"}
+      uitleg={
+        dienst === "storing"
+          ? nl
+            ? "Het bedrag is voor het eerste uur, met voorrijden. Kantoor bevestigt de tijd."
+            : "The amount is for the first hour, call-out included. The office confirms the time."
+          : VOORKEUR_UITLEG[taal]
       }
     >
       <div className="keuze">
-        {opties.map((v) => {
-          const tekst = leesVoorkeur(v, taal);
-          return (
-            <button
-              key={tekst}
-              aria-pressed={Boolean(g.voorkeur) && leesVoorkeur(g.voorkeur!, taal) === tekst}
-              onClick={() => o.doe({ type: "voorkeur", voorkeur: v })}
-            >
-              {tekst[0].toUpperCase() + tekst.slice(1)}
-            </button>
-          );
-        })}
+        {tijdblokken(dienst, datum).map((blok) => (
+          <button
+            key={blok}
+            aria-pressed={voorkeur?.soort === "datum" && voorkeur.blok === blok}
+            onClick={() => o.doe({ type: "voorkeur", voorkeur: { soort: "datum", datum, blok } })}
+          >
+            <span>{leesBlok(blok, taal)}</span>
+            {dienst === "storing" ? (
+              <b>{bedrag(prices[tariefOp(datum, blok)] * 100, taal)}</b>
+            ) : null}
+          </button>
+        ))}
       </div>
     </Kaart>
   );
@@ -1159,6 +1250,14 @@ export function Klaar({
           regels={[
             [nl ? "Wat" : "What", naam(werkbon)],
             [nl ? "Wanneer" : "When", leesVoorkeur(werkbon.voorkeur, o.taal)],
+            ...(werkbon.getoond.prijs?.vorm === "eerste_uur"
+              ? [
+                  [
+                    nl ? "Eerste uur" : "First hour",
+                    bedrag(werkbon.getoond.prijs.totaalCenten, o.taal),
+                  ] as [string, string],
+                ]
+              : []),
             [nl ? "Waar" : "Where", `${contact.straat} ${contact.huisnummer}, ${contact.plaats}`],
           ]}
         />

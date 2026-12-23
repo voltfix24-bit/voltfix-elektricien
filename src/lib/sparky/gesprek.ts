@@ -23,6 +23,8 @@ export type Stap =
   | "opgelost"
   | "uitkomst"
   | "wanneer"
+  | "dag"
+  | "tijd"
   | "adres"
   | "klaar"
   | "antwoord"
@@ -41,6 +43,8 @@ export type Stand = {
   check: { vermoeden: Vermoeden; antwoord: 0 | 1 } | null;
   extras: string[];
   voorkeur: Voorkeur | null;
+  /** De gekozen dag, zolang de tijd nog gevraagd wordt. */
+  datum: string | null;
   eigenWoorden: string;
   antwoordTekst: string;
   /** Wat de klant het laatst zei of aantikte. Staat boven het antwoord. */
@@ -68,6 +72,7 @@ const leeg: Stand = {
   check: null,
   extras: [],
   voorkeur: null,
+  datum: null,
   eigenWoorden: "",
   antwoordTekst: "",
   zin: "",
@@ -113,6 +118,7 @@ export type Actie =
   | { type: "verder" }
   | { type: "check"; vermoeden: Vermoeden; antwoord: 0 | 1; klaar: boolean }
   | { type: "extra"; code: string }
+  | { type: "dag"; datum: string }
   | { type: "voorkeur"; voorkeur: Voorkeur }
   | { type: "woorden"; tekst: string }
   | { type: "wijzig"; code: string }
@@ -191,6 +197,7 @@ function wijzigPlek(g: Gesprek, doe: (p: Plek) => Plek): Gesprek {
 
 /* ---------- Een eerder antwoord wijzigen ---------- */
 const TUSSENDOOR: Stap[] = ["antwoord", "nagevraagd", "kantoorvraag", "gevaar"];
+const MOMENT: Stap[] = ["wanneer", "dag", "tijd"];
 export type Bewerk = { oud: Gesprek; beurt: number; code: string | null };
 
 /** Zet het gesprek terug naar de vraag vóór beurt i, met het oude antwoord ingevuld. */
@@ -202,7 +209,8 @@ export function terugNaar(g: Gesprek, i: number): Gesprek {
   const vullen = s.vraag && oud && (oud.soort !== "huis" || s.kamer);
   return {
     ...s,
-    voorkeur: s.stap === "wanneer" ? g.voorkeur : s.voorkeur,
+    voorkeur: MOMENT.includes(s.stap) ? g.voorkeur : s.voorkeur,
+    datum: s.stap === "dag" ? g.datum : s.datum,
     antwoorden: vullen ? { ...s.antwoorden, [s.vraag!]: oud } : s.antwoorden,
     pad: alle.slice(0, i - 1),
   };
@@ -342,8 +350,14 @@ export function doe(g: Gesprek, a: Actie): Gesprek {
           ? g.extras.filter((x) => x !== a.code)
           : [...g.extras, a.code],
       };
+    case "dag":
+      return zet(g, { datum: a.datum, stap: "tijd" });
     case "voorkeur":
-      return zet(g, { voorkeur: a.voorkeur, stap: "adres" });
+      return zet(g, {
+        voorkeur: a.voorkeur,
+        datum: a.voorkeur.soort === "datum" ? a.voorkeur.datum : null,
+        stap: "adres",
+      });
     case "woorden":
       return {
         ...g,

@@ -3,9 +3,11 @@ import { diensten, type Antwoord, type Antwoorden, type Vraag } from "./contract
 import { DIENSTEN, volgendeVraag } from "./diensten";
 import { heelHuisUit } from "./diensten/storing";
 import { vindGevaar } from "./gevaar";
-import { doe, huidigeVraag, nieuwGesprek, terugNaar, type Actie } from "./gesprek";
-import { stuurBij } from "./bijsturen";
+import { doe, huidigeVraag, nieuwGesprek, terugNaar, type Actie, type Stand } from "./gesprek";
+import { momentUit, stuurBij } from "./bijsturen";
 import { begrepen, herken } from "./herken";
+import { dagUit, kalender, leesBlok, overDagen, tariefOp, tijdblokken } from "./moment";
+import { leesVoorkeur } from "./werkbon";
 
 /** Alle zinnige antwoorden op een vraag, zodat elke route wordt gelopen. */
 function mogelijk(v: Vraag): Antwoord[] {
@@ -185,10 +187,10 @@ describe("bijsturen met eigen woorden", () => {
     expect(stuurBij(vaatwasser, "wat kost dit?")).toBeNull();
     expect(stuurBij(vaatwasser, "ik wil een laadpaal laten plaatsen")).toBeNull();
   });
-  it("neemt een voorkeur over bij de prijs", () =>
+  it("neemt een dag over bij de prijs en vraagt dan de tijd", () =>
     expect(zeg({ ...vaatwasser, stap: "uitkomst" }, "liever morgen")).toMatchObject({
-      stap: "adres",
-      voorkeur: { soort: "morgen" },
+      stap: "tijd",
+      datum: overDagen(1),
     }));
   it("wijst aan wat hij begrijpt", () => {
     const q = "De vaatwasser doet niks";
@@ -248,4 +250,81 @@ describe("een eerder antwoord wijzigen", () => {
     expect(n.stap).toBe("check");
     expect(n.pad.length).toBe(gesprek.pad.length + 2);
   });
+});
+
+describe("een moment kiezen", () => {
+  // Woensdag 23 december 2026, 14:30 in Amsterdam.
+  const nu = new Date("2026-12-23T13:30:00Z");
+  const klaar: Stand = { ...nieuwGesprek(), dienst: "storing", stap: "uitkomst" };
+
+  it("vraagt eerst de dag, dan de tijd, dan het adres", () => {
+    let g = doe(
+      { ...nieuwGesprek(), dienst: "storing", stap: "wanneer" },
+      { type: "naar", stap: "dag" },
+    );
+    g = doe(g, { type: "dag", datum: "2026-12-29" });
+    expect(g).toMatchObject({ stap: "tijd", datum: "2026-12-29" });
+    g = doe(g, {
+      type: "voorkeur",
+      voorkeur: { soort: "datum", datum: "2026-12-29", blok: "10-12" },
+    });
+    expect(g.stap).toBe("adres");
+    expect(leesVoorkeur(g.voorkeur!, "nl")).toBe("dinsdag 29 december, 10:00 tot 12:00");
+    // Wijzigen van de dag laat de oude dag en tijd aangevinkt staan.
+    expect(terugNaar(g, 2)).toMatchObject({
+      stap: "dag",
+      datum: "2026-12-29",
+      voorkeur: { blok: "10-12" },
+    });
+  });
+  it("toont vandaag alleen wat nog kan", () => {
+    expect(tijdblokken("storing", "2026-12-23", nu)).toEqual(["16-18", "18-20"]);
+    expect(tijdblokken("storing", "2026-12-22", nu)).toEqual([]);
+    expect(tijdblokken("storing", "2026-12-23", new Date("2026-12-23T17:30:00Z"))).toEqual([]);
+  });
+  it("plant ander werk op werkdagen overdag", () => {
+    expect(tijdblokken("laadpaal", "2026-12-23", nu)).toEqual([]);
+    expect(tijdblokken("laadpaal", "2026-12-25", nu)).toEqual([]); // Eerste Kerstdag
+    expect(tijdblokken("laadpaal", "2026-12-27", nu)).toEqual([]); // zondag
+    expect(tijdblokken("laadpaal", "2026-12-24", nu)).not.toContain("18-20");
+  });
+  it("rekent het tarief van het gekozen moment", () => {
+    expect(tariefOp("2026-12-24", "10-12")).toBe("emergencyFirstHour");
+    expect(tariefOp("2026-12-24", "18-20")).toBe("offHoursFirstHour");
+    expect(tariefOp("2026-12-25", "10-12")).toBe("offHoursFirstHour");
+    expect(tariefOp("2026-12-27", "overdag")).toBe("offHoursFirstHour");
+  });
+  it("begint de kalender op maandag en laat het verleden niet kiezen", () => {
+    const k = kalender("storing", nu);
+    expect(k).toHaveLength(35);
+    expect(k.slice(0, 3)).toEqual([
+      { datum: "2026-12-21", kan: false },
+      { datum: "2026-12-22", kan: false },
+      { datum: "2026-12-23", kan: true },
+    ]);
+  });
+  it.each([
+    ["liever vrijdag", "2026-12-25"],
+    ["woensdag", "2026-12-30"],
+    ["overmorgen graag", "2026-12-25"],
+    ["4 januari", "2027-01-04"],
+    ["tomorrow", "2026-12-24"],
+    ["goedemorgen", null],
+    ["31 februari", null],
+  ])("leest de dag uit: %s", (q, dag) => expect(dagUit(q, nu)).toBe(dag));
+  it("begrijpt dag en tijd in één zin", () => {
+    expect(momentUit(klaar, "morgen om 3 uur", nu)).toEqual({
+      type: "voorkeur",
+      voorkeur: { soort: "datum", datum: "2026-12-24", blok: "14-16" },
+    });
+    expect(
+      momentUit({ ...klaar, stap: "tijd", datum: "2026-12-24" }, "rond 10 uur", nu),
+    ).toMatchObject({ voorkeur: { datum: "2026-12-24", blok: "10-12" } });
+    expect(momentUit({ ...klaar, dienst: "laadpaal" }, "zondag", nu)).toEqual({
+      type: "naar",
+      stap: "dag",
+    });
+    expect(momentUit(klaar, "wat kost het morgen?", nu)).toBeNull();
+  });
+  it("leest een tijdvak voor", () => expect(leesBlok("08-10", "en")).toBe("08:00 to 10:00"));
 });

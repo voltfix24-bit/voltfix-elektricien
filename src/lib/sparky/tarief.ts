@@ -25,19 +25,10 @@ export function isFeestdag(dag: Date): boolean {
 }
 
 /** Werkdag 08:00 tot 18:00 op de klok van Amsterdam. */
-export function isKantoortijd(nu: Date): boolean {
-  const d = amsterdamNow(nu);
+export const isKantoortijd = (nu: Date): boolean => isKantoorklok(amsterdamNow(nu));
+/** Hetzelfde, voor een datum die al op de klok van Amsterdam staat. */
+export function isKantoorklok(d: Date): boolean {
   return d.getDay() % 6 !== 0 && d.getHours() >= 8 && d.getHours() < 18 && !isFeestdag(d);
-}
-
-export function werkdagen(nu: Date, aantal: number, vanaf = 2): Date[] {
-  const basis = amsterdamNow(nu);
-  const dagen: Date[] = [];
-  for (let i = vanaf; dagen.length < aantal; i++) {
-    const d = new Date(basis.getFullYear(), basis.getMonth(), basis.getDate() + i);
-    if (d.getDay() % 6 !== 0 && !isFeestdag(d)) dagen.push(d);
-  }
-  return dagen;
 }
 
 /** Eén regel uit pricing.ts als prijs. */

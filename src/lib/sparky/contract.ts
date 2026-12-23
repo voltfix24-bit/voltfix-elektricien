@@ -147,8 +147,11 @@ export type DienstDefinitie = {
 };
 
 export type Voorkeur =
-  | { soort: "zsm" | "vandaag" | "morgen" | "deze_week" | "maand" | "later" }
-  | { soort: "datum"; datum: string };
+  | { soort: "zsm" }
+  | { soort: "later" }
+  /** De datum is JJJJ-MM-DD op de klok van Amsterdam. */
+  | { soort: "datum"; datum: string; blok: Tijdblok };
+export type Tijdblok = "08-10" | "10-12" | "12-14" | "14-16" | "16-18" | "18-20" | "overdag";
 
 export type Contact = {
   postcode: string;

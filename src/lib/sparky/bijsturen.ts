@@ -1,21 +1,30 @@
-import type { Antwoorden, Plek, Voorkeur } from "./contract";
+import type { Antwoorden, Plek } from "./contract";
 import { huisVan, type Actie, type Stand } from "./gesprek";
 import { ALLES, apparatenUit, herken, isVraag, kamersUit, merktUit, plaats, STUK } from "./herken";
 import { KAMERS } from "./huis";
+import { blokUit, dagUit, tijdblokken } from "./moment";
 
 const CORRECTIE = /^(nee|toch|ook|het is|en|oh|sorry|no|actually|also|it'?s|and)\b/i;
 const EROOK = /\book\b|\balso\b|\btoo\b/i;
 
-export function voorkeurUit(q: string, storing: boolean, nu = new Date()): Voorkeur | null {
-  if (/zo snel|spoed|meteen|\basap\b|as soon as/i.test(q)) return { soort: "zsm" };
-  if (storing) {
-    if (/\bvandaag\b|\btoday\b|vanavond|tonight/i.test(q)) return { soort: "vandaag" };
-    if (/\bmorgen\b|\btomorrow\b/i.test(q)) return { soort: "morgen" };
-    if (/deze week|this week/i.test(q) && nu.getDay() >= 1 && nu.getDay() <= 4)
-      return { soort: "deze_week" };
-    return null;
+/** Een moment in eigen woorden: "morgen om 14 uur", "liever vrijdag", "geen haast". */
+export function momentUit(g: Stand, q: string, nu = new Date()): Actie | null {
+  if (!g.dienst || /kost|prijs|cost|price/i.test(q)) return null;
+  if (/zo snel|spoed|meteen|\basap\b|as soon as/i.test(q))
+    return { type: "voorkeur", voorkeur: { soort: "zsm" } };
+  const datum = dagUit(q, nu) ?? (g.stap === "tijd" ? g.datum : null);
+  if (datum) {
+    const kan = tijdblokken(g.dienst, datum, nu);
+    const blok = blokUit(q, kan);
+    if (blok) return { type: "voorkeur", voorkeur: { soort: "datum", datum, blok } };
+    if (datum === g.datum && g.stap === "tijd") return null;
+    // Kan die dag niet, dan laat de kalender zien welke dagen wel kunnen.
+    return kan.length ? { type: "dag", datum } : { type: "naar", stap: "dag" };
   }
-  return /\blater\b|geen haast|no rush/i.test(q) ? { soort: "later" } : null;
+  if (/andere dag|another day|other day/i.test(q)) return { type: "naar", stap: "dag" };
+  return g.dienst !== "storing" && /\blater\b|geen haast|no rush/i.test(q)
+    ? { type: "voorkeur", voorkeur: { soort: "later" } }
+    : null;
 }
 
 /** Een aanvulling of correctie op de lopende klus, zoals "nee, het is de droger". */
@@ -23,9 +32,9 @@ export function stuurBij(g: Stand, ruw: string): Actie | null {
   const q = ruw.trim();
   if (!g.dienst) return null;
   const storing = g.dienst === "storing";
-  if (g.stap === "uitkomst" || g.stap === "wanneer") {
-    const v = /kost|prijs|cost|price/i.test(q) ? null : voorkeurUit(q, storing);
-    if (v) return { type: "voorkeur", voorkeur: v };
+  if (["uitkomst", "wanneer", "dag", "tijd"].includes(g.stap)) {
+    const moment = momentUit(g, q);
+    if (moment) return moment;
     if (g.stap === "uitkomst" && /^(ja|oke|oké|prima|graag|yes|ok|okay|sure)\b[^?]{0,20}$/i.test(q))
       return { type: "verder" };
   }

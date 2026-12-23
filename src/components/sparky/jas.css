@@ -508,6 +508,56 @@
     margin-inline: auto;
   }
 
+  .vorm .keuze > button + button:not(.kn button) {
+    border-top: 1px solid var(--lijn);
+  }
+
+  /* kalender */
+  .kalender {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    text-align: center;
+  }
+  .kalender .maand {
+    grid-column: 1 / -1;
+    text-align: left;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .kalender .maand::first-letter {
+    text-transform: uppercase;
+  }
+  .kalender button {
+    border: 0;
+    border-radius: 13px;
+    min-height: 44px;
+    padding: 0;
+    background: var(--licht);
+    font-weight: 650;
+    font-size: 15px;
+    line-height: 1.05;
+  }
+  .kalender button:hover:not(:disabled) {
+    background: #ece8f6;
+  }
+  .kalender button:disabled {
+    background: none;
+    color: #8a8399;
+    font-weight: 450;
+    cursor: default;
+  }
+  .kalender [aria-pressed="true"]:not(:disabled) {
+    background: var(--inkt);
+    color: #fff;
+  }
+  .kalender i {
+    display: block;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 550;
+  }
+
   /* de chat: de lamp blijft staan, de berichten schuiven eronderdoor */
   .lampplek {
     flex: none;

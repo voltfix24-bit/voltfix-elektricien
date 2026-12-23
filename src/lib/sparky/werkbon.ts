@@ -1,6 +1,7 @@
 import type { Antwoord, Contact, Foto, Taal, Vraag, Voorkeur, Werkbon } from "./contract";
 import { DIENSTEN } from "./diensten";
 import { APPARATEN, KAMERS } from "./huis";
+import { leesBlok, leesDag } from "./moment";
 import { bedrag } from "./tarief";
 
 export const ROUTE = {
@@ -89,22 +90,12 @@ function lees(v: Vraag, a: Antwoord, taal: Taal): string {
   }
 }
 
-const VOORKEUR = {
-  zsm: ["Zo snel mogelijk", "As soon as possible"],
-  vandaag: ["Vandaag", "Today"],
-  morgen: ["Morgen", "Tomorrow"],
-  deze_week: ["Later deze week", "Later this week"],
-  maand: ["Binnen een maand", "Within a month"],
-  later: ["Later, geen haast", "Later, no rush"],
-} as const;
 export function leesVoorkeur(v: Voorkeur, taal: Taal): string {
-  if (v.soort !== "datum") return VOORKEUR[v.soort][taal === "nl" ? 0 : 1];
-  const [j, m, d] = v.datum.split("-").map(Number);
-  return new Intl.DateTimeFormat(taal === "nl" ? "nl-NL" : "en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date(j, m - 1, d));
+  const nl = taal === "nl";
+  if (v.soort === "zsm") return nl ? "Zo snel mogelijk" : "As soon as possible";
+  if (v.soort === "later") return nl ? "Later, geen haast" : "Later, no rush";
+  const blok = leesBlok(v.blok, taal);
+  return `${leesDag(v.datum, taal)}, ${blok[0].toLowerCase()}${blok.slice(1)}`;
 }
 
 /** De werkbon voor kantoor en monteur, altijd in het Nederlands. */
