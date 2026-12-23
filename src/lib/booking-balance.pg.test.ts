@@ -1,0 +1,237 @@
+/**
+ * Leadkosten uit Booking tegen de echte migraties, met de echte claim_lead ernaast.
+ * Alleen een tijdelijke PostgreSQL 17 met een socket onder /tmp en verzonnen gegevens:
+ *   BOOKING_BALANCE_TEST_PG_SOCKET=/tmp/... vitest run src/lib/booking-balance.pg.test.ts
+ */
+import { randomUUID } from "node:crypto";
+import { readFileSync, readdirSync, realpathSync } from "node:fs";
+
+import postgres, { type Sql } from "postgres";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+const socket = process.env["BOOKING_BALANCE_TEST_PG_SOCKET"];
+type Row = Record<string, unknown>;
+
+/** De migraties die monteurs, saldo en claim_lead maken, in hun eigen volgorde. */
+const EARLIER = [
+  "20260908141246",
+  "20260908195208",
+  "20260909103817",
+  "20260912101956",
+  "20260912122345",
+  "20260913100854",
+  "20260913100955",
+  "20260913125728",
+  "20260913175523",
+  "20260913205531",
+  "20260915204513",
+  "20260915214643",
+];
+
+describe.skipIf(!socket)("leadkosten uit Booking op het monteurssaldo", () => {
+  const name = `balance_test_${randomUUID().replaceAll("-", "")}`;
+  let admin: Sql;
+  let db: Sql;
+  const one = async (query: Promise<readonly Row[]>) => (await query)[0]!["r"] as Row;
+  const charge = (key: string, email = "a@example.test", cents = 2000, on: Sql = db) =>
+    one(on`select booking_charge(${key}, ${email}, ${cents}, 'VFW-TEST') as r`);
+  const reverse = (key: string) => one(db`select booking_reverse(${key}, 'VFW-TEST') as r`);
+  const balance = async (id = A) =>
+    (await db`select balance_cents from contractors where id = ${id}`)[0]!["balance_cents"];
+  const ledger = (id = A) =>
+    db`select kind, amount_cents, balance_after_cents from contractor_transactions
+      where contractor_id = ${id} order by created_at, balance_after_cents desc`;
+  const A = randomUUID();
+  const B = randomUUID();
+
+  beforeAll(async () => {
+    const host = realpathSync(socket!);
+    expect(host).toMatch(/^\/(private\/)?tmp\//);
+    const options = { host, user: "postgres", onnotice: () => undefined };
+    admin = postgres({ ...options, database: "postgres", max: 1 });
+    await admin.unsafe(`create database ${name}`);
+    db = postgres({ ...options, database: name, max: 40 });
+    await db.unsafe(`
+      do $$ begin
+        if not exists (select from pg_roles where rolname='anon') then create role anon; end if;
+        if not exists (select from pg_roles where rolname='authenticated') then create role authenticated; end if;
+        if not exists (select from pg_roles where rolname='service_role') then create role service_role bypassrls; end if;
+      end $$;
+      create schema auth; create table auth.users (id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;
+      create schema cron; create table cron.job (jobid bigint, jobname text);
+      create function cron.schedule(text, text, text) returns bigint language sql as $$ select 1::bigint $$;
+      create function cron.unschedule(bigint) returns boolean language sql as $$ select true $$;
+      create table public.notification_outbox (id uuid, quote_request_id uuid, kind text, status text, attempts int, next_attempt_at timestamptz);
+      -- Zoals op de echte omgeving: nieuwe tabellen en functies zijn standaard voor iedereen open.
+      alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+      alter default privileges in schema public grant all on functions to anon, authenticated, service_role;`);
+    const files = readdirSync("supabase/migrations");
+    for (const id of EARLIER) {
+      const file = files.find((f) => f.startsWith(id))!;
+      await db.unsafe(readFileSync(`supabase/migrations/${file}`, "utf8"));
+    }
+    await db.unsafe(readFileSync("drizzle/migrations/0009_booking_balance.sql", "utf8"));
+  }, 60_000);
+  afterAll(async () => {
+    await db?.end();
+    await admin?.unsafe(`drop database if exists ${name} with (force)`);
+    await admin?.end();
+  });
+  beforeEach(async () => {
+    await db`truncate contractors, leads, contractor_transactions, booking_charges cascade`;
+    await db`insert into contractors (id, name, email, telegram_user_id, balance_cents) values
+      (${A}, 'Monteur A', ' A@Example.test ', 1, 5000), (${B}, 'Monteur B', 'b@example.test', 2, 5000)`;
+  });
+
+  it("schrijft per sleutel één keer af, legt de transactie vast en boekt één keer terug", async () => {
+    const key = randomUUID();
+    expect(await charge(key)).toEqual({ ok: true, replay: false, balance_cents: 3000 });
+    expect(await charge(key)).toEqual({ ok: true, replay: true, balance_cents: 3000 });
+    expect(await reverse(key)).toEqual({ ok: true, refunded_cents: 2000, balance_cents: 5000 });
+    expect(await reverse(key)).toEqual({ ok: true, replay: true, refunded_cents: 2000 });
+    // Een late afschrijving met dezelfde sleutel gaat niet alsnog door; een nieuwe sleutel wel.
+    expect(await charge(key)).toEqual({ ok: false, reason: "closed" });
+    expect(await charge(randomUUID())).toMatchObject({ ok: true, balance_cents: 3000 });
+    expect(await ledger()).toEqual([
+      { kind: "booking_claim", amount_cents: -2000, balance_after_cents: 3000 },
+      { kind: "booking_refund", amount_cents: 2000, balance_after_cents: 5000 },
+      { kind: "booking_claim", amount_cents: -2000, balance_after_cents: 3000 },
+    ]);
+  });
+
+  it("weigert een afschrijving die na het sluiten van de sleutel aankomt", async () => {
+    const key = randomUUID();
+    expect(await reverse(key)).toEqual({ ok: true, refunded_cents: 0 });
+    expect(await charge(key)).toEqual({ ok: false, reason: "closed" });
+    expect(await reverse(key)).toEqual({ ok: true, replay: true, refunded_cents: 0 });
+    expect(await balance()).toBe(5000);
+  });
+
+  it("weigert zonder iets te veranderen, en een geweigerde sleutel blijft dicht", async () => {
+    await db`update contractors set balance_cents = 1999 where id = ${A}`;
+    const key = randomUUID();
+    expect(await charge(key)).toEqual({
+      ok: false,
+      reason: "insufficient_balance",
+      balance_cents: 1999,
+    });
+    await db`update contractors set balance_cents = 9000 where id = ${A}`;
+    expect(await charge(key)).toEqual({ ok: false, reason: "closed" });
+    expect(await reverse(key)).toMatchObject({ ok: true, refunded_cents: 0 });
+    expect(await charge(randomUUID(), "nobody@example.test")).toEqual({
+      ok: false,
+      reason: "not_linked",
+    });
+    await db`update contractors set is_active = false where id = ${A}`;
+    expect(await charge(randomUUID())).toEqual({ ok: false, reason: "inactive" });
+    await db`update contractors set is_active = true, is_test = true where id = ${A}`;
+    expect(await charge(randomUUID())).toEqual({ ok: false, reason: "test_contractor" });
+    await db`update contractors set is_test = false, email = 'B@example.test' where id = ${A}`;
+    expect(await charge(randomUUID(), "b@example.test")).toEqual({
+      ok: false,
+      reason: "ambiguous",
+    });
+    for (const cents of [0, -5, 100_001])
+      expect(await charge(randomUUID(), "a@example.test", cents)).toMatchObject({
+        reason: "invalid",
+      });
+    expect(await balance()).toBe(9000);
+    expect(await ledger()).toEqual([]);
+  });
+
+  it("weigert dezelfde sleutel voor een ander bedrag of een andere monteur", async () => {
+    const key = randomUUID();
+    await charge(key);
+    expect(await charge(key, "a@example.test", 1500)).toEqual({ ok: false, reason: "conflict" });
+    expect(await charge(key, "b@example.test")).toEqual({ ok: false, reason: "conflict" });
+    expect([await balance(), await balance(B)]).toEqual([3000, 5000]);
+  });
+
+  it("boekt ook terug naar een monteur die niet meer actief is of een ander adres heeft", async () => {
+    const key = randomUUID();
+    await charge(key);
+    await db`update contractors set is_active = false, email = 'nieuw@example.test' where id = ${A}`;
+    expect(await reverse(key)).toMatchObject({ ok: true, refunded_cents: 2000 });
+    expect(await balance()).toBe(5000);
+    await db`update contractors set is_active = true where id = ${A}`;
+    const gone = randomUUID();
+    await charge(gone, "nieuw@example.test");
+    await db`delete from contractors where id = ${A}`;
+    expect(await reverse(gone)).toEqual({ ok: true, refunded_cents: 0 });
+  });
+
+  it("schrijft bij veel gelijktijdige aanroepen met één sleutel één keer af", async () => {
+    const key = randomUUID();
+    const results = await Promise.all(Array.from({ length: 20 }, () => charge(key)));
+    expect(results.every((r) => r["ok"] === true)).toBe(true);
+    expect(results.filter((r) => r["replay"] === false)).toHaveLength(1);
+    expect(await balance()).toBe(3000);
+    await Promise.all(Array.from({ length: 20 }, () => reverse(key)));
+    expect(await balance()).toBe(5000);
+    expect(await ledger()).toHaveLength(2);
+  });
+
+  it("laat afschrijven en sluiten tegelijk altijd op nul uitkomen", async () => {
+    for (let round = 0; round < 25; round++) {
+      const key = randomUUID();
+      await Promise.all([charge(key), reverse(key), charge(key)]);
+      await reverse(key);
+      expect(await balance()).toBe(5000);
+    }
+  });
+
+  it("komt met gelijktijdige Telegram-claims nooit onder nul", async () => {
+    await db`update contractors set balance_cents = 10000 where id = ${A}`;
+    const leads =
+      await db`insert into leads (customer_name, customer_phone, job_type, price_cents, status, is_urgent)
+      select 'Test', '0600000000', 'storing', 2000, 'new', true from generate_series(1, 12) returning id`;
+    const results = await Promise.all([
+      ...leads.map((lead) => one(db`select claim_lead(${lead["id"]}, 1) as r`)),
+      ...Array.from({ length: 12 }, () => charge(randomUUID())),
+    ]);
+    expect(results.filter((r) => r["ok"] === true)).toHaveLength(5);
+    expect(results.filter((r) => r["reason"] === "insufficient_balance")).toHaveLength(19);
+    expect(await balance()).toBe(0);
+    const rows = await db`select sum(amount_cents)::int as total, min(balance_after_cents) as low,
+      count(*) filter (where kind = 'booking_claim')::int as booking from contractor_transactions`;
+    expect(rows[0]).toMatchObject({ total: -10000, low: 0 });
+  });
+
+  it("geeft per adres saldo en stand, zonder bedrag bij geen of meer treffers", async () => {
+    await db`insert into contractors (name, email, balance_cents) values ('C', 'c@example.test', 100), ('C2', 'C@example.test', 200)`;
+    await db`update contractors set is_active = false where id = ${B}`;
+    const [row] =
+      await db`select booking_balances(array['A@example.test','b@example.test','c@example.test','d@example.test']) as r`;
+    expect(new Set(row!["r"] as Row[])).toEqual(
+      new Set([
+        { email: "a@example.test", status: "ok", balance_cents: 5000 },
+        { email: "b@example.test", status: "inactive", balance_cents: 5000 },
+        { email: "c@example.test", status: "ambiguous" },
+        { email: "d@example.test", status: "not_linked" },
+      ]),
+    );
+  });
+
+  it("is niet bereikbaar voor anon en authenticated", async () => {
+    for (const role of ["anon", "authenticated"]) {
+      for (const query of [
+        `select booking_charge('${randomUUID()}', 'a@example.test', 1, 'X')`,
+        `select booking_reverse('${randomUUID()}', 'X')`,
+        `select booking_balances(array['a@example.test'])`,
+        `select * from booking_charges`,
+      ])
+        await expect(
+          db.begin(async (tx) => {
+            await tx.unsafe(`set local role ${role}`);
+            await tx.unsafe(query);
+          }),
+        ).rejects.toMatchObject({ code: "42501" });
+    }
+    await db.begin(async (tx) => {
+      await tx.unsafe("set local role service_role");
+      await tx`select booking_charge(${randomUUID()}, 'a@example.test', 2000, 'X')`;
+    });
+    expect(await balance()).toBe(3000);
+  });
+});

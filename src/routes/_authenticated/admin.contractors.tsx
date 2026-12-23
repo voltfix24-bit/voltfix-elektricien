@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { adjustBalance, listContractorOverview, listTransactions, saveContractor } from '@/lib/admin.functions'
+import { TRANSACTION_LABEL } from '@/lib/contractor-ledger'
 import { actionError, EmptyState, ListError, ROW_BORDER, ROW_PADDING, type RowUrgency } from '@/components/admin/list-ui'
 
 /** Urgentie van een ZZP-rij: destructief onder €5, aandacht onder €20. */
@@ -434,12 +435,6 @@ function ContractorsPage() {
   )
 }
 
-const KIND_LABEL: Record<string, string> = {
-  topup: 'Opwaardering',
-  lead_claim: 'Lead geclaimd',
-  correction: 'Correctie',
-}
-
 /** Uitklapbaar transactieoverzicht per ZZP'er. */
 function TransactionLog({ contractorId }: { contractorId: string }) {
   const q = useQuery({
@@ -458,7 +453,7 @@ function TransactionLog({ contractorId }: { contractorId: string }) {
       {rows.map((t: any) => (
         <li key={t.id} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-border pb-2 text-sm last:border-0">
           <div className="min-w-0">
-            <div className="font-medium">{KIND_LABEL[t.kind] ?? t.kind}</div>
+            <div className="font-medium">{TRANSACTION_LABEL[t.kind] ?? t.kind}</div>
             <div className="break-words text-xs text-muted-foreground">
               {dateTime(t.created_at)}
               {t.note ? ` · ${t.note}` : ''}

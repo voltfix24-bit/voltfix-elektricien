@@ -10,6 +10,7 @@ import { suggestNextStep } from '@/lib/follow-up'
 import { whatsappWindow } from '@/lib/whatsapp-window'
 import { LEGACY_CLICK_REF_MAX_AGE_MS, normalizeClickRefForLookup, pickClickByRef } from '@/lib/ad-click'
 import { needsBookingCheck } from '@/lib/booking-check'
+import { bookingSpentCents, countsAsTopup } from '@/lib/contractor-ledger'
 
 async function assertAdmin(context: any) {
   const { data, error } = await context.supabase.rpc('has_role', {
@@ -105,8 +106,15 @@ export const listContractorOverview = createServerFn({ method: 'GET' })
     }
     // Transacties staan aflopend op datum: de eerste opwaardering per ZZP'er is de recentste.
     for (const tx of (transactions.data ?? []) as any[]) {
-      if (tx.amount_cents <= 0) continue
       const s = stat(tx.contractor_id as string)
+      // Klussen uit VoltFix Booking staan niet in leads; hun leadkosten tellen hier mee.
+      s.spentCents += bookingSpentCents(tx)
+      if (tx.kind === 'booking_claim') {
+        s.claimedCount += 1
+        if (!s.lastClaimAt || tx.created_at > s.lastClaimAt) s.lastClaimAt = tx.created_at
+      }
+      if (tx.kind === 'booking_refund') s.claimedCount -= 1
+      if (!countsAsTopup(tx)) continue
       s.topupCount += 1
       s.topupTotalCents += tx.amount_cents
       if (!s.lastTopupAt) {

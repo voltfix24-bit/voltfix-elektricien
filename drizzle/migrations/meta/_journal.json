@@ -64,6 +64,13 @@
       "when": 1795947751631,
       "tag": "0008_fix_ads_lead_match_candidate_audit_trigger",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798042675506,
+      "tag": "0009_booking_balance",
+      "breakpoints": true
     }
   ]
 }
