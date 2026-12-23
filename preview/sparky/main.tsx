@@ -34,10 +34,23 @@ const kast: Antwoorden = {
   groepen: keuze("tot_8"),
   fasen: keuze("een"),
 };
-const naarCheck = [dienst("storing", wasmachine)];
+const naarCheck: Actie[] = [dienst("storing", wasmachine)];
 const naarPrijs: Actie[] = [
   ...naarCheck,
-  { type: "check", vermoeden: "lek", antwoord: 1, klaar: false },
+  {
+    type: "advies",
+    advies: {
+      tekst:
+        "Ik heb je antwoorden bekeken. Waarschijnlijk lekt er stroom weg via de wasmachine.\n\nTrek de stekkers op die groep eruit en zet de groep één keer terug. Valt hij weer uit, laat hem dan uit.",
+      knoppen: ["Het werkt weer", "Nog steeds niet"],
+      eersteLostOp: true,
+    },
+  },
+  {
+    type: "met",
+    zin: "Nog steeds niet",
+    actie: { type: "check", vermoeden: "lek", antwoord: 1, klaar: false },
+  },
 ];
 const naarWanneer: Actie[] = [...naarPrijs, { type: "verder" }];
 const naarAdres: Actie[] = [...naarWanneer, { type: "voorkeur", voorkeur: { soort: "morgen" } }];

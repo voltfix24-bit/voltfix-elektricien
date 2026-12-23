@@ -3,7 +3,7 @@ import { diensten, type Antwoord, type Antwoorden, type Vraag } from "./contract
 import { DIENSTEN, volgendeVraag } from "./diensten";
 import { heelHuisUit } from "./diensten/storing";
 import { vindGevaar } from "./gevaar";
-import { doe, huidigeVraag, nieuwGesprek, type Actie } from "./gesprek";
+import { doe, huidigeVraag, nieuwGesprek, terugNaar, type Actie } from "./gesprek";
 import { stuurBij } from "./bijsturen";
 import { begrepen, herken } from "./herken";
 
@@ -193,5 +193,59 @@ describe("bijsturen met eigen woorden", () => {
   it("wijst aan wat hij begrijpt", () => {
     const q = "De vaatwasser doet niks";
     expect(begrepen(q).map(([a, b]) => q.slice(a, b))).toEqual(["vaatwasser", "doet niks"]);
+  });
+});
+
+describe("een eerder antwoord wijzigen", () => {
+  const met = (zin: string, actie: Actie): Actie => ({ type: "met", zin, actie });
+  const keuze = (code: string): Actie => ({ type: "antwoord", antwoord: { soort: "keuze", code } });
+  const gesprek = [
+    met("Storing", { type: "dienst", dienst: "storing" }),
+    met("Keuken", { type: "kamer", kamer: "keuken" }),
+    { type: "apparaat", apparaat: "oven" } as Actie,
+    met("Oven", { type: "verder" }),
+    met("Doet helemaal niks", keuze("niks")),
+    met("Foto", { type: "antwoord", antwoord: { soort: "foto", overgeslagen: false } }),
+  ].reduce(doe, nieuwGesprek());
+
+  it("vult het oude antwoord in en houdt de latere antwoorden", () => {
+    expect(gesprek.stap).toBe("check");
+    const terug = terugNaar(gesprek, 3);
+    expect(terug).toMatchObject({ kamer: "keuken", vraag: "waar" });
+    expect(terug.antwoorden["waar"]).toMatchObject({ plekken: [{ apparaten: ["oven"] }] });
+    const bewerk = { oud: gesprek, beurt: 3, code: "waar" };
+    const nieuw = [
+      { type: "apparaat", apparaat: "oven" } as Actie,
+      { type: "apparaat", apparaat: "koelkast" } as Actie,
+      { ...met("Koelkast", { type: "verder" }), bewerk } as Actie,
+    ].reduce(doe, terug);
+    expect(nieuw.stap).toBe("check");
+    expect(nieuw.antwoorden["waar"]).toMatchObject({ plekken: [{ apparaten: ["koelkast"] }] });
+    expect([...nieuw.pad, nieuw].map((x) => x.zin)).toEqual([
+      "",
+      "Storing",
+      "Keuken",
+      "Koelkast",
+      "Doet helemaal niks",
+      "Foto",
+    ]);
+  });
+  it("kiest een ander vertrek zonder het oude mee te nemen", () => {
+    const terug = terugNaar(gesprek, 2);
+    const bewerk = { oud: gesprek, beurt: 2, code: "waar" };
+    const n = doe(terug, {
+      ...met("Badkamer", { type: "kamer", kamer: "badkamer" }),
+      bewerk,
+    } as Actie);
+    expect(n).toMatchObject({ stap: "vraag", vraag: "waar", kamer: "badkamer" });
+    expect(n.antwoorden["waar"]).toMatchObject({ plekken: [] });
+  });
+  it("gaat na een vraag tussendoor verder waar de klant was", () => {
+    const n = [
+      { type: "naar", stap: "antwoord", tekst: "Ja" } as Actie,
+      { type: "hervat" } as Actie,
+    ].reduce(doe, gesprek);
+    expect(n.stap).toBe("check");
+    expect(n.pad.length).toBe(gesprek.pad.length + 2);
   });
 });

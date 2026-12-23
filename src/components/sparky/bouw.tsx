@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { T, type Blok, type Taal, type Tekst } from "@/lib/sparky/contract";
+import { T, type Blok, type Foto, type Taal, type Tekst } from "@/lib/sparky/contract";
 import { begrepen } from "@/lib/sparky/herken";
 import { bedrag, isKantoortijd } from "@/lib/sparky/tarief";
 import { Lamp } from "./lamp";
@@ -10,51 +10,87 @@ const rustig = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const DENKTIJD = { tik: 900, bericht: 2600 };
 const n = (i: number) => ({ "--n": i }) as CSSProperties;
 
-/* ---------- Wat de klant zei ---------- */
-export function Zin({ tekst, leest = false }: { tekst: string; leest?: boolean }) {
+/* ---------- Wat de klant zei, als bericht in de chat ---------- */
+export function Zin({
+  tekst,
+  leest = false,
+  fotos = [],
+  taal,
+  wijzig,
+}: {
+  tekst: string;
+  leest?: boolean;
+  fotos?: Foto[];
+  taal: Taal;
+  wijzig?: () => void;
+}) {
   const delen = leest ? begrepen(tekst) : [];
   let vanaf = 0;
   return (
-    <p className="zin">
-      {delen.map(([a, b], i) => {
-        const voor = tekst.slice(vanaf, a);
-        vanaf = b;
-        return (
-          <span key={a}>
-            {voor}
-            <mark style={n(i)}>{tekst.slice(a, b)}</mark>
-          </span>
-        );
-      })}
-      {tekst.slice(vanaf)}
-    </p>
+    <div className="mijn">
+      <div className="zin">
+        {fotos
+          .filter((f) => !f.pdf)
+          .map((f) => (
+            <img key={f.id} src={f.url} alt={taal === "nl" ? "Jouw foto" : "Your photo"} />
+          ))}
+        <p>
+          {delen.map(([a, b], i) => {
+            const voor = tekst.slice(vanaf, a);
+            vanaf = b;
+            return (
+              <span key={a}>
+                {voor}
+                <mark style={n(i)}>{tekst.slice(a, b)}</mark>
+              </span>
+            );
+          })}
+          {tekst.slice(vanaf)}
+        </p>
+      </div>
+      {wijzig ? (
+        <button onClick={wijzig} aria-label={`${taal === "nl" ? "Wijzig" : "Edit"}: ${tekst}`}>
+          {taal === "nl" ? "Wijzig" : "Edit"}
+        </button>
+      ) : null}
+    </div>
   );
 }
 
-/** Wie er praat: Sparky, of een elektricien die meekijkt. */
-export function Wie({ taal, elektricien = false }: { taal: Taal; elektricien?: boolean }) {
+/** Wie er praat: Sparky, kantoor, of een elektricien die meekijkt. */
+export function Wie({ taal, wie = "sparky" }: { taal: Taal; wie?: Spreker }) {
+  const nl = taal === "nl";
   return (
-    <p className={`wie${elektricien ? " mens" : ""}`}>
-      {elektricien ? (
+    <p className="wie">
+      {wie === "sparky" ? (
+        <Lamp sterkte={0.5} />
+      ) : (
         <svg className="helm" viewBox="0 0 34 34" aria-hidden="true">
           <circle cx="17" cy="17" r="17" fill="#ffc928" />
           <path d="M7 34a10 9 0 0 1 20 0z" fill="#330295" />
           <circle cx="17" cy="17" r="6" fill="#fff" stroke="#330295" strokeWidth="2" />
-          <path
-            d="M10 15a7 7 0 0 1 14 0zM8 15h18"
-            fill="#330295"
-            stroke="#330295"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
+          {wie === "elektricien" ? (
+            <path
+              d="M10 15a7 7 0 0 1 14 0zM8 15h18"
+              fill="#330295"
+              stroke="#330295"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+          ) : null}
         </svg>
-      ) : (
-        <Lamp sterkte={0.5} />
       )}
-      {elektricien ? (taal === "nl" ? "Elektricien van VoltFix" : "VoltFix electrician") : "Sparky"}
+      {
+        {
+          sparky: "Sparky",
+          kantoor: nl ? "Kantoor van VoltFix" : "VoltFix office",
+          elektricien: nl ? "Elektricien van VoltFix" : "VoltFix electrician",
+        }[wie]
+      }
     </p>
   );
 }
+export type Spreker = "sparky" | "kantoor" | "elektricien";
 export const Puntjes = () => (
   <span className="puntjes" aria-hidden="true">
     <i />
@@ -64,7 +100,7 @@ export const Puntjes = () => (
 );
 
 /** Even nadenken. Bij een getypte vraag langer, en dan zegt Sparky ook wat het doet. */
-export function Denkt({ tekst, taal, lang }: { tekst: string; taal: Taal; lang: boolean }) {
+export function Denkt({ taal, lang }: { taal: Taal; lang: boolean }) {
   const [zoekt, zetZoekt] = useState(false);
   useEffect(() => {
     if (!lang) return;
@@ -73,24 +109,21 @@ export function Denkt({ tekst, taal, lang }: { tekst: string; taal: Taal; lang: 
   }, [lang]);
   const nl = taal === "nl";
   return (
-    <>
-      <Zin tekst={tekst} leest={lang} />
-      <div className="beurt">
-        <Wie taal={taal} />
-        <p className="denkt" role="status">
-          <Puntjes />
-          {!lang
-            ? null
-            : zoekt
-              ? nl
-                ? "Ik zoek het voor je uit"
-                : "Looking into it for you"
-              : nl
-                ? "Ik lees je bericht"
-                : "Reading your message"}
-        </p>
-      </div>
-    </>
+    <div className="beurt">
+      <Wie taal={taal} />
+      <p className="denkt" role="status">
+        <Puntjes />
+        {!lang
+          ? null
+          : zoekt
+            ? nl
+              ? "Ik zoek het voor je uit"
+              : "Looking into it for you"
+            : nl
+              ? "Ik lees je bericht"
+              : "Reading your message"}
+      </p>
+    </div>
   );
 }
 

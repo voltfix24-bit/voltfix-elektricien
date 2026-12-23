@@ -1,7 +1,9 @@
 import type {
+  Advies,
   Antwoord,
   Antwoorden,
   Apparaat,
+  Blok,
   Dienst,
   Kamer,
   Plek,
@@ -43,6 +45,16 @@ export type Stand = {
   antwoordTekst: string;
   /** Wat de klant het laatst zei of aantikte. Staat boven het antwoord. */
   zin: string;
+  /** De klant typte dit zelf. */
+  getypt: boolean;
+  /** De klus gaat hier verder na een vraag tussendoor. */
+  hervat: boolean;
+  /** Dit was een correctie. */
+  aangepast: boolean;
+  /** Wat er bij dit antwoord hoort. */
+  blok: Blok | null;
+  voorstel: Dienst | null;
+  advies: Advies | null;
 };
 export type Gesprek = Stand & { pad: Stand[] };
 
@@ -59,14 +71,31 @@ const leeg: Stand = {
   eigenWoorden: "",
   antwoordTekst: "",
   zin: "",
+  getypt: false,
+  hervat: false,
+  aangepast: false,
+  blok: null,
+  voorstel: null,
+  advies: null,
 };
 export const nieuwGesprek = (): Gesprek => ({ ...leeg, pad: [] });
 
 export type Actie =
   | { type: "opnieuw" }
   /** Een stap met de woorden van de klant erbij. */
-  | { type: "met"; zin: string; actie: Actie }
-  | { type: "naar"; stap: Stap; tekst?: string }
+  | {
+      type: "met";
+      zin: string;
+      actie: Actie;
+      getypt?: boolean;
+      aangepast?: boolean;
+      bewerk?: Bewerk | null;
+    }
+  | { type: "herstel"; gesprek: Gesprek }
+  | { type: "advies"; advies: Advies }
+  /** Na een vraag tussendoor weer verder met de klus. */
+  | { type: "hervat" }
+  | { type: "naar"; stap: Stap; tekst?: string; blok?: Blok | null; voorstel?: Dienst | null }
   | {
       type: "dienst";
       dienst: Dienst;
@@ -104,6 +133,14 @@ export const plekVan = (g: Stand, kamer: Kamer | null): Plek | undefined =>
 const bewaar = ({ pad: _pad, ...stand }: Gesprek): Stand => stand;
 const zet = (g: Gesprek, nieuw: Partial<Stand>): Gesprek => ({
   ...g,
+  // Dit hoort bij één beurt en gaat niet mee naar de volgende.
+  zin: "",
+  getypt: false,
+  hervat: false,
+  aangepast: false,
+  blok: null,
+  voorstel: null,
+  advies: null,
   ...nieuw,
   pad: [...g.pad, bewaar(g)],
 });
@@ -152,16 +189,78 @@ function wijzigPlek(g: Gesprek, doe: (p: Plek) => Plek): Gesprek {
   return metHuis(g, nieuw.apparaten.length || nieuw.anders ? [...rest, nieuw] : rest);
 }
 
+/* ---------- Een eerder antwoord wijzigen ---------- */
+const TUSSENDOOR: Stap[] = ["antwoord", "nagevraagd", "kantoorvraag", "gevaar"];
+export type Bewerk = { oud: Gesprek; beurt: number; code: string | null };
+
+/** Zet het gesprek terug naar de vraag vóór beurt i, met het oude antwoord ingevuld. */
+export function terugNaar(g: Gesprek, i: number): Gesprek {
+  const alle: Stand[] = [...g.pad, bewaar(g)];
+  const s = alle[i - 1];
+  const oud = s.vraag ? g.antwoorden[s.vraag] : undefined;
+  // In het huis kiest de klant opnieuw een vertrek, dus dat begint leeg.
+  const vullen = s.vraag && oud && (oud.soort !== "huis" || s.kamer);
+  return {
+    ...s,
+    voorkeur: s.stap === "wanneer" ? g.voorkeur : s.voorkeur,
+    antwoorden: vullen ? { ...s.antwoorden, [s.vraag!]: oud } : s.antwoorden,
+    pad: alle.slice(0, i - 1),
+  };
+}
+
+/** Na een wijziging blijven de latere antwoorden staan, zolang die vraag nog aan de beurt komt. */
+function maakAf(g: Gesprek, b: Bewerk | null | undefined): Gesprek {
+  if (!isKlaar(g, b)) return g;
+  const alle: Stand[] = [...b.oud.pad, bewaar(b.oud)];
+  const bewaard = new Map<string, Stand & { antwoord: Antwoord }>();
+  for (let i = b.beurt + 1; i < alle.length; i++) {
+    const code = alle[i - 1].stap === "vraag" ? alle[i - 1].vraag : null;
+    const antwoord = code ? alle[i].antwoorden[code] : undefined;
+    if (code && code !== b.code && antwoord && alle[i].klaar.includes(code) && alle[i].zin)
+      bewaard.set(code, { ...alle[i], antwoord });
+  }
+  let n = g;
+  while (n.stap === "vraag" && n.vraag && n.dienst === b.oud.dienst) {
+    const oud = bewaard.get(n.vraag);
+    if (!oud) break;
+    bewaard.delete(n.vraag);
+    n = { ...doe(n, { type: "antwoord", antwoord: oud.antwoord }), zin: oud.zin };
+  }
+  return n.dienst === b.oud.dienst ? { ...n, extras: b.oud.extras } : n;
+}
+/** Is de gewijzigde vraag beantwoord? Een vraag tussendoor telt niet. */
+export const isKlaar = (g: Stand, b: Bewerk | null | undefined): b is Bewerk =>
+  Boolean(b) &&
+  !TUSSENDOOR.includes(g.stap) &&
+  !(b!.code !== null && g.stap === "vraag" && g.vraag === b!.code);
+
 export function doe(g: Gesprek, a: Actie): Gesprek {
   switch (a.type) {
     case "met":
-      return { ...doe(g, a.actie), zin: a.zin };
+      return maakAf(
+        {
+          ...doe(g, a.actie),
+          zin: a.zin,
+          getypt: a.getypt ?? false,
+          aangepast: a.aangepast ?? false,
+        },
+        a.bewerk,
+      );
+    case "herstel":
+      return a.gesprek;
+    case "advies":
+      return g.stap === "check" ? { ...g, advies: a.advies } : g;
+    case "hervat": {
+      const s = [...g.pad].reverse().find((x) => !TUSSENDOOR.includes(x.stap));
+      return s ? zet(g, { ...s, zin: "", getypt: false, aangepast: false, hervat: true }) : g;
+    }
     case "opnieuw":
       return nieuwGesprek();
     case "naar":
       return zet(g, {
         stap: a.stap,
-        zin: "",
+        blok: a.blok ?? null,
+        voorstel: a.voorstel ?? null,
         ...(a.tekst === undefined ? {} : { antwoordTekst: a.tekst }),
       });
     case "dienst": {
@@ -208,11 +307,7 @@ export function doe(g: Gesprek, a: Actie): Gesprek {
       return { ...zet(metHuis(g, plekken), { kamer: a.kamer }) };
     }
     case "huis":
-      return {
-        ...g,
-        kamer: null,
-        pad: g.pad.at(-1)?.vraag === g.vraag ? g.pad.slice(0, -1) : g.pad,
-      };
+      return zet(g, { kamer: null });
     case "apparaat":
       return wijzigPlek(g, (p) => ({
         ...p,
