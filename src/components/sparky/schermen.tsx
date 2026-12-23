@@ -29,7 +29,9 @@ import { bedrag, werkdagen } from "@/lib/sparky/tarief";
 import { leesVoorkeur, werkbonRegels } from "@/lib/sparky/werkbon";
 import { BlokView, Puntjes, Wie, type Spreker } from "./bouw";
 import { Huis } from "./huis";
+import { Lamp } from "./lamp";
 import { Fasen, Voorbeeld } from "./voorbeeld";
+import { Vorm } from "./vorm";
 
 export type Omgeving = {
   g: Gesprek;
@@ -51,35 +53,51 @@ export type Omgeving = {
 export const Voorbij = createContext(false);
 
 /**
- * Eén bericht van Sparky, kantoor of de elektricien. Wat erbij getoond wordt staat in `toont`,
- * wat de klant kan kiezen in de kaart eronder. Die kaart klapt dicht zodra er gekozen is.
+ * Eén bericht van Sparky, kantoor of de elektricien. Nu staat het in het witte vlak met de keuzes
+ * erbij; is de beurt voorbij, dan blijft het als ballon in de chat staan, met wat er in `toont` stond.
  */
 const Kaart = ({
   taal,
   kop,
+  zegt = "",
   uitleg,
   wie,
   toont,
-  los,
   children,
 }: {
   taal: Taal;
   kop: string;
+  /** Een korte reactie, als eigen ballon boven het vlak. */
+  zegt?: string;
   uitleg?: string;
   wie?: Spreker;
   toont?: ReactNode;
-  /** Zonder witte kaart om de keuzes. */
-  los?: boolean;
   children?: ReactNode;
 }) => {
   const voorbij = useContext(Voorbij);
+  const mens = wie ? <Wie taal={taal} wie={wie} /> : null;
+  const erbij = uitleg ? <p className="uitleg">{uitleg}</p> : null;
+  if (voorbij)
+    return (
+      <section className="beurt voorbij">
+        <div className="terug">
+          {mens}
+          <p>{`${zegt} ${kop}`.trim()}</p>
+          {erbij}
+          {toont}
+        </div>
+      </section>
+    );
   return (
-    <section className={`beurt${voorbij ? " voorbij" : ""}`}>
-      <Wie taal={taal} wie={wie} />
-      <h2>{kop}</h2>
-      {uitleg ? <p className="uitleg">{uitleg}</p> : null}
-      {toont}
-      {voorbij || !children ? null : los ? children : <div className="kaart kies">{children}</div>}
+    <section className="beurt">
+      {zegt ? <p className="terug">{zegt}</p> : null}
+      <Vorm>
+        {mens}
+        <h2>{kop}</h2>
+        {erbij}
+        {toont}
+        {children}
+      </Vorm>
     </section>
   );
 };
@@ -121,12 +139,12 @@ export function Begin({ o }: { o: Omgeving }) {
       {t(zin)}
     </button>
   );
+  const kop = t(T("Vertel het maar. Wat is er aan de hand?", "Tell me. What's going on?"));
+  if (useContext(Voorbij)) return <Kaart taal={o.taal} kop={kop} />;
   return (
-    <Kaart
-      taal={o.taal}
-      los
-      kop={t(T("Vertel het maar. Wat is er aan de hand?", "Tell me. What's going on?"))}
-    >
+    <section className="beurt begin">
+      <Lamp sterkte={0.06} />
+      <h2 className="bij">{kop}</h2>
       <div className="pillen">
         {kies(T("Ik heb een storing", "I have a power problem"), {
           type: "dienst",
@@ -144,7 +162,7 @@ export function Begin({ o }: { o: Omgeving }) {
           {t(T("Ik ruik brandlucht", "I smell burning"))}
         </button>
       </div>
-    </Kaart>
+    </section>
   );
 }
 
@@ -188,7 +206,7 @@ export function VraagScherm({ o, v }: { o: Omgeving; v: Vraag }) {
   if (v.soort === "huis" && v.huis)
     return v.huis.apparaten ? <HuisVraag o={o} v={v} /> : <VertrekVraag o={o} v={v} />;
   return (
-    <Kaart taal={o.taal} kop={o.ack + v.titel[o.taal]} uitleg={v.uitleg?.[o.taal]}>
+    <Kaart taal={o.taal} zegt={o.ack} kop={v.titel[o.taal]} uitleg={v.uitleg?.[o.taal]}>
       {v.voorbeeld && v.soort !== "foto" ? <Voorbeeld soort={v.voorbeeld} /> : null}
       {v.soort === "keuze" ? <Keuze o={o} v={v} /> : null}
       {v.soort === "meer" ? <Meer o={o} v={v} /> : null}
@@ -494,7 +512,11 @@ function HuisVraag({ o, v }: { o: Omgeving; v: Vraag }) {
 
   if (!g.kamer)
     return (
-      <Kaart taal={taal} kop={leeg ? o.ack + v.titel[taal] : nl ? "Waar nog meer?" : "Where else?"}>
+      <Kaart
+        taal={taal}
+        zegt={leeg ? o.ack : ""}
+        kop={leeg ? v.titel[taal] : nl ? "Waar nog meer?" : "Where else?"}
+      >
         <Huis
           taal={taal}
           antwoord={huis}
@@ -518,14 +540,19 @@ function HuisVraag({ o, v }: { o: Omgeving; v: Vraag }) {
   return (
     <Kaart
       taal={taal}
+      zegt={h.kamers.length === 1 ? o.ack : `${nl ? "Oké" : "Okay"}, ${plekNaam(g.kamer, taal)}.`}
       kop={
-        h.kamers.length === 1
-          ? o.ack + v.titel[taal]
-          : nl
-            ? `Oké, ${plekNaam(g.kamer, taal)}. Wat werkt er niet?`
-            : `Okay, ${plekNaam(g.kamer, taal)}. What isn't working?`
+        h.kamers.length === 1 ? v.titel[taal] : nl ? "Wat werkt er niet?" : "What isn't working?"
       }
     >
+      <Huis
+        taal={taal}
+        antwoord={huis}
+        kamer={g.kamer}
+        stand={h.stand}
+        kiesbaar={h.kamers}
+        opApparaat={(apparaat) => doe({ type: "apparaat", apparaat })}
+      />
       <div className="chips">
         {kapot ? (
           <button aria-pressed={Boolean(plek?.alles)} onClick={() => doe({ type: "alles_hier" })}>
@@ -603,7 +630,8 @@ function VertrekVraag({ o, v }: { o: Omgeving; v: Vraag }) {
   return (
     <Kaart
       taal={taal}
-      kop={o.ack + v.titel[taal]}
+      zegt={o.ack}
+      kop={v.titel[taal]}
       uitleg={taal === "nl" ? "Je mag er meer aantikken." : "You can tap more than one."}
     >
       <Huis
@@ -640,6 +668,7 @@ function VertrekVraag({ o, v }: { o: Omgeving; v: Vraag }) {
 export function Check({ o }: { o: Omgeving }) {
   const nl = o.taal === "nl";
   const { advies } = o.g;
+  const voorbij = useContext(Voorbij);
   const c = o.g.dienst ? DIENSTEN[o.g.dienst].controle?.(o.g.antwoorden) : null;
   if (!c) return null;
   const foto = o.fotos.some((f) => !f.pdf);
@@ -655,34 +684,35 @@ export function Check({ o }: { o: Omgeving }) {
   return (
     <>
       {advies && o.g.hervat ? null : (
-        <Kaart
-          taal={o.taal}
-          los
-          kop={
-            foto
-              ? nl
-                ? "Dank je. Een elektricien bekijkt je foto."
-                : "Thanks. An electrician is looking at your photo."
-              : nl
-                ? "Dank je. Een elektricien kijkt met je mee."
-                : "Thanks. An electrician is looking into it."
-          }
-          uitleg={
-            nl
-              ? "Misschien kunnen we je op afstand al helpen."
-              : "We may be able to help you remotely."
-          }
-        >
-          {advies ? null : (
-            <>
-              <p className="denkt" role="status">
-                <Puntjes />
-                {nl ? "Even geduld" : "One moment"}
-              </p>
-              {overslaan(nl ? "Liever niet wachten" : "I'd rather not wait")}
-            </>
-          )}
-        </Kaart>
+        <Voorbij.Provider value={voorbij || advies !== null}>
+          <Kaart
+            taal={o.taal}
+            kop={
+              foto
+                ? nl
+                  ? "Dank je. Een elektricien bekijkt je foto."
+                  : "Thanks. An electrician is looking at your photo."
+                : nl
+                  ? "Dank je. Een elektricien kijkt met je mee."
+                  : "Thanks. An electrician is looking into it."
+            }
+            uitleg={
+              nl
+                ? "Misschien kunnen we je op afstand al helpen."
+                : "We may be able to help you remotely."
+            }
+          >
+            {advies ? null : (
+              <>
+                <p className="denkt" role="status">
+                  <Puntjes />
+                  {nl ? "Even geduld" : "One moment"}
+                </p>
+                {overslaan(nl ? "Liever niet wachten" : "I'd rather not wait")}
+              </>
+            )}
+          </Kaart>
+        </Voorbij.Provider>
       )}
       {advies ? (
         <Kaart taal={o.taal} wie="elektricien" kop={zegt ?? ""} uitleg={doeDit}>
@@ -719,7 +749,6 @@ export function Opgelost({ o }: { o: Omgeving }) {
   const straat = o.g.check?.vermoeden === "straat";
   return (
     <Kaart
-      los
       taal={o.taal}
       kop={
         straat
@@ -803,7 +832,6 @@ export function UitkomstScherm({ o }: { o: Omgeving }) {
     <Kaart
       taal={taal}
       kop={u.titel[taal]}
-      los
       toont={
         <>
           {p ? (
@@ -997,8 +1025,8 @@ export function Adres({
     </label>
   );
   return (
-    <Kaart taal={o.taal} los kop={nl ? "Waar mogen we heen?" : "Where should we go?"}>
-      <form className="kaart" onSubmit={stuur} noValidate>
+    <Kaart taal={o.taal} kop={nl ? "Waar mogen we heen?" : "Where should we go?"}>
+      <form className="formulier" onSubmit={stuur} noValidate>
         <div className="veld">
           <label>
             <span>Postcode</span>
@@ -1109,7 +1137,7 @@ export function Klaar({
   };
   if (bon)
     return (
-      <Kaart taal={o.taal} los kop="Zo krijgt kantoor het">
+      <Kaart taal={o.taal} kop="Zo krijgt kantoor het">
         <Bon regels={werkbonRegels(werkbon, contact, o.fotos)} />
         <div className="kn">
           <button onClick={() => zetBon(false)}>{nl ? "Terug" : "Back"}</button>
@@ -1126,7 +1154,6 @@ export function Klaar({
             ? "Kantoor neemt contact op en bevestigt de tijd. Je zit nog nergens aan vast."
             : "The office will contact you to confirm the time. You're not committed yet."
         }
-        los
       >
         <Bon
           regels={[
@@ -1220,41 +1247,52 @@ export function VerderMet({ o, voorstel }: { o: Omgeving; voorstel: Dienst | nul
 export function AntwoordScherm({ o }: { o: Omgeving }) {
   const voorbij = useContext(Voorbij);
   const { blok, voorstel, antwoordTekst } = o.g;
-  return (
-    <section className={`beurt${voorbij ? " voorbij" : ""}`}>
-      <Wie taal={o.taal} />
+  const inhoud = (
+    <>
       {blok ? <BlokView blok={blok} taal={o.taal} /> : null}
       <p className={blok ? "uitleg" : "zegt"}>{antwoordTekst}</p>
-      <VerderMet o={o} voorstel={voorstel} />
+    </>
+  );
+  return (
+    <section className={`beurt${voorbij ? " voorbij" : ""}`}>
+      {voorbij ? (
+        <div className="terug">{inhoud}</div>
+      ) : (
+        <Vorm>
+          {inhoud}
+          <VerderMet o={o} voorstel={voorstel} />
+        </Vorm>
+      )}
     </section>
   );
 }
 
 export function Nagevraagd({ o, vraag }: { o: Omgeving; vraag: KantoorVraag | undefined }) {
   const nl = o.taal === "nl";
+  const voorbij = useContext(Voorbij);
   const verder = o.g.dienst ? <VerderMet o={o} voorstel={null} /> : null;
   // Zonder eigen zin is dit het antwoord dat later binnenkwam.
   const later = !o.g.zin;
   return (
     <>
       {later ? null : (
-        <Kaart
-          taal={o.taal}
-          los
-          kop={nl ? "Dat vraag ik na op kantoor." : "I'll ask the office."}
-          uitleg={
-            nl
-              ? "Ik weet dit niet zeker. Het antwoord komt hier in de chat."
-              : "I'm not sure about this. The reply will appear here in the chat."
-          }
-        >
-          {vraag?.antwoord ? null : verder}
-        </Kaart>
+        <Voorbij.Provider value={voorbij || Boolean(vraag?.antwoord)}>
+          <Kaart
+            taal={o.taal}
+            kop={nl ? "Dat vraag ik na op kantoor." : "I'll ask the office."}
+            uitleg={
+              nl
+                ? "Ik weet dit niet zeker. Het antwoord komt hier in de chat."
+                : "I'm not sure about this. The reply will appear here in the chat."
+            }
+          >
+            {verder}
+          </Kaart>
+        </Voorbij.Provider>
       )}
       {vraag?.antwoord ? (
         <Kaart
           taal={o.taal}
-          los
           wie="kantoor"
           kop={vraag.antwoord}
           uitleg={later ? `${nl ? "Je vroeg" : "You asked"}: ${vraag.tekst}` : undefined}
@@ -1281,7 +1319,6 @@ export function KantoorVraagScherm({
   return (
     <Kaart
       taal={o.taal}
-      los
       kop={nl ? "Wat wil je weten?" : "What would you like to know?"}
       uitleg={
         nl
@@ -1290,7 +1327,7 @@ export function KantoorVraagScherm({
       }
     >
       <form
-        className="kaart"
+        className="formulier"
         onSubmit={(e) => {
           e.preventDefault();
           if (!tekst.trim()) return;

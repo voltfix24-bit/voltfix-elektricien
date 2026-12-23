@@ -11,3 +11,5 @@ html{scroll-behavior:smooth}
 #home .k{border:0;border-radius:26px;min-height:52px;padding:10px 20px;font-weight:700;background:var(--paars);color:#fff}.k.rood{background:var(--rood)}
 #home .merk{display:inline-block;border-radius:8px;padding:2px 9px;font-size:13px;font-weight:700;background:#FFF3C4;color:#5B4300}
 #home details summary{cursor:pointer;font-weight:700;color:var(--paars);min-height:44px;display:flex;align-items:center;list-style:none}
+#home h2{font-family:Newsreader,Georgia,serif;font-weight:400;letter-spacing:-.03em}
+body{background:#CBC5E3}

@@ -1,0 +1,632 @@
+/* De rustige jas: één wit vlak, een lamp erboven en een korte zin eronder.
+   Komt na sparky.css en verandert alleen het uiterlijk. */
+.sparky {
+  --lila: #cbc5e3;
+  --inkt: #1b1433;
+  --diep: #1b1433;
+  --grijs: #645c7a;
+  --geel: #ffe08a;
+  --lijn: #e2ddee;
+  --licht: #f4f2f9;
+  font-size: 15px;
+  line-height: 1.45;
+
+  /* bovenbalk */
+  .top {
+    gap: 6px;
+    padding: 10px 14px 8px;
+  }
+  .logo {
+    color: var(--inkt);
+  }
+  .logo svg {
+    height: 32px;
+  }
+  .top > a,
+  .top > button {
+    background: none;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 0 13px;
+  }
+  .top > .rd {
+    background: #fff;
+    color: #b80049;
+    font-weight: 700;
+    padding: 0 18px;
+  }
+  .nacht .top > button,
+  .gevaar .top > button {
+    color: #fff;
+  }
+  .nacht .logo,
+  .gevaar .logo {
+    color: #fff;
+  }
+  .sp.nacht {
+    background: #150c2b;
+  }
+  .sp.gevaar {
+    background: #a80044;
+  }
+
+  /* homepage */
+  .hero {
+    max-width: 440px;
+    gap: 14px;
+  }
+  .hero h1 {
+    font: 400 clamp(33px, 9vw, 42px) / 1.1 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .hero h1 small {
+    font:
+      600 14px/1.3 "Plus Jakarta Sans",
+      system-ui,
+      sans-serif;
+    color: #4a4163;
+    margin-bottom: 10px;
+  }
+  .balk {
+    border-radius: 29px;
+    min-height: 58px;
+    padding: 7px 7px 7px 20px;
+    font-size: 16px;
+    color: var(--grijs);
+    box-shadow: 0 14px 40px #1b14331f;
+  }
+  .balk i {
+    width: 44px;
+    height: 44px;
+    background: var(--inkt);
+  }
+  .pillen {
+    gap: 7px;
+  }
+  .pillen button {
+    background: #ffffff70;
+    min-height: 44px;
+    padding: 5px 15px;
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .pillen button:hover {
+    background: #ffffffb5;
+  }
+  .pillen .heet {
+    background: #fff;
+    color: #a80044;
+    font-weight: 700;
+  }
+  .stil,
+  small {
+    font-size: 13.5px;
+  }
+  .hero .stil {
+    color: #4a4163;
+  }
+
+  /* lamp */
+  .lamp {
+    width: 60px;
+    height: 60px;
+    box-shadow:
+      0 8px 22px #1b143322,
+      0 0 calc(54px * var(--l, 0)) calc(16px * var(--l, 0)) #ffd95a;
+  }
+  .bezig .lamp {
+    animation: jas-wieg 1.5s ease-in-out infinite;
+  }
+  .bezig .gloed {
+    animation-duration: 1.1s;
+  }
+  .bezig .draad {
+    stroke-dasharray: 9 6;
+    animation: jas-loop 0.7s linear infinite;
+  }
+
+  /* gesprek */
+  .podium {
+    padding-bottom: 14px;
+  }
+  .spel,
+  .typ form,
+  .bijl {
+    max-width: 392px;
+  }
+  .spel {
+    margin-block: auto;
+  }
+  .zin {
+    background: var(--geel);
+    color: var(--inkt);
+    border-radius: 19px;
+    padding: 8px 15px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+    animation: jas-vlieg 0.5s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  }
+  .nacht .zin {
+    background: var(--geel);
+  }
+  .zin mark {
+    border-radius: 6px;
+    background: linear-gradient(#fff, #fff) no-repeat left / 0 100%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding: 1px 4px;
+    margin: 0 -4px;
+    animation: jas-markeer 0.4s calc(0.45s + var(--n) * 0.32s) ease-out forwards;
+  }
+  .beurt {
+    gap: 10px;
+    padding: 0;
+  }
+  .nacht .beurt {
+    color: var(--inkt);
+  }
+  .beurt > * {
+    animation: none;
+  }
+  .terug {
+    align-self: flex-start;
+    background: #ffffff8c;
+    border-radius: 19px;
+    padding: 8px 15px;
+    font-weight: 500;
+    max-width: 88%;
+  }
+  .beurt > .terug {
+    animation: sparky-deel 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
+  .nacht .terug {
+    background: #ffffff26;
+    color: #fff;
+  }
+
+  /* het vlak */
+  .kaart {
+    border-radius: 24px;
+    padding: 17px;
+    gap: 13px;
+    box-shadow: 0 14px 40px #1b14331f;
+    overflow: clip;
+  }
+  .vorm > * {
+    animation: jas-groei 0.5s calc(var(--i, 0) * 80ms + 90ms) cubic-bezier(0.2, 0.8, 0.25, 1)
+      backwards;
+  }
+  .vorm > :nth-child(2) {
+    --i: 1;
+  }
+  .vorm > :nth-child(3) {
+    --i: 2;
+  }
+  .vorm > :nth-child(n + 4) {
+    --i: 3;
+  }
+  .kaart h2,
+  .beurt h2 {
+    font-size: 16.5px;
+    line-height: 1.28;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+  }
+  .beurt .uitleg {
+    font-size: 14px;
+    color: var(--grijs);
+    margin-top: -8px;
+  }
+  .beurt .mens ~ .uitleg {
+    font-size: 15px;
+    color: var(--inkt);
+    background: #fff3c9;
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-top: 0;
+    font-weight: 550;
+  }
+  .beurt .prijzen ~ .uitleg,
+  .beurt .tijden ~ .uitleg,
+  .beurt .gebied ~ .uitleg {
+    margin-top: 0;
+  }
+  .beurt .zegt {
+    font-size: 16px;
+    font-weight: 550;
+    line-height: 1.45;
+    letter-spacing: 0;
+  }
+  .wie {
+    margin: 0;
+    font-size: 13.5px;
+  }
+  .helm {
+    width: 30px;
+    height: 30px;
+  }
+
+  /* denken */
+  .denkt {
+    font-size: 14px;
+    color: var(--grijs);
+  }
+  .puntjes i {
+    width: 8px;
+    height: 8px;
+    background: var(--paars);
+  }
+  .nacht .puntjes i {
+    background: var(--paars);
+  }
+  .glans {
+    display: grid;
+    gap: 10px;
+    padding-bottom: 4px;
+  }
+  .glans i {
+    height: 11px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #f0edf7 25%, #fff1bd 50%, #f0edf7 75%);
+    background-size: 220% 100%;
+    animation: jas-glans 1.3s linear infinite;
+  }
+  .glans i:nth-child(1) {
+    width: 64%;
+  }
+  .glans i:nth-child(3) {
+    width: 82%;
+  }
+
+  /* keuzes als rustige rijen */
+  .vorm .keuze {
+    gap: 0;
+    background: var(--licht);
+    border-radius: 16px;
+    overflow: clip;
+  }
+  .vorm .keuze .keuze {
+    border-radius: 0;
+  }
+  .vorm .keuze > * + *,
+  .vorm .keuze > * + * > button:first-child {
+    border-top: 1px solid var(--lijn);
+  }
+  .vorm .keuze > .keuze + .keuze {
+    border-top: 0;
+  }
+  .vorm .keuze button:not(.kn button),
+  .vorm .keuze .zacht {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--inkt);
+    min-height: 50px;
+    padding: 9px 14px;
+    gap: 12px;
+  }
+  .vorm .keuze .keuze + .keuze > button:first-child,
+  .vorm .keuze > button + button {
+    border-top: 1px solid var(--lijn);
+  }
+  .vorm .keuze button:not(.kn button):hover {
+    background: #ece8f6;
+  }
+  .vorm .keuze button[aria-pressed="true"]:not(.kn button) {
+    background: #fff3c9;
+  }
+  .vorm .keuze .heet {
+    color: #a80044;
+  }
+  .vorm .keuze .zacht {
+    color: var(--grijs);
+  }
+  .vorm .keuze:not(.vink) button:not(.kn button)::after {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-right: 3px;
+    border: solid #7a7192;
+    border-width: 2px 2px 0 0;
+    rotate: 45deg;
+  }
+  .nacht .beurt .keuze .zacht {
+    color: var(--grijs);
+  }
+  .vorm .keuze > .kn,
+  .vorm .keuze .keuze > .kn,
+  .vorm .keuze .los1 {
+    margin: 0 12px 12px;
+    width: auto;
+  }
+  .vorm > form.keuze:has(> .los1) {
+    background: none;
+    overflow: visible;
+    gap: 12px;
+  }
+  .vorm > form.keuze:has(> .los1) > * {
+    margin: 0;
+    border: 0;
+  }
+  .vorm > form.keuze:has(> .los1) > .los1 {
+    border: 1px solid #8d84a5;
+    width: 100%;
+  }
+  .beurt .chips button {
+    background: var(--licht);
+    padding: 5px 15px;
+    font-size: 14.5px;
+  }
+  .beurt .chips [aria-pressed="true"],
+  .beurt .kn .ja {
+    background: var(--inkt);
+    color: #fff;
+  }
+  .kn {
+    gap: 8px;
+  }
+  .kn button,
+  .kn a,
+  .beurt .kn button:not(.ja) {
+    min-height: 48px;
+    border-radius: 24px;
+    font-weight: 650;
+    border: 1.5px solid #cfc8e0;
+  }
+  .kn .ja,
+  .kn a.ja {
+    background: var(--inkt);
+    border-color: var(--inkt);
+    color: #fff;
+  }
+  .beurt .vast,
+  .nacht .beurt .vast {
+    background: #fff;
+    bottom: -14px;
+    padding: 6px 0 17px;
+    margin-bottom: -17px;
+  }
+  .beurt .link,
+  .nacht .beurt .link {
+    align-self: center;
+    text-align: center;
+    font-size: 14px;
+    color: var(--grijs);
+    margin: -7px 0 -9px;
+  }
+  .beurt .vast ~ .link {
+    margin-top: 6px;
+    margin-bottom: -6px;
+    position: relative;
+  }
+
+  /* gegevens in het vlak */
+  .beurt .bon,
+  .beurt .tel,
+  .beurt .prijzen {
+    background: var(--licht);
+    border-radius: 16px;
+    padding: 4px 14px;
+  }
+  .tel button {
+    border: 0;
+  }
+  .prijs {
+    font-size: 36px;
+    font-weight: 750;
+  }
+  .prijs small {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--grijs);
+  }
+  .prijzen b {
+    font-size: 17px;
+  }
+  .tijden b {
+    font-size: 23px;
+  }
+  .beurt .tijden > div:not(.nu) {
+    background: var(--licht);
+    border-color: var(--licht);
+  }
+  .tijden .nu {
+    background: #fff3c9;
+  }
+  .tijden em {
+    background: var(--inkt);
+  }
+  .beurt .gesprekje .zij {
+    background: var(--licht);
+  }
+  .gesprekje .ik {
+    background: var(--geel);
+    color: var(--inkt);
+  }
+  .veld {
+    border: 0;
+    background: var(--licht);
+    border-radius: 16px;
+  }
+  .veld .vond {
+    background: #fff3c9;
+  }
+  .beurt .huis:not(.in) {
+    height: min(38svh, 372px);
+  }
+  .huis.in {
+    box-shadow: 0 0 0 1px var(--lijn);
+    border-radius: 16px;
+  }
+
+  /* de zin eronder */
+  .bijschrift,
+  .bij {
+    font: 400 26px/1.15 var(--serif);
+    letter-spacing: -0.025em;
+    text-align: center;
+    text-wrap: balance;
+    padding: 4px 8px 0;
+  }
+  .nacht .bijschrift {
+    color: #fff;
+  }
+  .bijschrift span {
+    animation: jas-woord 0.55s calc(var(--n) * 85ms + 260ms) backwards;
+  }
+
+  /* invulbalk */
+  .typ button {
+    width: 44px;
+    height: 44px;
+    background: var(--inkt);
+  }
+  .typ .plus {
+    background: none;
+    color: var(--inkt);
+  }
+  .typ .q {
+    height: 44px;
+    padding: 0 4px;
+  }
+  .typ form {
+    border-radius: 28px;
+    padding: 6px;
+    box-shadow: 0 14px 40px #1b14331f;
+  }
+  .sp[data-tikt] .bijschrift {
+    display: none;
+  }
+
+  /* de knoppen eronder moeten ook in beeld passen */
+  .vorm .huis.in {
+    width: auto;
+    max-width: 100%;
+    max-height: 19svh;
+    margin-inline: auto;
+  }
+
+  /* de chat: de lamp blijft staan, de berichten schuiven eronderdoor */
+  .lampplek {
+    flex: none;
+    padding: 2px 0 6px;
+  }
+  .lampplek .lamp {
+    width: 52px;
+    height: 52px;
+  }
+  .podium {
+    mask-image: linear-gradient(transparent, #000 16px);
+  }
+  .beurt.begin {
+    align-items: center;
+    gap: 14px;
+  }
+  .beurt.begin h2 {
+    font: 400 28px/1.15 var(--serif);
+    letter-spacing: -0.025em;
+  }
+  .beurt.begin .pillen {
+    justify-content: center;
+  }
+  .mijn > button {
+    color: #4a4163;
+    font-size: 13.5px;
+  }
+  .beurt.voorbij .terug {
+    display: grid;
+    gap: 6px;
+    border-radius: 19px;
+  }
+  .beurt.voorbij .uitleg,
+  .beurt.voorbij .mens ~ .uitleg {
+    font-size: 14px;
+    font-weight: 400;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+  .beurt.voorbij .zegt {
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .beurt.voorbij .prijs {
+    font-size: 24px;
+  }
+  .nacht .voorbij .prijs small {
+    color: inherit;
+  }
+  .formulier {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .vorm .voorbeeld {
+    height: 104px;
+  }
+  .vorm .keuze:not(.vink) button:not(.kn button)::after {
+    margin-left: auto;
+  }
+  .ronde > .link {
+    align-self: center;
+    font-size: 14px;
+    color: #4a4163;
+  }
+  @media (max-height: 680px) {
+    .lampplek .lamp {
+      width: 44px;
+      height: 44px;
+    }
+  }
+  .sp[data-tikt] .lampplek {
+    display: none;
+  }
+}
+@keyframes jas-wieg {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes jas-loop {
+  to {
+    stroke-dashoffset: -15;
+  }
+}
+@keyframes jas-vlieg {
+  from {
+    opacity: 0;
+    transform: translate(-34px, 46px) scale(0.94);
+  }
+}
+@keyframes jas-markeer {
+  to {
+    background-size: 100% 100%;
+  }
+}
+@keyframes jas-groei {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+    filter: blur(5px);
+  }
+}
+@keyframes jas-woord {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes jas-glans {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}

@@ -2,8 +2,8 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { T, type Blok, type Foto, type Taal, type Tekst } from "@/lib/sparky/contract";
 import { begrepen } from "@/lib/sparky/herken";
 import { bedrag, isKantoortijd } from "@/lib/sparky/tarief";
-import { Lamp } from "./lamp";
 import { Fasen } from "./voorbeeld";
+import { Vorm } from "./vorm";
 
 /** De onderdelen waarmee het scherm zichzelf opbouwt. */
 const rustig = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,32 +57,27 @@ export function Zin({
   );
 }
 
-/** Wie er praat: Sparky, kantoor, of een elektricien die meekijkt. */
-export function Wie({ taal, wie = "sparky" }: { taal: Taal; wie?: Spreker }) {
+/** Staat alleen boven een antwoord van een mens. Sparky zelf is de lamp bovenaan. */
+export function Wie({ taal, wie }: { taal: Taal; wie: Spreker }) {
   const nl = taal === "nl";
   return (
-    <p className="wie">
-      {wie === "sparky" ? (
-        <Lamp sterkte={0.5} />
-      ) : (
-        <svg className="helm" viewBox="0 0 34 34" aria-hidden="true">
-          <circle cx="17" cy="17" r="17" fill="#ffc928" />
-          <path d="M7 34a10 9 0 0 1 20 0z" fill="#330295" />
-          <circle cx="17" cy="17" r="6" fill="#fff" stroke="#330295" strokeWidth="2" />
-          {wie === "elektricien" ? (
-            <path
-              d="M10 15a7 7 0 0 1 14 0zM8 15h18"
-              fill="#330295"
-              stroke="#330295"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-            />
-          ) : null}
-        </svg>
-      )}
+    <p className="wie mens">
+      <svg className="helm" viewBox="0 0 34 34" aria-hidden="true">
+        <circle cx="17" cy="17" r="17" fill="#ffc928" />
+        <path d="M7 34a10 9 0 0 1 20 0z" fill="#330295" />
+        <circle cx="17" cy="17" r="6" fill="#fff" stroke="#330295" strokeWidth="2" />
+        {wie === "elektricien" ? (
+          <path
+            d="M10 15a7 7 0 0 1 14 0zM8 15h18"
+            fill="#330295"
+            stroke="#330295"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        ) : null}
+      </svg>
       {
         {
-          sparky: "Sparky",
           kantoor: nl ? "Kantoor van VoltFix" : "VoltFix office",
           elektricien: nl ? "Elektricien van VoltFix" : "VoltFix electrician",
         }[wie]
@@ -90,7 +85,7 @@ export function Wie({ taal, wie = "sparky" }: { taal: Taal; wie?: Spreker }) {
     </p>
   );
 }
-export type Spreker = "sparky" | "kantoor" | "elektricien";
+export type Spreker = "kantoor" | "elektricien";
 export const Puntjes = () => (
   <span className="puntjes" aria-hidden="true">
     <i />
@@ -99,30 +94,41 @@ export const Puntjes = () => (
   </span>
 );
 
-/** Even nadenken. Bij een getypte vraag langer, en dan zegt Sparky ook wat het doet. */
-export function Denkt({ taal, lang }: { taal: Taal; lang: boolean }) {
-  const [zoekt, zetZoekt] = useState(false);
+/**
+ * Even nadenken. Bij een getypte vraag langer, en dan zegt Sparky ook wat het doet.
+ * "Ik zoek het uit" staat er alleen als er echt iets wordt opgezocht.
+ */
+export function Denkt({ taal, lang, zoekt }: { taal: Taal; lang: boolean; zoekt: boolean }) {
+  const [verder, zetVerder] = useState(false);
   useEffect(() => {
-    if (!lang) return;
-    const id = setTimeout(() => zetZoekt(true), 1200);
+    if (!zoekt) return;
+    const id = setTimeout(() => zetVerder(true), 1200);
     return () => clearTimeout(id);
-  }, [lang]);
+  }, [zoekt]);
   const nl = taal === "nl";
   return (
     <div className="beurt">
-      <Wie taal={taal} />
-      <p className="denkt" role="status">
-        <Puntjes />
-        {!lang
-          ? null
-          : zoekt
-            ? nl
-              ? "Ik zoek het voor je uit"
-              : "Looking into it for you"
-            : nl
-              ? "Ik lees je bericht"
-              : "Reading your message"}
-      </p>
+      <Vorm klasse="leeg">
+        <p className="denkt" role="status">
+          <Puntjes />
+          {!lang
+            ? null
+            : verder
+              ? nl
+                ? "Ik zoek het voor je uit"
+                : "Looking into it for you"
+              : nl
+                ? "Ik lees je bericht"
+                : "Reading your message"}
+        </p>
+        {lang ? (
+          <div className="glans" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+        ) : null}
+      </Vorm>
     </div>
   );
 }

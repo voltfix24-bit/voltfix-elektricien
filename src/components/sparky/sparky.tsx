@@ -56,7 +56,9 @@ import {
   Wanneer,
   type Omgeving,
 } from "./schermen";
+import { Bijschrift, lampsterkte } from "./vorm";
 import "./sparky.css";
+import "./jas.css";
 import { useToetsenbord } from "./toetsenbord";
 
 export type SparkyHandvat = {
@@ -160,7 +162,12 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
   const [gelezen, zetGelezen] = useState<string[]>([]);
   const [tekst, zetTekst] = useState("");
   /** De beurt van de klant waar Sparky nu op reageert. */
-  const [denkt, zetDenkt] = useState<{ zin: string; lang: boolean; foto?: boolean } | null>(null);
+  const [denkt, zetDenkt] = useState<{
+    zin: string;
+    lang: boolean;
+    foto?: boolean;
+    zoekt?: boolean;
+  } | null>(null);
   /** Het gesprek zoals het was toen de klant op Wijzig tikte. */
   const [bewerk, zetBewerk] = useState<Bewerk | null>(null);
   const bezig = denkt !== null;
@@ -242,8 +249,14 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
     eerder.current = aantal;
   }, [aantal, open]);
   useEffect(() => {
-    if (metAdvies)
-      laatste.current?.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (!metAdvies) return;
+    // Eerst groeit het vlak uit, dan pas is te zien hoeveel ruimte het nodig heeft.
+    const id = setTimeout(
+      () =>
+        laatste.current?.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+      500,
+    );
+    return () => clearTimeout(id);
   }, [metAdvies]);
 
   /* ---------- Foto's ---------- */
@@ -379,7 +392,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
 
     const ik = ++beurt.current;
     const berichtId = crypto.randomUUID();
-    zetDenkt({ zin: q, lang: true });
+    zetDenkt({ zin: q, lang: true, zoekt: true });
     let r: BerichtAntwoord | null = null;
     try {
       const rust = new Promise((klaar) => setTimeout(klaar, DENKTIJD.bericht));
@@ -506,7 +519,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
       g: { ...s, pad: [] },
       taal,
       doe: tik,
-      ack: ack ? `${t(ack)} ` : "",
+      ack: ack ? t(ack) : "",
       sluit,
       nieuw: beginNieuw,
       verstuurd: verstuurd !== null,
@@ -577,6 +590,13 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
     return erbij ? fotos.filter((f) => v.fotos?.includes(f.categorie)) : [];
   };
   const aan = g.stap === "klaar" || g.stap === "opgelost";
+  // Op het beginscherm staat de lamp bij de vraag zelf, daarna blijft hij boven de chat staan.
+  const metLamp = g.stap !== "gevaar" && (bezig || g.stap !== "begin");
+  // Een vraag tussendoor dimt de lamp niet: Sparky weet dan nog net zoveel.
+  const klus =
+    [...standen]
+      .reverse()
+      .find((s) => !["antwoord", "nagevraagd", "kantoorvraag"].includes(s.stap)) ?? g;
   const heeftChat = g.pad.length > 0 && g.stap !== "gevaar";
   const nacht = g.dienst === "storing" && huisVan(g, "waar").alles && !aan;
   const metTyp = !verstuurd && !["gevaar", "adres", "klaar", "kantoorvraag"].includes(g.stap);
@@ -607,7 +627,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
         {belKnop}
       </header>
       <div className="hero">
-        <Lamp sterkte={0.05} />
+        <Lamp sterkte={0.06} />
         <h1>
           <small>{t(T("Elektricien Amsterdam", "Electrician in Amsterdam"))}</small>
           {t(T("Wat is er aan de hand met je stroom?", "What's going on with your power?"))}
@@ -715,6 +735,11 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
               <Kruis />
             </button>
           </div>
+          {metLamp ? (
+            <div className={`lampplek${bezig ? " bezig" : ""}`}>
+              <Lamp sterkte={lampsterkte(klus)} aan={aan && !bezig} />
+            </div>
+          ) : null}
           {melding ? (
             <p className="toast" role="status">
               {melding}
@@ -746,8 +771,13 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
                         {s ? (
                           <Voorbij.Provider value={!nu}>{bericht(s)}</Voorbij.Provider>
                         ) : (
-                          <Denkt taal={taal} lang={Boolean(denkt?.lang)} />
+                          <Denkt
+                            taal={taal}
+                            lang={Boolean(denkt?.lang)}
+                            zoekt={Boolean(denkt?.zoekt)}
+                          />
                         )}
+                        {nu && s ? <Bijschrift g={s} taal={taal} /> : null}
                         {nu && bewerk && !bezig ? (
                           <button
                             className="link"
@@ -773,7 +803,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
               {t(NIEUWS)}
             </button>
           ) : null}
-          <div className="typ" hidden={!metTyp}>
+          <div className="typ" hidden={g.stap === "gevaar"}>
             {los.length ? (
               <div className="bijl">
                 {los[0].pdf ? null : <img src={los[0].url} alt="" />}
@@ -791,6 +821,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
               </div>
             ) : null}
             <form
+              hidden={!metTyp}
               onSubmit={(e) => {
                 e.preventDefault();
                 if (bezig) return;

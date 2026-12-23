@@ -1499,9 +1499,6 @@
   .kies .keuze button {
     min-height: 50px;
   }
-  .beurt:not(:has(.kies)) .kn button:not(.ja) {
-    border-color: transparent;
-  }
   .beurt .link {
     align-self: flex-start;
     padding: 0;
