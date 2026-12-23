@@ -96,6 +96,7 @@ import { Route as ApiPublicQuoteRequestRouteImport } from './routes/api/public/q
 import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as AuthenticatedAdminLeadsPlakkenRouteImport } from './routes/_authenticated/admin.leads_.plakken'
 import { Route as AuthenticatedAdminOffertesIdRouteImport } from './routes/_authenticated/admin.offertes_.$id'
+import { Route as ApiPublicBookingBalanceRouteImport } from './routes/api/public/booking/balance'
 import { Route as ApiPublicCompletionSignatureIndexRouteImport } from './routes/api/public/completion-signature/index'
 import { Route as ApiPublicHooksAdsOutboxRouteImport } from './routes/api/public/hooks/ads-outbox'
 import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
@@ -590,6 +591,11 @@ const AuthenticatedAdminOffertesIdRoute =
     path: '/admin/offertes/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicBookingBalanceRoute = ApiPublicBookingBalanceRouteImport.update({
+  id: '/api/public/booking/balance',
+  path: '/api/public/booking/balance',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCompletionSignatureIndexRoute =
   ApiPublicCompletionSignatureIndexRouteImport.update({
     id: '/api/public/completion-signature/',
@@ -804,6 +810,7 @@ export interface FileRoutesByFullPath {
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin/leads/plakken': typeof AuthenticatedAdminLeadsPlakkenRoute
   '/admin/offertes/$id': typeof AuthenticatedAdminOffertesIdRoute
+  '/api/public/booking/balance': typeof ApiPublicBookingBalanceRoute
   '/api/public/hooks/ads-outbox': typeof ApiPublicHooksAdsOutboxRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/lead-digest': typeof ApiPublicHooksLeadDigestRoute
@@ -913,6 +920,7 @@ export interface FileRoutesByTo {
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin/leads/plakken': typeof AuthenticatedAdminLeadsPlakkenRoute
   '/admin/offertes/$id': typeof AuthenticatedAdminOffertesIdRoute
+  '/api/public/booking/balance': typeof ApiPublicBookingBalanceRoute
   '/api/public/hooks/ads-outbox': typeof ApiPublicHooksAdsOutboxRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/lead-digest': typeof ApiPublicHooksLeadDigestRoute
@@ -1025,6 +1033,7 @@ export interface FileRoutesById {
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/_authenticated/admin/leads_/plakken': typeof AuthenticatedAdminLeadsPlakkenRoute
   '/_authenticated/admin/offertes_/$id': typeof AuthenticatedAdminOffertesIdRoute
+  '/api/public/booking/balance': typeof ApiPublicBookingBalanceRoute
   '/api/public/hooks/ads-outbox': typeof ApiPublicHooksAdsOutboxRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/lead-digest': typeof ApiPublicHooksLeadDigestRoute
@@ -1137,6 +1146,7 @@ export interface FileRouteTypes {
     | '/lovable/email/events'
     | '/admin/leads/plakken'
     | '/admin/offertes/$id'
+    | '/api/public/booking/balance'
     | '/api/public/hooks/ads-outbox'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/lead-digest'
@@ -1246,6 +1256,7 @@ export interface FileRouteTypes {
     | '/lovable/email/events'
     | '/admin/leads/plakken'
     | '/admin/offertes/$id'
+    | '/api/public/booking/balance'
     | '/api/public/hooks/ads-outbox'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/lead-digest'
@@ -1357,6 +1368,7 @@ export interface FileRouteTypes {
     | '/lovable/email/events'
     | '/_authenticated/admin/leads_/plakken'
     | '/_authenticated/admin/offertes_/$id'
+    | '/api/public/booking/balance'
     | '/api/public/hooks/ads-outbox'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/lead-digest'
@@ -1435,6 +1447,7 @@ export interface RootRouteChildren {
   ApiPublicPerilexAttachmentRoute: typeof ApiPublicPerilexAttachmentRoute
   ApiPublicQuoteRequestRoute: typeof ApiPublicQuoteRequestRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
+  ApiPublicBookingBalanceRoute: typeof ApiPublicBookingBalanceRoute
   ApiPublicHooksAdsOutboxRoute: typeof ApiPublicHooksAdsOutboxRoute
   ApiPublicHooksIndexnowRoute: typeof ApiPublicHooksIndexnowRoute
   ApiPublicHooksLeadDigestRoute: typeof ApiPublicHooksLeadDigestRoute
@@ -2070,6 +2083,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminOffertesIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/booking/balance': {
+      id: '/api/public/booking/balance'
+      path: '/api/public/booking/balance'
+      fullPath: '/api/public/booking/balance'
+      preLoaderRoute: typeof ApiPublicBookingBalanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/completion-signature/': {
       id: '/api/public/completion-signature/'
       path: '/api/public/completion-signature'
@@ -2370,6 +2390,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPerilexAttachmentRoute: ApiPublicPerilexAttachmentRoute,
   ApiPublicQuoteRequestRoute: ApiPublicQuoteRequestRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
+  ApiPublicBookingBalanceRoute: ApiPublicBookingBalanceRoute,
   ApiPublicHooksAdsOutboxRoute: ApiPublicHooksAdsOutboxRoute,
   ApiPublicHooksIndexnowRoute: ApiPublicHooksIndexnowRoute,
   ApiPublicHooksLeadDigestRoute: ApiPublicHooksLeadDigestRoute,
