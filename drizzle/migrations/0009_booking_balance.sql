@@ -16,6 +16,7 @@ ALTER TABLE public.booking_charges ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.booking_charges FROM PUBLIC, anon, authenticated;
 GRANT ALL ON public.booking_charges TO service_role;
 
+-- `closed` waar: deze sleutel heeft niets (meer) afgeschreven en doet dat ook nooit meer.
 -- Volgorde van vergrendelen: eerst de sleutel, dan de monteur. claim_lead kent de sleutel niet, dus geen kruislings wachten.
 CREATE FUNCTION public.booking_charge(_key uuid, _email text, _amount_cents integer, _reference text)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
@@ -23,6 +24,7 @@ DECLARE
   v_email text := lower(btrim(_email));
   v_charge public.booking_charges%ROWTYPE;
   v_contractor public.contractors%ROWTYPE;
+  v_known boolean;
   v_ids uuid[];
   v_reason text;
 BEGIN
@@ -32,33 +34,35 @@ BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended('booking_charge:' || _key::text, 0));
 
   SELECT * INTO v_charge FROM public.booking_charges WHERE charge_key = _key;
-  IF FOUND THEN
-    IF v_charge.status <> 'charged' THEN
-      RETURN jsonb_build_object('ok', false, 'reason', 'closed');
-    END IF;
-    SELECT * INTO v_contractor FROM public.contractors WHERE id = v_charge.contractor_id;
-    IF v_charge.amount_cents <> _amount_cents OR lower(btrim(v_contractor.email)) IS DISTINCT FROM v_email THEN
-      RETURN jsonb_build_object('ok', false, 'reason', 'conflict');
-    END IF;
-    RETURN jsonb_build_object('ok', true, 'replay', true, 'balance_cents', v_contractor.balance_cents);
+  v_known := FOUND;
+  IF v_known AND v_charge.status <> 'charged' THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'closed', 'closed', true);
   END IF;
 
   SELECT array_agg(id) INTO v_ids FROM public.contractors WHERE lower(btrim(email)) = v_email;
   IF cardinality(v_ids) = 1 THEN
     SELECT * INTO v_contractor FROM public.contractors WHERE id = v_ids[1] AND lower(btrim(email)) = v_email FOR UPDATE;
   END IF;
+  -- Ook bij een herhaling: de monteur kan sinds het afschrijven zijn stopgezet of een ander adres hebben. Alleen het saldo
+  -- telt dan niet meer, want er is al betaald.
   v_reason := CASE
     WHEN cardinality(v_ids) > 1 THEN 'ambiguous'
     WHEN v_contractor.id IS NULL THEN 'not_linked'
+    WHEN v_known AND (v_charge.contractor_id IS DISTINCT FROM v_contractor.id OR v_charge.amount_cents <> _amount_cents) THEN 'conflict'
     WHEN v_contractor.is_test THEN 'test_contractor'
     WHEN NOT v_contractor.is_active THEN 'inactive'
-    WHEN v_contractor.balance_cents < _amount_cents THEN 'insufficient_balance'
+    WHEN NOT v_known AND v_contractor.balance_cents < _amount_cents THEN 'insufficient_balance'
   END;
-  -- Een weigering sluit de sleutel, zodat dezelfde aanroep na een opwaardering niet alsnog afschrijft.
+  -- Een geweigerde herhaling zonder `closed`: het geld is er nog af. Booking beslist of het terugkomt (booking_reverse).
+  IF v_known THEN
+    RETURN CASE WHEN v_reason IS NULL THEN jsonb_build_object('ok', true, 'replay', true, 'balance_cents', v_contractor.balance_cents)
+      ELSE jsonb_build_object('ok', false, 'reason', v_reason) END;
+  END IF;
+  -- Een eerste weigering sluit de sleutel, zodat dezelfde aanroep na een opwaardering niet alsnog afschrijft.
   INSERT INTO public.booking_charges (charge_key, status, contractor_id, amount_cents, reference)
     VALUES (_key, CASE WHEN v_reason IS NULL THEN 'charged' ELSE 'void' END, v_contractor.id, _amount_cents, _reference);
   IF v_reason IS NOT NULL THEN
-    RETURN jsonb_build_object('ok', false, 'reason', v_reason)
+    RETURN jsonb_build_object('ok', false, 'reason', v_reason, 'closed', true)
       || CASE WHEN v_reason = 'insufficient_balance' THEN jsonb_build_object('balance_cents', v_contractor.balance_cents) ELSE '{}'::jsonb END;
   END IF;
 

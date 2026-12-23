@@ -91,7 +91,7 @@ describe.skipIf(!socket)("leadkosten uit Booking op het monteurssaldo", () => {
     expect(await reverse(key)).toEqual({ ok: true, refunded_cents: 2000, balance_cents: 5000 });
     expect(await reverse(key)).toEqual({ ok: true, replay: true, refunded_cents: 2000 });
     // Een late afschrijving met dezelfde sleutel gaat niet alsnog door; een nieuwe sleutel wel.
-    expect(await charge(key)).toEqual({ ok: false, reason: "closed" });
+    expect(await charge(key)).toEqual({ ok: false, reason: "closed", closed: true });
     expect(await charge(randomUUID())).toMatchObject({ ok: true, balance_cents: 3000 });
     expect(await ledger()).toEqual([
       { kind: "booking_claim", amount_cents: -2000, balance_after_cents: 3000 },
@@ -103,7 +103,7 @@ describe.skipIf(!socket)("leadkosten uit Booking op het monteurssaldo", () => {
   it("weigert een afschrijving die na het sluiten van de sleutel aankomt", async () => {
     const key = randomUUID();
     expect(await reverse(key)).toEqual({ ok: true, refunded_cents: 0 });
-    expect(await charge(key)).toEqual({ ok: false, reason: "closed" });
+    expect(await charge(key)).toEqual({ ok: false, reason: "closed", closed: true });
     expect(await reverse(key)).toEqual({ ok: true, replay: true, refunded_cents: 0 });
     expect(await balance()).toBe(5000);
   });
@@ -114,23 +114,30 @@ describe.skipIf(!socket)("leadkosten uit Booking op het monteurssaldo", () => {
     expect(await charge(key)).toEqual({
       ok: false,
       reason: "insufficient_balance",
+      closed: true,
       balance_cents: 1999,
     });
     await db`update contractors set balance_cents = 9000 where id = ${A}`;
-    expect(await charge(key)).toEqual({ ok: false, reason: "closed" });
+    expect(await charge(key)).toEqual({ ok: false, reason: "closed", closed: true });
     expect(await reverse(key)).toMatchObject({ ok: true, refunded_cents: 0 });
     expect(await charge(randomUUID(), "nobody@example.test")).toEqual({
       ok: false,
       reason: "not_linked",
+      closed: true,
     });
     await db`update contractors set is_active = false where id = ${A}`;
-    expect(await charge(randomUUID())).toEqual({ ok: false, reason: "inactive" });
+    expect(await charge(randomUUID())).toEqual({ ok: false, reason: "inactive", closed: true });
     await db`update contractors set is_active = true, is_test = true where id = ${A}`;
-    expect(await charge(randomUUID())).toEqual({ ok: false, reason: "test_contractor" });
+    expect(await charge(randomUUID())).toEqual({
+      ok: false,
+      reason: "test_contractor",
+      closed: true,
+    });
     await db`update contractors set is_test = false, email = 'B@example.test' where id = ${A}`;
     expect(await charge(randomUUID(), "b@example.test")).toEqual({
       ok: false,
       reason: "ambiguous",
+      closed: true,
     });
     for (const cents of [0, -5, 100_001])
       expect(await charge(randomUUID(), "a@example.test", cents)).toMatchObject({
@@ -146,6 +153,39 @@ describe.skipIf(!socket)("leadkosten uit Booking op het monteurssaldo", () => {
     expect(await charge(key, "a@example.test", 1500)).toEqual({ ok: false, reason: "conflict" });
     expect(await charge(key, "b@example.test")).toEqual({ ok: false, reason: "conflict" });
     expect([await balance(), await balance(B)]).toEqual([3000, 5000]);
+  });
+
+  it("keurt een herhaling pas goed als de monteur nog mag, en laat het geld tot het terugboeken staan", async () => {
+    const key = randomUUID();
+    await charge(key);
+    const still = { balance_cents: 3000, ok: true, replay: true };
+    for (const [change, reason] of [
+      ["is_active = false", "inactive"],
+      ["is_test = true", "test_contractor"],
+      ["email = 'nieuw@example.test'", "not_linked"],
+      ["email = null", "not_linked"],
+    ]) {
+      await db.unsafe(`update contractors set ${change} where id = '${A}'`);
+      // Zonder `closed`: er is nog afgeschreven, dus Booking moet laten terugboeken.
+      expect(await charge(key)).toEqual({ ok: false, reason });
+      await db`update contractors set is_active = true, is_test = false, email = 'a@example.test' where id = ${A}`;
+      expect(await charge(key)).toEqual(still);
+    }
+    await db`update contractors set email = 'A@example.test ' where id = ${B}`;
+    expect(await charge(key)).toEqual({ ok: false, reason: "ambiguous" });
+    // Het adres hoort nu bij een ander account dan waar het geld van af is.
+    await db`update contractors set email = 'oud@example.test' where id = ${A}`;
+    expect(await charge(key)).toEqual({ ok: false, reason: "conflict" });
+    expect([await balance(), await balance(B)]).toEqual([3000, 5000]);
+    expect(await reverse(key)).toMatchObject({ ok: true, refunded_cents: 2000 });
+    expect(await balance()).toBe(5000);
+  });
+
+  it("vraagt bij een herhaling geen nieuw saldo", async () => {
+    const key = randomUUID();
+    await charge(key);
+    await db`update contractors set balance_cents = 0 where id = ${A}`;
+    expect(await charge(key)).toEqual({ ok: true, replay: true, balance_cents: 0 });
   });
 
   it("boekt ook terug naar een monteur die niet meer actief is of een ander adres heeft", async () => {
