@@ -1,14 +1,14 @@
 # Werkwijze Sparky
 
 Communiceer met de eigenaar (Hassan) in eenvoudig Nederlands. Hij leest alles op zijn telefoon.
-Lees eerst `ROADMAP.md` en `OPDRACHTEN.md` in deze map. Werk alleen aan de opdracht die je hebt gekregen.
+Lees eerst `ROADMAP.md`, `DIENSTEN.md` en `OPDRACHTEN.md` in deze map. Werk alleen aan de opdracht die je hebt gekregen.
 
 ## Wat dit is
 
 Sparky wordt de nieuwe homepage van voltfix.nl. Het is een aanvulling op deze website, geen nieuw project ernaast.
 
 - Alles komt in deze repo, `voltfix-elektricien`. De regels in `AGENTS.md` van deze repo gaan altijd voor.
-- Tot Hassan ja zegt, verandert er niets aan de huidige homepage. Bouw en test op een pagina achter de beheerderslogin, met noindex en buiten de sitemap.
+- **Eerst ernaast, pas bij livegang overnemen.** Alle diensten worden op de testpagina gebouwd en getest. Tot Hassan ja zegt, verandert er niets aan de huidige homepage. Bouw en test op een pagina achter de beheerderslogin, met noindex en buiten de sitemap.
 - De homepage krijgt een schakelaar op de server. Uit is precies de huidige homepage, in NL en EN. Bij twijfel of een fout staat hij uit.
 - Sparky vervangt alleen het bovenste deel. Diensten, tarieven, reviews, werkgebied, certificaten en veelgestelde vragen blijven eronder staan.
 - Titel, omschrijving, canonical, hreflang en gestructureerde data van de homepage blijven gelijk. "Elektricien Amsterdam" blijft in de h1.
@@ -43,7 +43,7 @@ PR-tekst, maximaal vijf regels: GEDAAN, GETEST, RISICO, OPEN, VRAAG AAN HASSAN (
 - **Nooit een aankomsttijd beloven.** De website heeft daar een controle voor (`check:response-promise`).
 - **Bellen** staat vast in de knop bovenaan. Bied het in het gesprek niet aan als één van de keuzes, behalve bij gevaar. Weet Sparky iets niet, dan zegt hij "Ik vraag het na" en antwoordt kantoor in de chat.
 - **Alleen goedgekeurde antwoorden** gaan namens VoltFix naar klanten. Een nieuw antwoord is een voorstel tot Hassan het goedkeurt.
-- **Schouw kost € 90** en wordt helemaal verrekend bij akkoord op de offerte. Bestaat al als `groepenkastSurvey` in `src/lib/pricing.ts`.
+- **De schouw** wordt helemaal verrekend bij akkoord op de offerte. Het bedrag verschilt nu per dienst; zie het besluit onderaan `DIENSTEN.md`.
 - Sparky stuurt nooit zelf monteurs aan. Elke aanvraag volgt de bestaande weg via `dispatchLead()` en de backoffice.
 - Altijd zichtbaar: "Sparky is de chatbot van VoltFix".
 - Reclame en acquisitie worden niet geleerd en niet doorgestuurd.

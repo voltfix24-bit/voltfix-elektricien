@@ -5,13 +5,17 @@ De leesversie voor Hassan staat in het document "Sparky: roadmap naar live". Bij
 | Stap | Wat | Klaar als |
 |---|---|---|
 | 0. Klaarzetten | Testpagina achter de beheerderslogin, schakelaar voor de homepage, projectbord | De testpagina werkt en de huidige homepage is onveranderd |
-| 1. Sparky op de homepage | Bovenste deel vervangen, NL en EN; storing van begin tot eind; groepenkast en perilex openen de bestaande aanvraag, ander werk een korte aanvraag met foto; 40 antwoorden; "Ik vraag het na" | 100 testvragen gedaan, elke gevaarvraag goed, geen verzonnen prijs, Hassan zegt ja |
-| 2. Groepenkast en kleine klussen | Foto's en wensen, richtprijs, offerte op afstand of schouw, concept in het bestaande offertescherm | Vijf proefaanvragen zonder extra vragen om te zetten in een offerte |
-| 3. Keuken en renovatie | Tekening, apparaten, planning, schouw van € 90 | Bij drie proefklussen is vooraf bekend wat de monteur aantreft |
-| 4. Meten en uitbreiden | Vergelijken met de oude homepage, echte klusverhalen, Sparky op de storings- en groepenkastpagina | Minstens zoveel aanvragen en telefoontjes als de oude homepage |
-| 5. Doorbouwen | Tijden uit Booking, meerwerk, WhatsApp en mail, weekoverzicht | Per onderdeel bepaald |
+| 1. Kern en storing | Op de testpagina: gesprek, huis, typen, foto, storing van begin tot eind, 40 antwoorden, "Ik vraag het na", NL en EN | Hassan kan op zijn telefoon een proefstoring doen die compleet in de backoffice staat |
+| 2. Groepenkast en perilex | Op de testpagina: alle vragen uit `DIENSTEN.md`, bestaande prijsregels, concept in het bestaande offertescherm | Vijf proefaanvragen per dienst zonder navragen om te zetten in een offerte |
+| 3. Overige diensten | Op de testpagina: laadpaal, keuken, renovatie, stopcontacten en verlichting, keuring | Drie proefaanvragen per dienst: vooraf is bekend wat de monteur aantreft |
+| 4. Testen en livegang | Alles samen getest; pas daarna neemt Sparky het bovenste deel van de homepage over | 100 testvragen gedaan, elke gevaarvraag goed, geen verzonnen prijs, Hassan zegt ja |
+| 5. Daarna | Vergelijken met de oude homepage, echte klusverhalen, tijden uit Booking, meerwerk, WhatsApp en mail | Minstens zoveel aanvragen en telefoontjes als de oude homepage |
+
+**Stap 1 tot en met 3 staan naast de website.** Alleen een beheerder ziet de testpagina. Er verandert niets voor bezoekers tot stap 4.
 
 ## Routes
+
+De vragen per dienst staan in `DIENSTEN.md`. Dit is het overzicht.
 
 | Klant | Vragen | Uitkomst |
 |---|---|---|
