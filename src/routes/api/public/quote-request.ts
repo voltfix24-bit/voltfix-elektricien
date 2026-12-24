@@ -20,6 +20,7 @@ import {
 import {
   appointmentPurposeFor,
   daypartLabels,
+  planningPreferenceSchema,
   purposeLabel,
 } from '@/lib/booking/planning'
 import {
@@ -36,6 +37,7 @@ import {
   type PerilexAnswers,
   type PerilexPriceSnapshot,
 } from '@/lib/booking/perilex-routing'
+import { conflictsWithRate, perilexRate } from "@/lib/booking/perilex-planning";
 import { parseAttachmentSelection, requiredFollowUpItems } from '@/lib/booking/attachments'
 import { linkDraftAttachments, readDraftAttachments } from '@/lib/booking/draft-attachments.server'
 
@@ -518,7 +520,13 @@ export const Route = createFileRoute('/api/public/quote-request')({
         // -------------------------------------------------------------------
         const perilexRaw = perilexPayloadRaw
         if (perilexRaw !== null && groupBooking === null) {
-          let parsedPerilex: { answers?: unknown; street?: unknown; houseNumber?: unknown; city?: unknown }
+          let parsedPerilex: {
+            planning?: unknown;
+            answers?: unknown;
+            street?: unknown;
+            houseNumber?: unknown;
+            city?: unknown;
+          };
           try {
             parsedPerilex = JSON.parse(String(perilexRaw)) as typeof parsedPerilex
           } catch {
@@ -531,6 +539,22 @@ export const Route = createFileRoute('/api/public/quote-request')({
           // Alleen stabiele codes; bedragen komen uitsluitend uit de catalogus.
           perilexAnswers = normalisePerilexAnswers(parsedPerilex.answers as never)
           perilexSnapshot = recalculatePerilexPrice(perilexAnswers)
+          const rate = perilexRate(perilexSnapshot.route);
+          if (rate) {
+            const preference = planningPreferenceSchema.safeParse(parsedPerilex.planning);
+            if (
+              !preference.success ||
+              conflictsWithRate(rate, preference.data) ||
+              (data.appointmentDate && data.appointmentDate !== preference.data.date)
+            ) {
+              return jsonError(
+                400,
+                data.locale === "en"
+                  ? "Check the date and the selected rate."
+                  : "Controleer de datum en het gekozen tarief.",
+              );
+            }
+          }
           perilexAddress = {
             street: typeof parsedPerilex.street === 'string' ? parsedPerilex.street.slice(0, 120) : null,
             houseNumber: typeof parsedPerilex.houseNumber === 'string' ? parsedPerilex.houseNumber.slice(0, 18) : null,

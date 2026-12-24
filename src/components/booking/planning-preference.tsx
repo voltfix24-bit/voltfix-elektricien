@@ -32,7 +32,15 @@ const daypartIcons = { morning: Sun, afternoon: Sunset, any: CalendarDays } as c
  * die VoltFix na beoordeling bevestigt. Geen beschikbaarheid, geen toeslag.
  */
 export function PlanningPreferenceFields({
-  lang, planning, setPlanning, purpose, error, attempt = 0, routeNotice,
+  lang,
+  planning,
+  setPlanning,
+  purpose,
+  error,
+  attempt = 0,
+  routeNotice,
+  dateWindow,
+  rateNotice,
 }: {
   lang: GroupLocale;
   planning: PlanningPreference;
@@ -42,11 +50,19 @@ export function PlanningPreferenceFields({
   /** Loopt op bij elke afgekeurde poging, zodat ook een tweede tik de melding weer in beeld brengt. */
   attempt?: number;
   routeNotice?: string;
+  dateWindow?: { min: string; max?: string; morningOnly?: string };
+  rateNotice?: React.ReactNode;
 }) {
-  const en = lang === 'en';
+  const en = lang === "en";
   const groupName = useId();
   const today = amsterdamToday();
   const todayDate = useMemo(() => dateFromKey(today) ?? new Date(), [today]);
+  const min = dateWindow?.min ?? today;
+  const max = dateWindow?.max;
+  const morningOnly = !!dateWindow?.morningOnly && planning.date === dateWindow.morningOnly;
+  const disabledDate = dateWindow
+    ? (date: Date) => dateKey(date) < min || (!!max && dateKey(date) > max)
+    : { before: todayDate };
   const selected = dateFromKey(planning.date);
   const kindLabels = preferenceKindLabels[lang];
   const issueField = error ? planningIssueField(planning) : null;
@@ -110,6 +126,8 @@ export function PlanningPreferenceFields({
       </label>
     </div>
 
+    {rateNotice}
+
     {planning.kind === 'specific_date' && <div className="grid min-w-0 gap-3">
       <div
         ref={dateGroup}
@@ -126,7 +144,7 @@ export function PlanningPreferenceFields({
             selected={selected}
             onSelect={date => setPlanning({ ...planning, date: date ? dateKey(date) : null })}
             defaultMonth={selected ?? todayDate}
-            disabled={{ before: todayDate }}
+            disabled={disabledDate}
             weekStartsOn={1}
             locale={en ? enGB : nl}
             className="mx-auto w-full min-w-0 p-2 [--cell-size:2.35rem]"
@@ -148,7 +166,8 @@ export function PlanningPreferenceFields({
         <label className="block min-w-0 text-sm font-semibold">{en ? 'Or type a date' : 'Of typ een datum'}
           <input
             type="date"
-            min={today}
+            min={min}
+            max={max}
             value={planning.date && isCalendarDate(planning.date) ? planning.date : ''}
             onChange={event => setPlanning({ ...planning, date: event.target.value || null })}
             aria-invalid={issueField === 'date' ? true : undefined}
@@ -170,7 +189,7 @@ export function PlanningPreferenceFields({
           {dayparts.map(part => {
             const Icon = daypartIcons[part];
             return <label key={part} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-md border border-border bg-background p-3 has-[:checked]:border-primary has-[:checked]:bg-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
-              <input type="radio" name={`${groupName}-daypart`} value={part} checked={planning.daypart === part} onChange={() => setPlanning({ ...planning, daypart: part as Daypart })} className="size-5 shrink-0 accent-primary" />
+              <input type="radio" name={`${groupName}-daypart`} value={part} disabled={part === 'afternoon' && morningOnly} checked={planning.daypart === part} onChange={() => setPlanning({ ...planning, daypart: part as Daypart })} className="size-5 shrink-0 accent-primary" />
               <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               <span className="min-w-0 text-sm font-semibold leading-snug">{daypartLabels[lang][part]}</span>
             </label>;

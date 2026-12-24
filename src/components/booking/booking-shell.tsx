@@ -10,7 +10,20 @@ import type { GroupLocale } from '@/lib/groepenkast';
  * enkele dienst; hij rendert de stappen die de service-module aanlevert.
  */
 export function BookingShell({
-  open, onOpenChange, lang, title, subtitle, steps, step, done, busy, status, statusNote, ctaLabel, blockedLabel,
+  open,
+  onOpenChange,
+  lang,
+  title,
+  subtitle,
+  steps,
+  step,
+  done,
+  busy,
+  status,
+  statusNote,
+  submitNote,
+  ctaLabel,
+  blockedLabel,
   formId, contentRef, headingRef, widgetRef, doneFooter, children, sectionId, sectionLabel, onBack,
 }: {
   open: boolean;
@@ -24,6 +37,7 @@ export function BookingShell({
   busy: boolean;
   status: string;
   statusNote?: string;
+  submitNote?: string;
   ctaLabel: string;
   /** Gezet wanneer verder gaan nog niet mag (bv. geen pakket gekozen). */
   blockedLabel?: string;
@@ -69,6 +83,9 @@ export function BookingShell({
           </div>
 
           <footer className="border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-20px_color-mix(in_oklab,var(--foreground)_45%,transparent)] sm:px-6 sm:pb-4">
+              {!done && submitNote && (
+                <p className="mb-2 text-sm leading-snug text-muted-foreground">{submitNote}</p>
+              )}
             {/* Past de prijs niet naast de knoppen (320 px, lange knoptekst), dan komen de knoppen eronder. */}
             {done ? doneFooter : <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <div className="min-w-16 grow-999 basis-16">

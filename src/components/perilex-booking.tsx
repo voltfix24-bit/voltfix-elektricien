@@ -4,7 +4,7 @@ import { CheckCircle2, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BookingShell } from '@/components/booking/booking-shell';
 import { BookingError } from '@/components/booking/booking-error';
-import { AddressFields, AddressStep } from '@/components/booking/steps/address-step';
+import { AddressFields } from "@/components/booking/steps/address-step";
 import { PlanningPreferenceFields } from '@/components/booking/planning-preference';
 import { ContactStep } from '@/components/booking/steps/contact-step';
 import { PerilexAttachmentsStep } from '@/components/booking/steps/perilex-attachments';
@@ -21,7 +21,6 @@ import {
   applyPerilexCtaAnswers,
   derivePerilexBookingResult,
   emptyPerilexAnswers,
-  perilexCtaChangesAnswers,
   normalisePerilexAnswers,
   perilexAvailabilityNote,
   perilexDeductibleNote,
@@ -38,12 +37,17 @@ import {
   planningSummary,
   type PlanningPreference,
 } from '@/lib/booking/planning';
+import { conflictsWithRate, perilexRate, perilexWindow } from "@/lib/booking/perilex-planning";
 import { contactIssue, type ContactIssue } from '@/lib/booking/contact';
 import { isAddressAnswer } from '@/lib/contact-address';
 import type { GroupLocale } from '@/lib/groepenkast';
 import { telHref, whatsappHref } from '@/lib/business';
 import { WhatsAppIcon } from '@/components/icons/whatsapp-icon';
-import { perilexConnectionTerms, perilexConsumerStatusLabel } from '@/lib/perilex-content';
+import {
+  perilexConnectionTerms,
+  perilexConsumerAmount,
+  perilexConsumerStatusLabel,
+} from "@/lib/perilex-content";
 import { classifyThrown, postBookingForm, submitFailureMessage } from '@/lib/booking/submit-feedback';
 import { useTurnstileToken } from '@/lib/booking/use-turnstile-token';
 
@@ -80,7 +84,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   /**
    * Expliciete keuze vanaf de pagina (CTA). Alleen de velden die de klant
    * werkelijk koos worden overgenomen; bestaande antwoorden blijven staan.
-   * `nonce` loopt op per klik, zodat dezelfde keuze opnieuw toegepast wordt.
+   * Een bestaande keuze gaat bij heropenen voor op de knop.
    */
   request?: { answers: Partial<PerilexAnswers>; nonce: number } | null;
 }) {
@@ -135,7 +139,29 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   const ctaLabels = service.stepCta(lang);
   // `status` (netto) blijft de waarde voor events; de klant ziet incl. btw.
   const status = perilexStatusLabel(result, lang);
-  const displayStatus = perilexConsumerStatusLabel(result, lang);
+  const rate = perilexRate(result.route);
+  const standardAmount = perilexConsumerAmount("existing_connection_standard", lang);
+  const previewStandard =
+    answers.intent === "connect_existing" &&
+    answers.urgency !== "priority_24h" &&
+    (result.pendingQuestion === "preparation" || result.pendingQuestion === "urgency");
+  const displayStatus = previewStandard ? standardAmount : perilexConsumerStatusLabel(result, lang);
+  const standard = standardAmount.split(" ")[0];
+  const priority = perilexConsumerAmount("existing_connection_priority_24h", lang).split(" ")[0];
+  const priorityHint = en
+    ? `Need it within 24 hours? Choose priority for ${priority}.`
+    : `Binnen 24 uur nodig? Kies voorrang voor ${priority}.`;
+  const rateError =
+    rate === "standard"
+      ? en
+        ? "Choose a later date or switch to priority."
+        : "Kies een latere datum of stap over op voorrang."
+      : en
+        ? `Choose a new date within 24 hours or switch back to ${standard}.`
+        : `Kies een nieuwe datum binnen 24 uur of ga terug naar ${standard}.`;
+  const conflict = conflictsWithRate(rate, planning);
+  const checkPlanning = () =>
+    conflictsWithRate(rate, planning) ? rateError : planningError(planning, lang);
   const purpose = appointmentPurposeFor(result.route === 'site_survey' ? 'survey' : 'photo');
   const photoRoute = items.length ? 'photo' : later ? 'later' : 'none';
 
@@ -185,21 +211,12 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
     trackBooking('service_selected', eventBase());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
-  // Expliciete CTA-keuze toepassen: alleen de meegegeven velden, nooit meer.
-  // Een knop zonder eigen keuze (algemene aanvraagknop) laat het concept staan
-  // en hervat de stap waar de klant gebleven was. Adres, contactgegevens en
-  // bijlagen blijven bij elke keuze behouden.
-  const lastRequest = useRef(0);
+  // Alleen een leeg concept krijgt de beginkeuze van de pagina.
   useEffect(() => {
-    if (!request || request.nonce === lastRequest.current) return;
-    lastRequest.current = request.nonce;
-    let changed = false;
-    setAnswers(previous => {
-      const next = applyPerilexCtaAnswers(previous, request.answers);
-      changed = perilexCtaChangesAnswers(previous, request.answers);
-      return next;
-    });
-    if (changed) setStep(1);
+    if (!request) return;
+    setAnswers((previous) =>
+      previous.intent ? previous : applyPerilexCtaAnswers(previous, request.answers),
+    );
   }, [request]);
   useEffect(() => {
     if (open || !started.current) return;
@@ -269,8 +286,9 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   function saveEditor(id: EditorId) {
     let issue = '';
     if (id === 'intake' && !result.complete) issue = en ? 'Answer the question that is shown.' : 'Beantwoord de zichtbare vraag.';
+    if ((id === "intake" || id === "planning") && conflict) return showRateConflict();
     if (id === 'planning') {
-      const problem = planningError(planning, lang);
+      const problem = checkPlanning();
       setPlanningIssue(problem);
       if (problem) { setAttempt(previous => previous + 1); return; }
     }
@@ -414,7 +432,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
 
   /** Een datum die intussen verstreken is: terug naar die stap, met de melding in beeld. */
   function returnForExpiredDate() {
-    const expired = planningError(planning, lang);
+    const expired = checkPlanning();
     if (expired) { setStep(3); setPlanningIssue(expired); reject(); }
     return Boolean(expired);
   }
@@ -432,8 +450,9 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       reject(en ? 'Answer the question that is shown.' : 'Beantwoord de zichtbare vraag.');
       return;
     }
+    if ((step === 1 || step === 3) && conflict) return showRateConflict();
     if (step === 3) {
-      const planningIssueText = planningError(planning, lang);
+      const planningIssueText = checkPlanning();
       if (planningIssueText) { setPlanningIssue(planningIssueText); reject(); return; }
     }
     if (step === 4) {
@@ -539,6 +558,93 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
     ? 'For example: the make of your hob, or how we can best reach you.'
     : 'Bijvoorbeeld: het merk van je kookplaat, of hoe we je het beste bereiken.';
 
+  const asapText = en
+    ? `First available standard slot, ${standard}`
+    : `Eerstvolgende plek binnen de normale planning, ${standard}`;
+  const normalAsap = rate === "standard" && planning.kind === "asap";
+  const rateAlert = useRef<HTMLDivElement>(null);
+  function showRateConflict() {
+    rateAlert.current?.scrollIntoView({ block: "center" });
+    rateAlert.current?.focus({ preventScroll: true });
+  }
+  const rateNotice = rate && (
+    <div
+      ref={rateAlert}
+      tabIndex={-1}
+      className="grid gap-1 text-sm leading-snug"
+      aria-live="polite"
+    >
+      {conflict && <p className="text-destructive-ink">{rateError}</p>}
+      {normalAsap && <p>{asapText}</p>}
+      <button
+        type="button"
+        className="min-h-11 text-left font-semibold text-primary underline"
+        onClick={() => {
+          setAnswers({ ...answers, urgency: rate === "standard" ? "priority_24h" : "standard" });
+          setPlanningIssue("");
+          setEditError("");
+          setError("");
+        }}
+      >
+        {rate === "standard"
+          ? priorityHint
+          : en
+            ? `Back to standard scheduling, ${standard}`
+            : `Terug naar normale planning, ${standard}`}
+      </button>
+    </div>
+  );
+  const planningFields = (
+    <PlanningPreferenceFields
+      lang={lang}
+      planning={planning}
+      purpose={purpose}
+      attempt={attempt}
+      setPlanning={(next) => {
+        setPlanning(next);
+        setPlanningIssue("");
+      }}
+      error={conflict ? undefined : planningIssue}
+      dateWindow={rate ? perilexWindow(rate) : undefined}
+      rateNotice={rateNotice}
+    />
+  );
+  const intakeFields = (
+    <>
+      <PerilexIntakeStep
+        lang={lang}
+        answers={answers}
+        setAnswers={(next) => {
+          setAnswers(next);
+          setEditError("");
+          setError("");
+        }}
+        callbackRequested={callbackRequested}
+        setCallbackRequested={setCallbackRequested}
+      />
+      {conflict && (
+        <div className="grid gap-1">
+          {rateNotice}
+          <button
+            type="button"
+            className="min-h-11 text-left text-sm font-semibold text-primary underline"
+            onClick={() => {
+              if (editing === "intake") {
+                setEditError("");
+                setEditing("planning");
+              } else {
+                setPlanning({ ...planning, date: null, daypart: null });
+                setError("");
+              }
+            }}
+          >
+            {en ? "Choose a new date" : "Nieuwe datum kiezen"}
+          </button>
+        </div>
+      )}
+    </>
+  );
+
   return <BookingShell
     open={open}
     onOpenChange={next => { if (!next && !busy) onClose(); }}
@@ -552,6 +658,20 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
     done={done}
     busy={busy}
     status={displayStatus}
+    statusNote={
+      previewStandard
+        ? en
+          ? "with a suitable connection"
+          : "bij geschikte aansluiting"
+        : undefined
+    }
+    submitNote={
+      step === 5
+        ? en
+          ? "This is a request. We will confirm your appointment as soon as possible."
+          : "Dit is een aanvraag. We bevestigen je afspraak zo snel mogelijk."
+        : undefined
+    }
     ctaLabel={ctaLabels[step - 1]}
     blockedLabel={intakeBlocked ? (en ? 'Answer the question first' : 'Beantwoord eerst de vraag') : undefined}
     formId="perilex-booking-form"
@@ -579,13 +699,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
         <h2 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none"><span className="sr-only">{en ? `Step ${step} of ${steps.length}: ` : `Stap ${step} van ${steps.length}: `}</span>{steps[step - 1]}</h2>
         <input name="website" tabIndex={-1} autoComplete="off" value={fields.hp} onChange={e => setField('hp', e.target.value)} className="hidden" aria-hidden="true" />
 
-        {step === 1 && <PerilexIntakeStep
-          lang={lang}
-          answers={answers}
-          setAnswers={setAnswers}
-          callbackRequested={callbackRequested}
-          setCallbackRequested={setCallbackRequested}
-        />}
+        {step === 1 && intakeFields}
 
         {step === 2 && <PerilexAttachmentsStep
           lang={lang}
@@ -601,19 +715,19 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
           issue={uploadIssue}
         />}
 
-        {step === 3 && <AddressStep
-          lang={lang}
-          fields={fields}
-          setField={setField}
-          onLookup={lookupCity}
-          lookup={lookup}
-          confirmed={confirmedAddress}
-          planning={planning}
-          setPlanning={next => { setPlanning(next); setPlanningIssue(''); }}
-          purpose={purpose}
-          planningIssue={planningIssue}
-          attempt={attempt}
-        />}
+        {step === 3 && (
+          <div className="grid min-w-0 gap-3">
+            <AddressFields
+              lang={lang}
+              fields={fields}
+              setField={setField}
+              onLookup={lookupCity}
+              lookup={lookup}
+              confirmed={confirmedAddress}
+            />
+            {planningFields}
+          </div>
+        )}
 
         {step === 4 && <ContactStep lang={lang} values={fields} setField={setField} note={customerNote} setNote={setCustomerNote} notePlaceholder={notePlaceholder} issue={contactProblem} attempt={attempt} />}
 
@@ -632,7 +746,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
               buttonRef={editRefs.intake}
               error={editing === 'intake' ? editError : ''}
             >
-              <PerilexIntakeStep lang={lang} answers={answers} setAnswers={setAnswers} callbackRequested={callbackRequested} setCallbackRequested={setCallbackRequested} />
+              {intakeFields}
             </SummaryRow>
             <SummaryRow
               lang={lang}
@@ -677,7 +791,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
             <SummaryRow
               lang={lang}
               label={en ? 'Preferred time' : 'Voorkeursmoment'}
-              value={planningSummary(planning, purpose, lang)}
+              value={normalAsap ? asapText : planningSummary(planning, purpose, lang)}
               editLabel={en ? 'Change preferred time' : 'Voorkeursmoment wijzigen'}
               open={editing === 'planning'}
               onEdit={() => openEditor('planning')}
@@ -686,7 +800,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
               buttonRef={editRefs.planning}
               error={editing === 'planning' ? editError : ''}
             >
-              <PlanningPreferenceFields lang={lang} planning={planning} setPlanning={next => { setPlanning(next); setPlanningIssue(''); }} purpose={purpose} error={planningIssue} attempt={attempt} />
+              {planningFields}
             </SummaryRow>
             <SummaryRow
               lang={lang}
