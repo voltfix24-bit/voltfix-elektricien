@@ -102,7 +102,7 @@ const services = [
     to: "/en-gb/ev-charger-installation-amsterdam",
     title: "EV charger installation",
     icon: BatteryCharging,
-    text: "Home or VvE EV charger — dedicated circuit and grid operator notification included.",
+    text: "Home or VvE EV charger — grid operator notification included.",
   },
   {
     to: "/en-gb/stroomstoring-amsterdam",

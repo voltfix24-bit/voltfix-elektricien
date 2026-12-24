@@ -207,7 +207,7 @@ const relatedNl: RelatedCard[] = [
   {
     to: "/laadpaal-amsterdam",
     title: "Laadpaal installeren Amsterdam",
-    text: "Laadpaal aan huis of VvE — inclusief extra groep en netbeheerder-aanmelding.",
+    text: "Laadpaal aan huis of VvE — inclusief netbeheerder-aanmelding.",
   },
 ];
 
@@ -235,7 +235,7 @@ const relatedEn: RelatedCard[] = [
   {
     to: "/en-gb/ev-charger-installation-amsterdam",
     title: "EV charger installation Amsterdam",
-    text: "Home or VvE EV charger — dedicated circuit and grid operator notification included.",
+    text: "Home or VvE EV charger — grid operator notification included.",
   },
 ];
 

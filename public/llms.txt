@@ -35,7 +35,7 @@
 - [Groepenkast Amsterdam](https://www.voltfix.nl/groepenkast-amsterdam): all-in pakketten vanaf €695. 1-fase basis (6–8 groepen) €695; 3-fase basis (6–8 groepen) €845; 3-fase uitgebreid (10–12 groepen) €1.095. Inclusief materiaal, montage, 21% btw, testen, labelen en afvoer. Definitieve vaste prijs na foto- of schouwcontrole.
 - [3-fase aansluiting Amsterdam](https://www.voltfix.nl/3-fase-aansluiting-amsterdam): ombouw van 1-fase naar 3-fase krachtstroom voor inductie, laadpaal of warmtepomp — 3-fase basispakket (6–8 groepen) €845 all-in incl. materiaal, montage en 21% btw; definitieve vaste prijs na foto- of schouwcontrole, afstemming met netbeheerder Liander, NEN 1010.
 - [Perilex Amsterdam](https://www.voltfix.nl/perilex-amsterdam): vast aansluittarief € 145,20 incl. btw (€ 120 excl.) bij een bestaande, geschikte Perilex-wandcontactdoos en werkende, geschikte groep. Voorrijkosten inbegrepen; Perilex-stekker en aansluitkabel niet inbegrepen. Voorrang binnen 24 uur kost in totaal € 175,45 incl. btw (€ 145 excl.), uitsluitend na bevestigde beschikbaarheid. Nieuwe kabel, groep, wandcontactdoos, groepenkastaanpassing of bouwkundig werk: beoordeling en offerte.
-- [Laadpaal Amsterdam](https://www.voltfix.nl/laadpaal-amsterdam): installatie van thuisladers en zakelijke wallboxen (1-fase of 3-fase) met aparte groep, NEN 1010 installatiecertificaat en vaste prijs vanaf € 650.
+- [Laadpaal Amsterdam](https://www.voltfix.nl/laadpaal-amsterdam): installatie van thuisladers en zakelijke wallboxen (1-fase of 3-fase), NEN 1010 installatiecertificaat en vaste prijs vanaf € 650 bij een vrije groep; een extra groep kost vanaf € 275.
 - [Contact & offerte](https://www.voltfix.nl/contact): offerte aanvragen of afspraak plannen — reactie binnen 15 minuten; foto's meesturen kan.
 
 ## English / expat services
@@ -59,7 +59,7 @@
 - Nieuwe kabel, groep, wandcontactdoos, verplaatsing, groepenkastaanpassing of bouwkundig werk: beoordeling en offerte; geen automatisch vast bedrag.
 - Groepenkast vervangen: all-in richtprijzen vanaf €695: 1-fase basis 6–8 groepen €695, 3-fase basis 6–8 groepen €845, 3-fase uitgebreid 10–12 groepen €1.095. Definitieve vaste prijs na foto- of schouwcontrole.
 - Opties bij groepenkastvervanging (all-in incl. 21% btw): kookgroep/inductie +€149, PV/zonnepanelen +€129, aardlekautomaten/alamats +€120, DIN-rail stopcontact +€39, beltrafo +€49, overspanningsbeveiliging +€169.
-- Laadpaal installeren: vanaf € 650 (exclusief laadpaal).
+- Laadpaal installeren: vanaf € 650 incl. btw (exclusief laadpaal), bij een vrije groep. Zonder vrije groep komt daar vanaf € 275 bij.
 
 ## Garantie
 - 12 maanden garantie op installatiewerk uitgevoerd door VoltFix (start op de installatiedatum).

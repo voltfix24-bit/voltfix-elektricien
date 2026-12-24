@@ -129,12 +129,12 @@ export const priceProcessFaqs = {
     laadpaal: [
       {
         q: "Wat kost het installeren van een laadpaal in Amsterdam?",
-        a: `Een 1-fase laadpaalinstallatie start ${fromNl(prices.laadpaal1PhaseFrom)} en een 3-fase installatie ${fromNl(prices.laadpaal3PhaseFrom)}, inclusief een eigen groep in de meterkast. Een losse extra groep kost ${fromNl(prices.laadpaalExtraGroupFrom)}. ${vatConsumerNoteNl}`,
+        a: `Een 1-fase laadpaalinstallatie start ${fromNl(prices.laadpaal1PhaseFrom)} en een 3-fase installatie ${fromNl(prices.laadpaal3PhaseFrom)}, als er een vrije groep is. Is die er niet, dan komt er een groep bij, ${fromNl(prices.laadpaalExtraGroupFrom)}. ${vatConsumerNoteNl}`,
       },
       {
         q: "Hoe verloopt de installatie van een laadpaal?",
         a: processNl(
-          "we monteren de laadpaal, leggen de voedingskabel aan, plaatsen een aparte groep met de juiste beveiliging en melden de installatie aan bij de netbeheerder.",
+          "we monteren de laadpaal, leggen de voedingskabel aan, sluiten hem aan op een eigen groep met de juiste beveiliging en melden de installatie aan bij de netbeheerder.",
         ),
       },
       {
@@ -253,12 +253,12 @@ export const priceProcessFaqs = {
     laadpaal: [
       {
         q: "How much does EV charger installation in Amsterdam cost?",
-        a: `A single-phase installation starts ${fromEn(prices.laadpaal1PhaseFrom)} and a three-phase installation ${fromEn(prices.laadpaal3PhaseFrom)}, including a dedicated circuit in the fuse box. A separate extra circuit costs ${fromEn(prices.laadpaalExtraGroupFrom)}. ${vatConsumerNoteEn}`,
+        a: `A single-phase installation starts ${fromEn(prices.laadpaal1PhaseFrom)} and a three-phase installation ${fromEn(prices.laadpaal3PhaseFrom)}, if a free circuit is available. If not, we add one, ${fromEn(prices.laadpaalExtraGroupFrom)}. ${vatConsumerNoteEn}`,
       },
       {
         q: "How does EV charger installation work?",
         a: processEn(
-          "we mount the charger, run the supply cable, fit a dedicated circuit with the correct protection and notify the grid operator.",
+          "we mount the charger, run the supply cable, connect it to its own circuit with the correct protection and notify the grid operator.",
         ),
       },
       {

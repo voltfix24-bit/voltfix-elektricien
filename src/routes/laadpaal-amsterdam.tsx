@@ -25,7 +25,7 @@ const path = "/laadpaal-amsterdam";
 const faqs = [
   {
     q: "Wat kost het installeren van een laadpaal in Amsterdam?",
-    a: `Een standaard laadpaal (wallbox) laten installeren begint bij ongeveer ${eurNl(prices.laadpaal1PhaseFrom)} inclusief materiaal en een aparte groep. De prijs hangt af van de afstand tot de meterkast, kabelroute en gewenste vermogen (1-fase of 3-fase). U ontvangt vooraf een vaste prijs.`,
+    a: `Een standaard laadpaal (wallbox) laten installeren begint bij ongeveer ${eurNl(prices.laadpaal1PhaseFrom)} inclusief materiaal, als er een vrije groep is. Is er geen vrije groep in uw meterkast? Dan komt er een groep bij, ${fromNl(prices.laadpaalExtraGroupFrom)}. De prijs hangt af van de afstand tot de meterkast, kabelroute en gewenste vermogen (1-fase of 3-fase). U ontvangt vooraf een vaste prijs.`,
   },
   {
     q: "Kan ik overal in Amsterdam een laadpaal plaatsen?",
@@ -58,20 +58,20 @@ const priceRows: PriceRow[] = [
   {
     title: "Laadpaal installatie (1-fase)",
     price: fromNl(prices.laadpaal1PhaseFrom),
-    unit: "incl. materiaal & aparte groep",
+    unit: "incl. materiaal, bij een vrije groep",
     points: ["Tot 7,4 kW", "NEN 1010", "Type A aardlekautomaat"],
   },
   {
     title: "Laadpaal installatie (3-fase)",
     price: fromNl(prices.laadpaal3PhaseFrom),
-    unit: "incl. materiaal, krachtstroom & aparte groep",
+    unit: "incl. materiaal, bij een vrije 3-fase groep",
     points: ["11 of 22 kW snelladen", "Type B / A-EV aardlek", "Installatiecertificaat"],
     featured: true,
   },
   {
     title: "Groepenkast-uitbreiding voor laadpaal",
     price: fromNl(prices.laadpaalExtraGroupFrom),
-    unit: "extra groep in bestaande meterkast",
+    unit: "extra, als er geen vrije groep is",
     points: ["Aparte laadgroep", "Voorbereid op 3-fase", "garantie op arbeid"],
   },
 ];
@@ -81,7 +81,7 @@ export const Route = createFileRoute("/laadpaal-amsterdam")({
     meta: pageMeta({
       title: "Laadpaal Installeren Amsterdam | Wallbox | VoltFix",
       description:
-        `Laadpaal (wallbox) laten installeren in Amsterdam. Vaste prijs ${fromNl(prices.laadpaal1PhaseFrom)}, NEN 1010 conform, aparte groep en installatiecertificaat.`,
+        `Laadpaal (wallbox) laten installeren in Amsterdam. Vaste prijs ${fromNl(prices.laadpaal1PhaseFrom)}, NEN 1010 conform, met installatiecertificaat.`,
       path: path,
       ogTitle: "Laadpaal Installeren Amsterdam | VoltFix",
       ogDescription: "Wallbox laten plaatsen in Amsterdam — vaste prijs, NEN 1010, snelle service.",
@@ -93,7 +93,7 @@ export const Route = createFileRoute("/laadpaal-amsterdam")({
         serviceSchema({
           name: "Laadpaal installatie Amsterdam",
           description:
-            "Installatie van elektrische laadpalen (wallbox) voor thuis en bedrijf in Amsterdam, inclusief aparte groep en NEN 1010 controle.",
+            "Installatie van elektrische laadpalen (wallbox) voor thuis en bedrijf in Amsterdam, inclusief NEN 1010 controle.",
           path,
         }),
       ),
@@ -143,7 +143,7 @@ function Page() {
       faqs={faqs}
       priceRows={priceRows}
       priceTitle="Prijsindicatie laadpaal installatie"
-      priceIntro="Richtprijzen voor een complete laadpaal-installatie in Amsterdam, inclusief materiaal en aparte groep."
+      priceIntro="Richtprijzen voor een laadpaal-installatie in Amsterdam, inclusief materiaal en exclusief de laadpaal zelf. Is er geen vrije groep, dan komt de prijs voor een extra groep erbij."
     >
       <Prose>
         <p>
@@ -177,7 +177,7 @@ function Page() {
           </li>
           <li>We adviseren over 1-fase versus 3-fase en het juiste vermogen.</li>
           <li>
-            We plaatsen een aparte groep met de correcte aardlekautomaat (type A of type B / A-EV).
+            We sluiten de laadpaal aan op een eigen groep met de correcte aardlekautomaat (type A of type B / A-EV).
           </li>
           <li>
             We trekken de bekabeling netjes naar de gewenste locatie (gevel, garage of oprit).

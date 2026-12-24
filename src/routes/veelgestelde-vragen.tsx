@@ -42,7 +42,7 @@ export const faqsNl: Faq[] = [
   },
   {
     q: "Kunnen jullie een laadpaal installeren?",
-    a: `Ja. Een 1-fase wallbox installeren start vanaf ${eurNl(prices.laadpaal1PhaseFrom)} en 3-fase vanaf ${eurNl(prices.laadpaal3PhaseFrom)}, inclusief aparte groep en NEN 1010 installatiecertificaat.`,
+    a: `Ja. Een 1-fase wallbox installeren start vanaf ${eurNl(prices.laadpaal1PhaseFrom)} en 3-fase vanaf ${eurNl(prices.laadpaal3PhaseFrom)}, inclusief NEN 1010 installatiecertificaat. Is er geen vrije groep, dan komt daar vanaf ${eurNl(prices.laadpaalExtraGroupFrom)} bij.`,
   },
   {
     q: "Mijn aardlekschakelaar slaat steeds af — wat nu?",

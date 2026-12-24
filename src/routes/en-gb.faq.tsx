@@ -43,7 +43,7 @@ export const faqsEn: Faq[] = [
   },
   {
     q: "Can you install an EV charger?",
-    a: `Yes. A 1-phase wallbox installation starts from ${eurEn(prices.laadpaal1PhaseFrom)} and 3-phase from ${eurEn(prices.laadpaal3PhaseFrom)}, including a dedicated circuit and NEN 1010 installation certificate.`,
+    a: `Yes. A 1-phase wallbox installation starts from ${eurEn(prices.laadpaal1PhaseFrom)} and 3-phase from ${eurEn(prices.laadpaal3PhaseFrom)}, including a NEN 1010 installation certificate. If there is no free circuit, an extra circuit is added from ${eurEn(prices.laadpaalExtraGroupFrom)}.`,
   },
   {
     q: "My RCD keeps tripping — what now?",

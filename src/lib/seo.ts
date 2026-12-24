@@ -158,9 +158,9 @@ const offeredServices = [
     name: "Laadpaal installatie",
     nameEn: "EV charger installation",
     description:
-      "Installatie van een elektrische laadpaal (wallbox) voor thuis of bedrijf, inclusief aparte groep en NEN 1010-controle.",
+      "Installatie van een elektrische laadpaal (wallbox) voor thuis of bedrijf, inclusief NEN 1010-controle.",
     descriptionEn:
-      "Installation of an EV charging point (wallbox) at home or at your business, including a dedicated circuit and NEN 1010 check.",
+      "Installation of an EV charging point (wallbox) at home or at your business, including a NEN 1010 check.",
     path: "/laadpaal-amsterdam",
     minPrice: prices.laadpaal1PhaseFrom,
   },
