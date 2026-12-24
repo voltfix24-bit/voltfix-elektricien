@@ -26,7 +26,7 @@ const enPath = "/en-gb/ev-charger-installation-amsterdam";
 const faqs = [
   {
     q: "How much does it cost to install an EV charger in Amsterdam?",
-    a: `A standard EV wallbox installation starts around ${eurEn(prices.laadpaal1PhaseFrom)} including materials and a dedicated circuit. The final price depends on cable route, distance to the fuse box and desired power (1-phase or 3-phase). You get a fixed price up front.`,
+    a: `A standard EV wallbox installation starts around ${eurEn(prices.laadpaal1PhaseFrom)} including materials, if a free circuit is available. No free circuit in your fuse box? Then we add one, ${fromEn(prices.laadpaalExtraGroupFrom)}. The final price depends on cable route, distance to the fuse box and desired power (1-phase or 3-phase). You get a fixed price up front.`,
   },
   {
     q: "Can I install an EV charger anywhere in Amsterdam?",
@@ -55,20 +55,20 @@ const priceRows: PriceRow[] = [
   {
     title: "EV charger installation (1-phase)",
     price: fromEn(prices.laadpaal1PhaseFrom),
-    unit: "incl. materials & dedicated circuit",
+    unit: "incl. materials, with a free circuit",
     points: ["Up to 7.4 kW", "NEN 1010", "Type A RCBO"],
   },
   {
     title: "EV charger installation (3-phase)",
     price: fromEn(prices.laadpaal3PhaseFrom),
-    unit: "incl. materials, 3-phase & dedicated circuit",
+    unit: "incl. materials, with a free 3-phase circuit",
     points: ["11 or 22 kW fast charging", "Type B / A-EV RCBO", "Installation certificate"],
     featured: true,
   },
   {
     title: "Fuse box extension for EV",
     price: fromEn(prices.laadpaalExtraGroupFrom),
-    unit: "extra circuit in existing fuse box",
+    unit: "extra, if there is no free circuit",
     points: ["Dedicated charging circuit", "3-phase ready", "1 year labour warranty"],
   },
 ];
@@ -78,7 +78,7 @@ export const Route = createFileRoute("/en-gb/ev-charger-installation-amsterdam")
     meta: pageMeta({
       title: "EV Charger Installation Amsterdam | Wallbox | VoltFix",
       description:
-        `EV charger (wallbox) installation in Amsterdam. Fixed price ${fromEn(prices.laadpaal1PhaseFrom)}, NEN 1010 compliant, dedicated circuit and installation certificate.`,
+        `EV charger (wallbox) installation in Amsterdam. Fixed price ${fromEn(prices.laadpaal1PhaseFrom)}, NEN 1010 compliant, with installation certificate.`,
       path: enPath,
       ogTitle: "EV Charger Installation Amsterdam | VoltFix",
       ogDescription: "Home wallbox installed in Amsterdam — fixed price, NEN 1010, fast service.",
@@ -95,7 +95,7 @@ export const Route = createFileRoute("/en-gb/ev-charger-installation-amsterdam")
         serviceSchema({
           name: "EV charger installation Amsterdam",
           description:
-            "Installation of EV wallboxes for home and business in Amsterdam, including dedicated circuit and NEN 1010 certification.",
+            "Installation of EV wallboxes for home and business in Amsterdam, including NEN 1010 certification.",
           path: enPath,
           locale: "en",
         }),
@@ -145,7 +145,7 @@ function Page() {
       faqs={faqs}
       priceRows={priceRows}
       priceTitle="EV charger installation price indication"
-      priceIntro="Indicative prices for a complete wallbox installation in Amsterdam, including materials and dedicated circuit."
+      priceIntro="Indicative prices for a wallbox installation in Amsterdam, including materials and excluding the charger itself. If there is no free circuit, the price of an extra circuit is added."
     >
       <Prose>
         <p>
@@ -178,7 +178,7 @@ function Page() {
             for available capacity.
           </li>
           <li>We advise on 1-phase versus 3-phase and the right power level.</li>
-          <li>We add a dedicated circuit with the correct RCBO (type A or type B / A-EV).</li>
+          <li>We connect the charger to its own circuit with the correct RCBO (type A or type B / A-EV).</li>
           <li>We route the cable neatly to the desired location (façade, garage or driveway).</li>
           <li>We mount and configure the wallbox and fully test it.</li>
           <li>

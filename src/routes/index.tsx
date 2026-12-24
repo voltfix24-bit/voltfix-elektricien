@@ -100,7 +100,7 @@ const services = [
     to: "/laadpaal-amsterdam",
     title: "Laadpaal installeren",
     icon: BatteryCharging,
-    text: "Laadpaal aan huis of VvE — extra groep en netbeheerder-aanmelding inbegrepen.",
+    text: "Laadpaal aan huis of VvE — netbeheerder-aanmelding inbegrepen.",
   },
   {
     to: "/stroomstoring-amsterdam",
