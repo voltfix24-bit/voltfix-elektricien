@@ -48,8 +48,6 @@ export const prices = {
   laadpaal1PhaseFrom: 650,
   laadpaal3PhaseFrom: 895,
   laadpaalExtraGroupFrom: 275,
-  // Werkgebied-specifieke laadpaal-vanafprijs (buiten centrum, incl. extra groep, excl. laadpaal)
-  laadpaalLocationFrom: 545,
 
   // Elektrische keuring
   keuringWoningFrom: 195,
@@ -161,7 +159,7 @@ export const ratesNl: RatesContent = {
     {
       label: "Uurtarief kantooruren",
       price: perHourNl(prices.hourly),
-      note: "Ma–vr 08:00–18:00, voorrijden binnen Amsterdam inbegrepen.",
+      note: "Ma–vr 08:00–18:00, incl. btw. Voorrijden inbegrepen in Amsterdam, Amstelveen, Diemen, Ouder-Amstel en Zaandam.",
     },
     {
       label: "Storing (ook spoed binnen kantooruren)",
@@ -191,7 +189,7 @@ export const ratesEn: RatesContent = {
     {
       label: "Hourly rate — office hours",
       price: perHourEn(prices.hourly),
-      note: "Mon–Fri 08:00–18:00, call-out within Amsterdam included.",
+      note: "Mon–Fri 08:00–18:00, incl. VAT. Call-out included in Amsterdam, Amstelveen, Diemen, Ouder-Amstel and Zaandam.",
     },
     {
       label: "Fault (incl. emergency in office hours)",

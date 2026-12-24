@@ -19,7 +19,7 @@ describe("confirmed VoltFix business profile", () => {
   });
   it("matches the freshly read Google rating and review count", () => {
     expect(aggregateRating.ratingValue).toBe(5);
-    expect(aggregateRating.reviewCount).toBe(81);
+    expect(aggregateRating.reviewCount).toBe(83);
   });
   it("points every review score at the verified active listing", () => {
     expect(business.googleReviewsUrl).toBe(
@@ -80,10 +80,10 @@ describe("één aankomstboodschap zonder minuten, op de hele site", () => {
     expect(() => execFileSync("node", ["scripts/check-response-promise.mjs"], { stdio: "pipe" })).not.toThrow();
   });
 
-  it("15 jaar actief in Amsterdam, los van de oprichtingsdatum", async () => {
+  it("opgericht in 2015, één bron voor de hele site", async () => {
     const { business } = await import("./business");
-    expect(business.yearsInAmsterdam).toBe(15);
-    expect(business.foundingDate).toBe("2023");
+    expect(business.foundingDate).toBe("2015");
+    expect(business).not.toHaveProperty("yearsInAmsterdam");
   });
 });
 describe("privacy van de monteurs: alleen voornamen", () => {

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { BadgeCheck, Clock, Heart, MapPin, ShieldCheck, Users } from "lucide-react";
 
 import monteurImg from "@/assets/voltfix-monteur.webp.asset.json";
+import { business } from "@/lib/business";
 import { CtaBand } from "@/components/cta-band";
 import { CtaButtons } from "@/components/cta-buttons";
 import { TrustRow } from "@/components/trust-row";
@@ -79,7 +80,7 @@ function Page() {
         <div className="space-y-5 text-[0.975rem] leading-relaxed text-muted-foreground">
           <h2 className="text-2xl font-bold text-foreground">The VoltFix story</h2>
           <p>
-            VoltFix is an Amsterdam electrical contractor with a passion for the trade. We know the
+            VoltFix has been an Amsterdam electrical contractor with a passion for the trade since {business.foundingDate}. We know the
             city, its characteristic canal houses and the modern apartments on IJburg and in
             Zuidoost. That knowledge makes the difference: we understand how older installations are
             built and how to bring them safely up to today's standards.

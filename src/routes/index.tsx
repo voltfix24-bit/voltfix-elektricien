@@ -326,7 +326,7 @@ function Home() {
             <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 t-meta">
               {[
                 { icon: Clock, label: "24/7", sub: "bereikbaar" },
-                { icon: MapPin, label: `${business.yearsInAmsterdam} jaar`, sub: "actief in Amsterdam" },
+                { icon: MapPin, label: `Sinds ${business.foundingDate}`, sub: "actief in Amsterdam" },
                 { icon: ShieldCheck, label: "NEN 1010", sub: "en 12 mnd garantie" },
               ].map(({ icon: Icon, label, sub }) => (
                 <li key={label} className="flex items-center gap-2">
@@ -617,8 +617,8 @@ function Home() {
             {[
               "Alle werkzaamheden volgens NEN 1010",
               "12 maanden garantie op het werk, 2 jaar op materialen",
-              "Veiligheidsinspectie van je meterkast op verzoek",
-              "Vakbekwame, VCA VOL-gecertificeerde monteurs",
+              "Controle en meting bij oplevering",
+              "VCA**-gecertificeerd bedrijf met vakbekwame monteurs",
             ].map((t) => (
               <div
                 key={t}

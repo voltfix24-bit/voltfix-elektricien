@@ -134,7 +134,7 @@ const faqs = [
     q: "Wat kost het oplossen van een stroomstoring?",
     a: (
       <>
-        U betaalt een vast all-in tarief voor het eerste uur, inclusief voorrijden binnen Amsterdam.
+        U betaalt een vast all-in tarief voor het eerste uur, inclusief btw en voorrijden.
         Daarna rekenen we per 15 minuten. Voor exacte tarieven en een vrijblijvende prijsafspraak kunt
         u een{" "}
         <Link to="/contact" hash="offerte" className="font-medium text-primary hover:underline">

@@ -1,5 +1,5 @@
 // Echte Google reviews van VoltFix (Amsterdam).
-// Gemiddeld: 5,0 / 5 op basis van 81 reviews (Google Bedrijfsprofiel, 26 oktober 2026).
+// Gemiddeld: 5,0 / 5 op basis van 83 reviews (Google Maps, 24 december 2026).
 // Privacy: achternamen van klanten worden afgekort tot de eerste letter (AVG); die van een monteur wordt (…).
 // Engelse versies zijn vertalingen van de originele Nederlandse quotes.
 
@@ -31,7 +31,7 @@ export type Review = {
 
 export const aggregateRating = {
   ratingValue: 5,
-  reviewCount: 81,
+  reviewCount: 83,
   bestRating: 5,
   worstRating: 1,
 } as const;
@@ -71,7 +71,7 @@ export const reviews: Review[] = [
     rating: 5,
     categories: ["keuring", "groepenkast", "algemeen"],
     lang: "en",
-    nl: "Perfecte, snelle en voordelige oplossing door Hassan. Ik raad VoltFix van harte aan.",
+    nl: "Perfecte, snelle en voordelige oplossing door Nassar. Ik raad VoltFix van harte aan.",
     en: "Perfect, quick and cost effective solution by Nassar. I strongly suggest VoltFix.",
   },
   {

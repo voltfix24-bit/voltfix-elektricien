@@ -194,8 +194,8 @@ function Page() {
 
         <h2>Klaar met samenstellen?</h2>
         <p>
-          Deel uw wensen via WhatsApp of het contactformulier. U krijgt binnen een werkdag een{" "}
-          <strong>vaste prijs</strong> voor levering en montage van uw nieuwe groepenkast — inclusief
+          Deel uw wensen via WhatsApp of het contactformulier. Reactie binnen 15 minuten. Na een foto-
+          of schouwcontrole krijgt u een <strong>vaste prijs</strong> voor levering en montage van uw nieuwe groepenkast — inclusief
           oplevering en garantie. Bekijk ook onze hoofdpagina{" "}
           <a href="/groepenkast-amsterdam">groepenkast Amsterdam</a>.
         </p>

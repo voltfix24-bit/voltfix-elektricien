@@ -193,8 +193,8 @@ function Page() {
 
         <h2>Ready to plan yours?</h2>
         <p>
-          Share your wishlist via WhatsApp or the contact form. You get a <strong>fixed price</strong>{" "}
-          within one business day for supply and installation — handover certificate and warranty included.
+          Share your wishlist via WhatsApp or the contact form. We reply within 15 minutes.
+          After a photo review or site inspection you get a <strong>fixed price</strong> for supply and installation — handover certificate and warranty included.
           See our main page on{" "}
           <a href="/en-gb/groepenkast-amsterdam">fuse box replacement in Amsterdam</a>.
         </p>

@@ -15,7 +15,7 @@ const enPath = "/en-gb/faq";
 export const faqsEn: Faq[] = [
   {
     q: "How much does an electrician in Amsterdam cost?",
-    a: `During office hours we charge ${perHourEn(prices.hourly)} (Mon–Fri 08:00–18:00), call-out within Amsterdam included. A fault call is ${eurEn(prices.emergencyFirstHour)} for the first hour all-in. In the evening, at night, at weekends and on public holidays it is ${eurEn(prices.offHoursFirstHour)} for the first hour. After that we bill per 15 minutes.`,
+    a: `During office hours we charge ${perHourEn(prices.hourly)} incl. VAT (Mon–Fri 08:00–18:00), call-out included in Amsterdam, Amstelveen, Diemen, Ouder-Amstel and Zaandam. A fault call is ${eurEn(prices.emergencyFirstHour)} for the first hour all-in. In the evening, at night, at weekends and on public holidays it is ${eurEn(prices.offHoursFirstHour)} for the first hour. After that we bill per 15 minutes.`,
   },
   {
     q: "What does an emergency electrician cost at night or at the weekend?",

@@ -50,6 +50,6 @@ export function PhotoStep({ lang, instructions, photos, addPhotos, removePhoto, 
       <span className="min-w-0"><span className="block font-bold">{en ? 'Book a site inspection' : 'Plan een schouw'}</span><span className="mt-1 block text-sm text-muted-foreground">{en ? 'Fully deducted when you accept the fixed price.' : 'Volledig verrekend bij akkoord op de vaste prijs.'}</span></span>
       <span className="shrink-0 whitespace-nowrap font-bold text-primary tabular-nums">{groupMoney(surveyFee, lang)}</span>
     </label>}
-    <p className="text-sm text-primary">{en ? 'Photo review: usually within 1 hour during opening hours.' : 'Fotocontrole: meestal binnen 1 uur tijdens openingstijden.'}</p>
+    <p className="text-sm text-primary">{en ? 'We reply within 15 minutes.' : 'Reactie binnen 15 minuten.'}</p>
   </>;
 }

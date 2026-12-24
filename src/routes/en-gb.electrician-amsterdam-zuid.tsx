@@ -38,8 +38,8 @@ const faqs = [
     a: `Yes. We install home chargers on private driveways in Buitenveldert and shared VvE parking on Zuidas — including load-balancing, a separate kWh meter and the grid operator (Liander) notification.`,
   },
   {
-    q: `Do you handle NEN 3140 inspections for offices and restaurants on Zuidas?`,
-    a: `Yes. We run periodic NEN 3140 inspections for offices, restaurants and hotels around Gustav Mahlerlaan, Strawinskylaan and Zuidplein, and deliver a full report for your insurer.`,
+    q: `Do you work for offices and restaurants on Zuidas?`,
+    a: `Yes. We carry out installation work and fault-finding for offices, restaurants and hotels around Gustav Mahlerlaan, Strawinskylaan and Zuidplein. We do not offer standalone NEN 3140 inspections.`,
   },
   {
     q: "Are you NEN 1010 certified and do you provide a warranty?",
@@ -70,7 +70,7 @@ export const Route = createFileRoute("/en-gb/electrician-amsterdam-zuid")({
       ldScript(
         locationServiceSchema({
           name: `Electrician ${area}`,
-          description: `English-speaking electrician in ${area} — emergencies, fuse boxes, perilex, EV chargers and NEN 1010/3140 inspections across ${neighborhoods.join(", ")} (postcodes ${postcodes}).`,
+          description: `English-speaking electrician in ${area} — emergencies, fuse boxes, perilex, EV chargers and installation work to NEN 1010 across ${neighborhoods.join(", ")} (postcodes ${postcodes}).`,
           path: enPath,
           postcodes: ["1071", "1072", "1073", "1074", "1075", "1076", "1077", "1078", "1079", "1080", "1081", "1082", "1083"],
           neighborhoods,
@@ -125,7 +125,7 @@ function Page() {
           <li>Extra circuits for induction or heat pumps on Zuidas and in Buitenveldert</li>
           <li>Short circuits caused by old wiring in listed buildings in Oud-Zuid</li>
           <li>Lighting, dimmers and spots in offices on Zuidas</li>
-          <li>RCD replacement and NEN 3140 inspections for companies</li>
+          <li>RCD replacement and extra circuits for companies</li>
           <li>EV charger on your own parking space in Buitenveldert and Rivierenbuurt</li>
         </ul>
         <h2>Why a local electrician in Zuid?</h2>

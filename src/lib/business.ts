@@ -16,13 +16,12 @@ export const business = {
   city: "Amsterdam",
   region: "Noord-Holland",
   country: "NL",
-  // Volledig adres — UITSLUITEND voor structured data (LocalBusiness), zodat
-  // het exact overeenkomt met het Google Bedrijfsprofiel. Niet zichtbaar tonen.
+  // Volledig adres — alleen voor offertes. VoltFix heeft geen bezoekadres
+  // (eigenaar, 24-12-2026): niet zichtbaar tonen en niet in structured data.
   streetAddress: "Jacob van Lennepkade 142",
   // Zichtbare vestigingsaanduiding zonder huisnummer (alleen in de footer).
   streetPublic: "Jacob van Lennepkade",
   postalCode: "1053 MV",
-  visitByAppointment: true,
   email: "info@voltfix.nl",
   phoneDisplay: "06 83 83 06 70",
   phoneE164: "+31683830670",
@@ -120,7 +119,7 @@ export const business = {
         "Elektrische installaties",
         "Groepenkast vervangen",
         "Storingsherstel",
-        "Inspectie NEN 1010 / NEN 3140",
+        "NEN 1010 / NEN 3140",
         "Veiligheid",
       ],
     },
@@ -146,19 +145,20 @@ export const business = {
 
   tagline: "Snel, betrouwbaar en lokaal — 24/7 spoedservice in heel Amsterdam.",
 
-  // KvK-registratiedatum van VoltFix V.O.F. (verifieerbaar via KvK 95572589).
-  foundingDate: "2023",
-  // Jaren actief in Amsterdam, opgegeven door de eigenaar. Staat los van de
-  // KvK-oprichtingsdatum hierboven en is de enige bron voor NL én EN.
-  yearsInAmsterdam: 15,
+  // Oprichtingsjaar volgens de eigenaar (24-12-2026): gestart in 2015, later van
+  // rechtsvorm gewijzigd naar V.O.F. Dit is dus NIET de registratiedatum van de
+  // V.O.F. in het KvK-register. Enige bron voor "sinds …" in NL én EN.
+  foundingDate: "2015",
 
   paymentAccepted: ["Cash", "Credit Card", "Invoice", "iDEAL", "Bank Transfer"],
   currenciesAccepted: "EUR",
-  // Straal (km) van het servicegebied rond het hoofdkantoor.
+  // Belofte voor een eerste reactie op een aanvraag (eigenaar, 24-12-2026).
+  // Dit is GEEN aankomsttijd.
+  replyMinutes: 15,
+  // Middelpunt van Amsterdam voor het werkgebied — geen vestigingsadres.
+  serviceAreaCenter: { latitude: 52.3676, longitude: 4.9041 },
+  // Straal (km) van het servicegebied.
   serviceRadiusKm: 25,
-  // Exacte GeoCoordinates (ROOFTOP, Google Geocoding) van
-  // Jacob Van Lennepkade 142, 1053 MV Amsterdam.
-  geo: { latitude: 52.3646213, longitude: 4.8691992 },
   // Google Maps-URL met exact Places ID, zodat Google de pin en het profiel
   // kan koppelen aan de LocalBusiness-entiteit in schema.org.
   hasMap: `https://www.google.com/maps/place/?q=place_id:${GOOGLE_PLACE_ID}`,

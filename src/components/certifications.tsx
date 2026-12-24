@@ -16,8 +16,8 @@ const certs: Cert[] = [
   {
     key: "vca",
     src: vcaBadge.url,
-    alt: "VCA VOL gecertificeerd — VoltFix elektricien Amsterdam",
-    label: "VCA VOL gecertificeerd",
+    alt: "VCA** gecertificeerd — VoltFix elektricien Amsterdam",
+    label: "VCA** gecertificeerd",
     title: "Veilig werken",
     text: "Veiligheid is een vast onderdeel van onze werkwijze, zowel op locatie als binnen onze organisatie.",
   },
@@ -43,7 +43,7 @@ const certs: Cert[] = [
 export function CertificationStrip() {
   const isEn = useLocale() === "en";
   const labelsEn: Record<string, { label: string; alt: string }> = {
-    vca: { label: "VCA VOL certified", alt: "VCA VOL certified — VoltFix electrician Amsterdam" },
+    vca: { label: "VCA** certified", alt: "VCA** certified — VoltFix electrician Amsterdam" },
     iso: { label: "ISO 9001 certified", alt: "ISO 9001 certified — VoltFix quality management" },
     leerbedrijf: { label: "Recognised training company", alt: "Recognised training company — VoltFix trains electricians" },
   };
@@ -159,7 +159,7 @@ export function CertificationCards() {
 export function CertificationFooterMark() {
   const isEn = useLocale() === "en";
   const labelsEn: Record<string, string> = {
-    vca: "VCA VOL certified",
+    vca: "VCA** certified",
     iso: "ISO 9001 certified",
     leerbedrijf: "Recognised training company",
   };
