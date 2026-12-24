@@ -64,9 +64,9 @@ const faqs = [
 export const Route = createFileRoute("/perilex-stekker")({
   head: () => ({
     meta: pageMeta({
-      title: "Perilex Stekker: Uitleg, Aansluiten & Kosten | VoltFix",
+      title: "Perilex-stekker: wat is het en wat kost aansluiten? | VoltFix",
       description:
-        "Uitleg over de Perilex-stekker, kookgroepen, fabrikantschema's en veilige aansluiting van een kookplaat, oven of fornuis in Amsterdam.",
+        `Wat is een Perilex-stekker, wat is het verschil tussen 2 en 3 fase en wat kost aansluiten? ${standard} bij een geschikte aansluiting in Amsterdam.`,
       path,
       ogTitle: "Perilex-stekker: uitleg en veilige aansluiting",
       ogDescription:
@@ -115,9 +115,9 @@ function Page() {
             <span className="block text-primary">uitleg, aansluiten en kosten</span>
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-foreground/80 sm:text-lg">
-             Een Perilex-stekker wordt in Nederland vaak gebruikt voor een inductiekookplaat,
-             oven of fornuis. Hier lees je wat de stekker wel en niet vertelt, welke controle nodig
-             is en welke tarieven gelden voor aansluiting en beoordeling.
+             Een Perilex-stekker is een vijfpolige stekker voor een inductiekookplaat, oven of
+             fornuis. Laten aansluiten kost {standard} bij een geschikte wandcontactdoos en
+             werkende groep. Hieronder lees je wat de stekker wel en niet vertelt over je aansluiting.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <a
@@ -173,6 +173,22 @@ function Page() {
           <p>
              Laat een elektricien controleren welke variant aanwezig is. Meet niet zelf onder
              spanning en verwijder geen afdekkingen.
+          </p>
+
+          <h2>Perilex op 2 of 3 fase: wat is het verschil?</h2>
+          <p>
+             Bij een 2-fase aansluiting verdeelt het apparaat het vermogen over twee fasen, bij een{" "}
+             <span className="whitespace-nowrap">3-fase</span> aansluiting over drie. De
+             Perilex-stekker ziet er in beide gevallen hetzelfde uit. Je kunt dus niet aan de stekker
+             of wandcontactdoos zien welke aansluiting je hebt.
+          </p>
+          <p>
+             Welke variant past, hangt af van het fabrikantschema en van de groep in je meterkast.
+             Heb je nog geen 3-fase aansluiting en is die wel nodig? Lees dan meer over{" "}
+            <Link to="/3-fase-aansluiting-amsterdam" className="font-semibold text-primary underline">
+              een 3-fase aansluiting in Amsterdam
+            </Link>
+            .
           </p>
 
           <h2>Welk apparaat vraagt welke aansluiting?</h2>

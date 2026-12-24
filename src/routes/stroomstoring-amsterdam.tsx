@@ -337,6 +337,15 @@ function Page() {
           juiste meetapparatuur en verhelpt het probleem bij de bron.
         </p>
 
+        <h2>Uit de praktijk: geen stroom in de keuken</h2>
+        <p>
+          In oktober 2026 had een klant geen stroom meer in de keuken. We hebben de installatie
+          doorgemeten en verschillende stopcontacten en lichtpunten gecontroleerd. De voeding naar
+          de keuken bleek via de woonkamer te lopen. Na het demonteren van een lamp vonden we daar
+          de oorzaak: een verbrande draad bij een verbinding. We hebben de beschadigde bedrading
+          hersteld, waarna alles in de keuken weer werkte.
+        </p>
+
         <h2>Kortsluiting oplossen in Amsterdam</h2>
         <p>
           Kortsluiting is een veelvoorkomende oorzaak van storingen, zeker in oudere Amsterdamse

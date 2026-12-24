@@ -47,9 +47,9 @@ const faqs = [
 export const Route = createFileRoute("/groepenkast-samenstellen")({
   head: () => ({
     meta: pageMeta({
-      title: "Groepenkast samenstellen: complete gids (NEN 1010) | VoltFix",
+      title: "Groepenkast samenstellen: indeling en aantal groepen | VoltFix",
       description:
-        "Groepenkast samenstellen in 2026? Overzicht van groepen, aardlekautomaten, Perilex en NEN 1010-eisen. Checklist en prijsindicatie van VoltFix.",
+        "Hoeveel groepen heeft een meterkast nodig? Vaak 8 tot 12 voor een eengezinswoning. Bekijk de indeling per ruimte, aardlekautomaten en Perilex.",
       path,
       ogTitle: "Groepenkast samenstellen — praktische gids | VoltFix",
       ogDescription:
@@ -140,9 +140,10 @@ function Page() {
           daarom een eigen aardlekautomaat te krijgen.
         </p>
 
-        <h2>2. Hoeveel groepen heeft u nodig?</h2>
+        <h2>2. Hoeveel groepen in de meterkast, en welke indeling?</h2>
         <p>
-          Als vuistregel voor een Amsterdamse woning:
+          Een gemiddelde eengezinswoning heeft 8 tot 12 groepen nodig. Als vuistregel voor de
+          indeling van een Amsterdamse woning:
         </p>
         <ul>
           <li>1 groep voor de <strong>inductiekookplaat</strong> (Perilex of krachtstroom).</li>

@@ -22,7 +22,7 @@ const faqs = perilexFaqs("nl");
 export const Route = createFileRoute("/perilex-amsterdam")({
   head: () => ({
     meta: pageMeta({
-        title: "Perilex aansluiten Amsterdam: kosten en aanvraag | VoltFix",
+        title: "Perilex aansluiten Amsterdam: vast €145,20 incl. btw | VoltFix",
       description:
           "Perilex of kookplaat laten aansluiten in Amsterdam: €145,20 incl. btw bij een geschikte wandcontactdoos en werkende kookgroep. Incl. voorrijden en testen.",
       path,

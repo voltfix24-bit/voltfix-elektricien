@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { eurEn, prices } from "@/lib/pricing";
 import heroImg from "@/assets/voltfix-lamp-ophangen.webp.asset.json";
 import { ServicePage } from "@/components/service-page";
 import { Prose } from "@/components/prose";
@@ -56,12 +57,12 @@ const faqs = [
 export const Route = createFileRoute("/en-gb/elektricien-amsterdam")({
   head: () => ({
     meta: pageMeta({
-      title: "English-speaking Electrician Amsterdam | VoltFix",
+      title: "Electrician in Amsterdam | English-speaking, 24/7 | VoltFix",
       description:
-        "Need an electrician in Amsterdam? VoltFix is fast on site, local and available 24/7 for emergencies. English-speaking. Fixed price up front. Call now.",
+        `English-speaking electrician in Amsterdam. Faults from ${eurEn(prices.emergencyFirstHour)} for the first hour, planned work ${eurEn(prices.hourly)} per hour, incl. VAT. No call-out fee. Call 24/7.`,
       path: enPath,
       ogTitle: "Electrician Amsterdam",
-      ogDescription: "Fast, reliable and local. 24/7 emergency electrician across Amsterdam.",
+      ogDescription: "English-speaking electrician for faults and planned work. Clear rates incl. VAT, available by phone 24/7.",
       locale: "en",
     }),
     links: [{ rel: "canonical", href: absoluteUrl(enPath) }, ...altLinks(nlPath)],
@@ -133,7 +134,24 @@ function Page() {
           to look out for in both older and newer homes.
         </p>
 
-        <h2>Transparent rates and a warranty</h2>
+        <h2>What does an electrician in Amsterdam cost?</h2>
+        <ul>
+          <li>
+            <strong>Planned work:</strong> {eurEn(prices.hourly)} per hour, Mon–Fri 08:00–18:00
+          </li>
+          <li>
+            <strong>Fault or emergency, Mon–Fri 08:00–18:00:</strong>{" "}
+            {eurEn(prices.emergencyFirstHour)} for the first hour
+          </li>
+          <li>
+            <strong>Evenings, nights, weekends and public holidays:</strong>{" "}
+            {eurEn(prices.offHoursFirstHour)} for the first hour
+          </li>
+        </ul>
+        <p>
+          All rates include VAT, and there is no call-out fee in Amsterdam, Amstelveen, Diemen,
+          Ouder-Amstel and Zaandam. After the first hour of a fault call we charge per 15 minutes.
+        </p>
         <p>
           You always get a fixed price agreed up front, so you're never faced with surprises. All
           our work is carried out to the NEN 1010 standard and we provide a warranty on completed
