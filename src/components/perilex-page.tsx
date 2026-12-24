@@ -107,7 +107,10 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
       return;
     }
     nonce.current += 1;
-    setRequest({ answers: cta.answers, nonce: nonce.current });
+    setRequest({
+      answers: id === "hero_primary" ? { intent: "connect_existing" } : cta.answers,
+      nonce: nonce.current,
+    });
     setOpen(true);
     setBookingActive(true, { initialService: 'perilex', initialIntent: cta.priceRuleId === 'site_survey' ? 'survey' : 'price', sourcePage: path });
   }

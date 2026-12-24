@@ -1,3 +1,4 @@
+import { SocketIllustration } from "@/components/perilex/PerilexSocket";
 import { useEffect, useRef } from 'react';
 import { AlertTriangle, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -40,22 +41,36 @@ const intentChoices: Choice<PerilexIntent>[] = [
 ];
 
 const preparationChoices: Choice<PerilexPreparation>[] = [
-  { id: 'yes', nl: 'Ja, Perilex-stopcontact en geschikte werkende groep zijn aanwezig', en: 'Yes, the Perilex socket and a suitable working circuit are in place' },
-  { id: 'unsure', nl: 'Dat weet ik niet zeker', en: 'I am not sure' },
-  { id: 'no', nl: 'Er moet waarschijnlijk iets worden aangelegd of aangepast', en: 'Something probably needs to be installed or changed' },
+  {
+    id: "yes",
+    nl: "Ja, Perilex-stopcontact en geschikte werkende groep zijn aanwezig",
+    en: "Yes, the Perilex socket and a suitable working circuit are in place",
+  },
+  {
+    id: "unsure",
+    nl: "Dat weet ik niet zeker",
+    en: "I am not sure",
+    nlNote: "Geen probleem, wij beoordelen het gratis op basis van foto's.",
+    enNote: "No problem, we can assess it for free from photos.",
+  },
+  {
+    id: "no",
+    nl: "Er moet waarschijnlijk iets worden aangelegd of aangepast",
+    en: "Something probably needs to be installed or changed",
+  },
 ];
 
 const urgencyChoices: Choice<PerilexUrgency>[] = [
   {
-    id: 'standard',
-    nl: 'Normale planning, beschikbaarheid na beoordeling',
-    en: 'Standard scheduling, availability confirmed after assessment',
+    id: "standard",
+    nl: "Normale planning, beschikbaarheid na beoordeling",
+    en: "Standard scheduling, availability confirmed after assessment",
     amountExVatCents: perilexCatalog.rules.existing_connection_standard.amountExVatCents,
   },
   {
-    id: 'priority_24h',
-    nl: 'Bij voorkeur binnen 24 uur',
-    en: 'Preferably within 24 hours',
+    id: "priority_24h",
+    nl: "Bij voorkeur binnen 24 uur",
+    en: "Preferably within 24 hours",
     nlNote: perilexAvailabilityNote.nl,
     enNote: perilexAvailabilityNote.en,
     amountExVatCents: perilexCatalog.rules.existing_connection_priority_24h.amountExVatCents,
@@ -63,11 +78,17 @@ const urgencyChoices: Choice<PerilexUrgency>[] = [
 ];
 
 const reviewChoices: Choice<PerilexReviewChoice>[] = [
-  { id: 'photo_review', nl: 'Eerst mijn situatie laten beoordelen', en: 'Have my situation reviewed first', nlNote: 'Prijs na beoordeling.', enNote: 'Price after review.' },
   {
-    id: 'site_survey',
-    nl: 'Schouw op locatie aanvragen',
-    en: 'Request an on-site survey',
+    id: "photo_review",
+    nl: "Eerst mijn situatie laten beoordelen",
+    en: "Have my situation reviewed first",
+    nlNote: "Gratis. Prijs na beoordeling.",
+    enNote: "Free. Price after assessment.",
+  },
+  {
+    id: "site_survey",
+    nl: "Schouw op locatie aanvragen",
+    en: "Request an on-site survey",
     nlNote: perilexDeductibleNote.nl,
     enNote: perilexDeductibleNote.en,
     amountExVatCents: perilexCatalog.rules.site_survey.amountExVatCents,
@@ -91,6 +112,19 @@ export function perilexAnswersSummary(answers: PerilexAnswers, lang: GroupLocale
   }).join(' · ') || '—';
 }
 
+function SocketHelp({ en }: { en: boolean }) {
+  return (
+    <div className="mb-3 flex items-center gap-3 text-sm text-muted-foreground">
+      <SocketIllustration />
+      <p>
+        {en
+          ? "A Perilex socket has four round holes and a flat slot in the middle. Your hob also needs a suitable working circuit in the fuse box."
+          : "Een Perilex-stopcontact heeft vier ronde gaten en een platte opening in het midden. Voor je kookplaat heb je ook een geschikte, werkende groep in de meterkast nodig."}
+      </p>
+    </div>
+  );
+}
+
 function Question<T extends string>({
   lang, name, title, choices, value, onChange, testId,
 }: {
@@ -105,6 +139,7 @@ function Question<T extends string>({
   const en = lang === 'en';
   return <fieldset className="min-w-0" data-testid={testId}>
     <legend className="mb-3 text-base font-bold">{title}</legend>
+    {name === "perilex-preparation" && <SocketHelp en={en} />}
     <div className="grid min-w-0 gap-3">
       {choices.map(choice => {
         const note = en ? choice.enNote : choice.nlNote;
@@ -144,9 +179,10 @@ export function PerilexIntakeStep({
   const followUp = useRef<HTMLDivElement>(null);
   const intent = answers.intent;
 
+  const userChoice = useRef(false);
   // Soepel scrollen binnen de modal zodra een relevante vervolgvraag verschijnt.
   useEffect(() => {
-    if (!intent) return;
+    if (!intent || !userChoice.current) return;
     const node = followUp.current;
     if (!node) return;
     const timer = window.setTimeout(() => node.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
@@ -159,7 +195,7 @@ export function PerilexIntakeStep({
     intent === 'unsure' ||
     (intent === 'connect_existing' && (answers.preparation === 'no' || answers.preparation === 'unsure'));
 
-  return <div className="grid min-w-0 gap-6">
+  return <div className="grid min-w-0 gap-6" onChangeCapture={() => { userChoice.current = true; }}>
     <Question
       lang={lang}
       name="perilex-intent"
@@ -178,7 +214,7 @@ export function PerilexIntakeStep({
         title={en ? 'Is everything already there and working?' : 'Is alles al aanwezig en werkend?'}
         choices={preparationChoices}
         value={answers.preparation}
-        onChange={id => setAnswers({ ...answers, preparation: id, urgency: null, reviewChoice: null })}
+        onChange={id => setAnswers({ ...answers, preparation: id, urgency: id === 'yes' ? answers.urgency : null, reviewChoice: null })}
       />}
 
       {intent === 'connect_existing' && answers.preparation === 'yes' && <div className="grid min-w-0 gap-3">

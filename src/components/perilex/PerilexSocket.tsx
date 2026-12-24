@@ -31,64 +31,129 @@ const LEADS = [
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const SANS = "'Plus Jakarta Sans', system-ui, sans-serif";
 
+export function SocketIllustration() {
+  return (
+    <svg viewBox="0 0 300 300" className="size-20 shrink-0" aria-hidden="true">
+      <SocketFace />
+    </svg>
+  );
+}
+
+function SocketFace() {
+  return (
+    <>
+      <defs>
+        <linearGradient id="pxPlate" x1=".15" y1="0" x2=".85" y2="1">
+          <stop offset="0" stopColor="#FFFDF6" />
+          <stop offset=".4" stopColor="#F7F1E2" />
+          <stop offset="1" stopColor="#E6DEC9" />
+        </linearGradient>
+        <radialGradient id="pxWell" cx=".4" cy=".32" r=".85">
+          <stop offset="0" stopColor="#F6EFDD" />
+          <stop offset=".7" stopColor="#EAE1CB" />
+          <stop offset="1" stopColor="#CFC5AC" />
+        </radialGradient>
+        <radialGradient id="pxHole" cx=".4" cy=".3" r=".9">
+          <stop offset="0" stopColor="#4A443A" />
+          <stop offset=".55" stopColor="#241F19" />
+          <stop offset="1" stopColor="#100D0A" />
+        </radialGradient>
+        <linearGradient id="pxBlade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#E9E4D6" />
+          <stop offset=".5" stopColor="#FDFBF4" />
+          <stop offset="1" stopColor="#D6CFBC" />
+        </linearGradient>
+      </defs>
+
+      {/* wandplaat */}
+      <rect
+        x="12"
+        y="12"
+        width="276"
+        height="276"
+        rx="12"
+        fill="url(#pxPlate)"
+        stroke="rgba(70,60,40,.28)"
+        strokeWidth="1.8"
+      />
+      <rect
+        x="20"
+        y="20"
+        width="260"
+        height="260"
+        rx="9"
+        fill="none"
+        stroke="rgba(255,255,255,.75)"
+        strokeWidth="1.6"
+      />
+
+      {/* verzonken binnenwerk */}
+      <circle cx="150" cy="152" r="90" fill="rgba(90,78,56,.1)" />
+      <circle
+        cx="150"
+        cy="150"
+        r="88"
+        fill="url(#pxWell)"
+        stroke="rgba(70,60,40,.22)"
+        strokeWidth="1.6"
+      />
+      <circle
+        cx="150"
+        cy="150"
+        r="80"
+        fill="none"
+        stroke="rgba(255,255,255,.5)"
+        strokeWidth="1.4"
+      />
+      <path
+        d="M136 64 h28 v12 h-28 Z"
+        fill="url(#pxPlate)"
+        stroke="rgba(70,60,40,.22)"
+        strokeWidth="1.4"
+      />
+      <text
+        x="150"
+        y="222"
+        textAnchor="middle"
+        fontFamily={MONO}
+        fontSize="13"
+        fontWeight="700"
+        letterSpacing="2.5"
+        fill="rgba(90,78,56,.35)"
+      >
+        PERILEX
+      </text>
+
+      {/* contactgaten */}
+      {HOLES.map(([cx, cy], i) => (
+        <circle key={`hole-${i}`} cx={cx} cy={cy} r="19" fill="url(#pxHole)" />
+      ))}
+
+      {/* aardestrip */}
+      <rect
+        x="130"
+        y="140"
+        width="40"
+        height="20"
+        rx="4"
+        fill="url(#pxBlade)"
+        stroke="#15803D"
+        strokeWidth="2"
+      />
+      <rect x="135" y="146" width="30" height="8" rx="2.5" fill="#1B1814" />
+    </>
+  );
+}
+
 export default function PerilexSocket({ readings, pins, onToggle, lang = "nl" }: Props) {
   const T = COPY[lang];
   return (
     <div style={{ position: "relative" }}>
-      <svg viewBox="0 0 300 300" style={{ display: "block", width: "100%", height: "auto", userSelect: "none" }}>
-        <defs>
-          <linearGradient id="pxPlate" x1=".15" y1="0" x2=".85" y2="1">
-            <stop offset="0" stopColor="#FFFDF6" />
-            <stop offset=".4" stopColor="#F7F1E2" />
-            <stop offset="1" stopColor="#E6DEC9" />
-          </linearGradient>
-          <radialGradient id="pxWell" cx=".4" cy=".32" r=".85">
-            <stop offset="0" stopColor="#F6EFDD" />
-            <stop offset=".7" stopColor="#EAE1CB" />
-            <stop offset="1" stopColor="#CFC5AC" />
-          </radialGradient>
-          <radialGradient id="pxHole" cx=".4" cy=".3" r=".9">
-            <stop offset="0" stopColor="#4A443A" />
-            <stop offset=".55" stopColor="#241F19" />
-            <stop offset="1" stopColor="#100D0A" />
-          </radialGradient>
-          <linearGradient id="pxBlade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#E9E4D6" />
-            <stop offset=".5" stopColor="#FDFBF4" />
-            <stop offset="1" stopColor="#D6CFBC" />
-          </linearGradient>
-        </defs>
-
-        {/* wandplaat */}
-        <rect x="12" y="12" width="276" height="276" rx="12" fill="url(#pxPlate)" stroke="rgba(70,60,40,.28)" strokeWidth="1.8" />
-        <rect x="20" y="20" width="260" height="260" rx="9" fill="none" stroke="rgba(255,255,255,.75)" strokeWidth="1.6" />
-
-        {/* verzonken binnenwerk */}
-        <circle cx="150" cy="152" r="90" fill="rgba(90,78,56,.1)" />
-        <circle cx="150" cy="150" r="88" fill="url(#pxWell)" stroke="rgba(70,60,40,.22)" strokeWidth="1.6" />
-        <circle cx="150" cy="150" r="80" fill="none" stroke="rgba(255,255,255,.5)" strokeWidth="1.4" />
-        <path d="M136 64 h28 v12 h-28 Z" fill="url(#pxPlate)" stroke="rgba(70,60,40,.22)" strokeWidth="1.4" />
-        <text
-          x="150"
-          y="222"
-          textAnchor="middle"
-          fontFamily={MONO}
-          fontSize="13"
-          fontWeight="700"
-          letterSpacing="2.5"
-          fill="rgba(90,78,56,.35)"
-        >
-          PERILEX
-        </text>
-
-        {/* contactgaten */}
-        {HOLES.map(([cx, cy], i) => (
-          <circle key={`hole-${i}`} cx={cx} cy={cy} r="19" fill="url(#pxHole)" />
-        ))}
-
-        {/* aardestrip */}
-        <rect x="130" y="140" width="40" height="20" rx="4" fill="url(#pxBlade)" stroke="#15803D" strokeWidth="2" />
-        <rect x="135" y="146" width="30" height="8" rx="2.5" fill="#1B1814" />
+      <svg
+        viewBox="0 0 300 300"
+        style={{ display: "block", width: "100%", height: "auto", userSelect: "none" }}
+      >
+        <SocketFace />
         <path d="M256 150 h-84" fill="none" stroke="#15803D" strokeWidth="1.8" strokeLinecap="round" />
         <circle cx="171" cy="150" r="3.4" fill="#15803D" />
 

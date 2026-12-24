@@ -20,7 +20,7 @@ export const attachmentCopy = {
     addPhoto: 'Foto toevoegen',
     addFile: 'Bestand of PDF',
     hint: 'JPG, PNG, WebP of PDF · max. 8 bestanden. Een iPhone-foto (HEIC) zetten we in je browser om naar JPG.',
-    later: 'Ik lever de gevraagde bestanden later aan',
+    later: "Ik stuur foto's later",
     laterWithFiles: 'Ik lever eventuele ontbrekende bestanden later aan',
     laterKeep: 'Wat je al hebt geüpload blijft bewaard.',
     countSaved: 'opgeslagen',
@@ -31,7 +31,8 @@ export const attachmentCopy = {
     retry: 'Opnieuw proberen',
     statuses: { preparing: 'Klaarmaken…', queued: 'Klaar om te versturen', uploading: 'Bezig met uploaden…', uploaded: 'Opgeslagen', failed: 'Uploaden mislukt' },
     safety: 'Bij een warme aansluiting, brandlucht of vonken: bel ons eerst. Foto’s zijn dan niet belangrijk.',
-    recommended: 'Aanbevolen: een foto van de groepenkast en van de plek van de aansluiting.',
+    recommended:
+      "Handig om te zien: het stopcontact, de buitenkant van de groepenkast en het typeplaatje van het apparaat.",
     newInstall: 'Handig: een foto van de groepenkast, de plek van de aansluiting en — bij een keuken — de installatietekening.',
     noOpen: 'Maak de foto’s van buitenaf. Open of demonteer nooit zelf een stopcontact of groepenkast.',
     categories: {
@@ -65,7 +66,7 @@ export const attachmentCopy = {
     addPhoto: 'Add photo',
     addFile: 'File or PDF',
     hint: 'JPG, PNG, WebP or PDF · up to 8 files. An iPhone photo (HEIC) is converted to JPG in your browser.',
-    later: 'I will send the requested files later',
+    later: "I will send photos later",
     laterWithFiles: 'I will send any missing files later',
     laterKeep: 'Files you already uploaded are kept.',
     countSaved: 'saved',
@@ -76,7 +77,8 @@ export const attachmentCopy = {
     retry: 'Try again',
     statuses: { preparing: 'Preparing…', queued: 'Ready to send', uploading: 'Uploading…', uploaded: 'Saved', failed: 'Upload failed' },
     safety: 'If the connection is hot, smells burnt or sparks: call us first. Photos are not important then.',
-    recommended: 'Recommended: a photo of the consumer unit and of the spot for the connection.',
+    recommended:
+      "Helpful photos: the socket, the outside of the fuse box and the appliance rating plate.",
     newInstall: 'Helpful: a photo of the consumer unit, the spot for the connection and — for a kitchen — the drawing.',
     noOpen: 'Take photos from the outside. Never open or dismantle a socket or consumer unit yourself.',
     categories: {
@@ -162,7 +164,7 @@ export function PerilexAttachmentsStep({ lang, route, intent, items, addFiles, r
 
   const guidance = route === 'safety_call'
     ? copy.safety
-    : route === 'photo_review'
+    : intent === "connect_existing" || route === "photo_review"
       ? copy.recommended
       : intent === 'new_installation' || intent === 'kitchen_renovation'
         ? copy.newInstall
