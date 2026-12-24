@@ -92,7 +92,7 @@ function Page() {
         <div className="space-y-5 text-[0.975rem] leading-relaxed text-muted-foreground">
           <h2 className="text-2xl font-bold text-foreground">Het verhaal van VoltFix</h2>
           <p>
-            VoltFix is een Amsterdamse elektrotechnisch installateur met hart voor het vak. We
+            VoltFix is sinds {business.foundingDate} een Amsterdamse elektrotechnisch installateur met hart voor het vak. We
             kennen de stad, haar karakteristieke grachtenpanden en de moderne appartementen op
             IJburg en in Zuidoost. Die kennis maakt het verschil: we weten hoe oudere installaties
             in elkaar zitten en hoe we ze veilig naar de eisen van vandaag brengen.

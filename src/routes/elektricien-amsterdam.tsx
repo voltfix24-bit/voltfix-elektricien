@@ -48,7 +48,7 @@ const faqs = [
   },
   {
     q: "Werken jullie ook voor VvE's, verhuurders en bedrijven in Amsterdam?",
-    a: "Ja. We doen periodieke NEN 3140-keuringen voor VvE's en verhuurders, verzorgen elektra voor winkels, kantoren en horeca en werken met één vaste monteur per adres. U krijgt een rapportage per adres en een factuur op naam van de VvE of onderneming.",
+    a: "Ja. We verzorgen elektra voor VvE's, verhuurders, winkels, kantoren en horeca en werken met één vaste monteur per adres. U krijgt een factuur op naam van de VvE of onderneming.",
   },
   ...priceProcessFaqs.nl.elektricien,
 ];
@@ -167,7 +167,7 @@ function Page() {
             <a href="/laadpaal-amsterdam">Laadpaal installeren</a> aan huis of in een VvE-garage
           </li>
           <li>
-            Installatiewerk volgens NEN 1010 en NEN 3140, ook vóór verkoop of verhuur
+            Installatiewerk volgens NEN 1010, ook vóór verkoop of verhuur
           </li>
           <li>Extra stopcontacten, verlichting, buitenaansluitingen en dimmers</li>
         </ul>
@@ -220,8 +220,7 @@ function Page() {
           Werk aan de meterruimte, de schacht of gemeenschappelijke ruimtes vraagt meestal
           toestemming van de VvE of de beheerder. Wij leveren een omschrijving van de
           werkzaamheden die u kunt indienen en stemmen desgewenst rechtstreeks af over toegang tot
-          de meterruimte, laden en lossen en de werktijden in het pand. Voor VvE's voeren we
-          daarnaast periodieke elektrakeuringen uit.
+          de meterruimte, laden en lossen en de werktijden in het pand.
         </p>
 
         <h2>Renovatie van oudere Amsterdamse woningen</h2>
@@ -248,7 +247,7 @@ function Page() {
         <h3>Grachtenpand Centrum — VvE met oude stoppenkast</h3>
         <p>
           Bij een VvE aan de grachtengordel bleek de gemeenschappelijke installatie nog zonder
-          aardlek te werken. Na een NEN 3140-inspectie maakten we
+          aardlek te werken. Na een opname op locatie maakten we
           een gefaseerd plan: eerst de trappenhuisverlichting en de meterkast, daarna per woonlaag.
           Zo bleef het pand bewoonbaar en kon de VvE de kosten over twee boekjaren spreiden.
         </p>

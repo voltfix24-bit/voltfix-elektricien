@@ -264,8 +264,8 @@ export function GroepenkastPhotoRoute({ lang, onUpload }: { lang: GroupLocale; o
       <h3 className="flex items-center gap-2 text-lg font-bold"><Camera className="size-5 shrink-0 text-primary" aria-hidden />{en ? 'Not sure which package you need?' : 'Weet je niet welk pakket je nodig hebt?'}</h3>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {en
-          ? 'Send a photo of your opened fuse box. We usually reply within 1 hour during opening hours.'
-          : 'Stuur een foto van je geopende groepenkast. We reageren meestal binnen 1 uur tijdens openingstijden.'}
+          ? 'Send a photo of your opened fuse box. We reply within 15 minutes.'
+          : 'Stuur een foto van je geopende groepenkast. Reactie binnen 15 minuten.'}
       </p>
       <p className="mt-2 flex items-start gap-2 text-sm font-semibold">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />

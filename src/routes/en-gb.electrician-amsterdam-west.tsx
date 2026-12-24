@@ -70,7 +70,7 @@ export const Route = createFileRoute("/en-gb/electrician-amsterdam-west")({
       ldScript(
         locationServiceSchema({
           name: `Electrician ${area}`,
-          description: `English-speaking electrician in ${area} — emergencies, fuse boxes, perilex, EV chargers and NEN 1010/3140 inspections across ${neighborhoods.join(", ")} (postcodes ${postcodes}).`,
+          description: `English-speaking electrician in ${area} — emergencies, fuse boxes, perilex, EV chargers and installation work to NEN 1010 across ${neighborhoods.join(", ")} (postcodes ${postcodes}).`,
           path: enPath,
           postcodes: ["1051", "1052", "1053", "1054", "1055", "1056", "1057", "1058"],
           neighborhoods,
@@ -124,7 +124,7 @@ function Page() {
           <li>Perilex sockets for induction or oven around Kinkerstraat and Jan Evertsenstraat</li>
           <li>Short circuits and tripping RCDs in 1930s properties</li>
           <li>Lighting, dimmers and spot fittings</li>
-          <li>Extra circuits and NEN 3140 inspections for small businesses in Bellamybuurt</li>
+          <li>Extra circuits for small businesses in Bellamybuurt</li>
           <li>EV charger installation in Westerpark, Houthavens and Bos en Lommer</li>
         </ul>
         <h2>Fast on site: no hunt for parking</h2>

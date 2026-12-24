@@ -163,7 +163,7 @@ export const Route = createFileRoute("/en-gb/")({
           url: `${business.url}${amsterdamImg.url}`,
           name: "VoltFix electrician Amsterdam service area",
           description:
-            "Map of the VoltFix electrician service area in Amsterdam and surrounding areas. 24/7 emergency service, power outages, fuse box replacement, Perilex connections, EV charger installation and NEN 1010 inspection in Centre, South, West, East, North, De Pijp, IJburg and surrounding areas.",
+            "Map of the VoltFix electrician service area in Amsterdam and surrounding areas. 24/7 emergency service, power outages, fuse box replacement, Perilex connections, EV charger installation and installation work to NEN 1010 in Centre, South, West, East, North, De Pijp, IJburg and surrounding areas.",
           caption: "VoltFix service area across Amsterdam and surrounding areas",
           width: 1920,
           height: 1440,
@@ -319,7 +319,7 @@ function Home() {
             <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 t-meta">
               {[
                 { icon: Clock, label: "24/7", sub: "available" },
-                { icon: MapPin, label: `${business.yearsInAmsterdam} years`, sub: "serving Amsterdam" },
+                { icon: MapPin, label: `Since ${business.foundingDate}`, sub: "serving Amsterdam" },
                 { icon: ShieldCheck, label: "NEN 1010", sub: "& 12-month warranty" },
               ].map(({ icon: Icon, label, sub }) => (
                 <li key={label} className="flex items-center gap-2">
@@ -601,8 +601,8 @@ function Home() {
             {[
               "All work to NEN 1010",
               "12-month labour warranty, 2 years on materials",
-              "Fuse box safety inspection on request",
-              "Qualified, VCA VOL-certified electricians",
+              "Checked and measured at handover",
+              "VCA**-certified company with qualified electricians",
             ].map((t) => (
               <div
                 key={t}

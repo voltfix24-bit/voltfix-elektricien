@@ -48,7 +48,7 @@ const sharedFaqs = (name: string): LocationFaq[] => [
   },
   {
     q: `Wat kost een elektricien in ${name}?`,
-    a: "U krijgt altijd een vaste prijsafspraak vooraf. Voorrijkosten en uurtarief bespreken we telefonisch of via WhatsApp, zodat u nooit voor verrassingen komt te staan.",
+    a: `Gepland werk kost ${eurNl(prices.hourly)} per uur. Een storing op werkdagen tussen 08:00 en 18:00 kost ${eurNl(prices.emergencyFirstHour)} voor het eerste uur; in de avond, nacht, het weekend en op feestdagen ${eurNl(prices.offHoursFirstHour)}. Daarna rekenen we per 15 minuten. Alle bedragen zijn incl. btw en we rekenen geen voorrijkosten in ${name}.`,
   },
   {
     q: "Zijn jullie gecertificeerd en geven jullie garantie?",
@@ -56,7 +56,7 @@ const sharedFaqs = (name: string): LocationFaq[] => [
   },
   {
     q: `Kan ik ook een offerte online aanvragen voor ${name}?`,
-    a: `Ja. Via onze offerte-pagina kunt u foto's van uw meterkast of situatie uploaden. U krijgt binnen 24 uur een indicatie voor uw klus in ${name}, meestal met vaste prijs.`,
+    a: `Ja. Via onze offerte-pagina kunt u foto's van uw meterkast of situatie uploaden. Reactie binnen ${business.replyMinutes} minuten; daarna bespreken we de prijs voor uw klus in ${name}.`,
   },
 ];
 

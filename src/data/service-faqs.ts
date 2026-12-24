@@ -39,11 +39,11 @@ export const priceProcessFaqs = {
     elektricien: [
       {
         q: "Wat kost een elektricien in Amsterdam per uur?",
-        a: `Ons uurtarief binnen kantooruren is ${perHourNl(prices.hourly)} inclusief voorrijden binnen Amsterdam. Bij een storing rekenen we ${firstHourAllInNl(prices.emergencyFirstHour)}; in de avond, nacht, het weekend en op feestdagen is dat ${firstHourAllInNl(prices.offHoursFirstHour)}. ${firstHourNoteNl} ${vatConsumerNoteNl}`,
+        a: `Ons uurtarief binnen kantooruren is ${perHourNl(prices.hourly)} inclusief voorrijden in Amsterdam, Amstelveen, Diemen, Ouder-Amstel en Zaandam. Bij een storing rekenen we ${firstHourAllInNl(prices.emergencyFirstHour)}; in de avond, nacht, het weekend en op feestdagen is dat ${firstHourAllInNl(prices.offHoursFirstHour)}. ${firstHourNoteNl} ${vatConsumerNoteNl}`,
       },
       {
         q: "Rekenen jullie voorrijkosten in Amsterdam?",
-        a: "Nee, binnen Amsterdam en Amstelveen zitten de voorrijkosten in het tarief. Buiten dit gebied stemmen we vooraf af of er reiskosten bij komen — u weet het altijd voordat we rijden.",
+        a: "Nee. In Amsterdam, Amstelveen, Diemen, Ouder-Amstel en Zaandam rekenen we geen voorrijkosten. Buiten dit gebied stemmen we vooraf af of er reiskosten bij komen — u weet het altijd voordat we rijden.",
       },
       {
         q: "Hoe verloopt een afspraak met VoltFix?",
@@ -163,11 +163,11 @@ export const priceProcessFaqs = {
     elektricien: [
       {
         q: "How much does an electrician in Amsterdam cost per hour?",
-        a: `Our hourly rate during office hours is ${perHourEn(prices.hourly)}, call-out within Amsterdam included. For a fault call we charge ${firstHourAllInEn(prices.emergencyFirstHour)}; evenings, nights, weekends and public holidays are ${firstHourAllInEn(prices.offHoursFirstHour)}. ${firstHourNoteEn} ${vatConsumerNoteEn}`,
+        a: `Our hourly rate during office hours is ${perHourEn(prices.hourly)}, call-out included in Amsterdam, Amstelveen, Diemen, Ouder-Amstel and Zaandam. For a fault call we charge ${firstHourAllInEn(prices.emergencyFirstHour)}; evenings, nights, weekends and public holidays are ${firstHourAllInEn(prices.offHoursFirstHour)}. ${firstHourNoteEn} ${vatConsumerNoteEn}`,
       },
       {
         q: "Do you charge a call-out fee in Amsterdam?",
-        a: "No. Within Amsterdam and Amstelveen the call-out is included in the rate. Outside this area we agree any travel cost with you in advance, so you always know before we drive out.",
+        a: "No. There is no call-out fee in Amsterdam, Amstelveen, Diemen, Ouder-Amstel and Zaandam. Outside this area we agree any travel cost with you in advance, so you always know before we drive out.",
       },
       {
         q: "How does an appointment with VoltFix work?",

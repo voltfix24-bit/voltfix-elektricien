@@ -38,8 +38,8 @@ const faqs = [
     a: `Yes. For hospitality clients in the Centre we regularly work at night or very early morning, so the venue can stay open during service.`,
   },
   {
-    q: `Do you provide NEN 3140 periodic inspections for hotels and restaurants?`,
-    a: `Yes. We inspect hotels, restaurants and retail across the Centre and deliver a full NEN 3140 report suitable for your insurer.`,
+    q: `Do you work for hotels, restaurants and shops?`,
+    a: `Yes. We carry out installation work and fault-finding for hotels, restaurants and retail across the Centre. We do not offer standalone NEN 3140 inspections.`,
   },
   {
     q: "Are you NEN 1010 certified and insured?",
@@ -70,7 +70,7 @@ export const Route = createFileRoute("/en-gb/electrician-amsterdam-centre")({
       ldScript(
         locationServiceSchema({
           name: `Electrician ${area}`,
-          description: `English-speaking electrician in ${area} — emergencies, fuse boxes, perilex, EV chargers and NEN 1010/3140 inspections across ${neighborhoods.join(", ")} (postcodes ${postcodes}).`,
+          description: `English-speaking electrician in ${area} — emergencies, fuse boxes, perilex, EV chargers and installation work to NEN 1010 across ${neighborhoods.join(", ")} (postcodes ${postcodes}).`,
           path: enPath,
           postcodes: ["1011", "1012", "1013", "1014", "1015", "1016", "1017", "1018"],
           neighborhoods,
@@ -122,7 +122,7 @@ function Page() {
           <li>Extra circuits for hospitality kitchens around Nieuwmarkt and the Wallen</li>
           <li>Lighting, dimmers and spots in shops on Haarlemmerstraat</li>
           <li>Tripping RCDs in apartments above bars and restaurants</li>
-          <li>NEN 3140 inspections for hospitality, hotels and retail</li>
+          <li>Installation work and fault-finding for hospitality, hotels and retail</li>
           <li>Emergency call-outs on the Wallen outside office hours</li>
         </ul>
         <h2>Working in monuments: what we watch for</h2>

@@ -79,11 +79,11 @@ export function groupFaqs(lang: GroupLocale) {
     { q: 'Can you include induction cooking and solar panels?', a: 'Yes. Select the options in your price calculation. We check compatibility, circuit protection and any additional wiring during the photo review or site inspection. Any work outside the package is quoted and agreed before we start.' },
     { q: 'Is upgrading the grid connection included?', a: 'No. A three-phase fuse box is not the same as a three-phase grid connection. If your supply needs upgrading, your grid operator handles that separately and charges its own fees.' },
     { q: 'How do I take a photo safely?', a: 'Upload a photo of your fuse box with the cupboard door open. Do not unscrew the protective cover, remove seals or touch wiring. If a photo is not possible, request a site inspection.' },
-    { q: 'How quickly do you check my photo?', a: 'Usually within 1 hour during opening hours. This is an indication, not a guarantee; the final price and installation time are confirmed personally.' },
+    { q: 'How quickly do you check my photo?', a: 'We reply within 15 minutes. The final price and installation time are confirmed personally.' },
     { q: 'How long does replacement take?', a: 'A standard replacement usually takes half to a full working day. We agree the power-off period with you, remove the old box, install the new one and test and label all circuits.' },
     { q: 'Do you replace old wire-fuse boxes in Amsterdam?', a: 'Yes, including homes in Centrum, West, Zuid, Oost, Noord, De Pijp and IJburg, and the surrounding area. We check the wiring, earthing and available space before confirming the fixed price.' },
     { q: 'Can you prepare the board for an EV charger?', a: `Yes. An EV charger needs its own circuit; the extended three-phase package (10–12 circuits) from ${groupMoney(prices.groepenkast3PhaseExtended, 'en')} leaves room for it, so the board does not need opening twice.` },
-    { q: 'What does a site inspection cost?', a: `A site inspection costs ${groupMoney(prices.groepenkastSurvey, 'en')} and is fully deducted once you accept the fixed price. A photo review is free and usually answered within 1 hour during opening hours.` },
+    { q: 'What does a site inspection cost?', a: `A site inspection costs ${groupMoney(prices.groepenkastSurvey, 'en')} all-in, incl. VAT, and is fully deducted once you accept the fixed price. A photo review is free; we reply within 15 minutes.` },
     { q: 'What is the difference between a meter cupboard and a fuse box?', a: 'The meter cupboard is the space holding your meter and main supply, owned by the grid operator. The fuse box is the board with circuit breakers and RCD protection inside it — that is what we replace.' },
     { q: 'I rent my home or live in a building with a VvE. Can I request this?', a: 'Yes, but check permission first. Tenants need written approval from the landlord or housing association, because the fuse box is part of the property. In an apartment with a VvE (owners’ association), the fuse box inside your own home is usually private, while the meter cupboard, risers and communal installation belong to the association. We replace the private board; anything in the communal installation needs the VvE’s approval first.' },
   ] : [
@@ -94,11 +94,11 @@ export function groupFaqs(lang: GroupLocale) {
     { q: 'Kunnen inductie en zonnepanelen direct mee?', a: 'Ja. Kies de opties in je prijsberekening. Bij de foto- of schouwcontrole controleren we de combinatie, beveiliging en eventueel benodigde bekabeling. Werk buiten het pakket bespreken en prijzen we vóór de start.' },
     { q: 'Is verzwaring van de netaansluiting inbegrepen?', a: 'Nee. Een 3-fase groepenkast is niet hetzelfde als een 3-fase netaansluiting. Een eventuele verzwaring van je hoofdaansluiting regelt de netbeheerder apart, met eigen kosten.' },
     { q: 'Hoe maak ik veilig een foto?', a: 'Maak een foto met de deur van de meterkast open. Schroef de beschermkap niet los, verwijder geen zegels en raak geen bedrading aan. Lukt een foto niet? Vraag dan een schouw aan.' },
-    { q: 'Hoe snel controleren jullie mijn foto?', a: 'Meestal binnen 1 uur tijdens openingstijden. Dit is een indicatie, geen garantie; de definitieve prijs en het installatiemoment bevestigen we persoonlijk.' },
+    { q: 'Hoe snel controleren jullie mijn foto?', a: 'Reactie binnen 15 minuten. De definitieve prijs en het installatiemoment bevestigen we persoonlijk.' },
     { q: 'Hoe lang duurt het vervangen?', a: 'Een standaard vervanging duurt meestal een halve tot hele werkdag. We stemmen af wanneer de stroom uitgaat, voeren de oude kast af, plaatsen de nieuwe kast en testen en labelen alle groepen.' },
     { q: 'Vervangen jullie ook oude stoppenkasten in Amsterdam?', a: 'Ja, onder meer in Centrum, West, Zuid, Oost, Noord, De Pijp en IJburg en in de omgeving. We controleren bedrading, aarding en beschikbare ruimte voordat we je vaste prijs bevestigen.' },
     { q: 'Kunnen jullie de kast voorbereiden op een laadpaal?', a: `Ja. Een laadpaal vraagt een eigen groep; het uitgebreide 3-fase pakket (10–12 groepen) vanaf ${groupMoney(prices.groepenkast3PhaseExtended, 'nl')} houdt daar ruimte voor, zodat de kast niet twee keer open hoeft.` },
-    { q: 'Wat kost een schouw?', a: `Een schouw ter plaatse kost ${groupMoney(prices.groepenkastSurvey, 'nl')} en wordt volledig verrekend zodra je akkoord geeft op de vaste prijs. Een fotocontrole is gratis en krijg je meestal binnen 1 uur tijdens openingstijden terug.` },
+    { q: 'Wat kost een schouw?', a: `Een schouw ter plaatse kost ${groupMoney(prices.groepenkastSurvey, 'nl')} all-in, incl. btw, en wordt volledig verrekend zodra je akkoord geeft op de vaste prijs. Een fotocontrole is gratis. Reactie binnen 15 minuten.` },
     { q: 'Wat is het verschil tussen een meterkast en een groepenkast?', a: 'De meterkast is de ruimte met je meter en hoofdaansluiting, eigendom van de netbeheerder. De groepenkast is de kast met installatieautomaten en aardlekbeveiliging daarin — die vervangen wij.' },
     { q: 'Ik huur mijn woning of woon in een VvE. Kan ik dit aanvragen?', a: 'Ja, maar regel eerst toestemming. Huurders hebben schriftelijke toestemming van de verhuurder of woningcorporatie nodig, omdat de groepenkast bij de woning hoort. Woon je in een appartement met een VvE, dan is de groepenkast in je eigen woning meestal privé, terwijl de meterkast, stijgleidingen en gezamenlijke installatie van de VvE zijn. Wij vervangen de privékast; werk aan de gezamenlijke installatie vraagt eerst akkoord van de VvE.' },
   ];
@@ -129,8 +129,8 @@ export const groupShortAnswer = {
 };
 
 export const groupSurveyNote = {
-  nl: `Liever zekerheid vooraf? Plan een schouw van ${groupMoney(groupSurveyFee, 'nl')} — volledig verrekend zodra je akkoord geeft op de vaste prijs.`,
-  en: `Prefer certainty up front? Book a site inspection for ${groupMoney(groupSurveyFee, 'en')} — fully deducted once you accept the fixed price.`,
+  nl: `Liever zekerheid vooraf? Plan een schouw van ${groupMoney(groupSurveyFee, 'nl')} incl. btw — volledig verrekend zodra je akkoord geeft op de vaste prijs.`,
+  en: `Prefer certainty up front? Book a site inspection for ${groupMoney(groupSurveyFee, 'en')} incl. VAT — fully deducted once you accept the fixed price.`,
 };
 
 export type GroupSection = { id: string; q: string; short: string; body: string[]; links?: { href: string; label: string }[] };

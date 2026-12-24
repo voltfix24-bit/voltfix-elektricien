@@ -149,6 +149,7 @@ const LEGACY_PATH_REDIRECTS: Record<string, string> = {
   "/en-gb/electrical-inspection-amsterdam": "/en-gb/elektricien-amsterdam",
   // Oude Wix-/legacy-pagina's die nog vertoningen krijgen in Google
   "/stroomstoring-in-huis-oorzaken-en-oplossingen": "/stroomstoring-amsterdam",
+  "/perilex/aansluiting": "/perilex-amsterdam",
   "/perilex-inductie-kookgroep": "/perilex-amsterdam",
   "/blijf-in-contact-met-bezoekers-van-uw-site-en-stimuleer-hun-loyaliteit": "/",
   "/blog": "/",

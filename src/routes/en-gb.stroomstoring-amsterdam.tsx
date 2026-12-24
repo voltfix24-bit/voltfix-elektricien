@@ -152,7 +152,7 @@ const faqs = [
     q: "What does resolving a power outage cost?",
     a: (
       <>
-        You pay a fixed all-in rate for the first hour, including call-out within Amsterdam. After
+        You pay a fixed all-in rate for the first hour, including VAT and call-out. After
         the first hour we charge per 15 minutes. For exact rates and a no-obligation price estimate,
         you can{" "}
         <Link

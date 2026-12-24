@@ -61,7 +61,7 @@ type Props = {
 };
 
 const certificationBadges = [
-  { key: "vca", image: vcaBadge, nl: "VCA VOL", en: "VCA VOL" },
+  { key: "vca", image: vcaBadge, nl: "VCA**", en: "VCA**" },
   { key: "iso", image: isoBadge, nl: "ISO 9001", en: "ISO 9001" },
   { key: "school", image: leerbedrijfBadge, nl: "Erkend Leerbedrijf", en: "Recognised training company" },
 ] as const;

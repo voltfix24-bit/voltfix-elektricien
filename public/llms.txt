@@ -24,7 +24,8 @@
 - Instagram: https://www.instagram.com/voltfix_elektricien?utm_source=voltfix.nl&utm_medium=social&utm_content=instagram&utm_term=llms.txt (updates, projecten en klussen in beeld)
 - LinkedIn: https://www.linkedin.com/company/voltfix/?utm_source=voltfix.nl&utm_medium=social&utm_content=linkedin&utm_term=llms.txt (bedrijfsprofiel, zakelijke opdrachten en samenwerkingen)
 - Werkwijze & normen: installatiewerk volgens NEN 1010 en NEN 3140, KvK-geregistreerd, BTW-plichtig ondernemer. Let op: VoltFix biedt géén losse elektrische keuring of NEN 1010/NEN 3140-keuring als aparte dienst aan; de normen gelden voor de kwaliteit en oplevering van ons eigen installatiewerk.
-- Openingstijden: 24/7 geopend; geplande klussen op afspraak
+- Bereikbaarheid: 24/7 telefonisch bij storingen; geplande klussen op afspraak
+- Actief sinds: 2015
 - Kenmerken: lokaal, vakbekwaam, transparante tarieven, 12 maanden garantie op installatiewerk en 2 jaar fabrieksgarantie op materialen
 
 ## Diensten (kerndiensten)
@@ -33,28 +34,28 @@
 - [Stroomstoring Amsterdam](https://www.voltfix.nl/stroomstoring-amsterdam): kortsluiting, doorslaande aardlekschakelaars en stroomuitval opsporen en oplossen. Storing zoeken en oplossen: € 120 all-in voor het eerste uur.
 - [Groepenkast Amsterdam](https://www.voltfix.nl/groepenkast-amsterdam): all-in pakketten vanaf €695. 1-fase basis (6–8 groepen) €695; 3-fase basis (6–8 groepen) €845; 3-fase uitgebreid (10–12 groepen) €1.095. Inclusief materiaal, montage, 21% btw, testen, labelen en afvoer. Definitieve vaste prijs na foto- of schouwcontrole.
 - [3-fase aansluiting Amsterdam](https://www.voltfix.nl/3-fase-aansluiting-amsterdam): ombouw van 1-fase naar 3-fase krachtstroom voor inductie, laadpaal of warmtepomp — 3-fase basispakket (6–8 groepen) €845 all-in incl. materiaal, montage en 21% btw; definitieve vaste prijs na foto- of schouwcontrole, afstemming met netbeheerder Liander, NEN 1010.
-- [Perilex Amsterdam](https://www.voltfix.nl/perilex-amsterdam): vast aansluittarief € 120 excl. btw bij een bestaande, geschikte Perilex-wandcontactdoos en werkende, geschikte groep. Voorrijkosten inbegrepen; Perilex-stekker en aansluitkabel niet inbegrepen. Voorrang binnen 24 uur kost in totaal € 145 excl. btw, uitsluitend na bevestigde beschikbaarheid. Nieuwe kabel, groep, wandcontactdoos, groepenkastaanpassing of bouwkundig werk: beoordeling en offerte.
+- [Perilex Amsterdam](https://www.voltfix.nl/perilex-amsterdam): vast aansluittarief € 145,20 incl. btw (€ 120 excl.) bij een bestaande, geschikte Perilex-wandcontactdoos en werkende, geschikte groep. Voorrijkosten inbegrepen; Perilex-stekker en aansluitkabel niet inbegrepen. Voorrang binnen 24 uur kost in totaal € 175,45 incl. btw (€ 145 excl.), uitsluitend na bevestigde beschikbaarheid. Nieuwe kabel, groep, wandcontactdoos, groepenkastaanpassing of bouwkundig werk: beoordeling en offerte.
 - [Laadpaal Amsterdam](https://www.voltfix.nl/laadpaal-amsterdam): installatie van thuisladers en zakelijke wallboxen (1-fase of 3-fase) met aparte groep, NEN 1010 installatiecertificaat en vaste prijs vanaf € 650.
-- [Contact & offerte](https://www.voltfix.nl/contact): offerte aanvragen of afspraak plannen — reactie doorgaans binnen 60 minuten; foto's meesturen kan.
+- [Contact & offerte](https://www.voltfix.nl/contact): offerte aanvragen of afspraak plannen — reactie binnen 15 minuten; foto's meesturen kan.
 
 ## English / expat services
 - [Electrician Amsterdam (EN)](https://www.voltfix.nl/en-gb/elektricien-amsterdam): English-speaking electrician for homes and businesses across Amsterdam.
 - [Emergency electrician Amsterdam](https://www.voltfix.nl/en-gb/spoed-elektricien-amsterdam): 24/7 English-speaking emergency electrical service for expats in Amsterdam. Available 24/7; arrival time confirmed by phone.
 - [Power outage Amsterdam](https://www.voltfix.nl/en-gb/stroomstoring-amsterdam): fast fault-finding for short circuits and power cuts.
 - [Fuse box replacement Amsterdam](https://www.voltfix.nl/en-gb/groepenkast-amsterdam): all-in packages from €695: single-phase basic (6–8 circuits) €695, three-phase basic (6–8 circuits) €845, three-phase extended (10–12 circuits) €1,095. Materials, installation and 21% VAT included. Final fixed price after photo review or site inspection.
-- [Perilex connection Amsterdam](https://www.voltfix.nl/en-gb/perilex-amsterdam): fixed connection rate €120 excl. VAT when a suitable Perilex socket and working, suitable circuit already exist. Travel costs included; Perilex plug and connection cable not included. Priority within 24 hours is €145 excl. VAT in total, subject to confirmed availability. New installation work is assessed and quoted.
+- [Perilex connection Amsterdam](https://www.voltfix.nl/en-gb/perilex-amsterdam): fixed connection rate €145.20 incl. VAT (€120 excl.) when a suitable Perilex socket and working, suitable circuit already exist. Travel costs included; Perilex plug and connection cable not included. Priority within 24 hours is €175.45 incl. VAT (€145 excl.) in total, subject to confirmed availability. New installation work is assessed and quoted.
 - [EV charger installation Amsterdam](https://www.voltfix.nl/en-gb/ev-charger-installation-amsterdam): English-speaking installation of home and business EV wallboxes, fixed price from € 650, NEN 1010 certificate included.
 - [Contact (EN)](https://www.voltfix.nl/en-gb/contact): request a quote or book an appointment in English.
 
 ## Tarieven
 
-- Uurtarief binnen kantooruren: € 90 per uur, voorrijkosten binnen Amsterdam inbegrepen.
+- Uurtarief binnen kantooruren: € 90 per uur incl. btw, geen voorrijkosten in Amsterdam, Amstelveen, Diemen, Ouder-Amstel en Zaandam.
 - Spoed binnen kantooruren: € 120 all-in voor het eerste uur.
 - Spoed avond / nacht / weekend / feestdagen: € 145 all-in voor het eerste uur (dit is een eerste-uurtarief, geen doorlopend uurtarief).
 - Storing zoeken en oplossen: € 120 all-in voor het eerste uur (voorrijden inbegrepen). Loopt het uit of is er extra materiaal nodig? Dan stopt de monteur, hoort u eerst wat het extra kost, en pas daarna gaan we door — nooit extra werk of kosten zonder uw akkoord vooraf.
-- Vast aansluittarief Perilex-stekker op apparaat: € 120 excl. btw bij een bestaande, geschikte wandcontactdoos en werkende, geschikte groep. Voorrijkosten inbegrepen; Perilex-stekker en aansluitkabel niet inbegrepen.
-- Dezelfde aansluiting met voorrang binnen 24 uur: totaal € 145 excl. btw, alleen na bevestigde beschikbaarheid; geen toeslag bovenop € 120. Dezelfde inbegrepen en uitgesloten onderdelen gelden.
-- Schouw en advies op locatie: € 90 excl. btw, volledig verrekend op de eindfactuur wanneer VoltFix de geoffreerde werkzaamheden uitvoert.
+- Vast aansluittarief Perilex-stekker op apparaat: € 145,20 incl. btw (€ 120 excl.) bij een bestaande, geschikte wandcontactdoos en werkende, geschikte groep. Voorrijkosten inbegrepen; Perilex-stekker en aansluitkabel niet inbegrepen.
+- Dezelfde aansluiting met voorrang binnen 24 uur: totaal € 175,45 incl. btw (€ 145 excl.), alleen na bevestigde beschikbaarheid; geen toeslag bovenop € 145,20. Dezelfde inbegrepen en uitgesloten onderdelen gelden.
+- Schouw en advies op locatie: € 108,90 incl. btw (€ 90 excl.), volledig verrekend op de eindfactuur wanneer VoltFix de geoffreerde werkzaamheden uitvoert.
 - Nieuwe kabel, groep, wandcontactdoos, verplaatsing, groepenkastaanpassing of bouwkundig werk: beoordeling en offerte; geen automatisch vast bedrag.
 - Groepenkast vervangen: all-in richtprijzen vanaf €695: 1-fase basis 6–8 groepen €695, 3-fase basis 6–8 groepen €845, 3-fase uitgebreid 10–12 groepen €1.095. Definitieve vaste prijs na foto- of schouwcontrole.
 - Opties bij groepenkastvervanging (all-in incl. 21% btw): kookgroep/inductie +€149, PV/zonnepanelen +€129, aardlekautomaten/alamats +€120, DIN-rail stopcontact +€39, beltrafo +€49, overspanningsbeveiliging +€169.
@@ -71,7 +72,7 @@
 - Nasser — Elektricien bij VoltFix. Voert dagelijks installatiewerk, storingen en groepenkastklussen uit in Amsterdam en directe omgeving.
 
 ## Reviews
-- Google-beoordeling: 5,0 / 5 uit 81 reviews (Google Bedrijfsprofiel gecontroleerd op 26 oktober 2026).
+- Google-beoordeling: 5,0 / 5 uit 83 reviews (Google Maps gecontroleerd op 24 december 2026).
 
 ## Pages
 - [Home (Elektricien Amsterdam)](https://www.voltfix.nl/): lokale elektricien in Amsterdam voor spoed, installaties en onderhoud.

@@ -27,7 +27,9 @@ export function ServiceFaq({ faqs, title }: Props) {
               {/* Eén kind: de kop is een flexrij met het pijltje. */}
               <span>{keepTogether(f.q)}</span>
             </AccordionTrigger>
-            <AccordionContent className="text-muted-foreground">
+            {/* forceMount: het antwoord staat ook gesloten in de server-HTML, zodat
+                zoekmachines en AI-diensten het lezen. Verbergen doet accordion.tsx. */}
+            <AccordionContent forceMount className="text-muted-foreground">
               {keepTogether(f.a)}
             </AccordionContent>
           </AccordionItem>

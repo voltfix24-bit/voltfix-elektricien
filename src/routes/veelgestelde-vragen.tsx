@@ -14,7 +14,7 @@ const path = "/veelgestelde-vragen";
 export const faqsNl: Faq[] = [
   {
     q: "Wat kost een elektricien in Amsterdam?",
-    a: `Binnen kantooruren rekenen we ${perHourNl(prices.hourly)} (ma–vr 08:00–18:00), voorrijden binnen Amsterdam inbegrepen. Een storing kost ${eurNl(prices.emergencyFirstHour)} voor het eerste uur all-in. In de avond, nacht, het weekend en op feestdagen is dat ${eurNl(prices.offHoursFirstHour)} voor het eerste uur. Daarna rekenen we per 15 minuten.`,
+    a: `Binnen kantooruren rekenen we ${perHourNl(prices.hourly)} incl. btw (ma–vr 08:00–18:00), voorrijden inbegrepen in Amsterdam, Amstelveen, Diemen, Ouder-Amstel en Zaandam. Een storing kost ${eurNl(prices.emergencyFirstHour)} voor het eerste uur all-in. In de avond, nacht, het weekend en op feestdagen is dat ${eurNl(prices.offHoursFirstHour)} voor het eerste uur. Daarna rekenen we per 15 minuten.`,
   },
   {
     q: "Wat kost een spoed elektricien 's avonds of in het weekend?",

@@ -246,7 +246,6 @@ export function localBusinessSchema(locale: "nl" | "en" = "nl") {
       "Spoed elektricien 24/7",
       "Stroomstoring oplossen",
       "Kortsluiting opsporen",
-      "Elektrische installatie keuren",
     ],
     knowsLanguage: ["nl", "en"],
     employee: business.team.map((m) => ({ "@id": `${business.url}/#${m.id}` })),
@@ -266,7 +265,9 @@ export function localBusinessSchema(locale: "nl" | "en" = "nl") {
       ...business.certifications
         .filter(
           (c) =>
-            !business.credentials.some((cred) => c.startsWith(cred.abbrev)),
+            // Normen en inschrijvingen zijn geen certificaat.
+            !/^(NEN|KvK|BTW)/.test(c) &&
+            !business.credentials.some((cred) => c.startsWith(cred.name) || c.startsWith(cred.abbrev)),
         )
         .map((c) => ({
           "@type": "EducationalOccupationalCredential",
@@ -287,8 +288,8 @@ export function localBusinessSchema(locale: "nl" | "en" = "nl") {
         "@type": "GeoCircle",
         geoMidpoint: {
           "@type": "GeoCoordinates",
-          latitude: business.geo.latitude,
-          longitude: business.geo.longitude,
+          latitude: business.serviceAreaCenter.latitude,
+          longitude: business.serviceAreaCenter.longitude,
         },
         geoRadius: `${business.serviceRadiusKm * 1000}`,
         description: en ? "Amsterdam and surrounding area" : "Amsterdam en omstreken",
@@ -299,35 +300,17 @@ export function localBusinessSchema(locale: "nl" | "en" = "nl") {
       "@type": "GeoCircle",
       geoMidpoint: {
         "@type": "GeoCoordinates",
-        latitude: business.geo.latitude,
-        longitude: business.geo.longitude,
+        latitude: business.serviceAreaCenter.latitude,
+        longitude: business.serviceAreaCenter.longitude,
       },
       geoRadius: `${business.serviceRadiusKm * 1000}`,
     },
+    // Geen bezoekadres: alleen de plaats, zonder straat, huisnummer of pin.
     address: {
       "@type": "PostalAddress",
-      streetAddress: business.streetAddress,
       addressLocality: "Amsterdam",
       addressRegion: "Noord-Holland",
-      postalCode: business.postalCode,
       addressCountry: { "@type": "Country", name: "NL" },
-      description: en
-        ? "Visiting and service address — by appointment only"
-        : "Bezoek- en servicelocatie — uitsluitend op afspraak",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      "@id": `${business.url}/#geo`,
-      latitude: business.geo.latitude,
-      longitude: business.geo.longitude,
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: business.streetAddress,
-        addressLocality: "Amsterdam",
-        addressRegion: "Noord-Holland",
-        postalCode: business.postalCode,
-        addressCountry: "NL",
-      },
     },
     parentOrganization: { "@id": `${business.url}/#organization` },
     hasMap: business.hasMap,
@@ -391,8 +374,8 @@ export function localBusinessSchema(locale: "nl" | "en" = "nl") {
         "@type": "OpeningHoursSpecification",
         name: en ? "Available 24/7" : "24/7 bereikbaar",
         description: en
-          ? "Open 24/7 for power outages and electrical emergencies in Amsterdam. Scheduled work and surveys by appointment."
-          : "24/7 geopend voor stroomstoringen en elektra-noodgevallen in Amsterdam. Geplande klussen en opnames op afspraak.",
+          ? "Available by phone 24/7 for power outages and electrical emergencies in Amsterdam. Scheduled work and surveys by appointment."
+          : "24/7 telefonisch bereikbaar voor stroomstoringen en elektra-noodgevallen in Amsterdam. Geplande klussen en opnames op afspraak.",
 
         dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
         opens: "00:00",
@@ -451,8 +434,8 @@ export function localBusinessSchema(locale: "nl" | "en" = "nl") {
     publisher: { "@id": `${business.url}/#organization` },
   };
 
-  // Juridische organisatie (VoltFix V.O.F) — gebruikt hetzelfde Amsterdamse
-  // adres als de LocalBusiness/Electrician-node.
+  // Juridische organisatie (VoltFix V.O.F) — zelfde plaats als de
+  // LocalBusiness/Electrician-node, zonder straatadres (geen bezoekadres).
   const organizationNode = {
     "@type": "Organization",
     "@id": `${business.url}/#organization`,
@@ -479,10 +462,8 @@ export function localBusinessSchema(locale: "nl" | "en" = "nl") {
     ],
     address: {
       "@type": "PostalAddress",
-      streetAddress: business.streetAddress,
       addressLocality: business.city,
       addressRegion: business.region,
-      postalCode: business.postalCode,
       addressCountry: { "@type": "Country", name: business.country },
     },
     subOrganization: { "@id": `${business.url}/#business` },
@@ -989,7 +970,7 @@ const rateOffers: RateOffer[] = [
   {
     name: "Uurtarief kantooruren",
     description:
-      "Ma–vr 08:00–18:00, voorrijden binnen Amsterdam inbegrepen. Incl. btw voor particulieren.",
+      "Ma–vr 08:00–18:00, voorrijden inbegrepen in Amsterdam, Amstelveen, Diemen, Ouder-Amstel en Zaandam. Incl. btw voor particulieren.",
     amount: prices.hourly,
     unitText: "hour",
   },
@@ -1012,7 +993,7 @@ const rateOffers: RateOffer[] = [
 export function ratesSchema(path: string = "/", locale: "nl" | "en" = "nl") {
   const isEn = locale === "en";
   const englishRates = [
-    { name: "Hourly rate — office hours", description: "Mon–Fri 08:00–18:00, call-out within Amsterdam included. Incl. VAT for consumers." },
+    { name: "Hourly rate — office hours", description: "Mon–Fri 08:00–18:00, call-out included in Amsterdam, Amstelveen, Diemen, Ouder-Amstel and Zaandam. Incl. VAT for consumers." },
     { name: "Fault / emergency during office hours", description: "First hour all-in, call-out included. This rate also applies to emergencies during office hours — no surcharge. After that, billed per 15 minutes." },
     { name: "Evenings, nights, weekends & public holidays", description: "After 18:00, at weekends and on public holidays. First hour all-in, call-out included. This is the rate we pay our electricians for these hours." },
   ];

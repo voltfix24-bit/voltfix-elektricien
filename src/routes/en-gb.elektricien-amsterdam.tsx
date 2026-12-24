@@ -122,7 +122,7 @@ function Page() {
           <li>Replacing or extending your fuse box with extra circuits</li>
           <li>Connecting perilex and cooker circuits for induction or ranges</li>
           <li>Extra sockets, switches and lighting</li>
-          <li>RCDs and safety inspections</li>
+          <li>Installing and replacing RCDs</li>
           <li>Complete electrical installations for home and business</li>
         </ul>
 

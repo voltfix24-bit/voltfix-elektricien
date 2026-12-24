@@ -71,7 +71,7 @@ export const Route = createFileRoute("/en-gb/electrician-amstelveen")({
       ldScript(
         locationServiceSchema({
           name: `Electrician ${area}`,
-          description: `English-speaking electrician in ${area} — emergencies, fuse boxes, perilex, EV chargers and NEN 1010/3140 inspections across ${neighborhoods.join(", ")} (postcodes ${postcodes}).`,
+          description: `English-speaking electrician in ${area} — emergencies, fuse boxes, perilex, EV chargers and installation work to NEN 1010 across ${neighborhoods.join(", ")} (postcodes ${postcodes}).`,
           path: enPath,
           postcodes: ["1181", "1182", "1183", "1184", "1185", "1186", "1187", "1188"],
           neighborhoods,
@@ -123,7 +123,7 @@ function Page() {
           <li>Perilex socket for induction hob or oven</li>
           <li>EV charger on a private driveway in Elsrijk, Randwijck and Bovenkerk</li>
           <li>Extra circuits for a heat pump during sustainability upgrades</li>
-          <li>Fault-finding and NEN 3140 inspections for local businesses</li>
+          <li>Fault-finding and repairs for local businesses</li>
           <li>Garden lighting, spots and dimmers in villas</li>
         </ul>
         <h2>Quick to Amstelveen via the A9 and Amstelveenseweg</h2>
