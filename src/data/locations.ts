@@ -169,7 +169,7 @@ const baseLocations: Location[] = [
     ],
     faqs: [
       { q: "Werken jullie in Amsterdam Oost en op de eilanden?", a: "Ja, we werken dagelijks in Amsterdam Oost — van de Indische Buurt tot KNSM en Java-eiland. Bij spoed 24/7 bereikbaar; de eerstvolgende aankomsttijd hoort u aan de telefoon." },
-      { q: "Kunnen jullie een laadpaal aansluiten op Sporenburg of KNSM?", a: `Ja. Bij VvE-parkeerplaatsen regelen we ook overleg met de VvE en aparte kWh-meter. Vanaf ${eurNl(prices.laadpaalLocationFrom)} exclusief laadpaal.` },
+      { q: "Kunnen jullie een laadpaal aansluiten op Sporenburg of KNSM?", a: `Ja. Bij VvE-parkeerplaatsen regelen we ook overleg met de VvE en aparte kWh-meter. Vanaf ${eurNl(prices.laadpaal1PhaseFrom)} exclusief laadpaal.` },
       { q: "Hebben jullie ervaring met oude bedrading in de Indische Buurt?", a: "Zeker. In bovenhuizen aan de Molukkenstraat en Javastraat vervangen we regelmatig verouderde stoffen mantelkabels door een moderne, veilige installatie volgens NEN 1010." },
       ...sharedFaqs("Amsterdam Oost"),
     ],
@@ -206,7 +206,7 @@ const baseLocations: Location[] = [
     ],
     faqs: [
       { q: "Werken jullie in heel Amsterdam Noord, ook op NDSM?", a: "Ja, van NDSM en Overhoeks tot Nieuwendam en Tuindorp Oostzaan — VoltFix is dagelijks in Amsterdam Noord." },
-      { q: "Kunnen jullie een laadpaal plaatsen bij een woning in Nieuwendam?", a: `Ja. We installeren laadpalen in eigen oprit of gedeelde VvE-parkeerplaats. Standaard vanaf ${eurNl(prices.laadpaalLocationFrom)} inclusief extra groep.` },
+      { q: "Kunnen jullie een laadpaal plaatsen bij een woning in Nieuwendam?", a: `Ja. We installeren laadpalen in eigen oprit of gedeelde VvE-parkeerplaats. Standaard vanaf ${eurNl(prices.laadpaal1PhaseFrom)} inclusief extra groep.` },
       { q: "Is de meterkast in mijn tuindorpwoning geschikt voor moderne installaties?", a: "Meestal moet de kast worden vervangen om verantwoord een warmtepomp of inductie te voeden. We geven u een eerlijk advies en vaste prijs vooraf." },
       ...sharedFaqs("Amsterdam Noord"),
     ],
@@ -317,7 +317,7 @@ const baseLocations: Location[] = [
     ],
     faqs: [
       { q: "Kunnen jullie een laadpaal aansluiten op IJburg?", a: "Ja, VoltFix installeert laadpalen op IJburg — vaak inclusief extra groep en aparte kWh-meter. We regelen ook de aanmelding bij de netbeheerder en, waar nodig, bij de VvE." },
-      { q: "Wat kost een laadpaal installeren op IJburg?", a: `Vanaf ${eurNl(prices.laadpaalLocationFrom)} exclusief laadpaal, voor een standaard aansluiting in eigen parkeervak binnen ~10 meter van de groepenkast. Bij langere kabels of VvE-installaties geven we een vaste prijs vooraf.` },
+      { q: "Wat kost een laadpaal installeren op IJburg?", a: `Vanaf ${eurNl(prices.laadpaal1PhaseFrom)} exclusief laadpaal, voor een standaard aansluiting in eigen parkeervak binnen ~10 meter van de groepenkast. Bij langere kabels of VvE-installaties geven we een vaste prijs vooraf.` },
       { q: "Werken jullie ook op Zeeburgereiland?", a: "Ja, Zeeburgereiland valt in ons dagelijkse werkgebied. Bij spoed 24/7 bereikbaar; de eerstvolgende aankomsttijd hoort u aan de telefoon." },
       ...sharedFaqs("IJburg"),
     ],
@@ -356,7 +356,7 @@ const baseLocations: Location[] = [
     faqs: [
       { q: "Rijdt VoltFix ook naar Amstelveen?", a: "Ja, Amstelveen valt in ons dagelijkse werkgebied. We rijden aan vanuit Amsterdam Zuid; bij spoed hoort u aan de telefoon de eerstvolgende aankomsttijd." },
       { q: "Wat kost een groepenkast vervangen in Amstelveen?", a: `Vanaf ${eurNl(prices.groepenkastFrom)} voor een standaard vervanging, inclusief materiaal en NEN 1010-oplevering. U krijgt altijd een vaste prijs vooraf.` },
-      { q: "Kunnen jullie een laadpaal plaatsen op mijn oprit in Elsrijk?", a: `Ja. Voor een standaard installatie op eigen oprit rekent u op vanaf ${eurNl(prices.laadpaalLocationFrom)} exclusief laadpaal. We regelen ook de netbeheerder-aanmelding.` },
+      { q: "Kunnen jullie een laadpaal plaatsen op mijn oprit in Elsrijk?", a: `Ja. Voor een standaard installatie op eigen oprit rekent u op vanaf ${eurNl(prices.laadpaal1PhaseFrom)} exclusief laadpaal. We regelen ook de netbeheerder-aanmelding.` },
       ...sharedFaqs("Amstelveen"),
     ],
   },
@@ -393,7 +393,7 @@ const baseLocations: Location[] = [
     faqs: [
       { q: "Komt VoltFix ook in Diemen?", a: "Ja, Diemen valt in ons dagelijkse werkgebied. We rijden aan vanuit Amsterdam Oost; bij spoed hoort u aan de telefoon de eerstvolgende aankomsttijd." },
       { q: "Wat kost een groepenkast vervangen in Diemen?", a: `Vanaf ${eurNl(prices.groepenkastFrom)} voor een standaard vervanging, inclusief materiaal en NEN 1010-oplevering. U krijgt altijd een vaste prijs vooraf.` },
-      { q: "Kunnen jullie een laadpaal plaatsen in de garage van mijn VvE in Holland Park?", a: `Ja. We meten eerst de beschikbare capaciteit en stemmen af met de VvE. Voor een standaard installatie rekent u op vanaf ${eurNl(prices.laadpaalLocationFrom)} exclusief laadpaal, inclusief aanmelding bij de netbeheerder.` },
+      { q: "Kunnen jullie een laadpaal plaatsen in de garage van mijn VvE in Holland Park?", a: `Ja. We meten eerst de beschikbare capaciteit en stemmen af met de VvE. Voor een standaard installatie rekent u op vanaf ${eurNl(prices.laadpaal1PhaseFrom)} exclusief laadpaal, inclusief aanmelding bij de netbeheerder.` },
       ...sharedFaqs("Diemen"),
     ],
   },

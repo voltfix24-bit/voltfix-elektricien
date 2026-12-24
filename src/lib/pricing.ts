@@ -48,8 +48,6 @@ export const prices = {
   laadpaal1PhaseFrom: 650,
   laadpaal3PhaseFrom: 895,
   laadpaalExtraGroupFrom: 275,
-  // Werkgebied-specifieke laadpaal-vanafprijs (buiten centrum, incl. extra groep, excl. laadpaal)
-  laadpaalLocationFrom: 545,
 
   // Elektrische keuring
   keuringWoningFrom: 195,
