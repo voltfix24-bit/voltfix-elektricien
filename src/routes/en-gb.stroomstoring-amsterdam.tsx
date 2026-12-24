@@ -192,8 +192,8 @@ export const Route = createFileRoute("/en-gb/stroomstoring-amsterdam")({
         }),
       ),
       ldScript(faqSchema(faqs, "en", enPath)),
-      ldScript(ratesSchema(enPath)),
-      ldScript(warrantySchema(enPath)),
+      ldScript(ratesSchema(enPath, "en")),
+      ldScript(warrantySchema(enPath, "en")),
       ldScript(
         breadcrumbSchema([
           { name: "Home", path: "/en-gb" },
@@ -317,6 +317,14 @@ function Page() {
             0800 9009
           </a>
           .
+        </p>
+
+        <h2>From our work: no power in the kitchen</h2>
+        <p>
+          In October 2026 a customer had no power in the kitchen. We tested the installation and
+          checked several sockets and light points. The supply to the kitchen turned out to run
+          through the living room. After taking down a lamp there, we found the cause: a burnt wire
+          at a connection. We repaired the damaged wiring, and everything in the kitchen worked again.
         </p>
 
         <h2>Fast, transparent and safe</h2>

@@ -264,9 +264,9 @@ function Home() {
             </a>
 
             <h1 className="mt-5 t-display text-balance">
-              <span className="text-foreground">Power outage in Amsterdam?</span>
+              <span className="text-foreground">Electrician in Amsterdam</span>
               <br />
-              <span className="text-primary">Call now, available 24/7.</span>
+              <span className="text-primary">Power outage? Call now, 24/7.</span>
             </h1>
 
             <p className="mt-4 measure t-body font-medium text-foreground/85">
