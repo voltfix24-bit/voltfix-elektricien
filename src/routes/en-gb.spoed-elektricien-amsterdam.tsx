@@ -73,7 +73,7 @@ export const Route = createFileRoute("/en-gb/spoed-elektricien-amsterdam")({
       ldScript(serviceSchema({ name: "Emergency electrician Amsterdam", description: "Emergency service for faults, short circuits, power outages and fuse box problems in Amsterdam, available by phone 24/7.", path: enPath, locale: "en" })),
       // Exact de zichtbare vragen in paginavolgorde: eerst de spoed-check,
       // daarna de FAQ. Geen automatisch toegevoegde extra vraag.
-      ldScript(faqSchema([...emergencyCheckFaqs("en"), ...faqs], "en", enPath, false)),
+      ldScript(faqSchema([...emergencyCheckFaqs("en"), ...faqs], "en", enPath)),
       ldScript(ratesSchema(enPath, "en")),
       ldScript(warrantySchema(enPath, "en")),
       ldScript(breadcrumbSchema([{ name: "Home", path: "/en-gb" }, { name: "Emergency electrician Amsterdam", path: enPath }])),

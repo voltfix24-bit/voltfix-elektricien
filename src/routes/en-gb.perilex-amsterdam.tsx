@@ -62,7 +62,7 @@ export const Route = createFileRoute("/en-gb/perilex-amsterdam")({
         ...perilexServiceOffers("en", path),
       }),
       // Schema bevat uitsluitend de zichtbare vragen; geen spoedbelofte.
-      ldScript(faqSchema(faqs, "en", path, false)),
+      ldScript(faqSchema(faqs, "en", path)),
       ldScript(
         breadcrumbSchema([
           { name: "Home", path: "/en-gb" },

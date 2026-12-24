@@ -191,6 +191,11 @@ export function CertificationFooterMark() {
           ))}
         </ul>
       </div>
+      <p className="mx-auto max-w-6xl px-4 pb-5 text-center t-meta text-white/80 sm:text-left">
+        {isEn
+          ? "Also: InstallQ / Sterkin certified installer and member of Techniek Nederland."
+          : "Ook: InstallQ / Sterkin gecertificeerd installateur en lid van Techniek Nederland."}
+      </p>
     </div>
   );
 }

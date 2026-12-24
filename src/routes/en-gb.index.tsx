@@ -155,7 +155,7 @@ export const Route = createFileRoute("/en-gb/")({
       ...altLinks("/"),
     ],
     scripts: [
-      ldScript(faqSchema(homeFaqs, "en", enPath, false)),
+      ldScript(faqSchema(homeFaqs, "en", enPath)),
       ldScript(ratesSchema(enPath, "en")),
       ldScript(warrantySchema(enPath, "en")),
       ldScript(

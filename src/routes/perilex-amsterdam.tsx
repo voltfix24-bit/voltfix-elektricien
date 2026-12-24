@@ -56,7 +56,7 @@ export const Route = createFileRoute("/perilex-amsterdam")({
       }),
       // Geen automatische aankomstvraag: Perilex is geplande dienst, en het
       // schema mag alleen de zichtbare vragen van deze pagina bevatten.
-      ldScript(faqSchema(faqs, "nl", path, false)),
+      ldScript(faqSchema(faqs, "nl", path)),
       ldScript(
         breadcrumbSchema([
           { name: "Home", path: "/" },
