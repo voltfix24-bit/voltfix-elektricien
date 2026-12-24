@@ -3,7 +3,15 @@ import { diensten, type Antwoord, type Antwoorden, type Vraag } from "./contract
 import { DIENSTEN, volgendeVraag } from "./diensten";
 import { heelHuisUit } from "./diensten/storing";
 import { vindGevaar } from "./gevaar";
-import { doe, huidigeVraag, nieuwGesprek, terugNaar, type Actie, type Stand } from "./gesprek";
+import {
+  doe,
+  huidigeVraag,
+  metKastFoto,
+  nieuwGesprek,
+  terugNaar,
+  type Actie,
+  type Stand,
+} from "./gesprek";
 import { momentUit, stuurBij } from "./bijsturen";
 import { begrepen, herken } from "./herken";
 import { andereDagen, dagUit, leesBlok, overDagen, tariefOp, tijdblokken } from "./moment";
@@ -331,4 +339,28 @@ describe("een moment kiezen", () => {
   });
   it("leest een tijdvak voor", () =>
     expect(leesBlok("08-10", "en")).toBe("Between 08:00 and 10:00"));
+});
+
+describe("een foto vanaf de prijskaart", () => {
+  it("start een groepenkast en vraagt niet meer naar fasen of foto", () => {
+    const g = doe(nieuwGesprek(), metKastFoto(nieuwGesprek()));
+    expect(g.dienst).toBe("groepenkast");
+    expect(g.vraag).toBe("reden");
+    expect(g.klaar).toEqual(expect.arrayContaining(["fasen", "foto_meterkast"]));
+  });
+  it("vervangt 'zonder foto' en laat eerdere antwoorden staan", () => {
+    const bezig = doe(nieuwGesprek(), {
+      type: "dienst",
+      dienst: "groepenkast",
+      ingevuld: {
+        reden: { soort: "keuze", code: "keuring" },
+        fasen: { soort: "keuze", code: "drie" },
+        foto_meterkast: { soort: "foto", overgeslagen: true },
+      },
+    });
+    const g = doe(bezig, metKastFoto(bezig));
+    expect(g.antwoorden["foto_meterkast"]).toEqual({ soort: "foto", overgeslagen: false });
+    expect(g.antwoorden["fasen"]).toEqual({ soort: "keuze", code: "drie" });
+    expect(g.antwoorden["reden"]).toEqual({ soort: "keuze", code: "keuring" });
+  });
 });

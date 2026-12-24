@@ -40,6 +40,7 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
+    assetsInlineLimit: 100_000,
     minify: false,
     cssMinify: false,
     target: "es2022",

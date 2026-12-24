@@ -48,11 +48,13 @@ const ANTWOORDEN: Regel[] = [
     /groepenkast|meterkast|fuse ?box/i,
     (t) =>
       t === "nl"
-        ? "Dit is met materiaal, montage en btw. De vaste prijs hoor je na een foto."
-        : "Materials, fitting and VAT are included. You get the fixed price after a photo.",
+        ? "Je hoeft zelf niet te kiezen. Stuur een foto van je groepenkast voor een vaste prijs."
+        : "No need to choose yourself. Send a photo of your fuse box for a fixed price.",
     {
-      soort: "prijzen",
-      regels: [
+      soort: "prijskaart",
+      dienst: "groepenkast",
+      kop: T("Inclusief materiaal, montage en btw.", "Materials, fitting and VAT included."),
+      kolommen: [
         {
           naam: T("1 fase", "1 phase"),
           euro: prices.groepenkast1Phase,

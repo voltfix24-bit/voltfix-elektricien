@@ -16,6 +16,7 @@ import {
   type Werkbon,
 } from "@/lib/sparky/contract";
 import { DIENSTEN } from "@/lib/sparky/diensten";
+import { heeftFoto, vraagMeterkast } from "@/lib/sparky/diensten/delen";
 import { vindGevaar } from "@/lib/sparky/gevaar";
 import {
   doe,
@@ -23,6 +24,7 @@ import {
   huidigeVraag,
   huisVan,
   isKlaar,
+  metKastFoto,
   nieuwGesprek,
   terugNaar,
   type Actie,
@@ -63,6 +65,7 @@ import {
 import { Bijschrift, lampsterkte } from "./vorm";
 import "./sparky.css";
 import "./jas.css";
+import "./prijskaart.css";
 import { useToetsenbord } from "./toetsenbord";
 
 export type SparkyHandvat = {
@@ -189,6 +192,8 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
   const veld = useRef<HTMLInputElement>(null);
   const bestand = useRef<HTMLInputElement>(null);
   const categorieen = useRef<readonly FotoCategorie[]>(["other"]);
+  /** De gekozen foto is het begin van een nieuwe groepenkast. */
+  const voorKast = useRef(false);
   const beurt = useRef(0);
   const sleutel = useRef("");
   const t = (x: Tekst) => x[taal];
@@ -269,7 +274,8 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
   }, [metAdvies]);
 
   /* ---------- Foto's ---------- */
-  const kiesFoto = (c: readonly FotoCategorie[] = ["other"]) => {
+  const kiesFoto = (c: readonly FotoCategorie[] = ["other"], kast = false) => {
+    voorKast.current = kast;
     categorieen.current = c;
     bestand.current?.click();
   };
@@ -304,6 +310,11 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
         ),
       );
     zetFotos([...fotos, ...nieuw]);
+    if (voorKast.current && nieuw.length && !bezig)
+      return void volg(
+        metKastFoto(g),
+        t(T("Hier is een foto van mijn groepenkast", "Here's a photo of my fuse box")),
+      );
     if (
       nieuw.length &&
       nieuw.length === lijst.length &&
@@ -323,7 +334,16 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
   const volg = async (actie: Actie, zin: string, lang = false) => {
     const ik = ++beurt.current;
     const foto =
-      actie.type === "antwoord" && actie.antwoord.soort === "foto" && !actie.antwoord.overgeslagen;
+      actie.type === "antwoord"
+        ? actie.antwoord.soort === "foto" && !actie.antwoord.overgeslagen
+        : heeftFoto(
+            actie.type === "dienst"
+              ? (actie.ingevuld ?? {})
+              : actie.type === "bijwerken"
+                ? actie.antwoorden
+                : {},
+            "foto_meterkast",
+          );
     zetDenkt({ zin, lang, foto });
     await new Promise((r) => setTimeout(r, lang ? DENKTIJD.bericht : DENKTIJD.tik));
     if (ik !== beurt.current) return;
@@ -535,6 +555,7 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
       bel,
       fotos,
       kiesFoto,
+      kastFoto: () => kiesFoto(vraagMeterkast.fotos, true),
       haalWeg,
     };
   };
@@ -599,7 +620,14 @@ export function Sparky({ taal, opTaal, dienst, opBel, ref }: Props) {
   /** De foto's die bij dit bericht hoorden. */
   const fotosBij = (i: number): Foto[] => {
     const v = i > 0 ? huidigeVraag(standen[i - 1]) : null;
-    if (v?.soort !== "foto") return [];
+    if (v?.soort !== "foto") {
+      // Of de foto kwam van de prijskaart.
+      const kast =
+        i > 0 &&
+        standen[i - 1].blok?.soort === "prijskaart" &&
+        (i < standen.length ? heeftFoto(standen[i].antwoorden, "foto_meterkast") : denkt?.foto);
+      return kast ? fotos.filter((f) => vraagMeterkast.fotos?.includes(f.categorie)) : [];
+    }
     const a = standen[i]?.antwoorden[v.code];
     const erbij = i < standen.length ? a?.soort === "foto" && !a.overgeslagen : denkt?.foto;
     return erbij ? fotos.filter((f) => v.fotos?.includes(f.categorie)) : [];

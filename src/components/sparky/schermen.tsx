@@ -35,7 +35,8 @@ import {
 } from "@/lib/sparky/moment";
 import { bedrag } from "@/lib/sparky/tarief";
 import { leesVoorkeur, werkbonRegels } from "@/lib/sparky/werkbon";
-import { BlokView, Puntjes, Wie, type Spreker } from "./bouw";
+import { BlokView, PrijskaartBlok, Puntjes, Wie, type Spreker } from "./bouw";
+import { FotoKnop } from "./prijskaart";
 import { Huis } from "./huis";
 import { Lamp } from "./lamp";
 import { Fasen, Voorbeeld } from "./voorbeeld";
@@ -54,6 +55,8 @@ export type Omgeving = {
   bel: (e: React.MouseEvent) => void;
   fotos: Foto[];
   kiesFoto: (categorieen?: readonly FotoCategorie[]) => void;
+  /** Een foto als begin van een nieuwe groepenkast. */
+  kastFoto: () => void;
   haalWeg: (id: string) => void;
 };
 
@@ -1431,6 +1434,25 @@ export function VerderMet({ o, voorstel }: { o: Omgeving; voorstel: Dienst | nul
 export function AntwoordScherm({ o }: { o: Omgeving }) {
   const voorbij = useContext(Voorbij);
   const { blok, voorstel, antwoordTekst } = o.g;
+  if (blok?.soort === "prijskaart")
+    return (
+      <section className={`beurt${voorbij ? " voorbij" : ""}`}>
+        {voorbij ? (
+          <div className="terug">
+            <PrijskaartBlok blok={blok} uitleg={antwoordTekst} taal={o.taal} />
+          </div>
+        ) : (
+          <Vorm>
+            <PrijskaartBlok blok={blok} uitleg={antwoordTekst} taal={o.taal}>
+              <FotoKnop opKlik={o.kastFoto}>
+                {o.taal === "nl" ? "Foto sturen" : "Send a photo"}
+              </FotoKnop>
+            </PrijskaartBlok>
+            {o.g.dienst ? <VerderMet o={o} voorstel={null} /> : null}
+          </Vorm>
+        )}
+      </section>
+    );
   const inhoud = (
     <>
       {blok ? <BlokView blok={blok} taal={o.taal} /> : null}

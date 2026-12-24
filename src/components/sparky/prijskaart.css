@@ -1,0 +1,105 @@
+/* De prijskaart met twee kasten naast elkaar. Maten komen uit VoltFix-prijskaart.png (402 punten breed). */
+.sparky {
+  .kaart:has(> .prijskaart) {
+    border-radius: 24px;
+    padding: 16px 16px 18px;
+  }
+  .prijskaart {
+    --tekst: #1b1534;
+    font-family: "DM Sans", "Plus Jakarta Sans", system-ui, sans-serif;
+    font-variation-settings: "opsz" 27;
+    letter-spacing: 0;
+    color: var(--tekst);
+  }
+  .prijskaart ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 30px;
+    background: #f3f1fa;
+    border-radius: 17px;
+    padding: 16px;
+    margin: 0;
+    list-style: none;
+  }
+  .prijskaart li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+  }
+  .prijskaart li + li::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -15.5px;
+    width: 1px;
+    background: #dcd5ee;
+  }
+  .prijskaart li b {
+    font-size: 17px;
+    line-height: 14px;
+    font-weight: 600;
+  }
+  .prijskaart img {
+    width: auto;
+    height: 120px;
+    margin: 10px 0 9px;
+    border-radius: 0;
+  }
+  .prijskaart li p {
+    margin: 0;
+  }
+  .prijskaart small {
+    display: block;
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 400;
+    color: #5e5777;
+  }
+  .prijskaart strong {
+    display: block;
+    font-size: 26px;
+    line-height: 25px;
+    position: relative;
+    top: 2px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .prijskaart h2 {
+    font: inherit;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    letter-spacing: 0.003em;
+    margin: 12px 2px 0;
+  }
+  .prijskaart .tekst {
+    font-size: 15px;
+    line-height: 21px;
+    color: #5e5777;
+    margin: 6px 24px 0 2px;
+    letter-spacing: -0.0045em;
+    font-weight: 370;
+  }
+  .prijskaart .fotoknop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 16px;
+    border: 0;
+    border-radius: 26px;
+    background: #ffda67;
+    color: var(--tekst);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .prijskaart .fotoknop svg {
+    width: 24px;
+    height: 19.4px;
+  }
+}

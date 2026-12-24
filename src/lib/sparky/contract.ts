@@ -192,6 +192,18 @@ export type Blok =
       soort: "prijzen";
       regels: { naam: Tekst; euro: number; vanaf: boolean; tekening?: Optie["tekening"] }[];
     }
+  /** Prijzen naast elkaar, met een foto als volgende stap. De tekst van het antwoord staat onder de kop. */
+  | {
+      soort: "prijskaart";
+      dienst: "groepenkast";
+      kop: Tekst;
+      kolommen: {
+        naam: Tekst;
+        euro: number;
+        vanaf: boolean;
+        tekening: "een_fase" | "drie_fasen";
+      }[];
+    }
   | { soort: "tijden"; overdag: number; daarbuiten: number }
   | { soort: "gebied"; plaatsen: string[] };
 

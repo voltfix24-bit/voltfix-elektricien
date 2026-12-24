@@ -1,8 +1,9 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { T, type Blok, type Foto, type Taal, type Tekst } from "@/lib/sparky/contract";
 import { begrepen } from "@/lib/sparky/herken";
 import { bedrag, isKantoortijd } from "@/lib/sparky/tarief";
 import { Fasen } from "./voorbeeld";
+import { KASTEN, PrijsKaart } from "./prijskaart";
 import { Vorm } from "./vorm";
 
 /** De onderdelen waarmee het scherm zichzelf opbouwt. */
@@ -134,7 +135,13 @@ export function Denkt({ taal, lang, zoekt }: { taal: Taal; lang: boolean; zoekt:
 }
 
 /* ---------- Onderdelen bij een antwoord ---------- */
-export function BlokView({ blok, taal }: { blok: Blok; taal: Taal }) {
+export function BlokView({
+  blok,
+  taal,
+}: {
+  blok: Exclude<Blok, { soort: "prijskaart" }>;
+  taal: Taal;
+}) {
   const nl = taal === "nl";
   if (blok.soort === "gebied")
     return (
@@ -182,6 +189,32 @@ export function BlokView({ blok, taal }: { blok: Blok; taal: Taal }) {
     </div>
   );
 }
+
+/** De groepenkast: twee prijzen naast elkaar en een foto als volgende stap. */
+export const PrijskaartBlok = ({
+  blok,
+  uitleg,
+  taal,
+  children,
+}: {
+  blok: Extract<Blok, { soort: "prijskaart" }>;
+  uitleg: string;
+  taal: Taal;
+  children?: ReactNode;
+}) => (
+  <PrijsKaart
+    kolommen={blok.kolommen.map((k) => ({
+      naam: k.naam[taal],
+      beeld: KASTEN[k.tekening],
+      vanaf: k.vanaf ? T("vanaf", "from")[taal] : undefined,
+      bedrag: bedrag(k.euro * 100, taal),
+    }))}
+    kop={blok.kop[taal]}
+    uitleg={uitleg}
+  >
+    {children}
+  </PrijsKaart>
+);
 
 /* ---------- De balk op de homepage schrijft voorbeelden ---------- */
 export const VOORBEELDEN: Tekst[] = [

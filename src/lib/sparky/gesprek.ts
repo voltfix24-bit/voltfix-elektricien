@@ -397,6 +397,17 @@ export function doe(g: Gesprek, a: Actie): Gesprek {
   }
 }
 
+/** Een foto vanaf de prijskaart. Wij kijken zelf of het 1 of 3 fasen is, dus dat vragen we niet meer. */
+export const metKastFoto = (g: Stand): Actie => {
+  const antwoorden: Antwoorden = {
+    fasen: g.antwoorden["fasen"] ?? { soort: "keuze", code: "weet_niet" },
+    foto_meterkast: { soort: "foto", overgeslagen: false },
+  };
+  return g.dienst === "groepenkast"
+    ? { type: "bijwerken", antwoorden }
+    : { type: "dienst", dienst: "groepenkast", ingevuld: antwoorden };
+};
+
 export const herkendNaarActie = (h: Herkend, woorden: string): Actie => ({
   type: "dienst",
   dienst: h.dienst,
