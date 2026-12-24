@@ -69,9 +69,22 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center">
-            <img src={logoInvers} loading="lazy" decoding="async" alt="VoltFix Elektricien Amsterdam logo" className="h-10 w-auto" width={179} height={80} />
+            <img
+              src={logoInvers}
+              loading="lazy"
+              decoding="async"
+              alt="VoltFix Elektricien Amsterdam logo"
+              className="h-10 w-auto"
+              width={179}
+              height={80}
+            />
           </div>
           <p className="mt-4 text-sm text-white/75">{t.footerBlurb}</p>
+          {locale === "nl" && import.meta.env.VITE_ONLINE_BOOKING === "true" && (
+            <Link to="/online-boeken" className="mt-4 inline-block font-semibold underline">
+              Online afspraak maken
+            </Link>
+          )}
           <div className="mt-4 flex items-center gap-3">
             {socialLinks.map((s) => (
               <a
@@ -123,7 +136,6 @@ export function SiteFooter() {
           </ul>
         </div>
 
-
         <div>
           <h3 className="text-sm font-semibold uppercase tracking-wide text-white">
             {t.footerArea}
@@ -163,11 +175,13 @@ export function SiteFooter() {
               </a>
             </li>
             <li>
-              <a href={mailHref} className="inline-flex min-h-11 items-center gap-2 text-white hover:text-white/80">
+              <a
+                href={mailHref}
+                className="inline-flex min-h-11 items-center gap-2 text-white hover:text-white/80"
+              >
                 <Mail className="h-4 w-4 text-white" /> {business.email}
               </a>
             </li>
-
           </ul>
         </div>
       </div>
@@ -182,7 +196,9 @@ export function SiteFooter() {
             {locale === "en" ? (
               <>
                 <p>VoltFix is a trade name of {business.legalName}.</p>
-                <p>Chamber of Commerce {business.kvk} · VAT {business.btw}</p>
+                <p>
+                  Chamber of Commerce {business.kvk} · VAT {business.btw}
+                </p>
                 <p>
                   {business.streetPublic}, {business.postalCode} {business.city} · no visiting
                   address
@@ -191,7 +207,9 @@ export function SiteFooter() {
             ) : (
               <>
                 <p>VoltFix is een handelsnaam van {business.legalName}.</p>
-                <p>KvK {business.kvk} · BTW {business.btw}</p>
+                <p>
+                  KvK {business.kvk} · BTW {business.btw}
+                </p>
                 <p>
                   {business.streetPublic}, {business.postalCode} {business.city} · geen bezoekadres
                 </p>
@@ -240,7 +258,6 @@ export function SiteFooter() {
           </div>
         </div>
       </div>
-
     </footer>
   );
 }
