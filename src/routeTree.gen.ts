@@ -39,6 +39,7 @@ import { Route as KeywordToolRouteImport } from './routes/keyword-tool'
 import { Route as LaadpaalAmsterdamRouteImport } from './routes/laadpaal-amsterdam'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as OndertekenenRouteImport } from './routes/ondertekenen'
+import { Route as OnlineBoekenRouteImport } from './routes/online-boeken'
 import { Route as OnzeServicesRouteImport } from './routes/onze-services'
 import { Route as OverOnsRouteImport } from './routes/over-ons'
 import { Route as PerilexRouteImport } from './routes/perilex'
@@ -276,6 +277,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const OndertekenenRoute = OndertekenenRouteImport.update({
   id: '/ondertekenen',
   path: '/ondertekenen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnlineBoekenRoute = OnlineBoekenRouteImport.update({
+  id: '/online-boeken',
+  path: '/online-boeken',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnzeServicesRoute = OnzeServicesRouteImport.update({
@@ -753,6 +759,7 @@ export interface FileRoutesByFullPath {
   '/laadpaal-amsterdam': typeof LaadpaalAmsterdamRoute
   '/onboarding': typeof OnboardingRoute
   '/ondertekenen': typeof OndertekenenRoute
+  '/online-boeken': typeof OnlineBoekenRoute
   '/onze-services': typeof OnzeServicesRoute
   '/over-ons': typeof OverOnsRoute
   '/perilex': typeof PerilexRoute
@@ -863,6 +870,7 @@ export interface FileRoutesByTo {
   '/laadpaal-amsterdam': typeof LaadpaalAmsterdamRoute
   '/onboarding': typeof OnboardingRoute
   '/ondertekenen': typeof OndertekenenRoute
+  '/online-boeken': typeof OnlineBoekenRoute
   '/onze-services': typeof OnzeServicesRoute
   '/over-ons': typeof OverOnsRoute
   '/perilex': typeof PerilexRoute
@@ -976,6 +984,7 @@ export interface FileRoutesById {
   '/laadpaal-amsterdam': typeof LaadpaalAmsterdamRoute
   '/onboarding': typeof OnboardingRoute
   '/ondertekenen': typeof OndertekenenRoute
+  '/online-boeken': typeof OnlineBoekenRoute
   '/onze-services': typeof OnzeServicesRoute
   '/over-ons': typeof OverOnsRoute
   '/perilex': typeof PerilexRoute
@@ -1089,6 +1098,7 @@ export interface FileRouteTypes {
     | '/laadpaal-amsterdam'
     | '/onboarding'
     | '/ondertekenen'
+    | '/online-boeken'
     | '/onze-services'
     | '/over-ons'
     | '/perilex'
@@ -1199,6 +1209,7 @@ export interface FileRouteTypes {
     | '/laadpaal-amsterdam'
     | '/onboarding'
     | '/ondertekenen'
+    | '/online-boeken'
     | '/onze-services'
     | '/over-ons'
     | '/perilex'
@@ -1311,6 +1322,7 @@ export interface FileRouteTypes {
     | '/laadpaal-amsterdam'
     | '/onboarding'
     | '/ondertekenen'
+    | '/online-boeken'
     | '/onze-services'
     | '/over-ons'
     | '/perilex'
@@ -1424,6 +1436,7 @@ export interface RootRouteChildren {
   LaadpaalAmsterdamRoute: typeof LaadpaalAmsterdamRoute
   OnboardingRoute: typeof OnboardingRoute
   OndertekenenRoute: typeof OndertekenenRoute
+  OnlineBoekenRoute: typeof OnlineBoekenRoute
   OnzeServicesRoute: typeof OnzeServicesRoute
   OverOnsRoute: typeof OverOnsRoute
   PerilexRoute: typeof PerilexRoute
@@ -1682,6 +1695,13 @@ declare module '@tanstack/react-router' {
       path: '/ondertekenen'
       fullPath: '/ondertekenen'
       preLoaderRoute: typeof OndertekenenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/online-boeken': {
+      id: '/online-boeken'
+      path: '/online-boeken'
+      fullPath: '/online-boeken'
+      preLoaderRoute: typeof OnlineBoekenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onze-services': {
@@ -2367,6 +2387,7 @@ const rootRouteChildren: RootRouteChildren = {
   LaadpaalAmsterdamRoute: LaadpaalAmsterdamRoute,
   OnboardingRoute: OnboardingRoute,
   OndertekenenRoute: OndertekenenRoute,
+  OnlineBoekenRoute: OnlineBoekenRoute,
   OnzeServicesRoute: OnzeServicesRoute,
   OverOnsRoute: OverOnsRoute,
   PerilexRoute: PerilexRoute,

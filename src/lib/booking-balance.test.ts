@@ -160,3 +160,23 @@ describe("transacties van Booking in de backoffice", () => {
     });
   });
 });
+
+it("opwaarderen vereist een uniek actief account en een ondersteund bedrag", async () => {
+  const rpc = rpcOf([{ status: "ambiguous" }]);
+  const input = { action: "wallet", email: charge.email, purchase: { key: KEY, euros: 100 } };
+  expect(
+    (
+      await handleBookingBalance(
+        call({ ...input, purchase: { key: KEY, euros: 1 } }),
+        rpc,
+        ENV,
+        NOW,
+      )
+    ).status,
+  ).toBe(400);
+  expect(rpc).not.toHaveBeenCalled();
+  expect(await (await handleBookingBalance(call(input), rpc, ENV, NOW)).json()).toEqual({
+    ok: false,
+  });
+  expect(rpc).toHaveBeenCalledWith("booking_balances", { _emails: [charge.email] });
+});

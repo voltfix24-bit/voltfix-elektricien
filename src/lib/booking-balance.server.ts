@@ -49,6 +49,13 @@ const callSchema = z.discriminatedUnion("action", [
     amountCents: z.number().int().min(1).max(100_000),
     reference,
   }),
+  z.object({
+    action: z.literal("wallet"),
+    email: z.string().email().max(200),
+    purchase: z
+      .object({ euros: z.union([z.literal(100), z.literal(200)]), key: z.string().uuid() })
+      .optional(),
+  }),
   z.object({ action: z.literal("reverse"), key: z.string().uuid(), reference }),
   z.object({ action: z.literal("balances"), emails: z.array(email).max(200) }),
 ]);
@@ -87,6 +94,18 @@ export async function handleBookingBalance(
   const parsed = callSchema.safeParse(json);
   if (!parsed.success) return reply(400, { ok: false, error: "invalid" });
   const call = parsed.data;
+
+  if (call.action === "wallet") {
+    try {
+      const { data, error } = await rpc("booking_balances", { _emails: [call.email] });
+      if (error || !Array.isArray(data) || data.length !== 1 || data[0]?.status !== "ok")
+        return reply(200, { ok: false });
+      const { wallet } = await import("./wallet.server");
+      return reply(200, await wallet(call.email, call.purchase));
+    } catch {
+      return reply(500, { ok: false });
+    }
+  }
 
   const [fn, args] =
     call.action === "charge"
