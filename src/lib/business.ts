@@ -75,7 +75,7 @@ export const business = {
       name: "VCA** (twee sterren)",
       abbrev: "VCA**",
       description:
-        "Veiligheid, Gezondheid en Milieu Checklist Aannemers — niveau twee sterren voor operationeel leidinggevenden.",
+        "Veiligheid, Gezondheid en Milieu Checklist Aannemers — bedrijfscertificaat, niveau twee sterren.",
       recognizedBy: "SSVV (Stichting Samenwerken Voor Veiligheid)",
       recognizedByUrl: "https://www.ssvv.nl/",
       url: "https://www.ssvv.nl/vca",

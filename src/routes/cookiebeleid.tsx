@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { absoluteUrl, altLinks, cookieFaqSchema, cookiePolicySchema, pageMeta } from "@/lib/seo";
+import { absoluteUrl, altLinks, cookiePolicySchema, pageMeta } from "@/lib/seo";
 import { business, mailHref } from "@/lib/business";
 import { openConsentPreferences } from "@/lib/consent";
 import { useTrackConsent } from "@/lib/analytics";
@@ -42,7 +42,6 @@ export const Route = createFileRoute("/cookiebeleid")({
       },
       {
         type: "application/ld+json",
-        children: JSON.stringify(cookieFaqSchema("nl")),
       },
     ],
   }),

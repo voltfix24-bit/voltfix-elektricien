@@ -65,13 +65,12 @@ describe("één aankomstboodschap zonder minuten, op de hele site", () => {
     }
   });
 
-  it("de automatische FAQ over aankomst gebruikt de boodschap, zonder minuten", async () => {
+  it("FAQ-gegevens bevatten alleen de meegegeven (zichtbare) vragen", async () => {
     const { faqSchema } = await import("./seo");
-    const b = await import("./business");
     for (const locale of ["nl", "en"] as const) {
       const json = JSON.stringify(faqSchema([{ q: "Vraag", a: "Antwoord" }], locale));
       expect(json).not.toMatch(MINUTES);
-      expect(json).toContain(locale === "en" ? b.arrivalByPhoneSentenceEn : b.arrivalByPhoneSentenceNl);
+      expect(faqSchema([{ q: "Vraag", a: "Antwoord" }], locale).mainEntity).toHaveLength(1);
     }
   });
 

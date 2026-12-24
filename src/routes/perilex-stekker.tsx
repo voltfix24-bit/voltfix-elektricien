@@ -76,7 +76,7 @@ export const Route = createFileRoute("/perilex-stekker")({
     links: [{ rel: "canonical", href: absoluteUrl(path) }, ...altLinks(path)],
     scripts: [
       // Uitlegpagina: alleen de zichtbare vragen, geen spoedbelofte.
-      ldScript(faqSchema(faqs, "nl", path, false)),
+      ldScript(faqSchema(faqs, "nl", path)),
       ldScript(
         breadcrumbSchema([
           { name: "Home", path: "/" },

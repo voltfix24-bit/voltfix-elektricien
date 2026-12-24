@@ -6,7 +6,7 @@
  * onafhankelijke hercontrole en faalt op de oude code.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createFakeSupabase, type FakeDb } from '@/test/fake-supabase'
 
@@ -50,7 +50,12 @@ function seedLead(extra: Record<string, unknown> = {}) {
   return lead
 }
 
+// Vaste klok: de testgegevens zijn van NOW en vallen anders na 90 dagen buiten het
+// exportvenster, waardoor deze tests vanaf 19-12-2026 vanzelf faalden.
+afterEach(() => vi.useRealTimers())
+
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(Date.parse(NOW) + 60 * 60_000) })
   for (const key of Object.keys(db)) delete db[key]
   state.failures = {}
   claimRpc.mockReset().mockResolvedValue({ data: { claimed: false }, error: null })
