@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { eurEn, prices } from "@/lib/pricing";
 import heroImg from "@/assets/voltfix-lamp-ophangen.webp.asset.json";
+import { PracticeCase } from "@/components/practice-case";
 import { ServicePage } from "@/components/service-page";
 import { Prose } from "@/components/prose";
 import { AdsHeroBlock, CallQuoteActions } from "@/components/ads-hero-block";
@@ -124,8 +125,11 @@ function Page() {
           <li>Connecting perilex and cooker circuits for induction or ranges</li>
           <li>Extra sockets, switches and lighting</li>
           <li>Installing and replacing RCDs</li>
+          <li>Repairing earthing, also when a boiler keeps locking out</li>
           <li>Complete electrical installations for home and business</li>
         </ul>
+
+        <PracticeCase id="wasmachine" lang="en" />
 
         <h2>Local and fast across Amsterdam</h2>
         <p>

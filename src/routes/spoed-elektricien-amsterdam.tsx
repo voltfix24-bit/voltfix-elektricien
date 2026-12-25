@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import monteurImg from "@/assets/voltfix-monteur.webp.asset.json";
+import { PracticeCase } from "@/components/practice-case";
 import { emergencyCheckFaqs } from "@/components/emergency-flowchart";
 import { AdsTrustList } from "@/components/ads-hero-block";
 import { EmergencyLandingPage } from "@/components/emergency-landing-page";
@@ -111,13 +112,15 @@ function Page() {
 
         <h2>Veelvoorkomende storingen in Amsterdamse woningen</h2>
         <p>
-          In oudere panden zien we geregeld verouderde bedrading, vochtproblemen en overbelaste groepen. In nieuwere woningen gaat het vaker om een defect apparaat of een aardlekschakelaar die uitspringt. We sporen de oorzaak op, herstellen wat veilig direct kan en leggen uit wanneer vervolgwerk verstandig is.
+          In oudere panden zien we geregeld verouderde bedrading, vochtproblemen en overbelaste groepen. In nieuwere woningen gaat het vaker om een defect apparaat of een aardlekschakelaar die uitspringt. We sporen de oorzaak op, herstellen wat veilig direct kan en leggen uit wanneer vervolgwerk verstandig is. Springt je cv-ketel steeds op storing? Dan kan <Link to="/aarding-amsterdam" className="font-medium text-primary underline underline-offset-4">slechte aarding</Link> de oorzaak zijn.
         </p>
 
         <h2>Wat kun je veilig zelf controleren?</h2>
         <p>
           Zie je rook of vonken uit de meterkast, of ruik je brandlucht? Houd afstand en raak de meterkast of hoofdschakelaar niet aan. Bij brand of direct gevaar: ga naar een veilige plek en bel direct <a href="tel:112" className="font-medium text-primary underline underline-offset-4">112</a>. Is er acuut onveilige schade aan de meter of aansluiting, maar geen brand of direct levensgevaar? Bel Liander op <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">0800 9009</a>. Kijk bij stroomuitval of de buren stroom hebben: bij een straatbrede uitval controleer je de storing bij Liander, en ook met stroom bij buren kan het aan je eigen installatie óf aan de individuele aansluiting of hoofdzekering van Liander liggen. Bij vermoeden van een defecte hoofdzekering: bel Liander (<a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">0800 9009</a>) en laat de verzegeling dicht. In een veilige situatie kun je verdachte apparaten uitschakelen, nooit blootliggende of beschadigde draden aanraken, en VoltFix je eigen installatie laten beoordelen.
         </p>
+
+        <PracticeCase id="kapperszaak" />
 
         <h2>Blijvende oplossing na de storing</h2>
         <p>

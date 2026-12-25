@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import heroImg from "@/assets/voltfix-storing-scene.webp.asset.json";
+import { PracticeCase } from "@/components/practice-case";
 import { ServicePage } from "@/components/service-page";
 import { Prose } from "@/components/prose";
 import { EnAreaLinks } from "@/components/en-area-links";
@@ -325,6 +326,18 @@ function Page() {
           checked several sockets and light points. The supply to the kitchen turned out to run
           through the living room. After taking down a lamp there, we found the cause: a burnt wire
           at a connection. We repaired the damaged wiring, and everything in the kitchen worked again.
+        </p>
+
+        <PracticeCase id="knipperend-licht" lang="en" />
+
+        <h2>Boiler fault caused by poor earthing</h2>
+        <p>
+          Does your boiler keep locking out, even after a service? In older homes the earthing may be
+          the cause.{" "}
+          <Link to="/en-gb/earthing-amsterdam" className="font-medium text-primary underline underline-offset-4">
+            Read how we measure and repair earthing
+          </Link>
+          .
         </p>
 
         <h2>Fast, transparent and safe</h2>

@@ -1,0 +1,117 @@
+import type { Locale } from "@/lib/i18n";
+
+/**
+ * Echte klussen van VoltFix, zoals de eigenaar ze op het Google-bedrijfsprofiel
+ * plaatste of zelf beschreef. Alleen feiten die daar staan: geen klantnamen,
+ * adressen, wijken of bedragen toevoegen die niet zijn bevestigd.
+ */
+export type CaseId = "cv-ketel" | "groepenkast-3-fase" | "kapperszaak" | "knipperend-licht" | "keuken" | "wasmachine";
+
+type CaseText = { title: string; text: string; linkLabel: string };
+
+export type PracticeCaseData = {
+  id: CaseId;
+  nlPath: string;
+  enPath: string;
+  nl: CaseText;
+  en: CaseText;
+};
+
+export const practiceCases: PracticeCaseData[] = [
+  {
+    id: "cv-ketel",
+    nlPath: "/aarding-amsterdam",
+    enPath: "/en-gb/earthing-amsterdam",
+    nl: {
+      title: "Een week zonder verwarming door slechte aarding",
+      text: "Een klant zat al een week zonder verwarming en warm water. Twee andere bedrijven kregen het niet opgelost. De aarding bleek niet in orde, waardoor de cv-ketel op storing ging. Wij hebben de aarding hersteld. De printplaat van de ketel was toen al kapot; die is vervangen door een cv-installateur die we erbij haalden.",
+      linkLabel: "Meer over aarding en cv-ketelstoringen",
+    },
+    en: {
+      title: "A week without heating because of poor earthing",
+      text: "A customer had been without heating and hot water for a week. Two other companies could not solve it. The earthing turned out to be faulty, which made the boiler lock out. We repaired the earthing. The boiler's circuit board had already failed by then; it was replaced by a heating engineer we brought in.",
+      linkLabel: "More about earthing and boiler faults",
+    },
+  },
+  {
+    id: "groepenkast-3-fase",
+    nlPath: "/3-fase-aansluiting-amsterdam",
+    enPath: "/en-gb/groepenkast-amsterdam",
+    nl: {
+      title: "Nieuwe groepenkast, voorbereid op 3-fase",
+      text: "Een klant wilde de aansluiting bij Liander laten verzwaren. We vervingen de oude groepenkast en bereidden de installatie meteen voor op een 3-fase aansluiting. Ook hielpen we met de aanvraag via mijnaansluiting.nl en leverden we de juiste foto's en gegevens aan.",
+      linkLabel: "Meer over een 3-fase aansluiting",
+    },
+    en: {
+      title: "New fuse box, ready for three-phase power",
+      text: "A customer wanted Liander to upgrade the mains connection. We replaced the old fuse box and prepared the installation for a three-phase connection straight away. We also helped with the application through mijnaansluiting.nl and supplied the right photos and details.",
+      linkLabel: "More about fuse box replacement",
+    },
+  },
+  {
+    id: "kapperszaak",
+    nlPath: "/spoed-elektricien-amsterdam",
+    enPath: "/en-gb/spoed-elektricien-amsterdam",
+    nl: {
+      title: "Kapperszaak zonder stroom",
+      text: "Bij een kapperszaak viel de stroom uit. De oorzaak was een defecte installatieautomaat. We voorzagen de zaak eerst tijdelijk van stroom via een andere groep, zodat het werk door kon gaan. Daarna haalden we de juiste automaat op en plaatsten die.",
+      linkLabel: "Meer over spoed en storingen",
+    },
+    en: {
+      title: "Hair salon without power",
+      text: "The power went out at a hair salon. The cause was a faulty circuit breaker. We first supplied the salon temporarily from another circuit, so work could continue. Then we picked up the right breaker and fitted it.",
+      linkLabel: "More about emergencies",
+    },
+  },
+  {
+    id: "knipperend-licht",
+    nlPath: "/stroomstoring-amsterdam",
+    enPath: "/en-gb/stroomstoring-amsterdam",
+    nl: {
+      title: "Knipperend licht na een uitbreiding",
+      text: "Een klant belde omdat het licht knipperde. In de meterkast vonden we schade op een plek waar de installatie eerder was uitgebreid. We waren er op tijd bij en hebben het hersteld. Bij een uitbreiding moeten alle onderdelen bij elkaar passen en goed vastzitten.",
+      linkLabel: "Meer over stroomstoringen",
+    },
+    en: {
+      title: "Flickering lights after an extension",
+      text: "A customer called because the lights were flickering. In the fuse box we found damage where the installation had been extended earlier. We caught it in time and repaired it. When extending an installation, all parts must match and be properly tightened.",
+      linkLabel: "More about power faults",
+    },
+  },
+  {
+    id: "keuken",
+    nlPath: "/stroomstoring-amsterdam",
+    enPath: "/en-gb/stroomstoring-amsterdam",
+    nl: {
+      title: "Geen stroom in de keuken",
+      text: "In oktober 2026 had een klant geen stroom meer in de keuken. De voeding bleek via de woonkamer te lopen. Na het demonteren van een lamp vonden we daar een verbrande draad bij een verbinding. Na het herstel werkte alles in de keuken weer.",
+      linkLabel: "Meer over stroomstoringen",
+    },
+    en: {
+      title: "No power in the kitchen",
+      text: "In October 2026 a customer had no power in the kitchen. The supply turned out to run through the living room. After taking down a lamp there, we found a burnt wire at a connection. Once repaired, everything in the kitchen worked again.",
+      linkLabel: "More about power faults",
+    },
+  },
+  {
+    id: "wasmachine",
+    nlPath: "/elektricien-amsterdam",
+    enPath: "/en-gb/elektricien-amsterdam",
+    nl: {
+      title: "Verbrand stopcontact achter de wasmachine",
+      text: "Een wasmachine was aangesloten met een verloopadapter. Het stopcontact raakte daardoor door brand beschadigd. Een wasmachine vraagt lang veel stroom en hoort rechtstreeks in een goed geaard stopcontact, zonder adapter of verlengsnoer.",
+      linkLabel: "Een elektricien inhuren",
+    },
+    en: {
+      title: "Burnt socket behind the washing machine",
+      text: "A washing machine was connected through an adapter, which left the socket fire-damaged. A washing machine draws a lot of power for a long time and belongs directly in a properly earthed socket, without an adapter or extension lead.",
+      linkLabel: "Hire an electrician",
+    },
+  },
+];
+
+export function getCase(id: CaseId, locale: Locale): CaseText {
+  const found = practiceCases.find((c) => c.id === id);
+  if (!found) throw new Error(`Onbekende klus: ${id}`);
+  return found[locale];
+}

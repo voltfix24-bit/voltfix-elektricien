@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import heroImg from "@/assets/voltfix-groepenkast-abb-modern.webp.asset.json";
+import { PracticeCase } from "@/components/practice-case";
 import { ServicePage } from "@/components/service-page";
 import { Prose } from "@/components/prose";
 import {
@@ -216,6 +217,8 @@ function Page() {
           <li>Na de verzwaring bouwen wij de groepenkast om — doorgaans binnen één werkdag.</li>
           <li>We meten alles door en leveren op volgens NEN 1010.</li>
         </ul>
+
+        <PracticeCase id="groepenkast-3-fase" />
 
         <h2>Veelvoorkomende situaties in Amsterdam</h2>
         <p>

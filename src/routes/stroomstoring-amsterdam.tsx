@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import heroImg from "@/assets/voltfix-storing-scene.webp.asset.json";
+import { PracticeCase } from "@/components/practice-case";
 import { AdsHeroBlock } from "@/components/ads-hero-block";
 import { ServicePage } from "@/components/service-page";
 import { Prose } from "@/components/prose";
@@ -344,6 +345,18 @@ function Page() {
           de keuken bleek via de woonkamer te lopen. Na het demonteren van een lamp vonden we daar
           de oorzaak: een verbrande draad bij een verbinding. We hebben de beschadigde bedrading
           hersteld, waarna alles in de keuken weer werkte.
+        </p>
+
+        <PracticeCase id="knipperend-licht" />
+
+        <h2>Cv-ketel op storing door slechte aarding</h2>
+        <p>
+          Springt uw cv-ketel steeds op storing, ook na onderhoud? In oudere woningen kan de aarding de
+          oorzaak zijn.{" "}
+          <Link to="/aarding-amsterdam" className="font-medium text-primary underline underline-offset-4">
+            Lees hoe wij de aarding meten en herstellen
+          </Link>
+          .
         </p>
 
         <h2>Kortsluiting oplossen in Amsterdam</h2>

@@ -66,6 +66,15 @@ export function reviewMonth(date: string, locale: Locale): string {
 
 export const reviews: Review[] = [
   {
+    name: "Alrie V.",
+    date: "2026-12-04",
+    rating: 5,
+    categories: ["spoed", "stroomstoring"],
+    lang: "en",
+    nl: "Ik kan VoltFix niet genoeg aanbevelen! Na een week zonder verwarming of warm water (en twee andere bedrijven die het probleem niet konden oplossen) hebben zij het ongelooflijk snel en voor een uitstekende prijs verholpen. Ze deden echt een stap extra en ik kan niet blijer zijn met hun service. Zeer aan te raden!",
+    en: "I cannot recommend VoltFix enough! After a week without heating or hot water (and two other companies unable to resolve the issue), they fixed the problem incredibly quickly and at an excellent price. They genuinely went the extra mile, and I couldn't be happier with their service. Highly recommended!",
+  },
+  {
     name: "Ilker C.",
     date: "2026-08-11",
     rating: 5,
