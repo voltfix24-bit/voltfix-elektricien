@@ -37,6 +37,8 @@ export const NL_PATHS = [
 export const EN_SLUG_OVERRIDES: Record<string, string> = {
   "/laadpaal-amsterdam": "/en-gb/ev-charger-installation-amsterdam",
   "/groepenkast-samenstellen": "/en-gb/how-to-assemble-a-fuse-box",
+  "/aarding-amsterdam": "/en-gb/earthing-amsterdam",
+  "/uitgevoerde-klussen": "/en-gb/recent-jobs",
   "/elektricien-amsterdam-centrum": "/en-gb/electrician-amsterdam-centre",
   "/elektricien-amsterdam-zuid": "/en-gb/electrician-amsterdam-zuid",
   "/elektricien-amsterdam-west": "/en-gb/electrician-amsterdam-west",

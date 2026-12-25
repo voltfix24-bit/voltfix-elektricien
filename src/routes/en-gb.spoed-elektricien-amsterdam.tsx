@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import monteurImg from "@/assets/voltfix-monteur.webp.asset.json";
+import { PracticeCase } from "@/components/practice-case";
 import { emergencyCheckFaqs } from "@/components/emergency-flowchart";
 import { AdsTrustList } from "@/components/ads-hero-block";
 import { EmergencyLandingPage } from "@/components/emergency-landing-page";
@@ -109,13 +110,15 @@ function Page() {
 
         <h2>Common faults in Amsterdam homes</h2>
         <p>
-          In older properties, we regularly find ageing wiring, damp-related faults and overloaded circuits. In newer homes, the cause is more often a faulty appliance or an RCD that keeps tripping. We trace the cause, repair what can be made safe immediately and explain when follow-up work is sensible.
+          In older properties, we regularly find ageing wiring, damp-related faults and overloaded circuits. In newer homes, the cause is more often a faulty appliance or an RCD that keeps tripping. We trace the cause, repair what can be made safe immediately and explain when follow-up work is sensible. Does your boiler keep locking out? <Link to="/en-gb/earthing-amsterdam" className="font-medium text-primary underline underline-offset-4">Poor earthing</Link> may be the cause.
         </p>
 
         <h2>What can you safely check yourself?</h2>
         <p>
           Do you see smoke or sparks from the fuse box, or smell burning? Keep your distance and do not touch the fuse box or main switch. In case of fire or immediate danger: move to a safe place and call <a href="tel:112" className="font-medium text-primary underline underline-offset-4">112</a> immediately. Is there urgent, unsafe damage to the meter or mains connection, but no fire or immediate danger to life? Call Liander on <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">0800 9009</a>. During a power outage, check whether neighbours also lost power: for a street-wide outage, check Liander, and even when neighbours have power the fault can be in your own installation or in Liander's individual connection or main fuse. If you suspect a blown main fuse, call Liander (<a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">0800 9009</a>) and leave the seal intact. In a safe situation, unplug suspect appliances, never touch exposed or damaged wires, and let VoltFix inspect your own installation.
         </p>
+
+        <PracticeCase id="kapperszaak" lang="en" />
 
         <h2>A lasting solution after the emergency</h2>
         <p>

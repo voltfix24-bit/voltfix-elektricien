@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import heroImg from "@/assets/voltfix-lamp-ophangen.webp.asset.json";
+import { PracticeCase } from "@/components/practice-case";
 import { ServicePage } from "@/components/service-page";
 import { Prose } from "@/components/prose";
 import { NeighborhoodLinks } from "@/components/neighborhood-links";
@@ -258,6 +259,8 @@ function Page() {
           goedkeuring een <a href="/laadpaal-amsterdam">laadpaal</a> met eigen groep en kWh-meter,
           zodat het verbruik bij de juiste bewoner terechtkomt.
         </p>
+
+        <PracticeCase id="wasmachine" />
 
         <h2>Oplevering, controle en garantie</h2>
         <p>

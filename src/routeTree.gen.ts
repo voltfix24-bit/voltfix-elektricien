@@ -14,6 +14,7 @@ import { Route as R3FaseAansluitingAmsterdamRouteImport } from './routes/3-fase-
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AanmeldenRouteImport } from './routes/aanmelden'
 import { Route as AanvullenRouteImport } from './routes/aanvullen'
+import { Route as AardingAmsterdamRouteImport } from './routes/aarding-amsterdam'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ConversieMonitorRouteImport } from './routes/conversie-monitor'
@@ -55,6 +56,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SpoedElektricienAmsterdamRouteImport } from './routes/spoed-elektricien-amsterdam'
 import { Route as StroomstoringAmsterdamRouteImport } from './routes/stroomstoring-amsterdam'
 import { Route as TopupKlaarRouteImport } from './routes/topup-klaar'
+import { Route as UitgevoerdeKlussenRouteImport } from './routes/uitgevoerde-klussen'
 import { Route as VeelgesteldeVragenRouteImport } from './routes/veelgestelde-vragen'
 import { Route as AuthenticatedSeoMonitorRouteImport } from './routes/_authenticated/seo-monitor'
 import { Route as DevPreviewAanvullenRouteImport } from './routes/dev-preview.aanvullen'
@@ -64,6 +66,7 @@ import { Route as EnGbIndexRouteImport } from './routes/en-gb.index'
 import { Route as EnGbAdditionalInformationRouteImport } from './routes/en-gb.additional-information'
 import { Route as EnGbContactRouteImport } from './routes/en-gb.contact'
 import { Route as EnGbCookiePolicyRouteImport } from './routes/en-gb.cookie-policy'
+import { Route as EnGbEarthingAmsterdamRouteImport } from './routes/en-gb.earthing-amsterdam'
 import { Route as EnGbElectricianAmstelveenRouteImport } from './routes/en-gb.electrician-amstelveen'
 import { Route as EnGbElectricianAmsterdamCentreRouteImport } from './routes/en-gb.electrician-amsterdam-centre'
 import { Route as EnGbElectricianAmsterdamWestRouteImport } from './routes/en-gb.electrician-amsterdam-west'
@@ -77,6 +80,7 @@ import { Route as EnGbHowToAssembleAFuseBoxRouteImport } from './routes/en-gb.ho
 import { Route as EnGbOverOnsRouteImport } from './routes/en-gb.over-ons'
 import { Route as EnGbPerilexAmsterdamRouteImport } from './routes/en-gb.perilex-amsterdam'
 import { Route as EnGbPrivacyPolicyRouteImport } from './routes/en-gb.privacy-policy'
+import { Route as EnGbRecentJobsRouteImport } from './routes/en-gb.recent-jobs'
 import { Route as EnGbSpoedElektricienAmsterdamRouteImport } from './routes/en-gb.spoed-elektricien-amsterdam'
 import { Route as EnGbStroomstoringAmsterdamRouteImport } from './routes/en-gb.stroomstoring-amsterdam'
 import { Route as AuthenticatedAdminAanmeldingenRouteImport } from './routes/_authenticated/admin.aanmeldingen'
@@ -144,6 +148,11 @@ const AanmeldenRoute = AanmeldenRouteImport.update({
 const AanvullenRoute = AanvullenRouteImport.update({
   id: '/aanvullen',
   path: '/aanvullen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AardingAmsterdamRoute = AardingAmsterdamRouteImport.update({
+  id: '/aarding-amsterdam',
+  path: '/aarding-amsterdam',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -361,6 +370,11 @@ const TopupKlaarRoute = TopupKlaarRouteImport.update({
   path: '/topup-klaar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UitgevoerdeKlussenRoute = UitgevoerdeKlussenRouteImport.update({
+  id: '/uitgevoerde-klussen',
+  path: '/uitgevoerde-klussen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VeelgesteldeVragenRoute = VeelgesteldeVragenRouteImport.update({
   id: '/veelgestelde-vragen',
   path: '/veelgestelde-vragen',
@@ -405,6 +419,11 @@ const EnGbContactRoute = EnGbContactRouteImport.update({
 const EnGbCookiePolicyRoute = EnGbCookiePolicyRouteImport.update({
   id: '/cookie-policy',
   path: '/cookie-policy',
+  getParentRoute: () => EnGbRoute,
+} as any)
+const EnGbEarthingAmsterdamRoute = EnGbEarthingAmsterdamRouteImport.update({
+  id: '/earthing-amsterdam',
+  path: '/earthing-amsterdam',
   getParentRoute: () => EnGbRoute,
 } as any)
 const EnGbElectricianAmstelveenRoute =
@@ -479,6 +498,11 @@ const EnGbPerilexAmsterdamRoute = EnGbPerilexAmsterdamRouteImport.update({
 const EnGbPrivacyPolicyRoute = EnGbPrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
+  getParentRoute: () => EnGbRoute,
+} as any)
+const EnGbRecentJobsRoute = EnGbRecentJobsRouteImport.update({
+  id: '/recent-jobs',
+  path: '/recent-jobs',
   getParentRoute: () => EnGbRoute,
 } as any)
 const EnGbSpoedElektricienAmsterdamRoute =
@@ -734,6 +758,7 @@ export interface FileRoutesByFullPath {
   '/3-fase-aansluiting-amsterdam': typeof R3FaseAansluitingAmsterdamRoute
   '/aanmelden': typeof AanmeldenRoute
   '/aanvullen': typeof AanvullenRoute
+  '/aarding-amsterdam': typeof AardingAmsterdamRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/conversie-monitor': typeof ConversieMonitorRoute
@@ -775,6 +800,7 @@ export interface FileRoutesByFullPath {
   '/spoed-elektricien-amsterdam': typeof SpoedElektricienAmsterdamRoute
   '/stroomstoring-amsterdam': typeof StroomstoringAmsterdamRoute
   '/topup-klaar': typeof TopupKlaarRoute
+  '/uitgevoerde-klussen': typeof UitgevoerdeKlussenRoute
   '/veelgestelde-vragen': typeof VeelgesteldeVragenRoute
   '/seo-monitor': typeof AuthenticatedSeoMonitorRoute
   '/dev-preview/aanvullen': typeof DevPreviewAanvullenRoute
@@ -783,6 +809,7 @@ export interface FileRoutesByFullPath {
   '/en-gb/additional-information': typeof EnGbAdditionalInformationRoute
   '/en-gb/contact': typeof EnGbContactRoute
   '/en-gb/cookie-policy': typeof EnGbCookiePolicyRoute
+  '/en-gb/earthing-amsterdam': typeof EnGbEarthingAmsterdamRoute
   '/en-gb/electrician-amstelveen': typeof EnGbElectricianAmstelveenRoute
   '/en-gb/electrician-amsterdam-centre': typeof EnGbElectricianAmsterdamCentreRoute
   '/en-gb/electrician-amsterdam-west': typeof EnGbElectricianAmsterdamWestRoute
@@ -796,6 +823,7 @@ export interface FileRoutesByFullPath {
   '/en-gb/over-ons': typeof EnGbOverOnsRoute
   '/en-gb/perilex-amsterdam': typeof EnGbPerilexAmsterdamRoute
   '/en-gb/privacy-policy': typeof EnGbPrivacyPolicyRoute
+  '/en-gb/recent-jobs': typeof EnGbRecentJobsRoute
   '/en-gb/spoed-elektricien-amsterdam': typeof EnGbSpoedElektricienAmsterdamRoute
   '/en-gb/stroomstoring-amsterdam': typeof EnGbStroomstoringAmsterdamRoute
   '/en-gb/': typeof EnGbIndexRoute
@@ -846,6 +874,7 @@ export interface FileRoutesByTo {
   '/3-fase-aansluiting-amsterdam': typeof R3FaseAansluitingAmsterdamRoute
   '/aanmelden': typeof AanmeldenRoute
   '/aanvullen': typeof AanvullenRoute
+  '/aarding-amsterdam': typeof AardingAmsterdamRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/conversie-monitor': typeof ConversieMonitorRoute
@@ -886,6 +915,7 @@ export interface FileRoutesByTo {
   '/spoed-elektricien-amsterdam': typeof SpoedElektricienAmsterdamRoute
   '/stroomstoring-amsterdam': typeof StroomstoringAmsterdamRoute
   '/topup-klaar': typeof TopupKlaarRoute
+  '/uitgevoerde-klussen': typeof UitgevoerdeKlussenRoute
   '/veelgestelde-vragen': typeof VeelgesteldeVragenRoute
   '/seo-monitor': typeof AuthenticatedSeoMonitorRoute
   '/dev-preview/aanvullen': typeof DevPreviewAanvullenRoute
@@ -894,6 +924,7 @@ export interface FileRoutesByTo {
   '/en-gb/additional-information': typeof EnGbAdditionalInformationRoute
   '/en-gb/contact': typeof EnGbContactRoute
   '/en-gb/cookie-policy': typeof EnGbCookiePolicyRoute
+  '/en-gb/earthing-amsterdam': typeof EnGbEarthingAmsterdamRoute
   '/en-gb/electrician-amstelveen': typeof EnGbElectricianAmstelveenRoute
   '/en-gb/electrician-amsterdam-centre': typeof EnGbElectricianAmsterdamCentreRoute
   '/en-gb/electrician-amsterdam-west': typeof EnGbElectricianAmsterdamWestRoute
@@ -907,6 +938,7 @@ export interface FileRoutesByTo {
   '/en-gb/over-ons': typeof EnGbOverOnsRoute
   '/en-gb/perilex-amsterdam': typeof EnGbPerilexAmsterdamRoute
   '/en-gb/privacy-policy': typeof EnGbPrivacyPolicyRoute
+  '/en-gb/recent-jobs': typeof EnGbRecentJobsRoute
   '/en-gb/spoed-elektricien-amsterdam': typeof EnGbSpoedElektricienAmsterdamRoute
   '/en-gb/stroomstoring-amsterdam': typeof EnGbStroomstoringAmsterdamRoute
   '/en-gb': typeof EnGbIndexRoute
@@ -959,6 +991,7 @@ export interface FileRoutesById {
   '/3-fase-aansluiting-amsterdam': typeof R3FaseAansluitingAmsterdamRoute
   '/aanmelden': typeof AanmeldenRoute
   '/aanvullen': typeof AanvullenRoute
+  '/aarding-amsterdam': typeof AardingAmsterdamRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/conversie-monitor': typeof ConversieMonitorRoute
@@ -1000,6 +1033,7 @@ export interface FileRoutesById {
   '/spoed-elektricien-amsterdam': typeof SpoedElektricienAmsterdamRoute
   '/stroomstoring-amsterdam': typeof StroomstoringAmsterdamRoute
   '/topup-klaar': typeof TopupKlaarRoute
+  '/uitgevoerde-klussen': typeof UitgevoerdeKlussenRoute
   '/veelgestelde-vragen': typeof VeelgesteldeVragenRoute
   '/_authenticated/seo-monitor': typeof AuthenticatedSeoMonitorRoute
   '/dev-preview/aanvullen': typeof DevPreviewAanvullenRoute
@@ -1008,6 +1042,7 @@ export interface FileRoutesById {
   '/en-gb/additional-information': typeof EnGbAdditionalInformationRoute
   '/en-gb/contact': typeof EnGbContactRoute
   '/en-gb/cookie-policy': typeof EnGbCookiePolicyRoute
+  '/en-gb/earthing-amsterdam': typeof EnGbEarthingAmsterdamRoute
   '/en-gb/electrician-amstelveen': typeof EnGbElectricianAmstelveenRoute
   '/en-gb/electrician-amsterdam-centre': typeof EnGbElectricianAmsterdamCentreRoute
   '/en-gb/electrician-amsterdam-west': typeof EnGbElectricianAmsterdamWestRoute
@@ -1021,6 +1056,7 @@ export interface FileRoutesById {
   '/en-gb/over-ons': typeof EnGbOverOnsRoute
   '/en-gb/perilex-amsterdam': typeof EnGbPerilexAmsterdamRoute
   '/en-gb/privacy-policy': typeof EnGbPrivacyPolicyRoute
+  '/en-gb/recent-jobs': typeof EnGbRecentJobsRoute
   '/en-gb/spoed-elektricien-amsterdam': typeof EnGbSpoedElektricienAmsterdamRoute
   '/en-gb/stroomstoring-amsterdam': typeof EnGbStroomstoringAmsterdamRoute
   '/en-gb/': typeof EnGbIndexRoute
@@ -1073,6 +1109,7 @@ export interface FileRouteTypes {
     | '/3-fase-aansluiting-amsterdam'
     | '/aanmelden'
     | '/aanvullen'
+    | '/aarding-amsterdam'
     | '/auth'
     | '/contact'
     | '/conversie-monitor'
@@ -1114,6 +1151,7 @@ export interface FileRouteTypes {
     | '/spoed-elektricien-amsterdam'
     | '/stroomstoring-amsterdam'
     | '/topup-klaar'
+    | '/uitgevoerde-klussen'
     | '/veelgestelde-vragen'
     | '/seo-monitor'
     | '/dev-preview/aanvullen'
@@ -1122,6 +1160,7 @@ export interface FileRouteTypes {
     | '/en-gb/additional-information'
     | '/en-gb/contact'
     | '/en-gb/cookie-policy'
+    | '/en-gb/earthing-amsterdam'
     | '/en-gb/electrician-amstelveen'
     | '/en-gb/electrician-amsterdam-centre'
     | '/en-gb/electrician-amsterdam-west'
@@ -1135,6 +1174,7 @@ export interface FileRouteTypes {
     | '/en-gb/over-ons'
     | '/en-gb/perilex-amsterdam'
     | '/en-gb/privacy-policy'
+    | '/en-gb/recent-jobs'
     | '/en-gb/spoed-elektricien-amsterdam'
     | '/en-gb/stroomstoring-amsterdam'
     | '/en-gb/'
@@ -1185,6 +1225,7 @@ export interface FileRouteTypes {
     | '/3-fase-aansluiting-amsterdam'
     | '/aanmelden'
     | '/aanvullen'
+    | '/aarding-amsterdam'
     | '/auth'
     | '/contact'
     | '/conversie-monitor'
@@ -1225,6 +1266,7 @@ export interface FileRouteTypes {
     | '/spoed-elektricien-amsterdam'
     | '/stroomstoring-amsterdam'
     | '/topup-klaar'
+    | '/uitgevoerde-klussen'
     | '/veelgestelde-vragen'
     | '/seo-monitor'
     | '/dev-preview/aanvullen'
@@ -1233,6 +1275,7 @@ export interface FileRouteTypes {
     | '/en-gb/additional-information'
     | '/en-gb/contact'
     | '/en-gb/cookie-policy'
+    | '/en-gb/earthing-amsterdam'
     | '/en-gb/electrician-amstelveen'
     | '/en-gb/electrician-amsterdam-centre'
     | '/en-gb/electrician-amsterdam-west'
@@ -1246,6 +1289,7 @@ export interface FileRouteTypes {
     | '/en-gb/over-ons'
     | '/en-gb/perilex-amsterdam'
     | '/en-gb/privacy-policy'
+    | '/en-gb/recent-jobs'
     | '/en-gb/spoed-elektricien-amsterdam'
     | '/en-gb/stroomstoring-amsterdam'
     | '/en-gb'
@@ -1297,6 +1341,7 @@ export interface FileRouteTypes {
     | '/3-fase-aansluiting-amsterdam'
     | '/aanmelden'
     | '/aanvullen'
+    | '/aarding-amsterdam'
     | '/auth'
     | '/contact'
     | '/conversie-monitor'
@@ -1338,6 +1383,7 @@ export interface FileRouteTypes {
     | '/spoed-elektricien-amsterdam'
     | '/stroomstoring-amsterdam'
     | '/topup-klaar'
+    | '/uitgevoerde-klussen'
     | '/veelgestelde-vragen'
     | '/_authenticated/seo-monitor'
     | '/dev-preview/aanvullen'
@@ -1346,6 +1392,7 @@ export interface FileRouteTypes {
     | '/en-gb/additional-information'
     | '/en-gb/contact'
     | '/en-gb/cookie-policy'
+    | '/en-gb/earthing-amsterdam'
     | '/en-gb/electrician-amstelveen'
     | '/en-gb/electrician-amsterdam-centre'
     | '/en-gb/electrician-amsterdam-west'
@@ -1359,6 +1406,7 @@ export interface FileRouteTypes {
     | '/en-gb/over-ons'
     | '/en-gb/perilex-amsterdam'
     | '/en-gb/privacy-policy'
+    | '/en-gb/recent-jobs'
     | '/en-gb/spoed-elektricien-amsterdam'
     | '/en-gb/stroomstoring-amsterdam'
     | '/en-gb/'
@@ -1411,6 +1459,7 @@ export interface RootRouteChildren {
   R3FaseAansluitingAmsterdamRoute: typeof R3FaseAansluitingAmsterdamRoute
   AanmeldenRoute: typeof AanmeldenRoute
   AanvullenRoute: typeof AanvullenRoute
+  AardingAmsterdamRoute: typeof AardingAmsterdamRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   ConversieMonitorRoute: typeof ConversieMonitorRoute
@@ -1452,6 +1501,7 @@ export interface RootRouteChildren {
   SpoedElektricienAmsterdamRoute: typeof SpoedElektricienAmsterdamRoute
   StroomstoringAmsterdamRoute: typeof StroomstoringAmsterdamRoute
   TopupKlaarRoute: typeof TopupKlaarRoute
+  UitgevoerdeKlussenRoute: typeof UitgevoerdeKlussenRoute
   VeelgesteldeVragenRoute: typeof VeelgesteldeVragenRoute
   DevPreviewAanvullenRoute: typeof DevPreviewAanvullenRoute
   DevPreviewBeoordelingRoute: typeof DevPreviewBeoordelingRoute
@@ -1520,6 +1570,13 @@ declare module '@tanstack/react-router' {
       path: '/aanvullen'
       fullPath: '/aanvullen'
       preLoaderRoute: typeof AanvullenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aarding-amsterdam': {
+      id: '/aarding-amsterdam'
+      path: '/aarding-amsterdam'
+      fullPath: '/aarding-amsterdam'
+      preLoaderRoute: typeof AardingAmsterdamRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -1809,6 +1866,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TopupKlaarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/uitgevoerde-klussen': {
+      id: '/uitgevoerde-klussen'
+      path: '/uitgevoerde-klussen'
+      fullPath: '/uitgevoerde-klussen'
+      preLoaderRoute: typeof UitgevoerdeKlussenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/veelgestelde-vragen': {
       id: '/veelgestelde-vragen'
       path: '/veelgestelde-vragen'
@@ -1870,6 +1934,13 @@ declare module '@tanstack/react-router' {
       path: '/cookie-policy'
       fullPath: '/en-gb/cookie-policy'
       preLoaderRoute: typeof EnGbCookiePolicyRouteImport
+      parentRoute: typeof EnGbRoute
+    }
+    '/en-gb/earthing-amsterdam': {
+      id: '/en-gb/earthing-amsterdam'
+      path: '/earthing-amsterdam'
+      fullPath: '/en-gb/earthing-amsterdam'
+      preLoaderRoute: typeof EnGbEarthingAmsterdamRouteImport
       parentRoute: typeof EnGbRoute
     }
     '/en-gb/electrician-amstelveen': {
@@ -1961,6 +2032,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy-policy'
       fullPath: '/en-gb/privacy-policy'
       preLoaderRoute: typeof EnGbPrivacyPolicyRouteImport
+      parentRoute: typeof EnGbRoute
+    }
+    '/en-gb/recent-jobs': {
+      id: '/en-gb/recent-jobs'
+      path: '/recent-jobs'
+      fullPath: '/en-gb/recent-jobs'
+      preLoaderRoute: typeof EnGbRecentJobsRouteImport
       parentRoute: typeof EnGbRoute
     }
     '/en-gb/spoed-elektricien-amsterdam': {
@@ -2312,6 +2390,7 @@ interface EnGbRouteChildren {
   EnGbAdditionalInformationRoute: typeof EnGbAdditionalInformationRoute
   EnGbContactRoute: typeof EnGbContactRoute
   EnGbCookiePolicyRoute: typeof EnGbCookiePolicyRoute
+  EnGbEarthingAmsterdamRoute: typeof EnGbEarthingAmsterdamRoute
   EnGbElectricianAmstelveenRoute: typeof EnGbElectricianAmstelveenRoute
   EnGbElectricianAmsterdamCentreRoute: typeof EnGbElectricianAmsterdamCentreRoute
   EnGbElectricianAmsterdamWestRoute: typeof EnGbElectricianAmsterdamWestRoute
@@ -2325,6 +2404,7 @@ interface EnGbRouteChildren {
   EnGbOverOnsRoute: typeof EnGbOverOnsRoute
   EnGbPerilexAmsterdamRoute: typeof EnGbPerilexAmsterdamRoute
   EnGbPrivacyPolicyRoute: typeof EnGbPrivacyPolicyRoute
+  EnGbRecentJobsRoute: typeof EnGbRecentJobsRoute
   EnGbSpoedElektricienAmsterdamRoute: typeof EnGbSpoedElektricienAmsterdamRoute
   EnGbStroomstoringAmsterdamRoute: typeof EnGbStroomstoringAmsterdamRoute
   EnGbIndexRoute: typeof EnGbIndexRoute
@@ -2334,6 +2414,7 @@ const EnGbRouteChildren: EnGbRouteChildren = {
   EnGbAdditionalInformationRoute: EnGbAdditionalInformationRoute,
   EnGbContactRoute: EnGbContactRoute,
   EnGbCookiePolicyRoute: EnGbCookiePolicyRoute,
+  EnGbEarthingAmsterdamRoute: EnGbEarthingAmsterdamRoute,
   EnGbElectricianAmstelveenRoute: EnGbElectricianAmstelveenRoute,
   EnGbElectricianAmsterdamCentreRoute: EnGbElectricianAmsterdamCentreRoute,
   EnGbElectricianAmsterdamWestRoute: EnGbElectricianAmsterdamWestRoute,
@@ -2349,6 +2430,7 @@ const EnGbRouteChildren: EnGbRouteChildren = {
   EnGbOverOnsRoute: EnGbOverOnsRoute,
   EnGbPerilexAmsterdamRoute: EnGbPerilexAmsterdamRoute,
   EnGbPrivacyPolicyRoute: EnGbPrivacyPolicyRoute,
+  EnGbRecentJobsRoute: EnGbRecentJobsRoute,
   EnGbSpoedElektricienAmsterdamRoute: EnGbSpoedElektricienAmsterdamRoute,
   EnGbStroomstoringAmsterdamRoute: EnGbStroomstoringAmsterdamRoute,
   EnGbIndexRoute: EnGbIndexRoute,
@@ -2362,6 +2444,7 @@ const rootRouteChildren: RootRouteChildren = {
   R3FaseAansluitingAmsterdamRoute: R3FaseAansluitingAmsterdamRoute,
   AanmeldenRoute: AanmeldenRoute,
   AanvullenRoute: AanvullenRoute,
+  AardingAmsterdamRoute: AardingAmsterdamRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   ConversieMonitorRoute: ConversieMonitorRoute,
@@ -2403,6 +2486,7 @@ const rootRouteChildren: RootRouteChildren = {
   SpoedElektricienAmsterdamRoute: SpoedElektricienAmsterdamRoute,
   StroomstoringAmsterdamRoute: StroomstoringAmsterdamRoute,
   TopupKlaarRoute: TopupKlaarRoute,
+  UitgevoerdeKlussenRoute: UitgevoerdeKlussenRoute,
   VeelgesteldeVragenRoute: VeelgesteldeVragenRoute,
   DevPreviewAanvullenRoute: DevPreviewAanvullenRoute,
   DevPreviewBeoordelingRoute: DevPreviewBeoordelingRoute,

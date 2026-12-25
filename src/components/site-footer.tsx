@@ -32,6 +32,7 @@ export function SiteFooter() {
           { to: "/en-gb/perilex-amsterdam", label: "Perilex socket" },
           { to: "/en-gb/stroomstoring-amsterdam", label: "Power outage" },
           { to: "/en-gb/ev-charger-installation-amsterdam", label: "EV charger installation" },
+          { to: "/en-gb/earthing-amsterdam", label: "Earthing repair" },
           { to: "/en-gb/elektricien-amsterdam", label: "Hire an electrician" },
         ]
       : [
@@ -41,6 +42,7 @@ export function SiteFooter() {
           { to: "/perilex-amsterdam", label: "Perilex aansluiten" },
           { to: "/stroomstoring-amsterdam", label: "Stroomstoring" },
           { to: "/laadpaal-amsterdam", label: "Laadpaal installeren" },
+          { to: "/aarding-amsterdam", label: "Aarding herstellen" },
           { to: "/elektricien-amsterdam", label: "Elektricien inhuren" },
         ];
 
@@ -48,10 +50,12 @@ export function SiteFooter() {
   const guides =
     locale === "en"
       ? [
+          { to: "/en-gb/recent-jobs", label: "Recent jobs" },
           { to: "/en-gb/how-to-assemble-a-fuse-box", label: "How to assemble a fuse box" },
           { to: "/en-gb/faq", label: "Frequently asked questions" },
         ]
       : [
+          { to: "/uitgevoerde-klussen", label: "Uitgevoerde klussen" },
           { to: "/perilex-stekker", label: "Perilex stekker uitgelegd" },
           { to: "/groepenkast-samenstellen", label: "Groepenkast samenstellen" },
           { to: "/veelgestelde-vragen", label: "Veelgestelde vragen" },
