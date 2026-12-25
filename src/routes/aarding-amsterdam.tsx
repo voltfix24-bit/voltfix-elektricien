@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import heroImg from "@/assets/voltfix-storing-scene.webp.asset.json";
 import { NeighborhoodLinks } from "@/components/neighborhood-links";
+import { earthingPhoto } from "@/data/cases";
 import type { PriceRow } from "@/components/price-indicator";
 import { Prose } from "@/components/prose";
 import { ServicePage } from "@/components/service-page";
@@ -196,10 +197,24 @@ function Page() {
 
         <h2>Uit de praktijk: een week zonder verwarming</h2>
         <p>
-          Een klant zat al een week zonder verwarming en warm water. Twee andere bedrijven kregen het
-          niet opgelost. Wij vonden een aardingsprobleem en herstelden de aarding. De printplaat van
-          de ketel was toen al kapot; GarratBV heeft die vervangen. Daarna werkte de verwarming weer.
+          Een klant in Amsterdam-Zuid zat al een week zonder verwarming en warm water. Twee andere
+          bedrijven kregen het niet opgelost. Wij vonden een aardingsprobleem, sloegen nieuwe aarding
+          en maten die door. De printplaat van de ketel was toen al kapot; GarratBV heeft die vervangen. Daarna werkte de verwarming weer.
         </p>
+        <figure>
+          <img
+            src={earthingPhoto.src}
+            srcSet={earthingPhoto.srcSet}
+            sizes="(min-width: 768px) 720px, 100vw"
+            alt={earthingPhoto.altNl}
+            width={1200}
+            height={900}
+            loading="lazy"
+            decoding="async"
+            className="w-full rounded-xl border border-border"
+          />
+          <figcaption className="mt-2 text-sm">Nieuwe aarding slaan en meten bij deze klus in Amsterdam-Zuid.</figcaption>
+        </figure>
         <blockquote className="border-l-4 border-primary pl-4 text-foreground" lang="en">
           <p>
             “After a week without heating or hot water (and two other companies unable to resolve the

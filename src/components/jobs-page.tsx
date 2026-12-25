@@ -38,8 +38,21 @@ export function JobsPage({ lang }: { lang: "nl" | "en" }) {
             <article
               key={c.id}
               id={c.id}
-              className="flex scroll-mt-24 flex-col rounded-xl border border-border bg-background p-6"
+              className="flex scroll-mt-24 flex-col overflow-hidden rounded-xl border border-border bg-background p-6"
             >
+              {c.photo && (
+                <img
+                  src={c.photo.src}
+                  srcSet={c.photo.srcSet}
+                  sizes="(min-width: 768px) 560px, 100vw"
+                  alt={en ? c.photo.altEn : c.photo.altNl}
+                  width={1200}
+                  height={900}
+                  loading="lazy"
+                  decoding="async"
+                  className="-mx-6 -mt-6 mb-5 aspect-[4/3] w-[calc(100%+3rem)] max-w-none object-cover"
+                />
+              )}
               <h2 className="text-xl font-bold text-foreground">{text.title}</h2>
               <p className="mt-3 flex-1 leading-relaxed text-muted-foreground">{text.text}</p>
               <Link

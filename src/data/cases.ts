@@ -15,6 +15,16 @@ export type PracticeCaseData = {
   enPath: string;
   nl: CaseText;
   en: CaseText;
+  /** Eigen foto van de klus, 4:3, zonder gezichten, huisnummers of kentekens. */
+  photo?: { src: string; srcSet: string; altNl: string; altEn: string };
+};
+
+/** Foto van de eigenaar, 25-12-2026: labels op het meetapparaat onleesbaar gemaakt. */
+export const earthingPhoto = {
+  src: "/images/work/aarding-amsterdam-zuid-1200.webp",
+  srcSet: "/images/work/aarding-amsterdam-zuid-640.webp 640w, /images/work/aarding-amsterdam-zuid-1200.webp 1200w",
+  altNl: "Nieuwe aarding in de grond geslagen naast de voordeur, met aarddraad en aardingsmeter, in Amsterdam-Zuid",
+  altEn: "New earthing driven into the ground next to the front door, with earth wire and earth tester, in Amsterdam-Zuid",
 };
 
 export const practiceCases: PracticeCaseData[] = [
@@ -22,14 +32,15 @@ export const practiceCases: PracticeCaseData[] = [
     id: "cv-ketel",
     nlPath: "/aarding-amsterdam",
     enPath: "/en-gb/earthing-amsterdam",
+    photo: earthingPhoto,
     nl: {
       title: "Een week zonder verwarming door slechte aarding",
-      text: "Een klant zat al een week zonder verwarming en warm water. Twee andere bedrijven kregen het niet opgelost. De aarding bleek niet in orde, waardoor de cv-ketel op storing ging. Wij hebben de aarding hersteld. De printplaat van de ketel was toen al kapot; die is vervangen door een cv-installateur die we erbij haalden.",
+      text: "Een klant in Amsterdam-Zuid zat al een week zonder verwarming en warm water. Twee andere bedrijven kregen het niet opgelost. De aarding bleek niet in orde, waardoor de cv-ketel op storing ging. Wij hebben nieuwe aarding geslagen en die doorgemeten. De printplaat van de ketel was toen al kapot; die is vervangen door een cv-installateur die we erbij haalden.",
       linkLabel: "Meer over aarding en cv-ketelstoringen",
     },
     en: {
       title: "A week without heating because of poor earthing",
-      text: "A customer had been without heating and hot water for a week. Two other companies could not solve it. The earthing turned out to be faulty, which made the boiler lock out. We repaired the earthing. The boiler's circuit board had already failed by then; it was replaced by a heating engineer we brought in.",
+      text: "A customer in Amsterdam-Zuid had been without heating and hot water for a week. Two other companies could not solve it. The earthing turned out to be faulty, which made the boiler lock out. We drove in new earthing and measured it. The boiler's circuit board had already failed by then; it was replaced by a heating engineer we brought in.",
       linkLabel: "More about earthing and boiler faults",
     },
   },

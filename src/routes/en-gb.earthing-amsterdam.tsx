@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import heroImg from "@/assets/voltfix-storing-scene.webp.asset.json";
 import { EnAreaLinks } from "@/components/en-area-links";
+import { earthingPhoto } from "@/data/cases";
 import type { PriceRow } from "@/components/price-indicator";
 import { Prose } from "@/components/prose";
 import { ServicePage } from "@/components/service-page";
@@ -198,10 +199,25 @@ function Page() {
 
         <h2>From our work: a week without heating</h2>
         <p>
-          A customer had been without heating and hot water for a week. Two other companies could not
-          solve it. We found an earthing problem and repaired it. The boiler's circuit board had
+          A customer in Amsterdam-Zuid had been without heating and hot water for a week. Two other
+          companies could not solve it. We found an earthing problem, drove in new earthing and
+          measured it. The boiler's circuit board had
           already failed by then; GarratBV replaced it. After that the heating worked again.
         </p>
+        <figure>
+          <img
+            src={earthingPhoto.src}
+            srcSet={earthingPhoto.srcSet}
+            sizes="(min-width: 768px) 720px, 100vw"
+            alt={earthingPhoto.altEn}
+            width={1200}
+            height={900}
+            loading="lazy"
+            decoding="async"
+            className="w-full rounded-xl border border-border"
+          />
+          <figcaption className="mt-2 text-sm">Driving in and measuring new earthing on this job in Amsterdam-Zuid.</figcaption>
+        </figure>
         <blockquote className="border-l-4 border-primary pl-4 text-foreground">
           <p>
             “After a week without heating or hot water (and two other companies unable to resolve the
