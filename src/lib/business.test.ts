@@ -28,14 +28,14 @@ describe("confirmed VoltFix business profile", () => {
     expect(business.googleReviewsUrl).toBe(business.googleMapsPlace);
   });
 });
-describe("één aankomstboodschap zonder minuten, op de hele site", () => {
-  const MINUTES = /\d+\s*[-–]?\s*(min\b|minuten|minuut|minutes?)|PT\d+M|processingTime|binnen (het|een) uur|within (the|an) hour/i;
+describe("één aankomstboodschap op de hele site: binnen 1 uur ter plaatse", () => {
+  const MINUTES = /\d+\s*[-–]?\s*(min\b|minuten|minuut|minutes?)|PT\d+M|processingTime|binnen (het|een) uur|within (the|an) hour|aankomsttijd hoor|arrival time/i;
 
-  it("de bron noemt 24/7 en de telefoon, geen minuten (NL en EN)", async () => {
+  it("de bron noemt 24/7 en binnen 1 uur ter plaatse, geen minuten (NL en EN)", async () => {
     const b = await import("./business");
     for (const text of [b.arrivalByPhoneNl, b.arrivalByPhoneEn, b.arrivalByPhoneSentenceNl, b.arrivalByPhoneSentenceEn]) {
       expect(text).toContain("24/7");
-      expect(text).toMatch(/telefoon|phone|call/i);
+      expect(text).toMatch(/binnen 1 uur ter plaatse|on site within 1 hour/);
       expect(text).not.toMatch(MINUTES);
     }
   });
@@ -74,14 +74,15 @@ describe("één aankomstboodschap zonder minuten, op de hele site", () => {
     }
   });
 
-  it("nergens in de site staat een aankomstbelofte in minuten (scripts/check-response-promise.mjs)", async () => {
+  it("nergens in de site staat een afwijkende aankomsttekst (scripts/check-response-promise.mjs)", async () => {
     const { execFileSync } = await import("node:child_process");
     expect(() => execFileSync("node", ["scripts/check-response-promise.mjs"], { stdio: "pipe" })).not.toThrow();
   });
 
-  it("opgericht in 2015, één bron voor de hele site", async () => {
+  it("actief sinds augustus 2011, één bron voor de hele site", async () => {
     const { business } = await import("./business");
-    expect(business.foundingDate).toBe("2015");
+    expect(business.foundingDate).toBe("2011-08");
+    expect(business.foundingYear).toBe("2011");
     expect(business).not.toHaveProperty("yearsInAmsterdam");
   });
 });

@@ -25,11 +25,11 @@ const path = "/spoed-elektricien-amsterdam";
 const faqs = [
   {
     q: "Hoe snel is een spoed elektricien in Amsterdam bij mij?",
-    a: "Dat hangt af van het tijdstip, het verkeer en welke monteur beschikbaar is. Bel ons: je hoort tijdens het telefoongesprek direct de eerstvolgende beschikbare aankomsttijd. Een vaste aankomsttijd beloven we niet vooraf.",
+    a: "Bij spoed zijn we binnen 1 uur ter plaatse in Amsterdam en omgeving, 24 uur per dag en 7 dagen per week. Bel ons direct, dan spreek je de monteur.",
   },
   {
     q: "Kan ik 's nachts of in het weekend een spoed elektricien bellen?",
-    a: `Ja, we zijn 24 uur per dag en 7 dagen per week telefonisch bereikbaar, ook 's nachts, in het weekend en op feestdagen. Bel ${business.phoneDisplay} — je krijgt direct een vakman aan de lijn, geen callcenter. De aankomsttijd hoor je tijdens het gesprek.`,
+    a: `Ja, we zijn 24 uur per dag en 7 dagen per week telefonisch bereikbaar, ook 's nachts, in het weekend en op feestdagen. Bel ${business.phoneDisplay} — je krijgt direct een vakman aan de lijn, geen callcenter. We zijn binnen 1 uur ter plaatse.`,
   },
   {
     q: "Wat moet ik doen bij kortsluiting of een doorgeslagen groep?",
@@ -61,10 +61,10 @@ export const Route = createFileRoute("/spoed-elektricien-amsterdam")({
   head: () => ({
     meta: pageMeta({
       title: "Spoed elektricien Amsterdam | Direct bellen | VoltFix",
-      description: `Stroomuitval, kortsluiting of aardlek in Amsterdam? Bel ${business.phoneDisplay}, 24/7 bereikbaar. Je hoort direct de eerstvolgende aankomsttijd. Eerste uur ${eurNl(prices.emergencyFirstHour)} of ${eurNl(prices.offHoursFirstHour)} incl. btw.`,
+      description: `Stroomuitval, kortsluiting of aardlek in Amsterdam? Bel ${business.phoneDisplay}, 24/7 bereikbaar en binnen 1 uur ter plaatse. Eerste uur ${eurNl(prices.emergencyFirstHour)} of ${eurNl(prices.offHoursFirstHour)} incl. btw.`,
       path,
       ogTitle: "Spoed elektricien Amsterdam | VoltFix",
-      ogDescription: "24/7 bereikbaar bij stroomuitval, kortsluiting of aardlek in Amsterdam. Bel direct en hoor de eerstvolgende beschikbare aankomsttijd.",
+      ogDescription: "24/7 bereikbaar bij stroomuitval, kortsluiting of aardlek. Binnen 1 uur ter plaatse in Amsterdam en omgeving.",
     }),
     links: [
       { rel: "canonical", href: absoluteUrl(path) },
@@ -88,14 +88,14 @@ function Page() {
   return (
     <EmergencyLandingPage path={path} image={monteurImg.url} imageAlt="VoltFix spoed elektricien in Amsterdam met multimeter-meetpennen, klaar voor een storingsmelding" faqs={faqs}
       title="Spoed elektricien in Amsterdam"
-      subtitle="Stroomuitval, kortsluiting of een aardlekschakelaar die blijft uitvallen? Bel direct: je spreekt de monteur en hoort de eerstvolgende beschikbare aankomsttijd."
+      subtitle="Stroomuitval, kortsluiting of een aardlekschakelaar die blijft uitvallen? Bel direct: je spreekt de monteur en we zijn binnen 1 uur ter plaatse."
       arrivalByPhone
       heroTrust={<AdsTrustList />}
       showWhatsapp
     >
       <Prose>
         <p>
-          Een elektrische storing komt altijd op het verkeerde moment. Zonder stroom valt je huishouden of bedrijf stil. VoltFix is je lokale spoed elektricien in Amsterdam: je spreekt direct een vakman, krijgt een duidelijke inschatting en hoort aan de telefoon de eerstvolgende beschikbare aankomsttijd.
+          Een elektrische storing komt altijd op het verkeerde moment. Zonder stroom valt je huishouden of bedrijf stil. VoltFix is je lokale spoed elektricien in Amsterdam: je spreekt direct een vakman, krijgt een duidelijke inschatting en we zijn binnen 1 uur ter plaatse.
         </p>
 
         <h2>Wanneer bel je een spoed elektricien?</h2>

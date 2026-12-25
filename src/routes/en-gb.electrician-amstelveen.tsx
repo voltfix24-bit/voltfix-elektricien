@@ -129,8 +129,8 @@ function Page() {
         <h2>Quick to Amstelveen via the A9 and Amstelveenseweg</h2>
         <p>
           From Amsterdam-Zuid and Buitenveldert we drive to Amstelveen via the Amstelveenseweg or
-          the A9 — including emergencies in the evening or at the weekend. We confirm the arrival
-          time by phone.
+          the A9 — including emergencies in the evening or at the weekend. In emergencies we are
+          on site within 1 hour.
         </p>
       </Prose>
       <LocationCtaBlock name={area} lang="en" postcodes={postcodes.split("–")} gtmLocation={`location-cta-${enPath.replace(/^\//, "")}`} />

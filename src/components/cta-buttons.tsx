@@ -33,7 +33,7 @@ export function CtaButtons({ message, className, size = "lg", location = "page",
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   // Fallback: route-specific message when no explicit prop is passed.
   const fallbackMessage = whatsappMessageFor(pathname, locale);
-  // Eén aankomstboodschap op elke pagina, zonder minuten.
+  // Eén aankomstboodschap op elke pagina.
   const promise = locale === "en" ? arrivalByPhoneEn : arrivalByPhoneNl;
   const hasBooking = hasBookingFlow(pathname);
   // Op de spoedpagina's is "offerte" te traag geformuleerd voor spoedintentie.

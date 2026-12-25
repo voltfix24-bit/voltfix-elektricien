@@ -63,7 +63,7 @@ const homeFaqs = [
   },
   {
     q: "How quickly can you get here?",
-    a: "For emergencies you can reach us by phone 24/7, including evenings, weekends and public holidays. Call us and we tell you the next available arrival time during the call. Planned work is arranged with you, often within 48 hours.",
+    a: "For emergencies you can reach us by phone 24/7, including evenings, weekends and public holidays. We are on site within 1 hour in and around Amsterdam. Planned work is arranged with you, often within 48 hours.",
   },
   {
     q: "Do you also work for homeowners’ associations and businesses?",
@@ -140,13 +140,13 @@ export const Route = createFileRoute("/en-gb/")({
     meta: pageMeta({
       title: "Electrician Amsterdam | 24/7 emergency & installation | VoltFix",
       description:
-        "Power outage in Amsterdam? Call VoltFix 24/7, speak to a certified electrician and hear the next available arrival time. Fixed all-in rates.",
+        "Power outage in Amsterdam? Call VoltFix 24/7, speak to a certified electrician; on site within 1 hour in emergencies. Fixed all-in rates.",
       path: enPath,
       locale: "en",
       ogType: "website",
       ogTitle: "Electrician Amsterdam — available 24/7 | VoltFix",
       ogDescription:
-        `Certified electrician across Amsterdam. Fixed all-in rates, available 24/7; for emergencies we tell you the next available arrival time on the phone. Call ${business.phoneInternational} or WhatsApp us.`,
+        `Certified electrician across Amsterdam. Fixed all-in rates, available 24/7 and on site within 1 hour in emergencies. Call ${business.phoneInternational} or WhatsApp us.`,
     }),
 
     links: [
@@ -319,7 +319,7 @@ function Home() {
             <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 t-meta">
               {[
                 { icon: Clock, label: "24/7", sub: "available" },
-                { icon: MapPin, label: `Since ${business.foundingDate}`, sub: "serving Amsterdam" },
+                { icon: MapPin, label: `Since ${business.foundingYear}`, sub: "serving Amsterdam" },
                 { icon: ShieldCheck, label: "NEN 1010", sub: "& 12-month warranty" },
               ].map(({ icon: Icon, label, sub }) => (
                 <li key={label} className="flex items-center gap-2">
@@ -370,7 +370,7 @@ function Home() {
             <h2 className="mt-4 t-h3">I need urgent help</h2>
             <p className="mt-2 flex-1 t-body text-muted-foreground">
               No power, a short circuit or a tripped circuit? Call or WhatsApp us for an immediate
-              assessment. We tell you the next available arrival time on the phone.
+              assessment. In emergencies we are on site within 1 hour.
             </p>
             <Link
               to="/en-gb/spoed-elektricien-amsterdam"

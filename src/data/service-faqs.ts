@@ -63,7 +63,7 @@ export const priceProcessFaqs = {
       },
       {
         q: "Hoe snel is een spoed elektricien bij mij in Amsterdam?",
-        a: "We zijn 24/7 telefonisch bereikbaar. U hoort bij het telefoongesprek direct de eerstvolgende beschikbare aankomsttijd — geen vage beloftes.",
+        a: "Bij spoed zijn we 24/7 telefonisch bereikbaar en binnen 1 uur ter plaatse in Amsterdam en omgeving.",
       },
       {
         q: "Hoe werkt een spoedmelding stap voor stap?",
@@ -187,7 +187,7 @@ export const priceProcessFaqs = {
       },
       {
         q: "How fast can an emergency electrician reach me in Amsterdam?",
-        a: "You can reach us by phone 24/7. We tell you the next available arrival time during the call — no vague promises.",
+        a: "In an emergency you can reach us by phone 24/7 and we are on site within 1 hour in and around Amsterdam.",
       },
       {
         q: "What happens step by step during an emergency call?",

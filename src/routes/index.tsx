@@ -61,7 +61,7 @@ const homeFaqs = [
   },
   {
     q: "Hoe snel kunnen jullie er zijn?",
-    a: "Bij spoed zijn we 24/7 telefonisch bereikbaar, ook 's avonds, in het weekend en op feestdagen. Bel ons: je hoort tijdens het gesprek direct de eerstvolgende beschikbare aankomsttijd. Gepland werk plannen we in overleg, vaak al binnen 48 uur.",
+    a: "Bij spoed zijn we 24/7 telefonisch bereikbaar, ook 's avonds, in het weekend en op feestdagen. We zijn binnen 1 uur ter plaatse in Amsterdam en omgeving. Gepland werk plannen we in overleg, vaak al binnen 48 uur.",
   },
   {
     q: "Werken jullie ook voor VvE's en bedrijven?",
@@ -82,7 +82,7 @@ const services = [
     to: "/spoed-elektricien-amsterdam",
     title: "Spoed elektricien",
     icon: ZapOff,
-    text: "Storing, kortsluiting of stroomuitval? 24/7 snel ter plaatse.",
+    text: "Storing, kortsluiting of stroomuitval? 24/7 bereikbaar, binnen 1 uur ter plaatse.",
   },
   {
     to: "/groepenkast-amsterdam",
@@ -138,14 +138,14 @@ export const Route = createFileRoute("/")({
     meta: pageMeta({
       title: "Elektricien Amsterdam | 24/7 spoed & installatie | VoltFix",
       description:
-        "Elektricien Amsterdam voor storingen, groepenkast, perilex en laadpaal. Vaste all-in tarieven, 24/7 bereikbaar. Bij spoed hoor je aan de telefoon de eerstvolgende aankomsttijd.",
+        "Elektricien Amsterdam voor storingen, groepenkast, perilex en laadpaal. Vaste all-in tarieven, 24/7 bereikbaar en bij spoed binnen 1 uur ter plaatse.",
 
 
       path: "/",
       ogType: "website",
       ogTitle: "Elektricien Amsterdam — 24/7 bereikbaar | VoltFix",
       ogDescription:
-        `Gecertificeerde elektricien in heel Amsterdam. Vaste all-in tarieven, 24/7 bereikbaar; bij spoed hoor je aan de telefoon de eerstvolgende aankomsttijd. Bel ${business.phoneDisplay} of app direct.`,
+        `Gecertificeerde elektricien in heel Amsterdam. Vaste all-in tarieven, 24/7 bereikbaar en bij spoed binnen 1 uur ter plaatse. Bel ${business.phoneDisplay} of app direct.`,
     }),
 
     links: [
@@ -326,7 +326,7 @@ function Home() {
             <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 t-meta">
               {[
                 { icon: Clock, label: "24/7", sub: "bereikbaar" },
-                { icon: MapPin, label: `Sinds ${business.foundingDate}`, sub: "actief in Amsterdam" },
+                { icon: MapPin, label: `Sinds ${business.foundingYear}`, sub: "actief in Amsterdam" },
                 { icon: ShieldCheck, label: "NEN 1010", sub: "en 12 mnd garantie" },
               ].map(({ icon: Icon, label, sub }) => (
                 <li key={label} className="flex items-center gap-2">
@@ -377,7 +377,7 @@ function Home() {
             <h2 className="mt-4 t-h3">Ik heb nu een storing</h2>
             <p className="mt-2 flex-1 t-body text-muted-foreground">
               Geen stroom, kortsluiting of een groep die eruit vliegt? Bel of app — je krijgt
-              meteen een inschatting en hoort aan de telefoon de eerstvolgende beschikbare aankomsttijd.
+              meteen een inschatting en bij spoed zijn we binnen 1 uur ter plaatse.
             </p>
             <Link
               to="/spoed-elektricien-amsterdam"

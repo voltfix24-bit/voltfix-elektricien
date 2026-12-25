@@ -27,7 +27,7 @@ const neighborhoods = ["Apollobuurt", "Rivierenbuurt", "Zuidas", "Oud-Zuid", "St
 const faqs = [
   {
     q: `Do you work across all of ${area}, including Zuidas and Apollobuurt?`,
-    a: `Yes. We work daily across ${area} — from Apollobuurt and Rivierenbuurt to Oud-Zuid and Zuidas offices, and into Buitenveldert. For emergencies we're available 24/7 and confirm the arrival time by phone.`,
+    a: `Yes. We work daily across ${area} — from Apollobuurt and Rivierenbuurt to Oud-Zuid and Zuidas offices, and into Buitenveldert. For emergencies we're available 24/7 and on site within 1 hour.`,
   },
   {
     q: `Can you replace a fuse box in a 1930s apartment in Oud-Zuid?`,
@@ -138,8 +138,8 @@ function Page() {
         <h2>Emergency electrician in {area}</h2>
         <p>
           No power, a short circuit or an RCD that keeps tripping? Our emergency electrician is
-          available 24/7 in {area} — in Apollobuurt, Rivierenbuurt or on Zuidas. We confirm
-          the arrival time by phone.
+          available 24/7 in {area} — in Apollobuurt, Rivierenbuurt or on Zuidas. In emergencies
+          we are on site within 1 hour.
         </p>
       </Prose>
       <LocationCtaBlock name={area} lang="en" postcodes={postcodes.split("–")} gtmLocation={`location-cta-${enPath.replace(/^\//, "")}`} />

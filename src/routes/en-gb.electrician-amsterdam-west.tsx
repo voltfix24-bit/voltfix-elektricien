@@ -27,7 +27,7 @@ const neighborhoods = ["De Baarsjes", "Bos en Lommer", "Oud-West", "Westerpark",
 const faqs = [
   {
     q: `Do you cover De Baarsjes, Oud-West, Bos en Lommer and Westerpark?`,
-    a: `Yes. We work daily across ${area} — from De Baarsjes and Bos en Lommer to Oud-West, Kolenkitbuurt, Houthavens and Westerpark. For emergencies we're available 24/7 and confirm the arrival time by phone; we come in via the S102 or A10.`,
+    a: `Yes. We work daily across ${area} — from De Baarsjes and Bos en Lommer to Oud-West, Kolenkitbuurt, Houthavens and Westerpark. For emergencies we're available 24/7 and on site within 1 hour; we come in via the S102 or A10.`,
   },
   {
     q: `Can you replace the fuse box in a small upstairs flat in Oud-West?`,

@@ -24,11 +24,11 @@ const enPath = "/en-gb/elektricien-amsterdam";
 const faqs = [
   {
     q: "Do you need an electrician in Amsterdam?",
-    a: "You need a qualified electrician in Amsterdam whenever the work touches the fixed installation: a fuse box or circuit that keeps tripping, a burning smell or scorch marks, no power, a perilex or cooker circuit for an induction hob, an EV charger, or extra sockets and lighting. Dutch rules (NEN 1010) require this work to be safe and, for a fuse box or new circuit, carried out and tested by a professional. VoltFix is available 24/7 for emergencies in Amsterdam, confirms the arrival time by phone and works in English and Dutch.",
+    a: "You need a qualified electrician in Amsterdam whenever the work touches the fixed installation: a fuse box or circuit that keeps tripping, a burning smell or scorch marks, no power, a perilex or cooker circuit for an induction hob, an EV charger, or extra sockets and lighting. Dutch rules (NEN 1010) require this work to be safe and, for a fuse box or new circuit, carried out and tested by a professional. VoltFix is available 24/7 for emergencies, is on site within 1 hour in and around Amsterdam and works in English and Dutch.",
   },
   {
     q: "How fast can an electrician reach me in Amsterdam?",
-    a: "For emergencies you can reach us by phone 24/7 and we tell you the next available arrival time on the call. For planned work we usually schedule within a few working days.",
+    a: "For emergencies you can reach us by phone 24/7 and we are on site within 1 hour. For planned work we usually schedule within a few working days.",
   },
   {
     q: "Do your electricians speak English?",
@@ -94,7 +94,7 @@ function Page() {
       path={enPath}
       eyebrow="24/7 emergency service in Amsterdam"
       title="Electrician in Amsterdam — emergency or planned"
-      intro="Available 24/7 for emergencies; arrival time confirmed by phone. Planned work with a price up front."
+      intro="Available 24/7 for emergencies and on site within 1 hour. Planned work with a price up front."
       heroExtra={<AdsHeroBlock locale="en" />}
       heroActions={<CallQuoteActions locale="en" />}
       image={heroImg.url}
@@ -113,8 +113,8 @@ function Page() {
         <h2>Emergency electrician in Amsterdam</h2>
         <p>
           No power or a short circuit? Our <strong>emergency electrician</strong> is available 24/7
-          — including evenings, weekends and public holidays. Call us and we tell you the next
-          available arrival time, then trace the cause and get your power safely back on.
+          — including evenings, weekends and public holidays. We are on site
+          within 1 hour, trace the cause and get your power safely back on.
         </p>
 
         <h2>What can you call us for?</h2>

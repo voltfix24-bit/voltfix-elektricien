@@ -187,7 +187,7 @@ const relatedNl: RelatedCard[] = [
   {
     to: "/spoed-elektricien-amsterdam",
     title: "Spoed elektricien Amsterdam",
-    text: "Storing, kortsluiting of stroomuitval? 24/7 snel ter plaatse.",
+    text: "Storing, kortsluiting of stroomuitval? 24/7 bereikbaar, binnen 1 uur ter plaatse.",
   },
   {
     to: "/groepenkast-amsterdam",
@@ -257,7 +257,7 @@ const nl: Dict = {
   bandCompactTitle: "Direct hulp nodig?",
   bandCallPrefix: "Bel",
   bandBigTitle: "Direct een elektricien nodig in Amsterdam?",
-  bandBigText: `Bel ${business.phoneDisplay} of stuur een WhatsApp. Bij spoed 24/7 bereikbaar: de aankomsttijd hoor je aan de telefoon, met een vaste prijsafspraak vooraf.`,
+  bandBigText: `Bel ${business.phoneDisplay} of stuur een WhatsApp. Bij spoed 24/7 bereikbaar en binnen 1 uur ter plaatse, met een vaste prijsafspraak vooraf.`,
   bandFooterTitle: "Direct hulp nodig?",
   trust: ["Lokaal in Amsterdam", "Snelle service", "Transparante tarieven", "Vakkundig werk"],
   faqHeading: "Veelgestelde vragen",
@@ -272,7 +272,7 @@ const nl: Dict = {
   relatedMore: "Meer info",
   related: relatedNl,
   footerBlurb:
-    "Uw lokale elektricien in Amsterdam. Snel ter plaatse bij storingen, vakkundig bij installaties en altijd transparant over de prijs.",
+    "Uw lokale elektricien in Amsterdam. Binnen 1 uur ter plaatse bij storingen, vakkundig bij installaties en altijd transparant over de prijs.",
   footerServices: "Diensten",
   footerArea: "Werkgebied",
   footerContact: "Contact",
@@ -299,7 +299,7 @@ const en: Dict = {
   bandCompactTitle: "Need help now?",
   bandCallPrefix: "Call",
   bandBigTitle: "Need an electrician in Amsterdam now?",
-  bandBigText: `Call ${business.phoneDisplay} or send a WhatsApp. For emergencies we're available 24/7 and confirm the arrival time by phone, with a fixed price agreed up front.`,
+  bandBigText: `Call ${business.phoneDisplay} or send a WhatsApp. For emergencies we're available 24/7 and on site within 1 hour, with a fixed price agreed up front.`,
   bandFooterTitle: "Need help now?",
   trust: ["Local in Amsterdam", "Fast service", "Transparent rates", "Expert workmanship"],
   faqHeading: "Frequently asked questions",
