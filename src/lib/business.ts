@@ -16,11 +16,10 @@ export const business = {
   city: "Amsterdam",
   region: "Noord-Holland",
   country: "NL",
-  // Volledig adres — alleen voor offertes. VoltFix heeft geen bezoekadres
-  // (eigenaar, 24-12-2026): niet zichtbaar tonen en niet in structured data.
+  // Volledig adres — zichtbaar in de voettekst, op de contactpagina en in het
+  // privacybeleid, altijd met "(geen bezoekadres)" erbij (eigenaar, 25-12-2026).
+  // Niet als bezoeklocatie in structured data zetten.
   streetAddress: "Jacob van Lennepkade 142",
-  // Zichtbare vestigingsaanduiding zonder huisnummer (alleen in de footer).
-  streetPublic: "Jacob van Lennepkade",
   postalCode: "1053 MV",
   email: "info@voltfix.nl",
   phoneDisplay: "06 83 83 06 70",

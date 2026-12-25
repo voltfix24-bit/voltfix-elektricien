@@ -200,8 +200,8 @@ export function SiteFooter() {
                   Chamber of Commerce {business.kvk} · VAT {business.btw}
                 </p>
                 <p>
-                  {business.streetPublic}, {business.postalCode} {business.city} · no visiting
-                  address
+                  {business.streetAddress}, {business.postalCode} {business.city} (no visiting
+                  address)
                 </p>
               </>
             ) : (
@@ -211,7 +211,8 @@ export function SiteFooter() {
                   KvK {business.kvk} · BTW {business.btw}
                 </p>
                 <p>
-                  {business.streetPublic}, {business.postalCode} {business.city} · geen bezoekadres
+                  {business.streetAddress}, {business.postalCode} {business.city} (geen
+                  bezoekadres)
                 </p>
               </>
             )}
