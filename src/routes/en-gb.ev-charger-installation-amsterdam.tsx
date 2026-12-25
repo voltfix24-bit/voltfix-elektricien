@@ -5,6 +5,7 @@ import heroImg640 from "@/assets/laadpaal-voltfix-amsterdam-640.webp.asset.json"
 import heroImg1200 from "@/assets/laadpaal-voltfix-amsterdam-1200.webp.asset.json";
 import { ServicePage } from "@/components/service-page";
 import { Prose } from "@/components/prose";
+import { PracticeCase } from "@/components/practice-case";
 import {
   absoluteUrl,
   altLinks,
@@ -185,6 +186,8 @@ function Page() {
             You receive an <strong>NEN 1010 installation certificate</strong>.
           </li>
         </ul>
+
+        <PracticeCase id="laadpaal-3-fase" lang="en" />
 
         <h2>Brands and models</h2>
         <p>

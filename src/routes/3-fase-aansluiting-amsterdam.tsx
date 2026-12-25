@@ -186,6 +186,33 @@ function Page() {
           hoofdaansluiting blijft dicht; daar werkt alleen de netbeheerder aan.
         </p>
 
+        <h2>Wij kennen beide kanten van de aanvraag</h2>
+        <p>
+          We doen ook werk aan de kant van de netbeheerder. Daardoor weten we wat er bij een
+          aanvraag speelt en in welke volgorde alles moet. We helpen u met de aanvraag via
+          mijnaansluiting.nl en zorgen dat de juiste gegevens en foto's erbij zitten. Een
+          aanvraag die meteen goed is, scheelt vaak wachttijd.
+        </p>
+        <p>
+          <strong>Hoe lang duurt een verzwaring?</strong> Dat verschilt per straat. Liander
+          berekent eerst of het net de zwaardere aansluiting aankan. Soms is de kabel in de straat
+          geschikt en gaat het snel. Soms moet de netbeheerder meer werk doen en duurt het langer.
+          Bij een klant in Amsterdam-West was het binnen twee weken geregeld. Dat is een voorbeeld,
+          geen garantie.{" "}
+          <Link
+            to="/uitgevoerde-klussen"
+            hash="laadpaal-3-fase"
+            className="font-medium text-primary underline underline-offset-4"
+          >
+            Bekijk deze klus
+          </Link>
+          .
+        </p>
+        <p>
+          We vervangen niet alleen uw groepenkast, maar denken ook mee over later. Wilt u misschien
+          nog een laadpaal, inductie of een warmtepomp? Dan houden we daar nu al ruimte voor vrij.
+        </p>
+
         <h2>Wat kost een 3-fase aansluiting</h2>
         <ul>
           <li>
