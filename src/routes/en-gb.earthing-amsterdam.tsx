@@ -194,7 +194,8 @@ function Page() {
           <a href="https://garratbv.nl/" target="_blank" rel="noopener" className={link}>
             GarratBV Installatietechniek
           </a>
-          , an installation company based in Amsterdam.
+          , an Amsterdam installation company with in-depth knowledge of boilers. That way, a
+          specialist works on each part of the problem.
         </p>
 
         <h2>From our work: a week without heating</h2>

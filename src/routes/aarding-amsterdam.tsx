@@ -192,7 +192,8 @@ function Page() {
           <a href="https://garratbv.nl/" target="_blank" rel="noopener" className={link}>
             GarratBV Installatietechniek
           </a>{" "}
-          in, een installatiebedrijf uit Amsterdam.
+          in, een installatiebedrijf uit Amsterdam met veel kennis van cv-ketels. Zo werkt aan elk
+          deel van het probleem een specialist.
         </p>
 
         <h2>Uit de praktijk: een week zonder verwarming</h2>
