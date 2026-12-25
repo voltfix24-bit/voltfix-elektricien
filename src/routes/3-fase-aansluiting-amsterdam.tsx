@@ -85,7 +85,7 @@ export const Route = createFileRoute("/3-fase-aansluiting-amsterdam")({
       path,
       ogTitle: "3-Fase Aansluiting Amsterdam | VoltFix",
       ogDescription:
-        "Van 1-fase naar 3-fase krachtstroom: groepenkast-ombouw, vaste prijs en regie richting netbeheerder Liander.",
+        "Van 1-fase naar 3-fase krachtstroom: groepenkast-ombouw, vaste prijs en hulp bij de aanvraag bij Liander.",
       ogImage: absoluteUrl(heroImg.url),
     }),
     links: [{ rel: "canonical", href: absoluteUrl(path) }, ...altLinks(path)],
@@ -117,7 +117,7 @@ function Page() {
       path={path}
       eyebrow="Krachtstroom / 3-fase"
       title="3-fase aansluiting in Amsterdam"
-      intro="Inductiekoken, een laadpaal of warmtepomp, maar uw aansluiting is 1-fase? VoltFix bouwt uw groepenkast in Amsterdam om naar 3-fase krachtstroom — met vaste prijs vooraf en volledige regie richting netbeheerder Liander."
+      intro="Inductiekoken, een laadpaal of warmtepomp, maar uw aansluiting is 1-fase? VoltFix bouwt uw groepenkast in Amsterdam om naar 3-fase krachtstroom — met vaste prijs vooraf en hulp bij de aanvraag bij netbeheerder Liander."
       image={heroImg.url}
       imageAlt="Moderne 3-fase groepenkast geïnstalleerd door VoltFix in Amsterdam"
       whatsappMessage="Hallo VoltFix, ik wil mijn aansluiting in Amsterdam laten verzwaren naar 3-fase krachtstroom."
@@ -196,12 +196,13 @@ function Page() {
           hoofdaansluiting blijft dicht; daar werkt alleen de netbeheerder aan.
         </p>
 
-        <h2>Wij kennen beide kanten van de aanvraag</h2>
+        <h2>Hulp bij uw aanvraag bij Liander</h2>
         <p>
-          We doen ook werk aan de kant van de netbeheerder. Daardoor weten we wat er bij een
-          aanvraag speelt en in welke volgorde alles moet. We helpen u met de aanvraag via
-          mijnaansluiting.nl en zorgen dat de juiste gegevens en foto's erbij zitten. Een
-          aanvraag die meteen goed is, scheelt vaak wachttijd.
+          De verzwaring zelf doet alleen Liander. Wij voeren die niet uit en hebben geen invloed
+          op de planning. Wel kennen we het proces goed, omdat we ook ander werk voor de
+          netbeheerder doen. Die vakkennis gebruiken we om u te helpen met de aanvraag via
+          mijnaansluiting.nl, met de juiste gegevens en foto's. Een aanvraag die meteen compleet
+          is, scheelt vaak wachttijd.
         </p>
         <p>
           <strong>Hoe lang duurt een verzwaring?</strong> Dat verschilt per straat. Liander

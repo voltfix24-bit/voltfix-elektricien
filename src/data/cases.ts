@@ -60,12 +60,12 @@ export const practiceCases: PracticeCaseData[] = [
     photo: threePhasePhoto,
     nl: {
       title: "Nieuwe 3-fase groepenkast voor een laadpaal",
-      text: "In november 2026 plaatsten we bij een klant in Amsterdam-West een nieuwe 3-fase groepenkast, met een aparte krachtgroep voor een laadpaal. Die groep heeft een eigen aardlekautomaat. Het werk was in twee uur klaar en de klant zat ongeveer een uur zonder stroom. In de kast is ruimte over voor extra groepen later. We hielpen ook met de aanvraag bij Liander. De verzwaring was in dit geval binnen twee weken geregeld.",
+      text: "In november 2026 plaatsten we bij een klant in Amsterdam-West een nieuwe 3-fase groepenkast, met een aparte krachtgroep voor een laadpaal. Die groep heeft een eigen aardlekautomaat. Het werk was in twee uur klaar en de klant zat ongeveer een uur zonder stroom. In de kast is ruimte over voor extra groepen later. We hielpen ook met de aanvraag bij Liander. Liander had de verzwaring hier binnen twee weken geregeld.",
       linkLabel: "Zo werkt een verzwaring naar 3-fase",
     },
     en: {
       title: "New three-phase fuse box for an EV charger",
-      text: "In November 2026 we fitted a new three-phase fuse box for a customer in Amsterdam-West, with a separate three-phase circuit for an EV charger. That circuit has its own RCBO. The work was done in two hours and the customer was without power for about an hour. The fuse box has room for extra circuits later. We also helped with the application to grid operator Liander. In this case the upgrade was arranged within two weeks.",
+      text: "In November 2026 we fitted a new three-phase fuse box for a customer in Amsterdam-West, with a separate three-phase circuit for an EV charger. That circuit has its own RCBO. The work was done in two hours and the customer was without power for about an hour. The fuse box has room for extra circuits later. We also helped with the application to grid operator Liander. Liander arranged the upgrade within two weeks in this case.",
       linkLabel: "More about installing an EV charger",
     },
   },
