@@ -80,7 +80,7 @@ function Page() {
         <div className="space-y-5 text-[0.975rem] leading-relaxed text-muted-foreground">
           <h2 className="text-2xl font-bold text-foreground">The VoltFix story</h2>
           <p>
-            VoltFix has been an Amsterdam electrical contractor with a passion for the trade since {business.foundingDate}. We know the
+            VoltFix has been an Amsterdam electrical contractor with a passion for the trade since {business.foundingYear}. We know the
             city, its characteristic canal houses and the modern apartments on IJburg and in
             Zuidoost. That knowledge makes the difference: we understand how older installations are
             built and how to bring them safely up to today's standards.
@@ -104,7 +104,7 @@ function Page() {
             {
               icon: Clock,
               title: "Always reachable",
-              text: "24/7 emergency service. For faults we tell you the next available arrival time on the phone.",
+              text: "24/7 emergency service. In emergencies we are on site within 1 hour in and around Amsterdam.",
             },
             {
               icon: MapPin,

@@ -53,8 +53,8 @@ type Props = {
   /** Toon een WhatsApp-knop naast de belknop. */
   showWhatsapp?: boolean;
   /**
-   * Spoedpagina's (NL + EN): geen aankomstbelofte in minuten en geen vaste
-   * totaalprijs vooraf. Bereikbaarheid (24/7) blijft, de aankomsttijd hoort de
+   * Spoedpagina's (NL + EN): bij spoed binnen 1 uur ter plaatse en geen vaste
+   * totaalprijs vooraf. Bereikbaarheid (24/7) blijft; de termijn staat in business.ts en geldt voor de
    * klant aan de telefoon. Zonder deze prop blijft de oude opbouw staan.
    */
   arrivalByPhone?: boolean;
@@ -290,7 +290,7 @@ function EmergencyProcess({ en, callLabel, arrivalByPhone }: { en: boolean; call
   const track = useTrackConversion();
   const steps = en && arrivalByPhone
     ? [
-        { icon: UserRoundCheck, title: "Speak directly to the electrician", text: "We assess the situation by phone and tell you the next available arrival time." },
+        { icon: UserRoundCheck, title: "Speak directly to the electrician", text: "We assess the situation by phone and are on site within 1 hour." },
         { icon: ReceiptText, title: "First hour at a fixed rate", text: "If more time or materials are needed after that, you hear it first and you decide." },
         { icon: Wrench, title: "Safely repaired and tested", text: "We test the repair. Pay by card or receive an invoice." },
       ]
@@ -302,7 +302,7 @@ function EmergencyProcess({ en, callLabel, arrivalByPhone }: { en: boolean; call
       ]
     : arrivalByPhone
       ? [
-          { icon: UserRoundCheck, title: "Direct de monteur aan de lijn", text: "We schatten de situatie telefonisch in en je hoort de eerstvolgende beschikbare aankomsttijd." },
+          { icon: UserRoundCheck, title: "Direct de monteur aan de lijn", text: "We schatten de situatie telefonisch in en zijn binnen 1 uur ter plaatse." },
           { icon: ReceiptText, title: "Eerste uur tegen vast tarief", text: "Is er daarna meer tijd of materiaal nodig, dan hoor je dat eerst en beslis je zelf." },
           { icon: Wrench, title: "Veilig hersteld en getest", text: "We testen het herstel. Je kunt pinnen of krijgt een factuur." },
         ]
@@ -411,8 +411,8 @@ function SpoedContactBand({ title, location, compact, path }: { title: string; l
         <h2 className="t-h2 text-balance text-white">{title}</h2>
         <p className="mx-auto mt-3 max-w-2xl text-white/90">
           {en
-            ? `Call ${business.phoneDisplay} or send a WhatsApp. We tell you the next available arrival time straight away.`
-            : `Bel ${business.phoneDisplay} of stuur een WhatsApp. Je hoort direct de eerstvolgende beschikbare aankomsttijd.`}
+            ? `Call ${business.phoneDisplay} or send a WhatsApp. In an emergency we are on site within 1 hour.`
+            : `Bel ${business.phoneDisplay} of stuur een WhatsApp. Bij spoed zijn we binnen 1 uur ter plaatse.`}
         </p>
         <div className="mt-7">{buttons}</div>
       </div>

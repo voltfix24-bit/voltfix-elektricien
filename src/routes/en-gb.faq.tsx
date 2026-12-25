@@ -23,7 +23,7 @@ export const faqsEn: Faq[] = [
   },
   {
     q: "How quickly can VoltFix be on site?",
-    a: "For emergencies you can reach us by phone 24/7 across Amsterdam. Call for short circuits, power cuts or a fuse box that will not switch back on, and we tell you the next available arrival time on the call.",
+    a: "For emergencies you can reach us by phone 24/7 across Amsterdam. Call for short circuits, power cuts or a fuse box that will not switch back on, and we are on site within 1 hour in and around Amsterdam.",
   },
   {
     q: "What warranty does VoltFix provide?",

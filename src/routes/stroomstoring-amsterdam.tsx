@@ -188,7 +188,7 @@ function Page() {
       path={path}
       eyebrow="Kortsluiting & stroomuitval"
       title="Stroomstoring of kortsluiting in Amsterdam?"
-      intro="Groep valt uit of aardlek springt eruit? 24/7 bereikbaar; de aankomsttijd hoor je aan de telefoon. Hele straat zonder stroom? Eerst Liander."
+      intro="Groep valt uit of aardlek springt eruit? 24/7 bereikbaar en bij spoed binnen 1 uur ter plaatse. Hele straat zonder stroom? Eerst Liander."
       heroExtra={<AdsHeroBlock extraTrust="Wij zoeken de oorzaak op" />}
       image={heroImg.url}
       imageAlt="Elektricien van VoltFix onderzoekt een stroomstoring in de meterkast van een woning in Amsterdam"
@@ -367,8 +367,8 @@ function Page() {
         <h2>24/7 storingsdienst, transparante prijs</h2>
         <p>
           Een stroomstoring houdt zich niet aan kantoortijden. Daarom is VoltFix dag en nacht
-          bereikbaar voor storingen in heel Amsterdam. De eerstvolgende aankomsttijd hoort u aan de
-          telefoon. We werken met een vaste prijsafspraak vooraf en lossen de meeste storingen direct op. Zit u
+          bereikbaar voor storingen in heel Amsterdam. Bij spoed zijn we binnen 1 uur
+          ter plaatse. We werken met een vaste prijsafspraak vooraf en lossen de meeste storingen direct op. Zit u
           zonder stroom? Bel ons of stuur een WhatsApp met een korte omschrijving en uw adres, dan
           helpen we u snel verder.
         </p>

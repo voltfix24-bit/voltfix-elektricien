@@ -36,7 +36,7 @@ export function LocationCtaBlock({
         title: `Need an electrician in ${name}?`,
         lead: `Call or WhatsApp for direct help across ${name}${
           postcodes && postcodes.length ? ` (postcodes ${postcodes[0]}–${postcodes[postcodes.length - 1]})` : ""
-        } — available 24/7, arrival time confirmed by phone. Fixed price agreed up front, NEN 1010 and warranty on labour.`,
+        } — available 24/7, on site within 1 hour in emergencies. Fixed price agreed up front, NEN 1010 and warranty on labour.`,
         trust: [
           { icon: ShieldCheck, label: "NEN 1010" },
           { icon: BadgeCheck, label: `KvK ${business.kvk}` },
@@ -56,7 +56,7 @@ export function LocationCtaBlock({
         title: `Elektricien nodig in ${name}?`,
         lead: `Bel of app direct voor hulp in ${name}${
           postcodes && postcodes.length ? ` (postcodes ${postcodes[0]}–${postcodes[postcodes.length - 1]})` : ""
-        } — 24/7 bereikbaar, de aankomsttijd hoor je aan de telefoon. Vaste prijsafspraak vooraf, werk volgens NEN 1010 en garantie op arbeid.`,
+        } — 24/7 bereikbaar, bij spoed binnen 1 uur ter plaatse. Vaste prijsafspraak vooraf, werk volgens NEN 1010 en garantie op arbeid.`,
         trust: [
           { icon: ShieldCheck, label: "NEN 1010" },
           { icon: BadgeCheck, label: `KvK ${business.kvk}` },

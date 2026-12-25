@@ -144,10 +144,11 @@ export const business = {
 
   tagline: "Snel, betrouwbaar en lokaal — 24/7 spoedservice in heel Amsterdam.",
 
-  // Oprichtingsjaar volgens de eigenaar (24-12-2026): gestart in 2015, later van
-  // rechtsvorm gewijzigd naar V.O.F. Dit is dus NIET de registratiedatum van de
+  // Openingsdatum volgens de eigenaar (25-12-2026): augustus 2011, gelijk aan het
+  // Google-bedrijfsprofiel. Later van rechtsvorm gewijzigd naar V.O.F. Dit is dus NIET de registratiedatum van de
   // V.O.F. in het KvK-register. Enige bron voor "sinds …" in NL én EN.
-  foundingDate: "2015",
+  foundingDate: "2011-08",
+  foundingYear: "2011",
 
   paymentAccepted: ["Cash", "Credit Card", "Invoice", "iDEAL", "Bank Transfer"],
   currenciesAccepted: "EUR",
@@ -176,15 +177,16 @@ export function absoluteUrl(path: string) {
 export const telHref = `tel:${business.phoneE164}`;
 export const mailHref = `mailto:${business.email}`;
 
-// De enige aankomstboodschap van de hele site (NL + EN): geen aankomstbelofte
-// in minuten. 24/7 is bereikbaarheid; de aankomsttijd hoort de klant aan de
-// telefoon. Afgedwongen door scripts/check-response-promise.mjs.
-export const arrivalByPhoneNl = "24/7 bereikbaar · aankomsttijd hoor je aan de telefoon";
-export const arrivalByPhoneEn = "Available 24/7 · arrival time confirmed by phone";
+// De enige aankomstboodschap van de hele site (NL + EN): bij spoed
+// binnen 1 uur ter plaatse in Amsterdam en omgeving (eigenaar, 25-12-2026). Altijd in deze
+// bewoording, nooit in minuten of een andere termijn. Afgedwongen door
+// scripts/check-response-promise.mjs.
+export const arrivalByPhoneNl = "24/7 bereikbaar · bij spoed binnen 1 uur ter plaatse";
+export const arrivalByPhoneEn = "Available 24/7 · on site within 1 hour in emergencies";
 export const arrivalByPhoneSentenceNl =
-  "Bij spoed 24/7 telefonisch bereikbaar; de eerstvolgende beschikbare aankomsttijd hoor je aan de telefoon";
+  "Bij spoed 24/7 telefonisch bereikbaar en binnen 1 uur ter plaatse in Amsterdam en omgeving";
 export const arrivalByPhoneSentenceEn =
-  "Available by phone 24/7 for emergencies; we tell you the next available arrival time on the call";
+  "Available by phone 24/7 for emergencies and on site within 1 hour in and around Amsterdam";
 
 // WhatsApp loopt via hetzelfde nummer als bellen — één nummer voor alles.
 export const whatsappNumber = "31683830670";

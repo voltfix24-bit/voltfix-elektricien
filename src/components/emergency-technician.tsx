@@ -5,7 +5,7 @@ import { business, telHref } from "@/lib/business";
 import { useTrackConversion } from "@/lib/analytics";
 
 const points = [
-  { icon: Clock, text: "24/7 bereikbaar — aankomsttijd hoor je aan de telefoon" },
+  { icon: Clock, text: "24/7 bereikbaar — bij spoed binnen 1 uur ter plaatse" },
   { icon: ShieldCheck, text: "Werkt volgens NEN 1010 / NEN 3140" },
   { icon: BadgeCheck, text: "Prijs vooraf afgesproken, geen verrassingen" },
 ];

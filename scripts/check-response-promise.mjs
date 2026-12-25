@@ -2,20 +2,22 @@
 /**
  * VoltFix arrival-message checker.
  *
- * De site heeft één aankomstboodschap (NL + EN), zonder minuten:
- *   NL:  "24/7 bereikbaar · aankomsttijd hoor je aan de telefoon"
- *   EN:  "Available 24/7 · arrival time confirmed by phone"
+ * De site heeft één aankomstboodschap (NL + EN), besluit eigenaar 25-12-2026:
+ *   NL:  "bij spoed binnen 1 uur ter plaatse"
+ *   EN:  "on site within 1 hour in emergencies"
  * Bron: src/lib/business.ts → arrivalByPhoneNl/En en arrivalByPhoneSentenceNl/En.
  *
- * Faalt (exit 1) zodra ergens onder src/ of public/ een aankomstbelofte in
- * minuten of uren staat, zoals:
+ * Faalt (exit 1) zodra ergens onder src/ of public/ een afwijkende
+ * aankomsttekst staat, zoals:
  *   - "binnen 60 minuten", "vaak binnen 30–45 minuten", "within around 30 minutes"
  *   - "30-minute emergency response", "≤ 60 min", "20 – 40 min"
  *   - "binnen het uur", "binnen een half uur", "within the hour"
+ *   - de vroegere tekst "aankomsttijd hoor je aan de telefoon"
  *   - processingTime (PT60M) in schema-gegevens
  *   - de oude responsePromise*-constanten of de padbeperking isArrivalByPhonePath
  *
- * Toegestaan (geen aankomstbelofte):
+ * Toegestaan:
+ *   - de vaste bewoording "binnen 1 uur ter plaatse" / "on site within 1 hour"
  *   - reactie op een aanvraag ("Reactie binnen 60 minuten", fotocontrole binnen 1 uur)
  *   - letterlijke klantcitaten/reviews
  *   - backoffice-, server- en testcode
@@ -49,6 +51,9 @@ const INTERNAL = /(^|\/)(_authenticated|admin|api|integrations|ui)\/|\.test\.tsx
 
 // Tekst vlak vóór de treffer die aangeeft dat het om reageren gaat, niet om aankomst.
 const REPLY_CONTEXT = /(reactie( doorgaans)?|reageren( meestal)?|repl(y|ies)|respond)\s*$/i;
+// De ene toegestane bewoording: precies "1 uur" / "1 hour" en over ter plaatse zijn.
+const STANDARD_NL = /^binnen\s+1\s+uur\s+ter\s+plaatse/i;
+const STANDARD_EN_BEFORE = /on\s+site\s*$/i;
 // Letterlijke klantcitaten buiten de reviewbestanden (src/lib/i18n.ts).
 const QUOTE_CONTEXT = /Op zondagavond stroomstoring|Power outage on a Sunday night/;
 
@@ -62,6 +67,8 @@ const BAD_PATTERNS = [
   { re: /\d{1,3}\s*[–-]\s*\d{1,3}\s*min\b/gi, why: "richttijd in minuten" },
   { re: /binnen\s+(?:het|een|1|één)\s+(?:half\s+)?uur\b/gi, why: "aankomst binnen een uur (NL)" },
   { re: /within\s+(?:the|an|a|1|one|half\s+an)\s+hour\b/gi, why: "aankomst binnen een uur (EN)" },
+  { re: /binnen\s+(?:[2-9]|twee|drie)\s+uur\s+ter\s+plaatse|on\s+site\s+within\s+(?:[2-9]|two|three)\s+hours/gi, why: "andere termijn dan 1 uur" },
+  { re: /aankomsttijd\s+hoor|eerstvolgende\s+(?:beschikbare\s+)?aankomsttijd|next\s+available\s+arrival\s+time|arrival\s+time\s+(?:confirmed\s+)?by\s+phone/gi, why: "vroegere aankomsttekst" },
   { re: /processingTime/g, why: "processingTime in schema" },
   { re: /responsePromise\w*|isArrivalByPhonePath/g, why: "oude belofte-constante of padbeperking" },
 ];
@@ -101,6 +108,8 @@ function checkFile(path) {
       const lineText = text.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
       if (REPLY_CONTEXT.test(text.slice(lineStart, m.index))) continue;
       if (QUOTE_CONTEXT.test(lineText)) continue;
+      if (STANDARD_NL.test(text.slice(m.index, m.index + 60))) continue;
+      if (/^within\s+1\s+hour/i.test(m[0]) && STANDARD_EN_BEFORE.test(text.slice(Math.max(0, m.index - 40), m.index))) continue;
       const line = text.slice(0, m.index).split("\n").length;
       errors.push(`${rel}:${line}  "${m[0].replace(/\s+/g, " ")}" — ${why}`);
     }
@@ -124,7 +133,7 @@ for (const { file, str } of REQUIRED_STRINGS) {
     else {
       const line = text.split("\n").find((l) => l.includes(str)) ?? "";
       const next = text.slice(text.indexOf(str), text.indexOf(str) + 220).split(";")[0] ?? line;
-      if (/\d+\s*(min|uur|hour)/i.test(next)) errors.push(`[BRON] ${file}  "${str}" bevat een tijd in minuten/uren`);
+      if (!/binnen 1 uur ter plaatse|on site within 1 hour/.test(next)) errors.push(`[BRON] ${file}  "${str}" mist de vaste bewoording`);
     }
   } catch {
     errors.push(`[MISSING] ${file}  bestand niet gevonden`);
@@ -135,11 +144,11 @@ if (errors.length) {
   console.error(`\n✗ Aankomstboodschap-check MISLUKT — ${errors.length} probleem(en):\n`);
   for (const e of errors) console.error("  " + e);
   console.error(
-    "\nHerstel: geen aankomstbelofte in minuten of uren. Gebruik de ene boodschap uit\n" +
+    "\nHerstel: gebruik overal dezelfde aankomstboodschap uit\n" +
       "src/lib/business.ts → arrivalByPhoneNl/En of arrivalByPhoneSentenceNl/En\n" +
-      "(24/7 bereikbaar, de aankomsttijd hoor je aan de telefoon).\n",
+      "(24/7 bereikbaar, bij spoed binnen 1 uur ter plaatse).\n",
   );
   process.exit(1);
 }
 
-console.log("✓ Aankomstboodschap-check OK — nergens een aankomstbelofte in minuten of uren.");
+console.log("✓ Aankomstboodschap-check OK — overal dezelfde boodschap: binnen 1 uur ter plaatse.");

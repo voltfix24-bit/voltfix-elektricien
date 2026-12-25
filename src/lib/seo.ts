@@ -197,7 +197,7 @@ function offerPriceSpecification(minPrice: number) {
 
 export function localBusinessSchema(locale: "nl" | "en" = "nl") {
   const en = locale === "en";
-  // Eén aankomstboodschap op elke pagina: telefonische aankomsttijd, geen minuten.
+  // Eén aankomstboodschap op elke pagina: bij spoed binnen 1 uur ter plaatse.
   const promiseSlogan = en ? arrivalByPhoneEn : arrivalByPhoneNl;
   const promiseSentence = en ? arrivalByPhoneSentenceEn : arrivalByPhoneSentenceNl;
   const businessNode = {
