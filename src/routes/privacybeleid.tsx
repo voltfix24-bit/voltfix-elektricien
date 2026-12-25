@@ -108,8 +108,8 @@ function PrivacyPage() {
             <li>KvK-nummer: {business.kvk}</li>
             <li>BTW-identificatienummer: {business.btw}</li>
             <li>
-              Vestigingsplaats: {business.streetPublic}, {business.postalCode} {business.city} —
-              geen bezoekadres
+              Vestigingsplaats: {business.streetAddress}, {business.postalCode} {business.city}{" "}
+              (geen bezoekadres)
             </li>
             <li>
               E-mail: <a href={mailHref}>{business.email}</a>

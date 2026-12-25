@@ -148,7 +148,8 @@ function Page() {
             <p className="mt-2 text-sm text-muted-foreground">
               <strong className="text-foreground">Service area:</strong> Amsterdam and surroundings
               <br />
-              No visiting address.
+              <strong className="text-foreground">Address:</strong> {business.streetAddress}, {business.postalCode} {business.city} (no
+              visiting address)
             </p>
             <figure className="mt-4 overflow-hidden rounded-xl border border-border">
               <div className="relative aspect-video">
