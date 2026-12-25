@@ -56,15 +56,17 @@ export async function checkout(
   const productId = typeof price.product === "string" ? price.product : price.product.id;
 
   const origin = siteOrigin();
-  const successUrl = `${origin}/topup-klaar?session_id={CHECKOUT_SESSION_ID}`;
+  // Alleen Booking levert een aankoopsleutel. Geef geen sessiegegevens door naar de app.
+  const booking = "https://booking.voltfix.nl/pilot?monteur=1";
 
   const session = await stripe.checkout.sessions.create(
     {
       mode: "payment",
       ui_mode: "hosted_page",
-      success_url: successUrl,
-      cancel_url: `${origin}/topup-klaar?canceled=1`,
-      // Bedragen zijn netto (B2B): 21% btw wordt bovenop het tegoed berekend.
+      success_url: key
+        ? `${booking}&opwaardering=terug`
+        : `${origin}/topup-klaar?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: key ? booking : `${origin}/topup-klaar?canceled=1`,
       line_items: [
         {
           price_data: {
@@ -101,6 +103,7 @@ export async function checkout(
 export async function creditTopup(
   session: {
     id: string;
+    amount_total?: number | null;
     metadata?: Record<string, string> | null;
     invoice?: string | { id: string } | null;
   },
@@ -224,9 +227,9 @@ export async function creditTopup(
         text: [
           `<b>Betaling ontvangen</b>`,
           ``,
-          `Opgewaardeerd: ${tg.euroExVat(amountCents)}`,
-          `Btw (21%): ${tg.euro(Math.round(amountCents * 0.21))}`,
-          `Nieuw saldo: <b>${tg.euroExVat(newBalance)}</b>`,
+          `Opgewaardeerd: ${tg.euro(amountCents)}`,
+          ...(session.amount_total != null ? [`Betaald: ${tg.euro(session.amount_total)}`] : []),
+          `Nieuw saldo: <b>${tg.euro(newBalance)}</b>`,
           ``,
           invoiceUrl
             ? `<b>Factuur:</b> staat klaar en is ook per e-mail verstuurd.`

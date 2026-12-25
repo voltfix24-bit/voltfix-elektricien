@@ -1,5 +1,6 @@
 /** Soorten regels in contractor_transactions, zoals de backoffice ze noemt. */
 export const TRANSACTION_LABEL: Record<string, string> = {
+  review_bonus: "Reviewbonus",
   topup: "Opwaardering",
   lead_claim: "Lead geclaimd",
   correction: "Correctie",

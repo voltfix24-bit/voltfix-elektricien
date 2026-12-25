@@ -433,12 +433,12 @@ export const Route = createFileRoute('/api/public/telegram/webhook')({
               .sendMessage({
                 chat_id: fromId,
                 text: url
-                  ? `<b>Opwaarderen:</b> €${euros} ex. btw via onderstaande link (21% btw wordt bij het afrekenen toegevoegd).`
+                  ? `<b>Opwaarderen:</b> €${euros} tegoed. Controleer het totaalbedrag op de betaalpagina.`
                   : 'Opwaarderen lukt nu niet. Neem contact op met VoltFix.',
                 ...(url
                   ? {
                       reply_markup: {
-                        inline_keyboard: [[{ text: `Betaal €${euros} ex. btw`, url }]],
+                        inline_keyboard: [[{ text: `€${euros} opwaarderen`, url }]],
                       },
                     }
                   : {}),
@@ -705,7 +705,7 @@ export const Route = createFileRoute('/api/public/telegram/webhook')({
             cancelled: 'Deze lead is geannuleerd.',
             spam_review: 'Deze lead is gemeld als spam en wordt gecontroleerd.',
 
-            insufficient_balance: `Onvoldoende saldo (${tg.euroExVat(result?.balance_cents ?? 0)}). Deze lead kost ${tg.euroExVat(result?.price_cents ?? 0)} — je komt ${tg.euroExVat(Math.max(0, Number(result?.price_cents ?? 0) - Number(result?.balance_cents ?? 0)))} tekort. Waardeer op met minimaal €100 ex. btw.`,
+            insufficient_balance: `Onvoldoende saldo (${tg.euro(result?.balance_cents ?? 0)}). Deze lead kost ${tg.euroExVat(result?.price_cents ?? 0)} — je komt ${tg.euroExVat(Math.max(0, Number(result?.price_cents ?? 0) - Number(result?.balance_cents ?? 0)))} tekort. Waardeer op met minimaal €100.`,
           }
           const text = messages[result?.reason as string] ?? 'Claim niet gelukt.'
           await tg.answerCallbackQuery({ callback_query_id: cq.id, text, show_alert: true })
@@ -726,7 +726,7 @@ export const Route = createFileRoute('/api/public/telegram/webhook')({
             await tg
               .sendMessage({
                 chat_id: telegramUserId,
-                text: `<b>Onvoldoende saldo (${tg.euroExVat(result.balance_cents ?? 0)}).</b>\n\nDeze lead kost ${tg.euroExVat(result.price_cents ?? 0)} — je komt ${tg.euroExVat(Math.max(0, Number(result.price_cents ?? 0) - Number(result.balance_cents ?? 0)))} tekort. Waardeer je account op met minimaal €100 ex. btw om weer leads te ontvangen:`,
+                text: `<b>Onvoldoende saldo (${tg.euro(result.balance_cents ?? 0)}).</b>\n\nDeze lead kost ${tg.euroExVat(result.price_cents ?? 0)} — je komt ${tg.euroExVat(Math.max(0, Number(result.price_cents ?? 0) - Number(result.balance_cents ?? 0)))} tekort. Waardeer je account op met minimaal €100 om weer leads te ontvangen:`,
                 reply_markup: tg.topupKeyboard(),
               })
               .catch(() => {})
@@ -827,7 +827,7 @@ export const Route = createFileRoute('/api/public/telegram/webhook')({
           await tg
             .sendMessage({
               chat_id: telegramUserId,
-              text: `<b>Laag saldo:</b> je saldo is nu ${tg.euroExVat(newBalance)}. Waardeer tijdig op (min. €100 ex. btw) om geen volgende leads te missen.`,
+              text: `<b>Laag saldo:</b> je saldo is nu ${tg.euro(newBalance)}. Waardeer tijdig op (min. €100) om geen volgende leads te missen.`,
               reply_markup: tg.topupKeyboard(),
             })
             .catch(() => {})

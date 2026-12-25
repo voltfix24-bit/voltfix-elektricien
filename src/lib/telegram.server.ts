@@ -845,7 +845,7 @@ export function topupKeyboard() {
   return {
     inline_keyboard: [
       TOPUP_AMOUNTS_EUR.map((amount) => ({
-        text: `€${amount} ex. btw`,
+        text: `€${amount} tegoed`,
         callback_data: `topup:${amount}`,
       })),
     ],
@@ -861,12 +861,11 @@ export function accountSummary(opts: {
   return [
     `<b>Jouw VoltFix-account</b>`,
     ``,
-    `<b>Huidig saldo:</b> ${euroExVat(opts.balanceCents)}`,
+    `<b>Huidig saldo:</b> ${euro(opts.balanceCents)}`,
     `<b>Geclaimde leads:</b> ${opts.leadsClaimed}`,
     `<b>Resterende leads:</b> ~${remaining} (bij tarief ${euroExVat(opts.leadPriceCents)})`,
     ``,
-    `Alle bedragen zijn exclusief 21% btw.`,
-    `Kies hieronder een bedrag om op te waarderen (btw wordt bij het afrekenen toegevoegd):`,
+    `Kies je tegoed. Controleer het totaalbedrag op de betaalpagina.`,
   ].join('\n')
 }
 
