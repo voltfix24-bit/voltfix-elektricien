@@ -17,6 +17,11 @@ const GUIDES_NL: Guide[] = [
     text: "Hoeveel groepen en aardlekschakelaars heeft u nodig? Stap voor stap uitgelegd.",
   },
   {
+    to: "/oude-groepenkast-vervangen-of-uitbreiden",
+    title: "Oude groepenkast: vervangen of uitbreiden?",
+    text: "Wat wij in oude Amsterdamse huizen tegenkomen, met cijfers uit de praktijk.",
+  },
+  {
     to: "/aansluiting-verzwaren-liander",
     title: "Aansluiting verzwaren bij Liander",
     text: "Van 1-fase naar 3-fase: wat u nodig heeft, wat het kost en hoe lang het duurt.",

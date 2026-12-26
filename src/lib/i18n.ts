@@ -75,6 +75,7 @@ const CLOSEST_EN_PAGE: Record<string, string> = {
   "/elektricien-diemen": "/en-gb/elektricien-amsterdam",
   "/3-fase-aansluiting-amsterdam": "/en-gb/groepenkast-amsterdam",
   "/perilex-stekker": "/en-gb/perilex-amsterdam",
+  "/oude-groepenkast-vervangen-of-uitbreiden": "/en-gb/groepenkast-amsterdam",
   "/perilex-zelf-aansluiten": "/en-gb/perilex-amsterdam",
 };
 

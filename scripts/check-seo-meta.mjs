@@ -40,6 +40,7 @@ const NL_ONLY = [
   "/elektricien-amsterdam-noord",
   "/elektricien-amsterdam-de-pijp",
   "/elektricien-amsterdam-ijburg",
+  "/oude-groepenkast-vervangen-of-uitbreiden",
 
 ];
 
