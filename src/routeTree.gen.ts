@@ -43,6 +43,7 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as OndertekenenRouteImport } from './routes/ondertekenen'
 import { Route as OnlineBoekenRouteImport } from './routes/online-boeken'
 import { Route as OnzeServicesRouteImport } from './routes/onze-services'
+import { Route as OudeGroepenkastVervangenOfUitbreidenRouteImport } from './routes/oude-groepenkast-vervangen-of-uitbreiden'
 import { Route as OverOnsRouteImport } from './routes/over-ons'
 import { Route as PerilexRouteImport } from './routes/perilex'
 import { Route as PerilexAansluitenAmsterdamRouteImport } from './routes/perilex-aansluiten-amsterdam'
@@ -306,6 +307,12 @@ const OnzeServicesRoute = OnzeServicesRouteImport.update({
   path: '/onze-services',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OudeGroepenkastVervangenOfUitbreidenRoute =
+  OudeGroepenkastVervangenOfUitbreidenRouteImport.update({
+    id: '/oude-groepenkast-vervangen-of-uitbreiden',
+    path: '/oude-groepenkast-vervangen-of-uitbreiden',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const OverOnsRoute = OverOnsRouteImport.update({
   id: '/over-ons',
   path: '/over-ons',
@@ -801,6 +808,7 @@ export interface FileRoutesByFullPath {
   '/ondertekenen': typeof OndertekenenRoute
   '/online-boeken': typeof OnlineBoekenRoute
   '/onze-services': typeof OnzeServicesRoute
+  '/oude-groepenkast-vervangen-of-uitbreiden': typeof OudeGroepenkastVervangenOfUitbreidenRoute
   '/over-ons': typeof OverOnsRoute
   '/perilex': typeof PerilexRoute
   '/perilex-aansluiten-amsterdam': typeof PerilexAansluitenAmsterdamRoute
@@ -918,6 +926,7 @@ export interface FileRoutesByTo {
   '/ondertekenen': typeof OndertekenenRoute
   '/online-boeken': typeof OnlineBoekenRoute
   '/onze-services': typeof OnzeServicesRoute
+  '/oude-groepenkast-vervangen-of-uitbreiden': typeof OudeGroepenkastVervangenOfUitbreidenRoute
   '/over-ons': typeof OverOnsRoute
   '/perilex': typeof PerilexRoute
   '/perilex-aansluiten-amsterdam': typeof PerilexAansluitenAmsterdamRoute
@@ -1038,6 +1047,7 @@ export interface FileRoutesById {
   '/ondertekenen': typeof OndertekenenRoute
   '/online-boeken': typeof OnlineBoekenRoute
   '/onze-services': typeof OnzeServicesRoute
+  '/oude-groepenkast-vervangen-of-uitbreiden': typeof OudeGroepenkastVervangenOfUitbreidenRoute
   '/over-ons': typeof OverOnsRoute
   '/perilex': typeof PerilexRoute
   '/perilex-aansluiten-amsterdam': typeof PerilexAansluitenAmsterdamRoute
@@ -1158,6 +1168,7 @@ export interface FileRouteTypes {
     | '/ondertekenen'
     | '/online-boeken'
     | '/onze-services'
+    | '/oude-groepenkast-vervangen-of-uitbreiden'
     | '/over-ons'
     | '/perilex'
     | '/perilex-aansluiten-amsterdam'
@@ -1275,6 +1286,7 @@ export interface FileRouteTypes {
     | '/ondertekenen'
     | '/online-boeken'
     | '/onze-services'
+    | '/oude-groepenkast-vervangen-of-uitbreiden'
     | '/over-ons'
     | '/perilex'
     | '/perilex-aansluiten-amsterdam'
@@ -1394,6 +1406,7 @@ export interface FileRouteTypes {
     | '/ondertekenen'
     | '/online-boeken'
     | '/onze-services'
+    | '/oude-groepenkast-vervangen-of-uitbreiden'
     | '/over-ons'
     | '/perilex'
     | '/perilex-aansluiten-amsterdam'
@@ -1514,6 +1527,7 @@ export interface RootRouteChildren {
   OndertekenenRoute: typeof OndertekenenRoute
   OnlineBoekenRoute: typeof OnlineBoekenRoute
   OnzeServicesRoute: typeof OnzeServicesRoute
+  OudeGroepenkastVervangenOfUitbreidenRoute: typeof OudeGroepenkastVervangenOfUitbreidenRoute
   OverOnsRoute: typeof OverOnsRoute
   PerilexRoute: typeof PerilexRoute
   PerilexAansluitenAmsterdamRoute: typeof PerilexAansluitenAmsterdamRoute
@@ -1800,6 +1814,13 @@ declare module '@tanstack/react-router' {
       path: '/onze-services'
       fullPath: '/onze-services'
       preLoaderRoute: typeof OnzeServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oude-groepenkast-vervangen-of-uitbreiden': {
+      id: '/oude-groepenkast-vervangen-of-uitbreiden'
+      path: '/oude-groepenkast-vervangen-of-uitbreiden'
+      fullPath: '/oude-groepenkast-vervangen-of-uitbreiden'
+      preLoaderRoute: typeof OudeGroepenkastVervangenOfUitbreidenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/over-ons': {
@@ -2517,6 +2538,8 @@ const rootRouteChildren: RootRouteChildren = {
   OndertekenenRoute: OndertekenenRoute,
   OnlineBoekenRoute: OnlineBoekenRoute,
   OnzeServicesRoute: OnzeServicesRoute,
+  OudeGroepenkastVervangenOfUitbreidenRoute:
+    OudeGroepenkastVervangenOfUitbreidenRoute,
   OverOnsRoute: OverOnsRoute,
   PerilexRoute: PerilexRoute,
   PerilexAansluitenAmsterdamRoute: PerilexAansluitenAmsterdamRoute,

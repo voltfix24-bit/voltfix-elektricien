@@ -59,6 +59,7 @@ export function SiteFooter() {
           { to: "/uitgevoerde-klussen", label: "Uitgevoerde klussen" },
           { to: "/perilex-stekker", label: "Perilex stekker uitgelegd" },
           { to: "/groepenkast-samenstellen", label: "Groepenkast samenstellen" },
+          { to: "/oude-groepenkast-vervangen-of-uitbreiden", label: "Oude groepenkast: vervangen of uitbreiden" },
           { to: "/aansluiting-verzwaren-liander", label: "Aansluiting verzwaren bij Liander" },
           { to: "/veelgestelde-vragen", label: "Veelgestelde vragen" },
         ];
