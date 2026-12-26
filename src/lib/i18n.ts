@@ -39,6 +39,7 @@ export const EN_SLUG_OVERRIDES: Record<string, string> = {
   "/groepenkast-samenstellen": "/en-gb/how-to-assemble-a-fuse-box",
   "/aarding-amsterdam": "/en-gb/earthing-amsterdam",
   "/uitgevoerde-klussen": "/en-gb/recent-jobs",
+  "/oude-groepenkast-vervangen-of-uitbreiden": "/en-gb/replace-or-extend-old-fuse-box",
   "/aansluiting-verzwaren-liander": "/en-gb/upgrade-power-connection-liander",
   "/elektricien-amsterdam-centrum": "/en-gb/electrician-amsterdam-centre",
   "/elektricien-amsterdam-zuid": "/en-gb/electrician-amsterdam-zuid",
@@ -75,7 +76,6 @@ const CLOSEST_EN_PAGE: Record<string, string> = {
   "/elektricien-diemen": "/en-gb/elektricien-amsterdam",
   "/3-fase-aansluiting-amsterdam": "/en-gb/groepenkast-amsterdam",
   "/perilex-stekker": "/en-gb/perilex-amsterdam",
-  "/oude-groepenkast-vervangen-of-uitbreiden": "/en-gb/groepenkast-amsterdam",
   "/perilex-zelf-aansluiten": "/en-gb/perilex-amsterdam",
 };
 

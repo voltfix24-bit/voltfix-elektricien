@@ -83,6 +83,7 @@ import { Route as EnGbOverOnsRouteImport } from './routes/en-gb.over-ons'
 import { Route as EnGbPerilexAmsterdamRouteImport } from './routes/en-gb.perilex-amsterdam'
 import { Route as EnGbPrivacyPolicyRouteImport } from './routes/en-gb.privacy-policy'
 import { Route as EnGbRecentJobsRouteImport } from './routes/en-gb.recent-jobs'
+import { Route as EnGbReplaceOrExtendOldFuseBoxRouteImport } from './routes/en-gb.replace-or-extend-old-fuse-box'
 import { Route as EnGbSpoedElektricienAmsterdamRouteImport } from './routes/en-gb.spoed-elektricien-amsterdam'
 import { Route as EnGbStroomstoringAmsterdamRouteImport } from './routes/en-gb.stroomstoring-amsterdam'
 import { Route as EnGbUpgradePowerConnectionLianderRouteImport } from './routes/en-gb.upgrade-power-connection-liander'
@@ -520,6 +521,12 @@ const EnGbRecentJobsRoute = EnGbRecentJobsRouteImport.update({
   path: '/recent-jobs',
   getParentRoute: () => EnGbRoute,
 } as any)
+const EnGbReplaceOrExtendOldFuseBoxRoute =
+  EnGbReplaceOrExtendOldFuseBoxRouteImport.update({
+    id: '/replace-or-extend-old-fuse-box',
+    path: '/replace-or-extend-old-fuse-box',
+    getParentRoute: () => EnGbRoute,
+  } as any)
 const EnGbSpoedElektricienAmsterdamRoute =
   EnGbSpoedElektricienAmsterdamRouteImport.update({
     id: '/spoed-elektricien-amsterdam',
@@ -847,6 +854,7 @@ export interface FileRoutesByFullPath {
   '/en-gb/perilex-amsterdam': typeof EnGbPerilexAmsterdamRoute
   '/en-gb/privacy-policy': typeof EnGbPrivacyPolicyRoute
   '/en-gb/recent-jobs': typeof EnGbRecentJobsRoute
+  '/en-gb/replace-or-extend-old-fuse-box': typeof EnGbReplaceOrExtendOldFuseBoxRoute
   '/en-gb/spoed-elektricien-amsterdam': typeof EnGbSpoedElektricienAmsterdamRoute
   '/en-gb/stroomstoring-amsterdam': typeof EnGbStroomstoringAmsterdamRoute
   '/en-gb/upgrade-power-connection-liander': typeof EnGbUpgradePowerConnectionLianderRoute
@@ -965,6 +973,7 @@ export interface FileRoutesByTo {
   '/en-gb/perilex-amsterdam': typeof EnGbPerilexAmsterdamRoute
   '/en-gb/privacy-policy': typeof EnGbPrivacyPolicyRoute
   '/en-gb/recent-jobs': typeof EnGbRecentJobsRoute
+  '/en-gb/replace-or-extend-old-fuse-box': typeof EnGbReplaceOrExtendOldFuseBoxRoute
   '/en-gb/spoed-elektricien-amsterdam': typeof EnGbSpoedElektricienAmsterdamRoute
   '/en-gb/stroomstoring-amsterdam': typeof EnGbStroomstoringAmsterdamRoute
   '/en-gb/upgrade-power-connection-liander': typeof EnGbUpgradePowerConnectionLianderRoute
@@ -1086,6 +1095,7 @@ export interface FileRoutesById {
   '/en-gb/perilex-amsterdam': typeof EnGbPerilexAmsterdamRoute
   '/en-gb/privacy-policy': typeof EnGbPrivacyPolicyRoute
   '/en-gb/recent-jobs': typeof EnGbRecentJobsRoute
+  '/en-gb/replace-or-extend-old-fuse-box': typeof EnGbReplaceOrExtendOldFuseBoxRoute
   '/en-gb/spoed-elektricien-amsterdam': typeof EnGbSpoedElektricienAmsterdamRoute
   '/en-gb/stroomstoring-amsterdam': typeof EnGbStroomstoringAmsterdamRoute
   '/en-gb/upgrade-power-connection-liander': typeof EnGbUpgradePowerConnectionLianderRoute
@@ -1207,6 +1217,7 @@ export interface FileRouteTypes {
     | '/en-gb/perilex-amsterdam'
     | '/en-gb/privacy-policy'
     | '/en-gb/recent-jobs'
+    | '/en-gb/replace-or-extend-old-fuse-box'
     | '/en-gb/spoed-elektricien-amsterdam'
     | '/en-gb/stroomstoring-amsterdam'
     | '/en-gb/upgrade-power-connection-liander'
@@ -1325,6 +1336,7 @@ export interface FileRouteTypes {
     | '/en-gb/perilex-amsterdam'
     | '/en-gb/privacy-policy'
     | '/en-gb/recent-jobs'
+    | '/en-gb/replace-or-extend-old-fuse-box'
     | '/en-gb/spoed-elektricien-amsterdam'
     | '/en-gb/stroomstoring-amsterdam'
     | '/en-gb/upgrade-power-connection-liander'
@@ -1445,6 +1457,7 @@ export interface FileRouteTypes {
     | '/en-gb/perilex-amsterdam'
     | '/en-gb/privacy-policy'
     | '/en-gb/recent-jobs'
+    | '/en-gb/replace-or-extend-old-fuse-box'
     | '/en-gb/spoed-elektricien-amsterdam'
     | '/en-gb/stroomstoring-amsterdam'
     | '/en-gb/upgrade-power-connection-liander'
@@ -2096,6 +2109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnGbRecentJobsRouteImport
       parentRoute: typeof EnGbRoute
     }
+    '/en-gb/replace-or-extend-old-fuse-box': {
+      id: '/en-gb/replace-or-extend-old-fuse-box'
+      path: '/replace-or-extend-old-fuse-box'
+      fullPath: '/en-gb/replace-or-extend-old-fuse-box'
+      preLoaderRoute: typeof EnGbReplaceOrExtendOldFuseBoxRouteImport
+      parentRoute: typeof EnGbRoute
+    }
     '/en-gb/spoed-elektricien-amsterdam': {
       id: '/en-gb/spoed-elektricien-amsterdam'
       path: '/spoed-elektricien-amsterdam'
@@ -2467,6 +2487,7 @@ interface EnGbRouteChildren {
   EnGbPerilexAmsterdamRoute: typeof EnGbPerilexAmsterdamRoute
   EnGbPrivacyPolicyRoute: typeof EnGbPrivacyPolicyRoute
   EnGbRecentJobsRoute: typeof EnGbRecentJobsRoute
+  EnGbReplaceOrExtendOldFuseBoxRoute: typeof EnGbReplaceOrExtendOldFuseBoxRoute
   EnGbSpoedElektricienAmsterdamRoute: typeof EnGbSpoedElektricienAmsterdamRoute
   EnGbStroomstoringAmsterdamRoute: typeof EnGbStroomstoringAmsterdamRoute
   EnGbUpgradePowerConnectionLianderRoute: typeof EnGbUpgradePowerConnectionLianderRoute
@@ -2494,6 +2515,7 @@ const EnGbRouteChildren: EnGbRouteChildren = {
   EnGbPerilexAmsterdamRoute: EnGbPerilexAmsterdamRoute,
   EnGbPrivacyPolicyRoute: EnGbPrivacyPolicyRoute,
   EnGbRecentJobsRoute: EnGbRecentJobsRoute,
+  EnGbReplaceOrExtendOldFuseBoxRoute: EnGbReplaceOrExtendOldFuseBoxRoute,
   EnGbSpoedElektricienAmsterdamRoute: EnGbSpoedElektricienAmsterdamRoute,
   EnGbStroomstoringAmsterdamRoute: EnGbStroomstoringAmsterdamRoute,
   EnGbUpgradePowerConnectionLianderRoute:
