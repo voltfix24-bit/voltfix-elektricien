@@ -26,6 +26,7 @@ const EXCLUDED_PREFIXES = [
   "/postocode-check",
   "/perilex-zelf-aansluiten",
   "/perilex-stekker",
+  "/en-gb/perilex-plug",
 ];
 
 export function hasBookingFlow(pathname: string): boolean {

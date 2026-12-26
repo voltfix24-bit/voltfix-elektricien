@@ -45,7 +45,7 @@ const faqs = [
   },
   {
     q: "Hoe lang duurt de ombouw naar 3-fase krachtstroom?",
-    a: "De ombouw van de groepenkast zelf is doorgaans binnen een halve tot hele werkdag klaar. De verzwaring door Liander heeft een eigen planning (vaak enkele weken wachttijd). Begin daarom op tijd en stuur ons eerst een foto van uw meterkast. De groepenkast moet namelijk geschikt zijn voor 3-fase voordat Liander kan verzwaren.",
+    a: "Voor de ombouw van de groepenkast trekken we een halve dag uit. De stroom is er hooguit twee uur af. De verzwaring door Liander heeft een eigen planning (vaak enkele weken wachttijd). Begin daarom op tijd en stuur ons eerst een foto van uw meterkast. De groepenkast moet namelijk geschikt zijn voor 3-fase voordat Liander kan verzwaren.",
   },
   {
     q: "Moet mijn hele groepenkast vervangen worden voor 3-fase?",
@@ -263,7 +263,7 @@ function Page() {
           <li>U stuurt een foto van uw meterkast en vertelt wat u wilt aansluiten.</li>
           <li>We adviseren welke aansluiting past en of alleen de hoofdschakelaar of de hele groepenkast moet worden vervangen.</li>
           <li>U ontvangt een vaste prijs voor ons werk.</li>
-          <li>We maken de groepenkast geschikt voor 3-fase, doorgaans binnen één werkdag, en meten alles door volgens NEN 1010.</li>
+          <li>We maken de groepenkast geschikt voor 3-fase, meestal binnen een halve dag, en meten alles door volgens NEN 1010.</li>
           <li>We helpen u met de aanvraag bij Liander, met de juiste gegevens en foto's.</li>
           <li>Liander verzwaart de aansluiting. Hoe lang dat duurt, verschilt per straat.</li>
         </ul>

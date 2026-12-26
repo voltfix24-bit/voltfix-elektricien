@@ -250,6 +250,22 @@ export const priceProcessFaqs = {
         a: `That depends on the situation. The ${perilexConsumerAmount("existing_connection_standard", "en")} rate covers connecting the plug to the appliance where a suitable socket and working circuit already exist. For new work, the quote states which work and materials are included.`,
       },
     ],
+    drieFase: [
+      {
+        q: "How does the change to three-phase power work?",
+        a: processEn(
+          "we convert the fuse box with a three-phase main switch and RCDs per phase, planned around the upgrade by Liander.",
+        ),
+      },
+      {
+        q: "Do I have to contact Liander myself?",
+        a: "You apply for the upgrade of the main connection with Liander, but we can prepare it for you and plan our work around it. You pay Liander's costs directly to them; our price only covers the work in and around your fuse box.",
+      },
+      {
+        q: "How do I pay and do I get a fixed price first?",
+        a: `Yes, after a short inspection you get a written quote with a fixed price. ${payEn}`,
+      },
+    ],
     laadpaal: [
       {
         q: "How much does EV charger installation in Amsterdam cost?",

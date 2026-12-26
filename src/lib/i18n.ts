@@ -45,6 +45,13 @@ export const EN_SLUG_OVERRIDES: Record<string, string> = {
   "/elektricien-amsterdam-zuid": "/en-gb/electrician-amsterdam-zuid",
   "/elektricien-amsterdam-west": "/en-gb/electrician-amsterdam-west",
   "/elektricien-amstelveen": "/en-gb/electrician-amstelveen",
+  "/elektricien-amsterdam-oost": "/en-gb/electrician-amsterdam-oost",
+  "/elektricien-amsterdam-noord": "/en-gb/electrician-amsterdam-noord",
+  "/elektricien-amsterdam-de-pijp": "/en-gb/electrician-amsterdam-de-pijp",
+  "/elektricien-amsterdam-ijburg": "/en-gb/electrician-amsterdam-ijburg",
+  "/elektricien-diemen": "/en-gb/electrician-diemen",
+  "/3-fase-aansluiting-amsterdam": "/en-gb/three-phase-connection-amsterdam",
+  "/perilex-stekker": "/en-gb/perilex-plug",
   "/veelgestelde-vragen": "/en-gb/faq",
   "/privacybeleid": "/en-gb/privacy-policy",
   "/cookiebeleid": "/en-gb/cookie-policy",
@@ -69,13 +76,6 @@ export function getLocale(pathname: string): Locale {
 
 /** Dutch pages without an English version, and the English page closest to them. */
 const CLOSEST_EN_PAGE: Record<string, string> = {
-  "/elektricien-amsterdam-de-pijp": "/en-gb/elektricien-amsterdam",
-  "/elektricien-amsterdam-ijburg": "/en-gb/elektricien-amsterdam",
-  "/elektricien-amsterdam-noord": "/en-gb/elektricien-amsterdam",
-  "/elektricien-amsterdam-oost": "/en-gb/elektricien-amsterdam",
-  "/elektricien-diemen": "/en-gb/elektricien-amsterdam",
-  "/3-fase-aansluiting-amsterdam": "/en-gb/groepenkast-amsterdam",
-  "/perilex-stekker": "/en-gb/perilex-amsterdam",
   "/perilex-zelf-aansluiten": "/en-gb/perilex-amsterdam",
 };
 

@@ -6,6 +6,7 @@ import { PracticeCase } from "@/components/practice-case";
 import { ServicePage } from "@/components/service-page";
 import { Prose } from "@/components/prose";
 import { AdsHeroBlock, CallQuoteActions } from "@/components/ads-hero-block";
+import { GuideLinks } from "@/components/guide-links";
 import { EnAreaLinks } from "@/components/en-area-links";
 import {
   absoluteUrl,
@@ -50,6 +51,34 @@ const faqs = [
   {
     q: "Are you certified and do you give a warranty?",
     a: "Our electricians are fully qualified and work to the NEN 1010 standard. We provide a warranty on completed work and installed materials.",
+  },
+  {
+    q: "How does the site visit work and when do I get the quote?",
+    a: "We first plan a visit. The electrician looks at the fuse box, the existing wiring and the cable route, and discusses with you what needs to happen. You then get a quote with the work, the materials and a fixed price. We only plan the job after you agree.",
+  },
+  {
+    q: "How long does it take before planned work can be done?",
+    a: "That depends on the size of the job. A cooking circuit or extra circuit usually takes half a day; we also set aside half a day to replace a fuse box. For larger renovations we work in stages and agree the days in advance, so you know when someone will be in your home.",
+  },
+  {
+    q: "Does the power have to be off all day during the work?",
+    a: "No. We only switch off the circuits we are working on, and we agree in advance when the main switch has to go off. We keep that time as short as possible and plan it at a moment that suits you.",
+  },
+  {
+    q: "What do I need to arrange with the owners' association (VvE)?",
+    a: "Work in shared spaces, on the building's meter cupboard or in the riser shaft usually needs permission from the VvE. We give you a description of the work that you can submit. If you like, we arrange access to the meter room directly with the building manager.",
+  },
+  {
+    q: "Can you work in a home while we live there?",
+    a: "Yes, that is most of our work. We cover floors and furniture, work room by room and clean up every day. In listed and older buildings we cause as little damage as possible: we follow existing cable routes and use surface trunking where cutting into walls is not allowed.",
+  },
+  {
+    q: "What happens when the job is finished?",
+    a: "We test the installation and go through the work with you. You get a test report, a 12-month warranty on our work and a 2-year manufacturer warranty on installed materials.",
+  },
+  {
+    q: "Do you also work for owners' associations, landlords and businesses in Amsterdam?",
+    a: "Yes. We work for owners' associations, landlords, shops, offices and restaurants, with one regular electrician per address. The invoice is made out to the association or company.",
   },
   ...priceProcessFaqs.en.elektricien,
 ];
@@ -129,13 +158,129 @@ function Page() {
           <li>Complete electrical installations for home and business</li>
         </ul>
 
+        <h2>When do you choose planned work instead of an emergency call?</h2>
+        <p>
+          An emergency call is for situations that cannot wait: no power, a short circuit, a burning smell
+          or an RCD that keeps tripping. Anything that can wait is better as a planned job. You then pay the
+          normal hourly rate instead of a fault rate, we bring the right materials in one go and we can do
+          the work in one visit.
+        </p>
+        <ul>
+          <li>Renovation, a new kitchen or a roof extension with new cables and circuits</li>
+          <li>
+            <a href="/en-gb/groepenkast-amsterdam">Replacing the fuse box</a> or adding extra circuits
+          </li>
+          <li>
+            <a href="/en-gb/perilex-amsterdam">Connecting Perilex and a cooking circuit</a> for induction or
+            a cooker
+          </li>
+          <li>
+            <a href="/en-gb/ev-charger-installation-amsterdam">Installing an EV charger</a> at home or in a
+            shared garage
+          </li>
+          <li>Installation work to NEN 1010, also before you sell or rent out your home</li>
+          <li>Extra sockets, lighting, outdoor connections and dimmers</li>
+        </ul>
+
+        <h2>First contact, site visit and quote</h2>
+        <p>
+          It starts with a few questions: what kind of building is it, what do you want and what is in the
+          meter cupboard now? A few photos of the fuse box and the place of the job are often enough. For
+          larger jobs we visit you. The electrician checks the capacity of the installation, the existing
+          cable route, the earthing and access to shafts and crawl spaces.
+        </p>
+        <p>
+          You then get a quote with the work, the materials and the price. We only reserve the days after you
+          agree. If something extra turns out to be needed during the work, the electrician stops and tells you
+          the cost first.
+        </p>
+
+        <h2>Planning and how long it takes</h2>
+        <p>
+          For small jobs, such as an extra circuit, a cooking circuit or a few sockets, we plan half a day with
+          an arrival hour, for example 09:00 – 10:00. We also set aside half a day to replace a fuse box; the
+          power is then off for two hours at most. For a renovation we work in stages: first the cutting and
+          cabling, later the finishing and testing, in line with the plasterer or kitchen fitter. You get the
+          days in writing in advance.
+        </p>
+
+        <h2>Working while you live there</h2>
+        <p>
+          We do most jobs while you simply stay at home. We cover floors and furniture, work room by room and
+          clean up at the end of every day. We plan drilling and cutting in the middle of the day, which is
+          nicer for you and your neighbours. Where possible we use existing cable routes, so there is less to
+          cut and repair.
+        </p>
+
+        <h3>Planned power cuts</h3>
+        <p>
+          Only the circuits we work on go off. To connect or replace a fuse box, the main switch has to be off
+          for a short time; we agree that moment first and keep it as short as possible. Do you work from home,
+          or do you have a freezer, server or medical equipment? Tell us in advance and we plan around it.
+        </p>
+
+        <h3>Permission from the owners' association (VvE)</h3>
+        <p>
+          Work on the meter room, the riser shaft or shared spaces usually needs permission from the VvE or
+          building manager. We give you a description of the work that you can submit. If you like, we arrange
+          access to the meter room, loading and unloading, and working hours directly with them.
+        </p>
+
+        <h2>Renovating older Amsterdam homes</h2>
+        <p>
+          In canal houses and pre-war homes we still regularly find old fuse boxes without an RCD, together with
+          fragile wiring and little room for cables in historic walls. In 1930s homes in Zuid, De Pijp and West
+          the problem is usually capacity: two or three circuits that have to supply a modern kitchen. In listed
+          buildings we cause as little damage as possible and replace in stages, starting with the least safe
+          circuits. Want to understand how an installation is built up first? Read our guide on{" "}
+          <a href="/en-gb/how-to-assemble-a-fuse-box">how to assemble a fuse box</a>.
+        </p>
+
+        <h2>Three examples of planned work</h2>
+        <h3>Upstairs flat — cooking circuit for induction</h3>
+        <p>
+          Are you replacing your gas cooker with induction? Tell us well before the kitchen is fitted. We look at
+          the fuse box and the route to the kitchen, and install a separate cooking circuit with a{" "}
+          <a href="/en-gb/perilex-amsterdam">Perilex connection</a>. This is often possible through existing
+          conduits. If there is no free position in the box, we discuss whether you can extend it or whether
+          replacing it is wiser.
+        </p>
+        <h3>Split building — several fuse boxes</h3>
+        <p>
+          In Centrum, West and Zuid many homes are split up or merged. One building then often has several fuse
+          boxes and grid connections. We first find out which circuit belongs to which home. For an owners'
+          association we can do the work in stages, so people can keep living there and the costs are spread.
+        </p>
+        <h3>Apartment — EV charger in the shared garage</h3>
+        <p>
+          Do you want to charge in a shared garage? We first calculate how much power is available. You use that
+          to ask the owners' association for permission. Then we install an{" "}
+          <a href="/en-gb/ev-charger-installation-amsterdam">EV charger</a> with its own circuit and kWh meter, so
+          your use is measured separately.
+        </p>
+
         <PracticeCase id="wasmachine" lang="en" />
+
+        <h2>Completion, testing and warranty</h2>
+        <p>
+          We do all our work to the NEN 1010 standard. When we finish, we test the installation: the insulation
+          resistance, the earth connection and the RCDs. We go through the result with you. You get a test
+          report, a 12-month warranty on our work and a 2-year manufacturer warranty on installed materials. You
+          can also use the report for your insurer or when you sell your home.
+        </p>
 
         <h2>Local and fast across Amsterdam</h2>
         <p>
           We know the city, its buildings and Amsterdam's fuse boxes — from the canal houses in the
           centre to the apartments on IJburg. That means we reach you quickly and know exactly what
           to look out for in both older and newer homes.
+        </p>
+        <p>
+          We work in all parts of Amsterdam (postcodes 1011 to 1109), plus{" "}
+          <a href="/en-gb/electrician-amstelveen">Amstelveen</a>,{" "}
+          <a href="/en-gb/electrician-diemen">Diemen</a>, Ouder-Amstel and Zaandam. We do not charge parking
+          separately on top of the agreed price. Not sure whether we cover your address?{" "}
+          <a href="/en-gb/contact">Contact us</a> and we will tell you straight away.
         </p>
 
         <h2>What does an electrician in Amsterdam cost?</h2>
@@ -163,6 +308,7 @@ function Page() {
           Amsterdam, and we'll take it from there.
         </p>
       </Prose>
+      <GuideLinks currentPath={enPath} />
       <EnAreaLinks currentPath={enPath} />
     </ServicePage>
   );

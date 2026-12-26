@@ -29,7 +29,7 @@ const faqs = [
   },
   {
     q: "Hoe lang duurt het voordat gepland werk kan worden uitgevoerd?",
-    a: "Dat hangt af van de omvang. Een kookgroep of extra groep doen we meestal in een dagdeel; een groepenkast vervangen kost doorgaans een dag. Bij grotere renovaties werken we in fases en leggen we de dagen vooraf vast, zodat u weet wanneer er iemand in huis is.",
+    a: "Dat hangt af van de omvang. Een kookgroep of extra groep doen we meestal in een dagdeel; voor een groepenkast vervangen trekken we een halve dag uit. Bij grotere renovaties werken we in fases en leggen we de dagen vooraf vast, zodat u weet wanneer er iemand in huis is.",
   },
   {
     q: "Moet de stroom er de hele dag uit tijdens het werk?",
@@ -192,8 +192,8 @@ function Page() {
         <h2>Doorlooptijd en werkplanning</h2>
         <p>
           Voor kleine klussen — een extra groep, een kookgroep, een paar stopcontacten — plannen we
-          een dagdeel met een aankomstuur, bijvoorbeeld 09:00 – 10:00. Een groepenkast vervangen
-          kost doorgaans een volledige werkdag. Bij een renovatie werken we in fases: eerst het
+          een dagdeel met een aankomstuur, bijvoorbeeld 09:00 – 10:00. Voor een groepenkast
+          vervangen trekken we een halve dag uit; de stroom is er dan hooguit twee uur af. Bij een renovatie werken we in fases: eerst het
           hakwerk en de leidingen (ruwbouw), later het afmonteren en meten (afbouw), afgestemd op de
           stukadoor of keukenleverancier. U krijgt de dagen vooraf op papier zodat u weet wanneer er
           iemand in huis is.
@@ -236,28 +236,28 @@ function Page() {
           uitleg over <a href="/groepenkast-samenstellen">een groepenkast samenstellen</a>.
         </p>
 
-        <h2>Drie geplande trajecten uit onze praktijk</h2>
-        <h3>Jaren-30 bovenwoning in De Pijp — kookgroep bij inductie</h3>
+        <h2>Drie voorbeelden van gepland werk</h2>
+        <h3>Bovenwoning — kookgroep voor inductie</h3>
         <p>
-          Bewoners vervingen hun gasfornuis door inductie en meldden dat ruim voor de keukenmontage
-          aan. Na opname legden we een aparte kookgroep aan met{" "}
-          <a href="/perilex-amsterdam">perilex-aansluiting</a>, via het bestaande tracé achter het
-          keukenblok, en breidden we de kast uit met een extra aardlekautomaat. Uitvoering in een
-          halve dag op de afgesproken datum, inclusief meting en rapport.
+          Vervangt u uw gasfornuis door inductie? Meld het ruim voordat de keuken wordt geplaatst. We
+          bekijken de groepenkast en de route naar de keuken, en leggen een aparte kookgroep aan met{" "}
+          <a href="/perilex-amsterdam">perilex-aansluiting</a>. Vaak kan dat via bestaande leidingen.
+          Is er geen vrije plek in de kast, dan bespreken we of uitbreiden kan of dat vervangen
+          verstandiger is.
         </p>
-        <h3>Grachtenpand Centrum — VvE met oude stoppenkast</h3>
+        <h3>Gesplitst pand — meerdere groepenkasten</h3>
         <p>
-          Bij een VvE aan de grachtengordel bleek de gemeenschappelijke installatie nog zonder
-          aardlek te werken. Na een opname op locatie maakten we
-          een gefaseerd plan: eerst de trappenhuisverlichting en de meterkast, daarna per woonlaag.
-          Zo bleef het pand bewoonbaar en kon de VvE de kosten over twee boekjaren spreiden.
+          In Centrum, West en Zuid worden veel woningen gesplitst of samengevoegd. Eén pand heeft dan
+          vaak meerdere groepenkasten en aansluitingen. We zoeken eerst uit welke groep bij welke
+          woning hoort. Bij een VvE kunnen we het werk in stappen doen, zodat het pand bewoonbaar
+          blijft en de kosten worden gespreid.
         </p>
-        <h3>Appartement IJburg — laadpaal in de parkeergarage</h3>
+        <h3>Appartement — laadpaal in de parkeergarage</h3>
         <p>
-          Een bewoner op Haveneiland wilde laden in de gezamenlijke garage. We berekenden de
-          beschikbare capaciteit, leverden de onderbouwing voor de VvE-aanvraag en installeerden na
-          goedkeuring een <a href="/laadpaal-amsterdam">laadpaal</a> met eigen groep en kWh-meter,
-          zodat het verbruik bij de juiste bewoner terechtkomt.
+          Wilt u laden in een gezamenlijke garage? We berekenen eerst hoeveel vermogen er beschikbaar
+          is. Met die onderbouwing vraagt u toestemming aan de VvE. Daarna installeren we een{" "}
+          <a href="/laadpaal-amsterdam">laadpaal</a> met eigen groep en kWh-meter, zodat uw verbruik
+          apart wordt gemeten.
         </p>
 
         <PracticeCase id="wasmachine" />

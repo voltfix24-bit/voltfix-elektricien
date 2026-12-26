@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { MapPin, Zap } from "lucide-react";
 import { locations } from "@/data/locations";
+import { locationsEn } from "@/data/locations-en";
 
 type Props = {
   title?: string;
@@ -21,19 +22,10 @@ export function NeighborhoodLinks({
   includeEmergency = true,
   lang = "nl",
 }: Props) {
-  const amsterdam = locations.filter((l) => l.region === "Amsterdam");
-  const regio = locations.filter((l) => l.region === "Regio Amsterdam");
-
   const en = lang === "en";
-  const localPath = (path: string) => {
-    const matches: Record<string, string> = {
-      "/elektricien-amsterdam-centrum": "/en-gb/electrician-amsterdam-centre",
-      "/elektricien-amsterdam-zuid": "/en-gb/electrician-amsterdam-zuid",
-      "/elektricien-amsterdam-west": "/en-gb/electrician-amsterdam-west",
-      "/elektricien-amstelveen": "/en-gb/electrician-amstelveen",
-    };
-    return en ? matches[path] : path;
-  };
+  const all = en ? locationsEn : locations;
+  const amsterdam = all.filter((l) => l.region === "Amsterdam");
+  const regio = all.filter((l) => l.region === "Regio Amsterdam");
 
   return (
     <section className={`border-y border-border bg-surface ${className}`}>
@@ -67,7 +59,7 @@ export function NeighborhoodLinks({
           <h3 className="mb-3 t-meta font-semibold uppercase tracking-wide text-muted-foreground">
             Amsterdam
           </h3>
-          <LocationCards items={amsterdam} hrefFor={(path) => localPath(path) ?? path} />
+          <LocationCards items={amsterdam} />
         </div>
 
         {regio.length > 0 && (
@@ -75,7 +67,7 @@ export function NeighborhoodLinks({
             <h3 className="mb-3 t-meta font-semibold uppercase tracking-wide text-muted-foreground">
               {en ? "Amsterdam region" : "Regio Amsterdam"}
             </h3>
-            <LocationCards items={regio} hrefFor={(path) => localPath(path) ?? path} />
+            <LocationCards items={regio} />
           </div>
         )}
       </div>
@@ -90,17 +82,15 @@ export function NeighborhoodLinks({
  */
 function LocationCards({
   items,
-  hrefFor,
 }: {
   items: typeof locations;
-  hrefFor: (path: string) => string;
 }) {
   return (
     <ul className="grid min-w-0 list-none! gap-2 space-y-0! ps-0! sm:grid-cols-2 lg:grid-cols-3">
       {items.map((l) => (
         <li key={l.path} className="min-w-0">
           <a
-            href={hrefFor(l.path)}
+            href={l.path}
             className="group grid h-full min-h-11 min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5 transition hover:border-primary hover:bg-primary/5"
           >
             <MapPin aria-hidden className="h-4 w-4 shrink-0 text-primary" />

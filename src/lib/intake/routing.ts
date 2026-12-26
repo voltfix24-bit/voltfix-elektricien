@@ -16,6 +16,7 @@ const PAGE_CONTEXT: Record<string, PageContext> = {
   '/perilex-amsterdam': { service: 'perilex', intent: null },
   '/perilex-aansluiten-amsterdam': { service: 'perilex', intent: null },
   '/3-fase-aansluiting-amsterdam': { service: 'groepenkast', intent: null },
+  '/three-phase-connection-amsterdam': { service: 'groepenkast', intent: null },
   // Spoed: géén wizard. Deze pagina's stonden in EXCLUDED_PREFIXES; nu geven
   // ze expliciet de spoedroute mee in plaats van helemaal geen intake.
   '/spoed-elektricien-amsterdam': { service: 'storing', intent: 'spoed' },

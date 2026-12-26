@@ -374,7 +374,10 @@ function Page() {
           voldoende aardlekschakelaars? Dan is een terugkerende storing vaak een symptoom van een
           verouderde installatie. In zulke gevallen adviseren we u eerlijk of het verstandig is om
           de <strong>groepenkast te vervangen</strong> of uit te breiden. Zo voorkomt u herhaling en
-          verhoogt u de veiligheid in huis.
+          verhoogt u de veiligheid in huis. Lees meer in onze gids{" "}
+          <Link to="/oude-groepenkast-vervangen-of-uitbreiden" className="font-medium text-primary underline underline-offset-4">
+            Oude groepenkast: vervangen of uitbreiden?
+          </Link>
         </p>
 
         <h2>24/7 storingsdienst, transparante prijs</h2>

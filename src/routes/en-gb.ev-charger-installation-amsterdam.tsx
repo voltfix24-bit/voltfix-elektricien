@@ -46,6 +46,10 @@ const faqs = [
     a: "Absolutely. Every charger gets a dedicated circuit with a type A-EV or type B RCBO and is installed to the NEN 1010 standard. We test the installation and provide an installation certificate.",
   },
   {
+    q: "Can I deduct the installation costs or get a subsidy?",
+    a: "For business drivers, an EV charger is tax-deductible. Private customers in Amsterdam can sometimes use a scheme from the city or a supplier. We are happy to give you an invoice that suits your scheme.",
+  },
+  {
     q: "How long does the installation take?",
     a: "Most installations are completed within half a day to a full working day. If extra cabling or a fuse box upgrade is needed, we agree that with you in advance.",
   },
@@ -208,7 +212,7 @@ function Page() {
         <p>
           A poorly installed wallbox can overload your fuse box or create unsafe situations. That's
           why our electricians work strictly to the <strong>NEN 1010 standard</strong> and use only
-          certified materials. You get 1 year of warranty on labour and full manufacturer warranty
+          certified materials. You get a 12-month warranty on labour and full manufacturer warranty
           on the installed hardware.
         </p>
         <p>
@@ -217,7 +221,7 @@ function Page() {
           <Link to="/en-gb/elektricien-amsterdam" className="font-medium text-primary underline underline-offset-4">
             electrician in Amsterdam
           </Link>{" "}
-          for a free survey and a fixed price.
+          for no-obligation advice and a fixed price.
         </p>
 
       <EnAreaLinks />

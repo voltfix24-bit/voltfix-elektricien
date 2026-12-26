@@ -1,12 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 
-const EN_AREAS = [
-  { to: "/en-gb/electrician-amsterdam-zuid", label: "Amsterdam Zuid" },
-  { to: "/en-gb/electrician-amsterdam-west", label: "Amsterdam West" },
-  { to: "/en-gb/electrician-amsterdam-centre", label: "Amsterdam Centre" },
-  { to: "/en-gb/electrician-amstelveen", label: "Amstelveen" },
-] as const;
+import { locationsEn } from "@/data/locations-en";
+
+const EN_AREAS = locationsEn.map((l) => ({ to: l.path, label: l.name }));
 
 type Props = { currentPath?: string; heading?: string };
 
@@ -23,7 +20,7 @@ export function EnAreaLinks({
         <p className="mt-3 max-w-2xl text-muted-foreground">
           Local, certified and English-speaking — VoltFix covers Amsterdam and the surrounding area.
         </p>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((a) => (
             <Link
               key={a.to}

@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BadgeCheck, Clock, Heart, MapPin, ShieldCheck, Users } from "lucide-react";
+import { BadgeCheck, Clock, Heart, Instagram, Linkedin, MapPin, ShieldCheck, Users } from "lucide-react";
 
 import monteurImg from "@/assets/voltfix-monteur.webp.asset.json";
-import { business } from "@/lib/business";
+import { useTrackSocialClick } from "@/lib/analytics";
+import { business, instagramHref, linkedinHref } from "@/lib/business";
+import { useLocale, usePathname } from "@/lib/i18n";
 import { CtaBand } from "@/components/cta-band";
 import { CtaButtons } from "@/components/cta-buttons";
 import { TrustRow } from "@/components/trust-row";
@@ -38,6 +40,9 @@ export const Route = createFileRoute("/en-gb/over-ons")({
 });
 
 function Page() {
+  const trackSocial = useTrackSocialClick();
+  const locale = useLocale();
+  const pagePath = usePathname();
   return (
     <>
       <section className="relative overflow-hidden bg-primary text-primary-foreground">
@@ -140,6 +145,67 @@ function Page() {
               <p className="mt-2 text-sm text-muted-foreground">{text}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 py-14">
+        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <h2 className="text-2xl font-bold text-foreground">Follow VoltFix online</h2>
+          <p className="mt-3 text-muted-foreground">
+            See our latest jobs, tips and news from the electrical trade in Amsterdam.
+          </p>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <a
+              href={instagramHref({ pagePath, location: "about-social", language: locale })}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Follow VoltFix on Instagram"
+              className="gtm-cta-social group flex items-center gap-4 rounded-xl border border-border bg-background p-4 transition-colors hover:border-primary/30 hover:bg-primary/5"
+              data-gtm="cta-social"
+              data-gtm-event="social_click"
+              data-gtm-location="about-social"
+              data-gtm-network="instagram"
+              data-gtm-page={pagePath}
+              data-gtm-language={locale}
+              onClick={() => trackSocial("instagram", "about-social")}
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
+                <Instagram className="h-6 w-6" />
+              </span>
+              <div>
+                <h3 className="font-semibold text-foreground">Instagram</h3>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  Behind the scenes at our jobs in Amsterdam.
+                </p>
+              </div>
+            </a>
+
+            <a
+              href={linkedinHref({ pagePath, location: "about-social", language: locale })}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Follow VoltFix on LinkedIn"
+              className="gtm-cta-social group flex items-center gap-4 rounded-xl border border-border bg-background p-4 transition-colors hover:border-primary/30 hover:bg-primary/5"
+              data-gtm="cta-social"
+              data-gtm-event="social_click"
+              data-gtm-location="about-social"
+              data-gtm-network="linkedin"
+              data-gtm-page={pagePath}
+              data-gtm-language={locale}
+              onClick={() => trackSocial("linkedin", "about-social")}
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
+                <Linkedin className="h-6 w-6" />
+              </span>
+              <div>
+                <h3 className="font-semibold text-foreground">LinkedIn</h3>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  Company news, vacancies and trade updates.
+                </p>
+              </div>
+            </a>
+          </div>
         </div>
       </section>
 
