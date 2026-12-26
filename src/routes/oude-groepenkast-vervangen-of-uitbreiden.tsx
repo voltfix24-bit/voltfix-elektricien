@@ -203,8 +203,9 @@ function Page() {
         </ul>
         <p>
           <strong>U weet vooraf wat het kost.</strong> Duurt het werk langer, dan betaalt u niet meer. Is er ook
-          ander werk nodig, zoals aarding of bedrading, dan krijgt u daar eerst een aparte prijs voor. Alle
-          prijzen staan op onze pagina{" "}
+          ander werk nodig, zoals aarding of bedrading? Dan bekijken we samen met u hoe we het kunnen oplossen
+          en krijgt u daar eerst een aparte prijs voor. Voor dat meekijken betaalt u niets, want we zijn er al.
+          Alle prijzen staan op onze pagina{" "}
           <Link to="/groepenkast-amsterdam" className={link}>groepenkast vervangen in Amsterdam</Link>.
         </p>
 
@@ -219,8 +220,12 @@ function Page() {
         <h2>Twijfelt u over uw groepenkast?</h2>
         <p>
           Stuur ons een foto van uw meterkast. Open alleen het deurtje en schroef niets los. We laten u weten of
-          uitbreiden kan of dat vervangen verstandiger is. Een schouw bij u thuis kost{" "}
-          {eurNl(prices.groepenkastSurvey)} en trekken we af van de prijs als u akkoord gaat.
+          uitbreiden kan of dat vervangen verstandiger is.
+        </p>
+        <p>
+          Moeten we speciaal langskomen voor een schouw? Dan kost dat {eurNl(prices.groepenkastSurvey)}. Dat
+          bedrag trekken we af van de prijs als u akkoord gaat. <strong>Zijn we al bij u aan het werk?</strong>{" "}
+          Dan kijken we gratis mee naar ander werk.
         </p>
       </Prose>
       <GuideLinks currentPath={path} className="mt-14" />
