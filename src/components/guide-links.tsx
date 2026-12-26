@@ -17,6 +17,11 @@ const GUIDES_NL: Guide[] = [
     text: "Hoeveel groepen en aardlekschakelaars heeft u nodig? Stap voor stap uitgelegd.",
   },
   {
+    to: "/aansluiting-verzwaren-liander",
+    title: "Aansluiting verzwaren bij Liander",
+    text: "Van 1-fase naar 3-fase: wat u nodig heeft, wat het kost en hoe lang het duurt.",
+  },
+  {
     to: "/veelgestelde-vragen",
     title: "Veelgestelde vragen",
     text: "Tarieven, reactietijden, garantie en NEN 1010 — de antwoorden op een rij.",

@@ -44,6 +44,10 @@ export const prices = {
   groepenkastBrandEaton: 45,
   groepenkastBrandAbbHaf: 85,
 
+  // Alleen de hoofdschakelaar één op één vervangen door een 4-polige (3-fase),
+  // incl. materiaal en montage. Eigenaar 26-12-2026: € 225 excl. btw.
+  mainSwitch4Pole: 272.25,
+
   // Laadpaal / EV
   laadpaal1PhaseFrom: 650,
   laadpaal3PhaseFrom: 895,
@@ -53,6 +57,23 @@ export const prices = {
   keuringWoningFrom: 195,
   keuringHerkeuringFrom: 95,
 } as const;
+
+// ---------------------------------------------------------------------------
+// Tarieven van netbeheerder Liander (niet van VoltFix), incl. 21% btw, geldig
+// vanaf 1 januari 2027. Bron: tarievenbladen "Eenmalige tarieven stroom 2027"
+// en "Jaarlijkse netwerkkosten stroom 2027" op liander.nl. Jaarlijks nalopen.
+// ---------------------------------------------------------------------------
+export const lianderTariffs = {
+  year: 2027,
+  from1PhaseTo3Phase: 390.36,
+  from3x25To3x35: 315.76,
+  fuseToBreakerExtra: 364.68,
+  yearlyUpTo3x25: 582.45,
+  yearly3x35: 2451.95,
+} as const;
+/** Bedrag met centen: "€ 390,36". */
+export const eurCentsNl = (n: number) =>
+  `€ ${n.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?=,))/g, ".")}`;
 
 // ---------------------------------------------------------------------------
 // Format helpers — NL gebruikt "€ 120" (met spatie), EN "€120" (zonder spatie)

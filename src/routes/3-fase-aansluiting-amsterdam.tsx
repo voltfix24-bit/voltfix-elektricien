@@ -224,6 +224,17 @@ function Page() {
           nog een laadpaal, inductie of een warmtepomp? Dan houden we daar nu al ruimte voor vrij.
         </p>
 
+        <p>
+          Alles over de aanvraag, kosten en wachttijd leest u in onze gids{" "}
+          <Link
+            to="/aansluiting-verzwaren-liander"
+            className="font-medium text-primary underline underline-offset-4"
+          >
+            Aansluiting verzwaren bij Liander
+          </Link>
+          .
+        </p>
+
         <h2>Wat kost een 3-fase aansluiting</h2>
         <ul>
           <li>
