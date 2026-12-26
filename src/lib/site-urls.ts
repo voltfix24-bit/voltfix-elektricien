@@ -34,8 +34,8 @@ export const SITE_ENTRIES: SitemapEntry[] = [
   { path: "/spoed-elektricien-amsterdam", changefreq: "monthly", priority: "0.9", lastmod: "2026-12-25" },
   { path: "/groepenkast-amsterdam", changefreq: "monthly", priority: "0.9", lastmod: "2026-12-26" },
   { path: "/3-fase-aansluiting-amsterdam", changefreq: "monthly", priority: "0.9", lastmod: "2026-12-26" },
-  { path: "/perilex-amsterdam", changefreq: "monthly", priority: "0.9", lastmod: "2026-12-24" },
-  { path: "/perilex-stekker", changefreq: "monthly", priority: "0.7", lastmod: "2026-12-24" },
+  { path: "/perilex-amsterdam", changefreq: "monthly", priority: "0.9", lastmod: "2026-12-26" },
+  { path: "/perilex-stekker", changefreq: "monthly", priority: "0.7", lastmod: "2026-12-26" },
   
   { path: "/stroomstoring-amsterdam", changefreq: "monthly", priority: "0.9", lastmod: "2026-12-26" },
   { path: "/laadpaal-amsterdam", changefreq: "monthly", priority: "0.9", lastmod: "2026-12-24" },

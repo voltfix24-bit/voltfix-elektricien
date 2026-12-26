@@ -33,7 +33,7 @@ describe('perilexbedragen', () => {
   it('komen uit de catalogus en tonen excl. btw', () => {
     expect(perilexAmount('existing_connection_standard', 'nl')).toBe('€120 excl. btw');
     expect(perilexAmount('existing_connection_priority_24h', 'nl')).toBe('€145 excl. btw');
-    expect(perilexAmount('site_survey', 'en')).toBe('€90 excl. VAT');
+    expect(perilexAmount('site_survey', 'en')).toBe('€74.38 excl. VAT');
     expect(perilexAmountEur('existing_connection_standard') * 100).toBe(
       perilexCatalog.rules.existing_connection_standard.amountExVatCents,
     );
@@ -55,21 +55,21 @@ describe('perilex consumentenweergave (incl. btw)', () => {
     expect(perilexConsumerAmount('existing_connection_standard', 'en')).toBe('€145.20 incl. VAT');
   });
 
-  it('toont voorrang als €175,45 en de schouw als €108,90 incl. btw', () => {
+  it('toont voorrang als €175,45 en de schouw als €90 incl. btw', () => {
     expect(perilexConsumerAmount('existing_connection_priority_24h', 'nl')).toBe('€175,45 incl. btw');
-    expect(perilexConsumerAmount('site_survey', 'nl')).toBe('€108,90 incl. btw');
-    expect(perilexConsumerAmount('site_survey', 'en')).toBe('€108.90 incl. VAT');
+    expect(perilexConsumerAmount('site_survey', 'nl')).toBe('€90 incl. btw');
+    expect(perilexConsumerAmount('site_survey', 'en')).toBe('€90 incl. VAT');
   });
 
   it('laat de nettobedragen in de catalogus ongewijzigd', () => {
     expect(perilexCatalog.rules.existing_connection_standard.amountExVatCents).toBe(12000);
     expect(perilexCatalog.rules.existing_connection_priority_24h.amountExVatCents).toBe(14500);
-    expect(perilexCatalog.rules.site_survey.amountExVatCents).toBe(9000);
+    expect(perilexCatalog.rules.site_survey.amountExVatCents).toBe(7438);
   });
 
   it('machineleesbare prijs is gelijk aan de zichtbare prijs incl. btw', () => {
     const offers = perilexServiceOffers('nl', '/perilex-amsterdam').offers.map(offer => offer.priceSpecification);
-    expect(offers.map(spec => spec.price)).toEqual([145.2, 175.45, 108.9]);
+    expect(offers.map(spec => spec.price)).toEqual([145.2, 175.45, 90]);
     expect(offers.every(spec => spec.valueAddedTaxIncluded === true)).toBe(true);
   });
 

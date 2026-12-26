@@ -165,10 +165,11 @@ export function resolvedCtaPriceStatus(id: PerilexCtaId): PerilexCtaPriceStatus 
 /* Bedragen (altijd uit de catalogus; netto excl. btw, publiek incl. btw)      */
 /* -------------------------------------------------------------------------- */
 
-/** Consumentenweergave: nettobedrag + btw als "€145,20 incl. btw" / "€145.20 incl. VAT". */
+/** Consumentenweergave: nettobedrag + btw als "€145,20 incl. btw" / "€145.20 incl. VAT"; hele euro's zonder centen. */
 export function perilexConsumerMoney(amountExVatCents: number, lang: GroupLocale): string {
   const inc = amountExVatCents + vatFromExVat(amountExVatCents, perilexCatalog.vatRateBps);
   const euros = Math.floor(inc / 100);
+  if (inc % 100 === 0) return lang === 'en' ? `€${euros} incl. VAT` : `€${euros} incl. btw`;
   const cents = String(inc % 100).padStart(2, '0');
   return lang === 'en' ? `€${euros}.${cents} incl. VAT` : `€${euros},${cents} incl. btw`;
 }
@@ -356,7 +357,7 @@ export function perilexFaqs(lang: GroupLocale): { q: string; a: string }[] {
       { q: 'Single phase, cooking circuit, three phase \u2014 what is the difference?', a: 'Single phase means one live conductor comes into your home; three phase means three. A cooking circuit is a separate, heavier circuit for the kitchen and can also exist on a single-phase installation. How many phases a Perilex point actually uses depends on the wiring, not on the shape of the socket.' },
       { q: 'When is a new circuit needed?', a: 'When there is no separate cooking circuit, when the existing circuit is too light for the appliance, or when the consumer unit has no free space. This follows from the manufacturer diagram and the installation on site, not from the wattage alone.' },
       { q: 'Do I need to send photos now?', a: 'No. Photos are optional with your first request. What helps: a photo of the visible wall socket, a photo of the outside of the fuse box without opening anything, and the rating plate or model number of your appliance. Assessing them is free, and we can also check everything during the follow-up call or on site.' },
-      { q: 'What does the site visit cost and is it deducted?', a: `A site visit with advice costs ${survey}. It is deducted in full from the final invoice, only when VoltFix carries out the quoted work. You only book it when you explicitly choose it.` },
+      { q: 'What does the site visit cost and is it deducted?', a: `A site visit with advice costs ${survey}. You only pay this when we make a special trip; if we are already working in your home, we look at other work for free. It is deducted in full from the final invoice, only when VoltFix carries out the quoted work. You only book it when you explicitly choose it.` },
       { q: 'How quickly can you come out?', a: `We confirm availability after assessing your situation. ${priority} is the total rate for the same straightforward job with priority within 24 hours, and only after we have confirmed availability; it is never guaranteed. It is not a surcharge on top of the standard rate.` },
       { q: 'Do you also connect ovens and cookers?', a: 'Yes. Built-in ovens, freestanding cookers and hobs are connected to the correct connection point and circuit, following the manufacturer diagram.' },
       { q: 'Do you work for businesses as well as households?', a: 'Yes. We connect cooking appliances for households and for business premises in Amsterdam and the surrounding area.' },
@@ -371,7 +372,7 @@ export function perilexFaqs(lang: GroupLocale): { q: string; a: string }[] {
     { q: '1-fase, kookgroep en 3-fase \u2014 wat is het verschil?', a: 'Bij 1-fase komt er \u00e9\u00e9n spanningvoerende ader je woning binnen, bij 3-fase drie. Een kookgroep is een aparte, zwaardere groep voor de keuken en kan ook op een eenfase-installatie voorkomen. Hoeveel fasen een Perilexpunt werkelijk gebruikt, hangt af van de bedrading \u2014 niet van de vorm van het stopcontact.' },
     { q: 'Wanneer is een nieuwe groep nodig?', a: 'Als er geen aparte kookgroep is, als de bestaande groep te licht is voor het apparaat, of als er geen ruimte vrij is in de groepenkast. Dat volgt uit het fabrikantschema en de installatie ter plaatse, niet uit het wattage alleen.' },
     { q: 'Moet ik nu al foto\u2019s sturen?', a: 'Nee. Foto\u2019s zijn optioneel bij je eerste aanvraag. Wat helpt: een foto van de zichtbare wandcontactdoos, een foto van de buitenkant van de groepenkast zonder iets open te maken, en het typeplaatje of modelnummer van je apparaat. Het beoordelen daarvan is gratis, en we kunnen alles ook in de opvolging of op locatie controleren.' },
-    { q: 'Wat kost een schouw en wordt die verrekend?', a: `Een schouw met advies op locatie kost ${survey}. Dat bedrag wordt volledig verrekend op de eindfactuur, alleen wanneer VoltFix de geoffreerde werkzaamheden uitvoert. Je boekt de schouw alleen als je daar zelf expliciet voor kiest.` },
+    { q: 'Wat kost een schouw en wordt die verrekend?', a: `Een schouw met advies op locatie kost ${survey}. Je betaalt dit alleen als we er speciaal voor langskomen; zijn we al bij je aan het werk, dan kijken we gratis mee naar ander werk. Dat bedrag wordt volledig verrekend op de eindfactuur, alleen wanneer VoltFix de geoffreerde werkzaamheden uitvoert. Je boekt de schouw alleen als je daar zelf expliciet voor kiest.` },
     { q: 'Hoe snel kunnen jullie komen?', a: `We bevestigen de beschikbaarheid nadat we je situatie hebben beoordeeld. ${priority} is het totale tarief voor dezelfde eenvoudige klus met voorrang binnen 24 uur, en alleen na bevestigde beschikbaarheid; voorrang is nooit gegarandeerd. Het is dus geen toeslag bovenop het standaardtarief.` },
     { q: 'Sluiten jullie ook ovens en fornuizen aan?', a: 'Ja. Inbouwovens, vrijstaande fornuizen en kookplaten sluiten we aan op het juiste aansluitpunt en de juiste groep, volgens het schema van de fabrikant.' },
     { q: 'Werken jullie ook voor bedrijven?', a: 'Ja. We sluiten kookapparatuur aan voor particulieren en voor bedrijfsruimtes in Amsterdam en omgeving.' },

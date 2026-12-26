@@ -36,7 +36,9 @@ export const prices = {
   groepenkastExtraGroupFrom: 275,
   // Extra groep bijplaatsen binnen een nieuwe groepenkast (all-in, per groep).
   groepenkastExtraGroup: 35,
-  // Schouw ter plaatse — volledig verrekend bij akkoord op de vaste prijs.
+  // Schouw ter plaatse, voor alle diensten — volledig verrekend bij akkoord.
+  // Eigenaar 26-12-2026: € 90 incl. btw, geldig heel 2027 (regulier € 90 excl.
+  // = € 108,90 incl.). Alleen bij speciaal langskomen. Eind 2027 nalopen.
   groepenkastSurvey: 90,
   // Merktoeslagen groepenkast. Nog niet zichtbaar in de aanvraagflow: de
   // merkkeuze wordt pas geactiveerd als UI, server, opslag en tests kloppen.

@@ -88,7 +88,7 @@ describe('CTA-matrix — eindoverzicht per ingang', () => {
   it('C05 alleen de expliciete schouwknop levert €90, verrekenbaar', () => {
     const result = derivePerilexBookingResult(fromCta('rate_survey'));
     expect(result.route).toBe('site_survey');
-    expect(result.amountExVatCents).toBe(9000);
+    expect(result.amountExVatCents).toBe(7438);
     expect(result.deductible).toBe(true);
   });
 
