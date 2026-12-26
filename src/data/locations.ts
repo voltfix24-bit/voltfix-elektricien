@@ -4,6 +4,8 @@
 
 import { arrivalByPhoneSentenceNl, business } from "@/lib/business";
 import { eurNl, prices } from "@/lib/pricing";
+import type { CaseId } from "@/data/cases";
+import { locationsEn } from "@/data/locations-en";
 
 export type LocationFaq = { q: string; a: string };
 
@@ -39,7 +41,15 @@ export type Location = {
   neighborhoods?: string[];
   /** Postcodes die onder deze locatie vallen — helpt lokale relevantie */
   postcodes?: string[];
+  /** Afwijkende H1; standaard "Elektricien {naam}" of "Electrician {name}". */
+  h1?: string;
+  /** Echte klus uit src/data/cases.ts die in dit gebied is gedaan. */
+  caseId?: CaseId;
+  /** Gidsen die bij de woningen in dit gebied passen. */
+  guides?: LocationGuide[];
 };
+
+export type LocationGuide = "oude-groepenkast" | "verzwaren";
 
 const sharedFaqs = (name: string): LocationFaq[] => [
   {
@@ -133,7 +143,7 @@ const baseLocations: Location[] = [
     faqs: [
       { q: "Zijn jullie snel in Amsterdam West bij een storing?", a: "Onze spoedmonteurs zijn voor storingen in Amsterdam West 24/7 bereikbaar, ook in het weekend. Bij spoed zijn we binnen 1 uur ter plaatse." },
       { q: "Kunnen jullie in een klein bovenhuis in West een nieuwe groepenkast plaatsen?", a: `Ja, we passen de kast aan op de beschikbare ruimte in de meterkast en zorgen dat alles voldoet aan NEN 1010. Vanaf ${eurNl(prices.groepenkastFrom)} inclusief materiaal.` },
-      { q: "Doen jullie ook perilex-aansluitingen voor huurwoningen in West?", a: "Ja. We leveren een gecertificeerd installatierapport, zodat u dit kunt indienen bij uw verhuurder of VvE." },
+      { q: "Doen jullie ook perilex-aansluitingen voor huurwoningen in West?", a: "Ja. We leveren een installatierapport, zodat u dit kunt indienen bij uw verhuurder of VvE." },
       ...sharedFaqs("Amsterdam West"),
     ],
   },
@@ -313,10 +323,10 @@ const baseLocations: Location[] = [
         "Smart home en KNX-installaties in nieuwbouw",
       ]},
       { type: "h2", text: "Laadpalen op IJburg — vaak binnen 1 dag" },
-      { type: "p", text: "Op IJburg installeren we laadpalen meestal binnen 1 werkdag: nieuwe kabel vanaf de groepenkast, extra groep met eigen kWh-meter en aansluiting van uw laadpaal. Bij gedeelde parkeergarages regelen we ook de aanmelding bij de VvE en netbeheerder Liander." },
+      { type: "p", text: "Op IJburg installeren we laadpalen meestal binnen 1 werkdag: nieuwe kabel vanaf de groepenkast, extra groep met eigen kWh-meter en aansluiting van uw laadpaal. Bij gedeelde parkeergarages stemmen we af met de VvE en helpen we met de aanmelding bij netbeheerder Liander." },
     ],
     faqs: [
-      { q: "Kunnen jullie een laadpaal aansluiten op IJburg?", a: "Ja, VoltFix installeert laadpalen op IJburg — vaak inclusief extra groep en aparte kWh-meter. We regelen ook de aanmelding bij de netbeheerder en, waar nodig, bij de VvE." },
+      { q: "Kunnen jullie een laadpaal aansluiten op IJburg?", a: "Ja, VoltFix installeert laadpalen op IJburg — vaak inclusief extra groep en aparte kWh-meter. We helpen ook met de aanmelding bij de netbeheerder en stemmen waar nodig af met de VvE." },
       { q: "Wat kost een laadpaal installeren op IJburg?", a: `Vanaf ${eurNl(prices.laadpaal1PhaseFrom)} exclusief laadpaal, voor een standaard aansluiting in eigen parkeervak binnen ~10 meter van de groepenkast. Bij langere kabels of VvE-installaties geven we een vaste prijs vooraf.` },
       { q: "Werken jullie ook op Zeeburgereiland?", a: "Ja, Zeeburgereiland valt in ons dagelijkse werkgebied. Bij spoed zijn we 24/7 bereikbaar en binnen 1 uur ter plaatse." },
       ...sharedFaqs("IJburg"),
@@ -356,7 +366,7 @@ const baseLocations: Location[] = [
     faqs: [
       { q: "Rijdt VoltFix ook naar Amstelveen?", a: "Ja, Amstelveen valt in ons dagelijkse werkgebied. We rijden aan vanuit Amsterdam Zuid; bij spoed zijn we binnen 1 uur ter plaatse." },
       { q: "Wat kost een groepenkast vervangen in Amstelveen?", a: `Vanaf ${eurNl(prices.groepenkastFrom)} voor een standaard vervanging, inclusief materiaal en NEN 1010-oplevering. U krijgt altijd een vaste prijs vooraf.` },
-      { q: "Kunnen jullie een laadpaal plaatsen op mijn oprit in Elsrijk?", a: `Ja. Voor een standaard installatie op eigen oprit rekent u op vanaf ${eurNl(prices.laadpaal1PhaseFrom)} exclusief laadpaal. We regelen ook de netbeheerder-aanmelding.` },
+      { q: "Kunnen jullie een laadpaal plaatsen op mijn oprit in Elsrijk?", a: `Ja. Voor een standaard installatie op eigen oprit rekent u op vanaf ${eurNl(prices.laadpaal1PhaseFrom)} exclusief laadpaal. We helpen ook met de aanmelding bij de netbeheerder.` },
       ...sharedFaqs("Amstelveen"),
     ],
   },
@@ -393,7 +403,7 @@ const baseLocations: Location[] = [
     faqs: [
       { q: "Komt VoltFix ook in Diemen?", a: "Ja, Diemen valt in ons dagelijkse werkgebied. We rijden aan vanuit Amsterdam Oost; bij spoed zijn we binnen 1 uur ter plaatse." },
       { q: "Wat kost een groepenkast vervangen in Diemen?", a: `Vanaf ${eurNl(prices.groepenkastFrom)} voor een standaard vervanging, inclusief materiaal en NEN 1010-oplevering. U krijgt altijd een vaste prijs vooraf.` },
-      { q: "Kunnen jullie een laadpaal plaatsen in de garage van mijn VvE in Holland Park?", a: `Ja. We meten eerst de beschikbare capaciteit en stemmen af met de VvE. Voor een standaard installatie rekent u op vanaf ${eurNl(prices.laadpaal1PhaseFrom)} exclusief laadpaal, inclusief aanmelding bij de netbeheerder.` },
+      { q: "Kunnen jullie een laadpaal plaatsen in de garage van mijn VvE in Holland Park?", a: `Ja. We meten eerst de beschikbare capaciteit en stemmen af met de VvE. Voor een standaard installatie rekent u op vanaf ${eurNl(prices.laadpaal1PhaseFrom)} exclusief laadpaal. We helpen ook met de aanmelding bij de netbeheerder.` },
       ...sharedFaqs("Diemen"),
     ],
   },
@@ -401,103 +411,133 @@ const baseLocations: Location[] = [
 
 
 /**
- * Extra, volledig unieke content per locatie. Staat los van `baseLocations`
- * zodat de verhouding unieke tekst t.o.v. gedeelde blokken (tarieven,
- * reviews, CTA's) per wijkpagina gunstig blijft voor lokale SEO.
+ * Wat wij per gebied in de praktijk zien. Bron: vakkennis en eigen cijfers van de
+ * eigenaar (26-12-2026). Geen verzonnen klussen, adressen of klanten toevoegen;
+ * echte klussen staan in src/data/cases.ts. Engelse versie: locations-en.ts, houd
+ * beide gelijk.
  */
-const localCases: Record<string, { sections: Location["sections"]; faq: LocationFaq }> = {
+const localKnowledge: Record<
+  string,
+  { sections: Location["sections"]; faq: LocationFaq; caseId?: CaseId; guides: LocationGuide[] }
+> = {
   "/elektricien-amsterdam-zuid": {
     sections: [
-      { type: "h2", text: "Uit de praktijk in Amsterdam Zuid" },
-      { type: "p", text: "Een gezin in de Apollobuurt belde ons nadat de keukengroep er elke avond uit klapte zodra de oven en de vaatwasser samen draaiden. In het pand uit 1932 lag alles nog op twee groepen. We hebben de kast uitgebreid met aardlekautomaten en een aparte kookgroep aangelegd via het bestaande leidingtracé achter het aanrecht, zonder open te hakken in de originele lambrisering." },
-      { type: "p", text: "Op de Zuidas doen we vooral werk waar toegang en planning het lastigste deel zijn: schakelmateriaal en verlichting in kantoorunits waar alleen buiten kantooruren gewerkt mag worden, en storingen in gemeenschappelijke ruimtes waar de beheerder de meterruimte moet openen. We stemmen dat vooraf af, zodat de monteur niet voor een dichte deur staat." },
-      { type: "p", text: "In de Rivierenbuurt en Stadionbuurt zien we opvallend vaak ontbrekende aarde in de badkamer — een erfenis van renovaties uit de jaren tachtig. Dat is meestal binnen een dagdeel op te lossen met een aparte badkamergroep en een aardlekschakelaar van 30 mA." },
+      { type: "h2", text: "Wat wij vaak zien in Amsterdam Zuid" },
+      { type: "p", text: "In Zuid worden woningen vaak samengevoegd tot één huis, of juist gesplitst in meerdere appartementen. Eén pand heeft dan soms meerdere groepenkasten en meerdere aansluitingen. We zoeken eerst uit welke groep bij welke woning hoort. Pas daarna maken we een plan." },
+      { type: "p", text: "In oudere woningen hebben vaak alleen de keuken en de badkamer aarding. De woonkamer en slaapkamers niet. Meestal kunnen we een aarddraad bij de bestaande bedrading trekken. Er moeten dan ook geaarde stopcontacten komen." },
+      { type: "p", text: "Op de Zuidas zijn toegang en planning vaak het lastigste deel. Soms mag er alleen buiten kantooruren worden gewerkt, of moet de beheerder de meterruimte openen. Dat stemmen we vooraf af." },
     ],
-    faq: { q: "Kunnen jullie op de Zuidas buiten kantooruren werken?", a: "Ja. Voor kantoren, restaurants en VvE's op de Zuidas plannen we werk regelmatig 's avonds of in het weekend in, zodat de bedrijfsvoering doorloopt. Daarvoor geldt het avond- en weekendtarief, dat we vooraf schriftelijk bevestigen." },
+    faq: { q: "Kunnen jullie op de Zuidas buiten kantooruren werken?", a: "Ja. Voor kantoren, restaurants en VvE's op de Zuidas plannen we werk ook 's avonds of in het weekend in, zodat het werk overdag door kan gaan. Daarvoor geldt het avond- en weekendtarief, dat we vooraf bevestigen." },
+    caseId: "cv-ketel",
+    guides: ["oude-groepenkast"],
   },
   "/elektricien-amsterdam-west": {
     sections: [
-      { type: "h2", text: "Uit de praktijk in Amsterdam West" },
-      { type: "p", text: "In De Baarsjes werken we veel in bovenhuizen waar de meterkast in het trappenhuis of onder de trap zit, met weinig ruimte en soms nog keramische zekeringen. Bij een woning aan de Jan Evertsenstraat hebben we de oude stoppenkast vervangen door een moderne kast met twaalf groepen, waarbij de nieuwe leidingen via de bestaande kokers naar de keuken en badkamer liepen." },
-      { type: "p", text: "In Bos en Lommer en de Kolenkitbuurt gaat het vaker om corporatiewoningen en VvE's uit de jaren vijftig en zestig: gedeelde meterruimtes, verouderde trappenhuisverlichting en installaties zonder aardlek. Dat pakken we bij voorkeur per woonlaag aan, zodat bewoners niet lang zonder stroom zitten." },
-      { type: "p", text: "Houthavens en Westerpark zijn het tegenovergestelde: moderne nieuwbouw waar de vraag draait om uitbreiding. Extra groepen voor een warmtepomp, een laadpaal in de gemeenschappelijke garage of het aanpassen van de installatie na het samenvoegen van twee appartementen." },
+      { type: "h2", text: "Wat wij vaak zien in Amsterdam West" },
+      { type: "p", text: "West heeft veel portiekwoningen. Die zijn vaak kleiner en niet gebouwd voor veel stroomverbruik. Soms heeft een woning maar twee groepen. Voor inductie, een vaatwasser en een droger is dat te weinig." },
+      { type: "p", text: "In portiekwoningen loopt de aarding vaak van beneden naar boven, langs alle meterkasten. Wordt de begane grond gestript, dan kan ook de aarding van de buren erboven verdwijnen. Dit komen we nog vaak tegen. Bekijk het daarom samen met uw buren of de VvE." },
+      { type: "p", text: "Ook worden in West veel woningen samengevoegd of gesplitst. Dan zijn er soms meerdere groepenkasten en meerdere aansluitingen in één pand." },
     ],
-    faq: { q: "Onze VvE in Bos en Lommer wil de trappenhuisinstallatie vervangen — kan dat gefaseerd?", a: "Ja. We inspecteren eerst de hele gemeenschappelijke installatie, brengen de risico's per woonlaag in kaart en voeren daarna gefaseerd uit. Zo kan de VvE de kosten spreiden en blijft het pand tijdens de werkzaamheden gewoon bewoonbaar." },
+    faq: { q: "Onze VvE in Bos en Lommer wil de trappenhuisinstallatie vervangen. Kan dat in stappen?", a: "Ja. We bekijken eerst de hele gezamenlijke installatie en bespreken wat het eerst moet gebeuren. Daarna voeren we het werk in stappen uit. Zo kan de VvE de kosten spreiden." },
+    caseId: "laadpaal-3-fase",
+    guides: ["oude-groepenkast", "verzwaren"],
   },
   "/elektricien-amsterdam-oost": {
     sections: [
-      { type: "h2", text: "Uit de praktijk in Amsterdam Oost" },
-      { type: "p", text: "In de Indische Buurt en de Dapperbuurt zijn veel bovenwoningen de afgelopen jaren gesplitst en verhuurd. We komen daar regelmatig installaties tegen waar één oorspronkelijke meterkast twee woningen voedt. Dat is niet alleen onhandig bij een storing, het is ook een probleem bij verkoop en verzekering; wij splitsen dat netjes met een eigen groepenkast per woning." },
-      { type: "p", text: "Op KNSM- en Java-eiland gaat het meestal om appartementen uit de jaren negentig met een gemeenschappelijke parkeergarage. De meest gestelde vraag daar is de laadpaal: hoeveel capaciteit is er nog en hoe wordt het verbruik per bewoner afgerekend. We meten de beschikbare capaciteit en leveren een aansluiting met eigen kWh-meter." },
-      { type: "p", text: "In de Watergraafsmeer werken we veel in eengezinswoningen met een tuin: buitenverlichting, een groep voor de schuur of het aansluiten van een airco of warmtepomp op een eigen groep." },
+      { type: "h2", text: "Wat wij vaak zien in Amsterdam Oost" },
+      { type: "p", text: "In Oost geldt vaak: hoe dichter bij het centrum, hoe ouder de installatie. In de oudste woningen vinden we soms nog bedrading met jute in stalen buizen. Die raden we aan te vervangen." },
+      { type: "p", text: "In de rest van Oost hebben vaak alleen de groepen voor de keuken en badkamer aarding. Bij het vervangen van de groepenkast meten we dat na." },
+      { type: "p", text: "In de nieuwere delen, zoals het Oostelijk Havengebied, is de vraag anders. Daar gaat het vaak om 3-fase voor een laadpaal of warmtepomp." },
     ],
-    faq: { q: "Onze bovenwoning in de Indische Buurt deelt een meterkast met de buren — kunnen jullie dat splitsen?", a: "Ja, dat doen we regelmatig. We bekijken eerst of de hoofdaansluiting het toelaat, verzorgen zo nodig de aanvraag bij de netbeheerder en plaatsen daarna een eigen groepenkast per woning met eigen aardlekbeveiliging." },
+    faq: { q: "Onze bovenwoning in de Indische Buurt deelt een groepenkast met de buren. Kunnen jullie dat splitsen?", a: "Vaak wel. We bekijken eerst welke groepen bij welke woning horen en of er een extra aansluiting nodig is. Die vraagt u aan bij Liander; wij helpen u daarbij. Daarna plaatsen we een eigen groepenkast per woning, met eigen aardlekbeveiliging." },
+    guides: ["oude-groepenkast", "verzwaren"],
   },
   "/elektricien-amsterdam-noord": {
     sections: [
-      { type: "h2", text: "Uit de praktijk in Amsterdam Noord" },
-      { type: "p", text: "Noord is technisch gezien twee werelden. In de tuindorpen rond Nieuwendam en Tuindorp Oostzaan staan kleine, laag gebouwde woningen met vaak nog een installatie uit de renovatiegolf van de jaren tachtig: te weinig groepen en één aardlekschakelaar voor het hele huis. Als daar iets uitvalt, ligt meteen de hele woning plat — precies wat we oplossen met aardlekautomaten per groep." },
-      { type: "p", text: "In Overhoeks en Buiksloterham is de nieuwbouw juist zwaar uitgevoerd, maar zit de uitdaging in de gedeelde infrastructuur: laadpalen in de parkeerkelder, laadverdeling over meerdere bewoners en installaties die na oplevering nog worden uitgebreid voor een thuiswerkplek of extra keuken." },
-      { type: "p", text: "Rond NDSM werken we daarnaast voor bedrijfsruimtes en horeca in de oude loodsen: krachtstroom, tijdelijke voorzieningen voor evenementen en onderhoud aan de installatie." },
+      { type: "h2", text: "Wat wij vaak zien in Amsterdam Noord" },
+      { type: "p", text: "De meterkasten in Noord zijn vaak goed bereikbaar en hebben genoeg ruimte. Er is veel laagbouw met eengezinswoningen, en die hebben vaak een eigen kabel vanaf de straat. Dat werkt prettig als u een nieuwe groepenkast of extra groepen wilt." },
+      { type: "p", text: "In sommige delen van Noord hebben alleen de groepen voor de keuken en badkamer aarding. We meten dat na voordat we een prijs geven voor extra werk." },
+      { type: "p", text: "In de nieuwbouw krijgen we vaak de vraag om op 3-fase te koken. We kijken dan eerst of uw aansluiting en groepenkast daarvoor geschikt zijn." },
     ],
-    faq: { q: "Werken jullie ook voor bedrijfsruimtes en horeca op NDSM?", a: "Ja. In de loodsen rond NDSM verzorgen we krachtstroomaansluitingen, verlichting en tijdelijke voorzieningen voor evenementen. Voor terugkerend werk maken we een vaste afspraak met één contactpersoon." },
+    faq: { q: "Kan ik in Amsterdam Noord op 3-fase koken?", a: "Dat kan als uw aansluiting 3-fase is en uw groepenkast er geschikt voor is. Veel inductieplaten werken ook goed op een kookgroep met 1-fase. Stuur ons een foto van uw meterkast en het merk en type van de kookplaat, dan kijken we mee." },
+    guides: ["oude-groepenkast", "verzwaren"],
   },
   "/elektricien-amsterdam-centrum": {
     sections: [
-      { type: "h2", text: "Uit de praktijk in Amsterdam Centrum" },
-      { type: "p", text: "In de grachtengordel is bijna elk pand een puzzel. Bij een woning aan de Prinsengracht troffen we een installatie aan met drie generaties bedrading door elkaar: stoffen omwikkelde draad uit de jaren vijftig, buisbedrading uit een latere verbouwing en losse opbouwdozen op zolder. In zo'n pand vervangen we niet alles ineens, maar beginnen we bij de groepen die het meest onveilig zijn — meestal keuken, badkamer en zolder." },
-      { type: "p", text: "In de Jordaan zijn de trappen smal en de meterkasten piepklein. We meten daarom vooraf op wat er past en nemen zo nodig een smallere kastopstelling mee. Bij monumenten overleggen we met de eigenaar of VvE over de route: bestaande tracés volgen, plintgoten gebruiken en niet hakken in origineel stucwerk." },
-      { type: "p", text: "Rond de Wallen en Nieuwmarkt werken we veel voor horeca en winkels: krachtstroom voor keukenapparatuur, noodverlichting en installatiewerk dat aan de eisen van verzekeraar of gemeente voldoet." },
+      { type: "h2", text: "Wat wij vaak zien in Amsterdam Centrum" },
+      { type: "p", text: "In grachtenpanden die nog niet zijn gerenoveerd, vinden we soms nog bedrading met jute in stalen buizen. Dat is ongeveer 5% van al onze groepenkastklussen, en bijna altijd in het Centrum. We raden aan om die bedrading te vervangen." },
+      { type: "p", text: "Panden in het Centrum zijn vaak gesplitst of samengevoegd. Er zijn dan meerdere groepenkasten nodig, of er zijn meerdere aansluitingen in één pand." },
+      { type: "p", text: "Soms schakelt een nieuwe groepenkast meteen uit. De nieuwe beveiliging vindt dan een fout die er al zat, meestal lekstroom. Dat gebeurt bij ongeveer 15% van onze vervangingen. We zoeken de fout op en overleggen eerst wat herstellen kost." },
     ],
-    faq: { q: "Mag u in een monumentaal grachtenpand zomaar leidingen aanleggen?", a: "Niet zomaar. In een rijks- of gemeentelijk monument werken we zo min mogelijk destructief: we volgen bestaande leidingtracés, gebruiken plintgoten of opbouw waar inhakken niet is toegestaan en stemmen de route vooraf af met de eigenaar of VvE. Bij grotere ingrepen is een vergunning van de gemeente nodig." },
+    faq: { q: "Mag u in een monumentaal grachtenpand zomaar leidingen aanleggen?", a: "Niet zomaar. In een monument volgen we zoveel mogelijk de bestaande leidingen en gebruiken we plintgoten of opbouw waar inhakken niet mag. We stemmen de route vooraf af met de eigenaar of VvE. Voor grotere ingrepen kan een vergunning van de gemeente nodig zijn." },
+    guides: ["oude-groepenkast"],
   },
   "/elektricien-amsterdam-de-pijp": {
     sections: [
-      { type: "h2", text: "Uit de praktijk in De Pijp" },
-      { type: "p", text: "De Oude Pijp bestaat vrijwel volledig uit smalle bovenwoningen boven winkels en horeca. Dat betekent in de praktijk: kleine meterkasten, gedeelde schachten en soms een hoofdaansluiting die al aan zijn maximum zit. Bij een appartement bij het Sarphatipark bleek de gewenste kookgroep pas mogelijk nadat de hoofdaansluiting was verzwaard; die aanvraag bij de netbeheerder verzorgen wij." },
-      { type: "p", text: "Rond de Albert Cuyp en de Ceintuurbaan werken we veel voor horeca. Daar draait het om krachtstroom voor keukenapparatuur, verlichting die de hele dag brandt en een installatie die aan de eisen van de verzekeraar voldoet. We plannen dat werk bij voorkeur 's ochtends vroeg, voordat de markt en de zaken opengaan." },
-      { type: "p", text: "In de Nieuwe Pijp en de Diamantbuurt zien we vooral verbouwingen: een keuken die verplaatst wordt, een zolder die woonruimte wordt of een badkamer die een eigen groep nodig heeft." },
+      { type: "h2", text: "Wat wij vaak zien in De Pijp" },
+      { type: "p", text: "De Pijp heeft veel bovenwoningen met een kleine meterkast. Een nieuwe groepenkast past er bijna altijd in. Wijkt de ruimte af, dan zoeken we een passende oplossing." },
+      { type: "p", text: "Woningen worden hier vaak samengevoegd of gesplitst. Controleer daarom bij een verbouwing welke groepen bij uw woning horen. Wij zoeken dat voor u uit voordat we iets aanpassen." },
+      { type: "p", text: "De kabel die door het trappenhuis naar uw elektrameter loopt, is van Liander. Alles na de meter is van de eigenaar, de verhuurder of de VvE. Wilt u een zwaardere aansluiting, dan kan ook die kabel een rol spelen." },
     ],
-    faq: { q: "Kunnen jullie werken in een horecazaak aan de Albert Cuyp zonder dat ik dicht moet?", a: "Meestal wel. We plannen het werk vroeg in de ochtend of na sluitingstijd en bereiden zoveel mogelijk voor buiten de zaak. Alleen het daadwerkelijk omzetten van een groep vraagt korte stroomonderbreking; die spreken we op de minuut met u af." },
+    faq: { q: "Kunnen jullie werken in een horecazaak aan de Albert Cuyp zonder dat ik dicht moet?", a: "Meestal wel. We plannen het werk vroeg in de ochtend of na sluitingstijd en bereiden zoveel mogelijk voor. Voor het omzetten van een groep moet de stroom er kort af; dat moment spreken we vooraf met u af." },
+    guides: ["oude-groepenkast", "verzwaren"],
   },
   "/elektricien-amsterdam-ijburg": {
     sections: [
-      { type: "h2", text: "Uit de praktijk op IJburg" },
-      { type: "p", text: "IJburg is jong, dus de installaties zijn zelden het probleem — de vraag is bijna altijd uitbreiding. Op Haveneiland installeerden we een laadpaal in de gemeenschappelijke garage: eerst de beschikbare capaciteit gemeten, daarna afgestemd met de VvE en tot slot een aansluiting met eigen groep en kWh-meter, zodat het verbruik bij de juiste bewoner terechtkomt." },
-      { type: "p", text: "Op Steigereiland staan veel zelfbouwwoningen. Daar komen we regelmatig installaties tegen die tijdens de bouw net iets anders zijn uitgevoerd dan op tekening. Voor eigenaren die willen uitbreiden of verkopen, meten we de installatie door en leggen we in een rapport vast wat waar zit." },
-      { type: "p", text: "Op Centrumeiland en Zeeburgereiland gaat het vaak om splinternieuwe woningen waar bewoners na oplevering extra wensen hebben: buitenverlichting op het dakterras, een groep voor de warmtepomp of extra data- en stroompunten voor een thuiswerkplek." },
+      { type: "h2", text: "Wat wij vaak zien op IJburg" },
+      { type: "p", text: "Op IJburg staan vooral nieuwere woningen. De installatie is zelden oud. De vraag is bijna altijd: kan er nog iets bij? Vaak gaat het om 3-fase voor een laadpaal of warmtepomp." },
+      { type: "p", text: "Heeft u nog 1-fase? Dan moet uw groepenkast eerst een 4-polige hoofdschakelaar krijgen die geschikt is voor 3-fase. Pas daarna kan Liander de aansluiting verzwaren. Bij een moderne groepenkast is een nieuwe hoofdschakelaar soms genoeg." },
+      { type: "p", text: "Wilt u later nog meer aansluiten? Vertel het ons meteen. Dan houden we er ruimte voor vrij in de groepenkast." },
     ],
-    faq: { q: "Kan ik op IJburg een laadpaal in de gemeenschappelijke garage laten plaatsen?", a: "Ja, dat doen we regelmatig op Haveneiland en Steigereiland. We meten eerst de beschikbare capaciteit, leveren de VvE een onderbouwd voorstel en plaatsen daarna een laadpunt met eigen groep en kWh-meter, zodat het verbruik per bewoner wordt afgerekend." },
+    faq: { q: "Kan ik op IJburg een laadpaal in de gezamenlijke garage laten plaatsen?", a: "Dat kan vaak, met toestemming van de VvE. We meten eerst hoeveel vermogen er beschikbaar is en stemmen af met de VvE. Daarna plaatsen we een laadpunt met een eigen groep en kWh-meter, zodat uw verbruik apart wordt gemeten." },
+    guides: ["verzwaren"],
   },
   "/elektricien-amstelveen": {
     sections: [
-      { type: "h2", text: "Uit de praktijk in Amstelveen" },
-      { type: "p", text: "Amstelveen heeft veel ruime eengezinswoningen met een eigen oprit, en dat zie je terug in het werk: laadpalen zijn hier onze meest gevraagde klus. In Westwijk en Bovenkerk installeren we vrijwel wekelijks een wallbox met eigen groep, inclusief aanmelding bij de netbeheerder." },
-      { type: "p", text: "In Elsrijk en Randwijck staan woningen uit de jaren dertig en vijftig waar de meterkast nog origineel is. Daar combineren we de vervanging graag met een verzwaring, zodat er in één keer ruimte is voor inductie, een warmtepomp en later een laadpaal." },
-      { type: "p", text: "Rond het Stadshart en Uilenstede werken we daarnaast voor VvE's en verhuurders van studentenwoningen: storingen in gemeenschappelijke ruimtes en het veilig maken van installaties bij wisseling van bewoners." },
+      { type: "h2", text: "Wat wij vaak zien in Amstelveen" },
+      { type: "p", text: "Ook in Amstelveen zien we oudere woningen waar alleen de keuken en badkamer aarding hebben. Bij het vervangen van de groepenkast meten we alle groepen door. Mist er aarding, dan bekijken we samen met u hoe we dat kunnen oplossen." },
+      { type: "p", text: "Veel woningen hebben een eigen oprit. Wilt u daar een laadpaal, en misschien later ook inductie of een warmtepomp? Dan maken we liever één plan voor de groepenkast dan steeds een klein stukje erbij." },
+      { type: "p", text: "Zijn we al bij u aan het werk? Dan kijken we gratis mee naar ander werk. U krijgt daar eerst een aparte prijs voor." },
     ],
-    faq: { q: "Hoe lang duurt het plaatsen van een laadpaal op een eigen oprit in Amstelveen?", a: "Een standaard installatie op een eigen oprit is meestal binnen een halve dag klaar: een eigen groep in de meterkast, de kabel naar de gevel of oprit en de laadpaal zelf. De aanmelding bij de netbeheerder verzorgen wij en vraagt geen extra bezoek." },
+    faq: { q: "Hoe lang duurt het plaatsen van een laadpaal op een eigen oprit in Amstelveen?", a: "Een standaard laadpaal is meestal binnen een halve tot hele werkdag klaar: een eigen groep in de meterkast, de kabel naar de gevel of oprit en de laadpaal zelf. We helpen ook met de aanmelding bij Liander." },
+    guides: ["oude-groepenkast", "verzwaren"],
+  },
+  "/elektricien-diemen": {
+    sections: [
+      { type: "h2", text: "Wat wij vaak zien in Diemen" },
+      { type: "p", text: "In oudere woningen in Diemen hebben vaak alleen de groepen voor de keuken en badkamer aarding. In portiekflats loopt de aarding bovendien langs alle meterkasten. Na een verbouwing bij de buren kan die onderbroken zijn." },
+      { type: "p", text: "Heeft uw groepenkast nog vrije plekken en is de bedrading goed? Dan is uitbreiden soms genoeg. Is de kast oud of vol, dan is vervangen vaak slimmer. Kan het allebei, dan geven we u twee prijzen." },
+    ],
+    faq: { q: "Mijn woning in Diemen heeft maar een paar groepen. Kan ik uitbreiden?", a: "Soms. Dat hangt af van de ruimte in de kast, de aardlekbeveiliging en de bedrading. Stuur een foto van uw meterkast. We laten u weten of uitbreiden kan of dat vervangen verstandiger is." },
+    guides: ["oude-groepenkast"],
   },
 };
 
 export const locations: Location[] = baseLocations.map((l) => {
-  const extra = localCases[l.path];
+  const extra = localKnowledge[l.path];
   if (!extra) return l;
   return {
     ...l,
+    caseId: extra.caseId,
+    guides: extra.guides,
     sections: [...l.sections, ...extra.sections],
     faqs: [...l.faqs.slice(0, 3), extra.faq, ...l.faqs.slice(3)],
   };
 });
 
 
+/** Nederlandse én Engelse gebiedspagina's, op URL-pad. */
 export function getLocationByPath(path: string): Location | undefined {
-  return locations.find((l) => l.path === path);
+  return locationsFor(path).find((l) => l.path === path);
 }
 
 /** Andere locaties in dezelfde regio, voor interne linking */
 export function siblingLocations(currentPath: string): Location[] {
   const current = getLocationByPath(currentPath);
   if (!current) return [];
-  return locations.filter((l) => l.region === current.region && l.path !== currentPath);
+  return locationsFor(currentPath).filter(
+    (l) => l.region === current.region && l.path !== currentPath,
+  );
 }
+
+const locationsFor = (path: string) => (path.startsWith("/en-gb/") ? locationsEn : locations);

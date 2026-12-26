@@ -1,5 +1,5 @@
 import { defaultWhatsappMessage, defaultWhatsappMessageEn } from "@/lib/business";
-import type { Locale } from "@/lib/i18n";
+import { toNlPath, type Locale } from "@/lib/i18n";
 
 // Per-route WhatsApp berichten. Bij een klik op WhatsApp krijgt de klant een
 // context-relevant vooringevuld bericht (dienst / locatie / spoed).
@@ -107,7 +107,8 @@ export function whatsappMessageFor(pathname: string, locale: Locale): string {
   const key = clean.startsWith("/en-gb")
     ? clean.replace(/^\/en-gb/, "") || "/"
     : clean;
-  const hit = ROUTES[key];
+  // Engelse adressen met een eigen slug (zoals de wijken) vallen terug op het Nederlandse pad.
+  const hit = ROUTES[key] ?? ROUTES[toNlPath(clean)];
   if (hit) return locale === "en" ? hit.en : hit.nl;
   return locale === "en" ? defaultWhatsappMessageEn : defaultWhatsappMessage;
 }

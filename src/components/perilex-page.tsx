@@ -35,8 +35,8 @@ import {
 import { perilexDeductibleNote } from '@/lib/booking/perilex-routing';
 import type { GroupLocale } from '@/lib/groepenkast';
 
-/** Stappenplan op de NL-pagina: zichtbare tekst, bewust zonder meetinstructie onder spanning. */
-const perilexConnectSteps: ReadonlyArray<readonly [string, string]> = [
+/** Stappenplan (NL en EN): zichtbare tekst, bewust zonder meetinstructie onder spanning. */
+const perilexConnectStepsNl: ReadonlyArray<readonly [string, string]> = [
   ['Laat de aansluiting (2- of 3-fase) vaststellen door een vakman', 'Een elektricien bepaalt hoe de wandcontactdoos is bedraad en of kabel, groep en beveiliging bij je apparaat passen.'],
   ['Spanning eraf', 'Schakel de juiste groep in de meterkast uit en controleer met de spanningstester dat er geen spanning meer op de aansluiting staat.'],
   ['Kabel voorbereiden', 'Strip de buitenmantel en losse aders op de juiste lengte. Houd de aardader (geel-groen) iets langer dan de fasen en de nul.'],
@@ -44,6 +44,17 @@ const perilexConnectSteps: ReadonlyArray<readonly [string, string]> = [
   ['Trekontlasting vastzetten', 'Zet de kabelklem stevig vast op de buitenmantel \u2014 nooit op losse aders \u2014 zodat de aansluiting bij trekken niet loskomt.'],
   ['Bruggen op het apparaat instellen', 'Stel de bruggen op het aansluitblok van het apparaat in volgens het fabrikantschema voor 1-, 2- of 3-fase, passend bij de configuratie die de vakman heeft vastgesteld.'],
   ['Sluiten en controleren', 'Schroef de stekker dicht, controleer of alle schroeven vastzitten en niets klemt. Schakel daarna pas de groep weer in en test de werking.'],
+];
+
+/** Engelse versie van hetzelfde stappenplan; houd beide gelijk. */
+const perilexConnectStepsEn: ReadonlyArray<readonly [string, string]> = [
+  ['Have an electrician check the connection (two-phase or three-phase)', 'An electrician checks how the socket is wired and whether the cable, circuit and protection suit your appliance.'],
+  ['Power off', 'Switch off the right circuit in the fuse box and use a voltage tester to check that the connection is no longer live.'],
+  ['Prepare the cable', 'Strip the outer sheath and the separate wires to the right length. Keep the earth wire (yellow-green) slightly longer than the live wires and neutral.'],
+  ['Connect the wires by colour', 'Connect each wire to the marked terminal in the Perilex plug. Follow the labels on the plug; no bare copper outside the terminal.'],
+  ['Secure the strain relief', 'Fix the cable clamp firmly on the outer sheath, never on the separate wires, so the connection does not come loose when pulled.'],
+  ['Set the links on the appliance', 'Set the links on the terminal block of the appliance for one, two or three phases. Follow the manufacturer\u2019s diagram and the configuration the electrician found.'],
+  ['Close and check', 'Screw the plug shut and check that all screws are tight and nothing is pinched. Only then switch the circuit back on and test the appliance.'],
 ];
 
 /**
@@ -368,9 +379,9 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
             ? 'What does decide it: the manufacturer\u2019s connection diagram for your appliance, the wiring and circuit actually present, and a check on site. That is why we never ask you to measure anything live or to remove any cover. Send what you can see, or let us assess it.'
             : 'Wat het w\u00e9l bepaalt: het aansluitschema van de fabrikant van jouw apparaat, de werkelijk aanwezige bedrading en groep, en een controle ter plaatse. Daarom vragen wij je nooit zelf onder spanning te meten of een afdekking te verwijderen. Stuur wat je kunt zien, of laat het ons beoordelen.'}</p>
           <p>{en ? 'More background: ' : 'Meer achtergrond: '}
-            <Link to="/perilex-stekker" className="font-semibold text-primary underline underline-offset-4">{en ? 'about the Perilex plug (Dutch)' : 'over de Perilex-stekker'}</Link>
+            <Link to={en ? '/en-gb/perilex-plug' : '/perilex-stekker'} className="font-semibold text-primary underline underline-offset-4">{en ? 'about the Perilex plug' : 'over de Perilex-stekker'}</Link>
             {en ? ', ' : ', '}
-            <Link to="/3-fase-aansluiting-amsterdam" className="font-semibold text-primary underline underline-offset-4">{en ? 'three-phase connection (Dutch)' : '3-fase aansluiting in Amsterdam'}</Link>
+            <Link to={en ? '/en-gb/three-phase-connection-amsterdam' : '/3-fase-aansluiting-amsterdam'} className="font-semibold text-primary underline underline-offset-4">{en ? 'three-phase connection in Amsterdam' : '3-fase aansluiting in Amsterdam'}</Link>
             {en ? ' and ' : ' en '}
             <Link to={en ? '/en-gb/groepenkast-amsterdam' : '/groepenkast-amsterdam'} className="font-semibold text-primary underline underline-offset-4">{en ? 'fuse box replacement' : 'groepenkast vervangen'}</Link>.
           </p>
@@ -378,19 +389,24 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
       </div>
     </section>
 
-    {/* STAPPENPLAN \u2014 alleen NL, gewone tekst zonder HowTo-schema */}
-    {!en && <section id="stappenplan" className="scroll-mt-28 border-b border-border">
+    {/* STAPPENPLAN: gewone tekst zonder HowTo-schema */}
+    <section id="stappenplan" className="scroll-mt-28 border-b border-border">
       <div className="mx-auto max-w-3xl px-4 py-12">
-        <h2 className="text-2xl font-bold sm:text-3xl">Perilex aansluiten: stap voor stap (<span className="whitespace-nowrap">2-fase</span> en <span className="whitespace-nowrap">3-fase</span>)</h2>
+        <h2 className="text-2xl font-bold sm:text-3xl">{en ? 'Connecting a Perilex plug: step by step (two-phase and three-phase)' : <>Perilex aansluiten: stap voor stap (<span className="whitespace-nowrap">2-fase</span> en <span className="whitespace-nowrap">3-fase</span>)</>}</h2>
         <p className="mt-4 text-base leading-relaxed">
-          Een Perilex aansluiten gaat in zeven stappen. De volgorde is dezelfde bij een 2-fase en een 3-fase aansluiting; het verschil zit in het aantal fasen dat werkelijk is aangesloten en in de bruggen op het aansluitblok van het apparaat.
+          {en
+            ? 'Connecting a Perilex plug takes seven steps. The order is the same for a two-phase and a three-phase connection. The difference is in the number of phases that are actually connected and in the links on the terminal block of the appliance.'
+            : 'Een Perilex aansluiten gaat in zeven stappen. De volgorde is dezelfde bij een 2-fase en een 3-fase aansluiting; het verschil zit in het aantal fasen dat werkelijk is aangesloten en in de bruggen op het aansluitblok van het apparaat.'}
         </p>
         <p role="note" className="mt-5 rounded-lg border-2 border-primary/40 bg-card p-5 text-base leading-relaxed">
-          <strong>Let op:</strong> werken aan een Perilex-aansluiting is niet zonder risico. Meet niet zelf onder spanning en verwijder geen afdekkingen. Een fout in de bedrading of in de bruggen kan het apparaat of de installatie beschadigen. Laat eerst een vakman vaststellen hoe de aansluiting is uitgevoerd en sluit bij twijfel niet zelf aan. Bij een warme aansluiting, brandlucht of vonken: gebruik het apparaat niet en bel ons:{' '}
+          <strong>{en ? 'Please note:' : 'Let op:'}</strong>{' '}
+          {en
+            ? 'working on a Perilex connection is not without risk. Do not measure anything live and do not remove any covers. A mistake in the wiring or the links can damage the appliance or the installation. First have an electrician check how the connection was made, and do not connect it yourself if you are unsure. If the connection is warm, or you notice a burning smell or sparks: do not use the appliance and call us:'
+            : 'werken aan een Perilex-aansluiting is niet zonder risico. Meet niet zelf onder spanning en verwijder geen afdekkingen. Een fout in de bedrading of in de bruggen kan het apparaat of de installatie beschadigen. Laat eerst een vakman vaststellen hoe de aansluiting is uitgevoerd en sluit bij twijfel niet zelf aan. Bij een warme aansluiting, brandlucht of vonken: gebruik het apparaat niet en bel ons:'}{' '}
           <a href={telHref} className="whitespace-nowrap font-semibold text-primary underline underline-offset-4">{business.phoneDisplay}</a>.
         </p>
         <ol className="mt-7 space-y-5">
-          {perilexConnectSteps.map(([title, body], index) =>
+          {(en ? perilexConnectStepsEn : perilexConnectStepsNl).map(([title, body], index) =>
             <li key={title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-4">
               <span className="text-sm font-bold text-primary tabular-nums">{String(index + 1).padStart(2, '0')}</span>
               <div className="min-w-0">
@@ -400,12 +416,15 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
             </li>)}
         </ol>
         <p className="mt-7 text-base leading-relaxed">
-          <strong>2-fase of 3-fase?</strong> Bij 2-fase wordt het vermogen over twee fasen verdeeld; dat is bij de meeste inductiekookplaten voldoende. Bij 3-fase wordt de belasting over drie fasen verdeeld, wat een zwaar fornuis of een grote kookplaat kan vragen. Het fabrikantschema van je apparaat en de aanwezige bedrading bepalen welke variant geldt, niet de vorm van de stekker.
+          <strong>{en ? 'Two-phase or three-phase?' : '2-fase of 3-fase?'}</strong>{' '}
+          {en
+            ? 'With two phases, the power is divided over two phases; that is enough for most induction hobs. With three phases, the load is divided over three, which a heavy cooker or a large hob may need. The manufacturer\u2019s diagram and the existing wiring decide which version applies, not the shape of the plug.'
+            : 'Bij 2-fase wordt het vermogen over twee fasen verdeeld; dat is bij de meeste inductiekookplaten voldoende. Bij 3-fase wordt de belasting over drie fasen verdeeld, wat een zwaar fornuis of een grote kookplaat kan vragen. Het fabrikantschema van je apparaat en de aanwezige bedrading bepalen welke variant geldt, niet de vorm van de stekker.'}
         </p>
-        <p className="mt-7 text-base font-semibold">Liever laten doen? VoltFix sluit je Perilex aan voor een vast tarief.</p>
+        <p className="mt-7 text-base font-semibold">{en ? 'Rather have it done? VoltFix connects your Perilex plug at a fixed rate.' : 'Liever laten doen? VoltFix sluit je Perilex aan voor een vast tarief.'}</p>
         <div className="mt-4"><PrimaryCta id="closing_primary" /></div>
       </div>
-    </section>}
+    </section>
 
     {/* FAQ */}
     <div id="vragen" className="scroll-mt-28"><ServiceFaq faqs={perilexFaqs(lang)} /></div>

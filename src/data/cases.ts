@@ -72,7 +72,7 @@ export const practiceCases: PracticeCaseData[] = [
   {
     id: "groepenkast-3-fase",
     nlPath: "/3-fase-aansluiting-amsterdam",
-    enPath: "/en-gb/groepenkast-amsterdam",
+    enPath: "/en-gb/three-phase-connection-amsterdam",
     nl: {
       title: "Nieuwe groepenkast, voorbereid op 3-fase",
       text: "Een klant wilde de aansluiting bij Liander laten verzwaren. We vervingen de oude groepenkast en bereidden de installatie meteen voor op een 3-fase aansluiting. Ook hielpen we met de aanvraag via mijnaansluiting.nl en leverden we de juiste foto's en gegevens aan.",

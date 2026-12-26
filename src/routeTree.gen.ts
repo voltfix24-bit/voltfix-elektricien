@@ -71,8 +71,13 @@ import { Route as EnGbCookiePolicyRouteImport } from './routes/en-gb.cookie-poli
 import { Route as EnGbEarthingAmsterdamRouteImport } from './routes/en-gb.earthing-amsterdam'
 import { Route as EnGbElectricianAmstelveenRouteImport } from './routes/en-gb.electrician-amstelveen'
 import { Route as EnGbElectricianAmsterdamCentreRouteImport } from './routes/en-gb.electrician-amsterdam-centre'
+import { Route as EnGbElectricianAmsterdamDePijpRouteImport } from './routes/en-gb.electrician-amsterdam-de-pijp'
+import { Route as EnGbElectricianAmsterdamIjburgRouteImport } from './routes/en-gb.electrician-amsterdam-ijburg'
+import { Route as EnGbElectricianAmsterdamNoordRouteImport } from './routes/en-gb.electrician-amsterdam-noord'
+import { Route as EnGbElectricianAmsterdamOostRouteImport } from './routes/en-gb.electrician-amsterdam-oost'
 import { Route as EnGbElectricianAmsterdamWestRouteImport } from './routes/en-gb.electrician-amsterdam-west'
 import { Route as EnGbElectricianAmsterdamZuidRouteImport } from './routes/en-gb.electrician-amsterdam-zuid'
+import { Route as EnGbElectricianDiemenRouteImport } from './routes/en-gb.electrician-diemen'
 import { Route as EnGbElektricienAmsterdamRouteImport } from './routes/en-gb.elektricien-amsterdam'
 import { Route as EnGbEvChargerInstallationAmsterdamRouteImport } from './routes/en-gb.ev-charger-installation-amsterdam'
 import { Route as EnGbFaqRouteImport } from './routes/en-gb.faq'
@@ -81,11 +86,13 @@ import { Route as EnGbGroepenkastVervangenAmsterdamRouteImport } from './routes/
 import { Route as EnGbHowToAssembleAFuseBoxRouteImport } from './routes/en-gb.how-to-assemble-a-fuse-box'
 import { Route as EnGbOverOnsRouteImport } from './routes/en-gb.over-ons'
 import { Route as EnGbPerilexAmsterdamRouteImport } from './routes/en-gb.perilex-amsterdam'
+import { Route as EnGbPerilexPlugRouteImport } from './routes/en-gb.perilex-plug'
 import { Route as EnGbPrivacyPolicyRouteImport } from './routes/en-gb.privacy-policy'
 import { Route as EnGbRecentJobsRouteImport } from './routes/en-gb.recent-jobs'
 import { Route as EnGbReplaceOrExtendOldFuseBoxRouteImport } from './routes/en-gb.replace-or-extend-old-fuse-box'
 import { Route as EnGbSpoedElektricienAmsterdamRouteImport } from './routes/en-gb.spoed-elektricien-amsterdam'
 import { Route as EnGbStroomstoringAmsterdamRouteImport } from './routes/en-gb.stroomstoring-amsterdam'
+import { Route as EnGbThreePhaseConnectionAmsterdamRouteImport } from './routes/en-gb.three-phase-connection-amsterdam'
 import { Route as EnGbUpgradePowerConnectionLianderRouteImport } from './routes/en-gb.upgrade-power-connection-liander'
 import { Route as AuthenticatedAdminAanmeldingenRouteImport } from './routes/_authenticated/admin.aanmeldingen'
 import { Route as AuthenticatedAdminAdvertentiecontactenRouteImport } from './routes/_authenticated/admin.advertentiecontacten'
@@ -454,6 +461,30 @@ const EnGbElectricianAmsterdamCentreRoute =
     path: '/electrician-amsterdam-centre',
     getParentRoute: () => EnGbRoute,
   } as any)
+const EnGbElectricianAmsterdamDePijpRoute =
+  EnGbElectricianAmsterdamDePijpRouteImport.update({
+    id: '/electrician-amsterdam-de-pijp',
+    path: '/electrician-amsterdam-de-pijp',
+    getParentRoute: () => EnGbRoute,
+  } as any)
+const EnGbElectricianAmsterdamIjburgRoute =
+  EnGbElectricianAmsterdamIjburgRouteImport.update({
+    id: '/electrician-amsterdam-ijburg',
+    path: '/electrician-amsterdam-ijburg',
+    getParentRoute: () => EnGbRoute,
+  } as any)
+const EnGbElectricianAmsterdamNoordRoute =
+  EnGbElectricianAmsterdamNoordRouteImport.update({
+    id: '/electrician-amsterdam-noord',
+    path: '/electrician-amsterdam-noord',
+    getParentRoute: () => EnGbRoute,
+  } as any)
+const EnGbElectricianAmsterdamOostRoute =
+  EnGbElectricianAmsterdamOostRouteImport.update({
+    id: '/electrician-amsterdam-oost',
+    path: '/electrician-amsterdam-oost',
+    getParentRoute: () => EnGbRoute,
+  } as any)
 const EnGbElectricianAmsterdamWestRoute =
   EnGbElectricianAmsterdamWestRouteImport.update({
     id: '/electrician-amsterdam-west',
@@ -466,6 +497,11 @@ const EnGbElectricianAmsterdamZuidRoute =
     path: '/electrician-amsterdam-zuid',
     getParentRoute: () => EnGbRoute,
   } as any)
+const EnGbElectricianDiemenRoute = EnGbElectricianDiemenRouteImport.update({
+  id: '/electrician-diemen',
+  path: '/electrician-diemen',
+  getParentRoute: () => EnGbRoute,
+} as any)
 const EnGbElektricienAmsterdamRoute =
   EnGbElektricienAmsterdamRouteImport.update({
     id: '/elektricien-amsterdam',
@@ -511,6 +547,11 @@ const EnGbPerilexAmsterdamRoute = EnGbPerilexAmsterdamRouteImport.update({
   path: '/perilex-amsterdam',
   getParentRoute: () => EnGbRoute,
 } as any)
+const EnGbPerilexPlugRoute = EnGbPerilexPlugRouteImport.update({
+  id: '/perilex-plug',
+  path: '/perilex-plug',
+  getParentRoute: () => EnGbRoute,
+} as any)
 const EnGbPrivacyPolicyRoute = EnGbPrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
@@ -537,6 +578,12 @@ const EnGbStroomstoringAmsterdamRoute =
   EnGbStroomstoringAmsterdamRouteImport.update({
     id: '/stroomstoring-amsterdam',
     path: '/stroomstoring-amsterdam',
+    getParentRoute: () => EnGbRoute,
+  } as any)
+const EnGbThreePhaseConnectionAmsterdamRoute =
+  EnGbThreePhaseConnectionAmsterdamRouteImport.update({
+    id: '/three-phase-connection-amsterdam',
+    path: '/three-phase-connection-amsterdam',
     getParentRoute: () => EnGbRoute,
   } as any)
 const EnGbUpgradePowerConnectionLianderRoute =
@@ -842,8 +889,13 @@ export interface FileRoutesByFullPath {
   '/en-gb/earthing-amsterdam': typeof EnGbEarthingAmsterdamRoute
   '/en-gb/electrician-amstelveen': typeof EnGbElectricianAmstelveenRoute
   '/en-gb/electrician-amsterdam-centre': typeof EnGbElectricianAmsterdamCentreRoute
+  '/en-gb/electrician-amsterdam-de-pijp': typeof EnGbElectricianAmsterdamDePijpRoute
+  '/en-gb/electrician-amsterdam-ijburg': typeof EnGbElectricianAmsterdamIjburgRoute
+  '/en-gb/electrician-amsterdam-noord': typeof EnGbElectricianAmsterdamNoordRoute
+  '/en-gb/electrician-amsterdam-oost': typeof EnGbElectricianAmsterdamOostRoute
   '/en-gb/electrician-amsterdam-west': typeof EnGbElectricianAmsterdamWestRoute
   '/en-gb/electrician-amsterdam-zuid': typeof EnGbElectricianAmsterdamZuidRoute
+  '/en-gb/electrician-diemen': typeof EnGbElectricianDiemenRoute
   '/en-gb/elektricien-amsterdam': typeof EnGbElektricienAmsterdamRoute
   '/en-gb/ev-charger-installation-amsterdam': typeof EnGbEvChargerInstallationAmsterdamRoute
   '/en-gb/faq': typeof EnGbFaqRoute
@@ -852,11 +904,13 @@ export interface FileRoutesByFullPath {
   '/en-gb/how-to-assemble-a-fuse-box': typeof EnGbHowToAssembleAFuseBoxRoute
   '/en-gb/over-ons': typeof EnGbOverOnsRoute
   '/en-gb/perilex-amsterdam': typeof EnGbPerilexAmsterdamRoute
+  '/en-gb/perilex-plug': typeof EnGbPerilexPlugRoute
   '/en-gb/privacy-policy': typeof EnGbPrivacyPolicyRoute
   '/en-gb/recent-jobs': typeof EnGbRecentJobsRoute
   '/en-gb/replace-or-extend-old-fuse-box': typeof EnGbReplaceOrExtendOldFuseBoxRoute
   '/en-gb/spoed-elektricien-amsterdam': typeof EnGbSpoedElektricienAmsterdamRoute
   '/en-gb/stroomstoring-amsterdam': typeof EnGbStroomstoringAmsterdamRoute
+  '/en-gb/three-phase-connection-amsterdam': typeof EnGbThreePhaseConnectionAmsterdamRoute
   '/en-gb/upgrade-power-connection-liander': typeof EnGbUpgradePowerConnectionLianderRoute
   '/en-gb/': typeof EnGbIndexRoute
   '/admin/aanmeldingen': typeof AuthenticatedAdminAanmeldingenRoute
@@ -961,8 +1015,13 @@ export interface FileRoutesByTo {
   '/en-gb/earthing-amsterdam': typeof EnGbEarthingAmsterdamRoute
   '/en-gb/electrician-amstelveen': typeof EnGbElectricianAmstelveenRoute
   '/en-gb/electrician-amsterdam-centre': typeof EnGbElectricianAmsterdamCentreRoute
+  '/en-gb/electrician-amsterdam-de-pijp': typeof EnGbElectricianAmsterdamDePijpRoute
+  '/en-gb/electrician-amsterdam-ijburg': typeof EnGbElectricianAmsterdamIjburgRoute
+  '/en-gb/electrician-amsterdam-noord': typeof EnGbElectricianAmsterdamNoordRoute
+  '/en-gb/electrician-amsterdam-oost': typeof EnGbElectricianAmsterdamOostRoute
   '/en-gb/electrician-amsterdam-west': typeof EnGbElectricianAmsterdamWestRoute
   '/en-gb/electrician-amsterdam-zuid': typeof EnGbElectricianAmsterdamZuidRoute
+  '/en-gb/electrician-diemen': typeof EnGbElectricianDiemenRoute
   '/en-gb/elektricien-amsterdam': typeof EnGbElektricienAmsterdamRoute
   '/en-gb/ev-charger-installation-amsterdam': typeof EnGbEvChargerInstallationAmsterdamRoute
   '/en-gb/faq': typeof EnGbFaqRoute
@@ -971,11 +1030,13 @@ export interface FileRoutesByTo {
   '/en-gb/how-to-assemble-a-fuse-box': typeof EnGbHowToAssembleAFuseBoxRoute
   '/en-gb/over-ons': typeof EnGbOverOnsRoute
   '/en-gb/perilex-amsterdam': typeof EnGbPerilexAmsterdamRoute
+  '/en-gb/perilex-plug': typeof EnGbPerilexPlugRoute
   '/en-gb/privacy-policy': typeof EnGbPrivacyPolicyRoute
   '/en-gb/recent-jobs': typeof EnGbRecentJobsRoute
   '/en-gb/replace-or-extend-old-fuse-box': typeof EnGbReplaceOrExtendOldFuseBoxRoute
   '/en-gb/spoed-elektricien-amsterdam': typeof EnGbSpoedElektricienAmsterdamRoute
   '/en-gb/stroomstoring-amsterdam': typeof EnGbStroomstoringAmsterdamRoute
+  '/en-gb/three-phase-connection-amsterdam': typeof EnGbThreePhaseConnectionAmsterdamRoute
   '/en-gb/upgrade-power-connection-liander': typeof EnGbUpgradePowerConnectionLianderRoute
   '/en-gb': typeof EnGbIndexRoute
   '/admin/aanmeldingen': typeof AuthenticatedAdminAanmeldingenRoute
@@ -1083,8 +1144,13 @@ export interface FileRoutesById {
   '/en-gb/earthing-amsterdam': typeof EnGbEarthingAmsterdamRoute
   '/en-gb/electrician-amstelveen': typeof EnGbElectricianAmstelveenRoute
   '/en-gb/electrician-amsterdam-centre': typeof EnGbElectricianAmsterdamCentreRoute
+  '/en-gb/electrician-amsterdam-de-pijp': typeof EnGbElectricianAmsterdamDePijpRoute
+  '/en-gb/electrician-amsterdam-ijburg': typeof EnGbElectricianAmsterdamIjburgRoute
+  '/en-gb/electrician-amsterdam-noord': typeof EnGbElectricianAmsterdamNoordRoute
+  '/en-gb/electrician-amsterdam-oost': typeof EnGbElectricianAmsterdamOostRoute
   '/en-gb/electrician-amsterdam-west': typeof EnGbElectricianAmsterdamWestRoute
   '/en-gb/electrician-amsterdam-zuid': typeof EnGbElectricianAmsterdamZuidRoute
+  '/en-gb/electrician-diemen': typeof EnGbElectricianDiemenRoute
   '/en-gb/elektricien-amsterdam': typeof EnGbElektricienAmsterdamRoute
   '/en-gb/ev-charger-installation-amsterdam': typeof EnGbEvChargerInstallationAmsterdamRoute
   '/en-gb/faq': typeof EnGbFaqRoute
@@ -1093,11 +1159,13 @@ export interface FileRoutesById {
   '/en-gb/how-to-assemble-a-fuse-box': typeof EnGbHowToAssembleAFuseBoxRoute
   '/en-gb/over-ons': typeof EnGbOverOnsRoute
   '/en-gb/perilex-amsterdam': typeof EnGbPerilexAmsterdamRoute
+  '/en-gb/perilex-plug': typeof EnGbPerilexPlugRoute
   '/en-gb/privacy-policy': typeof EnGbPrivacyPolicyRoute
   '/en-gb/recent-jobs': typeof EnGbRecentJobsRoute
   '/en-gb/replace-or-extend-old-fuse-box': typeof EnGbReplaceOrExtendOldFuseBoxRoute
   '/en-gb/spoed-elektricien-amsterdam': typeof EnGbSpoedElektricienAmsterdamRoute
   '/en-gb/stroomstoring-amsterdam': typeof EnGbStroomstoringAmsterdamRoute
+  '/en-gb/three-phase-connection-amsterdam': typeof EnGbThreePhaseConnectionAmsterdamRoute
   '/en-gb/upgrade-power-connection-liander': typeof EnGbUpgradePowerConnectionLianderRoute
   '/en-gb/': typeof EnGbIndexRoute
   '/_authenticated/admin/aanmeldingen': typeof AuthenticatedAdminAanmeldingenRoute
@@ -1205,8 +1273,13 @@ export interface FileRouteTypes {
     | '/en-gb/earthing-amsterdam'
     | '/en-gb/electrician-amstelveen'
     | '/en-gb/electrician-amsterdam-centre'
+    | '/en-gb/electrician-amsterdam-de-pijp'
+    | '/en-gb/electrician-amsterdam-ijburg'
+    | '/en-gb/electrician-amsterdam-noord'
+    | '/en-gb/electrician-amsterdam-oost'
     | '/en-gb/electrician-amsterdam-west'
     | '/en-gb/electrician-amsterdam-zuid'
+    | '/en-gb/electrician-diemen'
     | '/en-gb/elektricien-amsterdam'
     | '/en-gb/ev-charger-installation-amsterdam'
     | '/en-gb/faq'
@@ -1215,11 +1288,13 @@ export interface FileRouteTypes {
     | '/en-gb/how-to-assemble-a-fuse-box'
     | '/en-gb/over-ons'
     | '/en-gb/perilex-amsterdam'
+    | '/en-gb/perilex-plug'
     | '/en-gb/privacy-policy'
     | '/en-gb/recent-jobs'
     | '/en-gb/replace-or-extend-old-fuse-box'
     | '/en-gb/spoed-elektricien-amsterdam'
     | '/en-gb/stroomstoring-amsterdam'
+    | '/en-gb/three-phase-connection-amsterdam'
     | '/en-gb/upgrade-power-connection-liander'
     | '/en-gb/'
     | '/admin/aanmeldingen'
@@ -1324,8 +1399,13 @@ export interface FileRouteTypes {
     | '/en-gb/earthing-amsterdam'
     | '/en-gb/electrician-amstelveen'
     | '/en-gb/electrician-amsterdam-centre'
+    | '/en-gb/electrician-amsterdam-de-pijp'
+    | '/en-gb/electrician-amsterdam-ijburg'
+    | '/en-gb/electrician-amsterdam-noord'
+    | '/en-gb/electrician-amsterdam-oost'
     | '/en-gb/electrician-amsterdam-west'
     | '/en-gb/electrician-amsterdam-zuid'
+    | '/en-gb/electrician-diemen'
     | '/en-gb/elektricien-amsterdam'
     | '/en-gb/ev-charger-installation-amsterdam'
     | '/en-gb/faq'
@@ -1334,11 +1414,13 @@ export interface FileRouteTypes {
     | '/en-gb/how-to-assemble-a-fuse-box'
     | '/en-gb/over-ons'
     | '/en-gb/perilex-amsterdam'
+    | '/en-gb/perilex-plug'
     | '/en-gb/privacy-policy'
     | '/en-gb/recent-jobs'
     | '/en-gb/replace-or-extend-old-fuse-box'
     | '/en-gb/spoed-elektricien-amsterdam'
     | '/en-gb/stroomstoring-amsterdam'
+    | '/en-gb/three-phase-connection-amsterdam'
     | '/en-gb/upgrade-power-connection-liander'
     | '/en-gb'
     | '/admin/aanmeldingen'
@@ -1445,8 +1527,13 @@ export interface FileRouteTypes {
     | '/en-gb/earthing-amsterdam'
     | '/en-gb/electrician-amstelveen'
     | '/en-gb/electrician-amsterdam-centre'
+    | '/en-gb/electrician-amsterdam-de-pijp'
+    | '/en-gb/electrician-amsterdam-ijburg'
+    | '/en-gb/electrician-amsterdam-noord'
+    | '/en-gb/electrician-amsterdam-oost'
     | '/en-gb/electrician-amsterdam-west'
     | '/en-gb/electrician-amsterdam-zuid'
+    | '/en-gb/electrician-diemen'
     | '/en-gb/elektricien-amsterdam'
     | '/en-gb/ev-charger-installation-amsterdam'
     | '/en-gb/faq'
@@ -1455,11 +1542,13 @@ export interface FileRouteTypes {
     | '/en-gb/how-to-assemble-a-fuse-box'
     | '/en-gb/over-ons'
     | '/en-gb/perilex-amsterdam'
+    | '/en-gb/perilex-plug'
     | '/en-gb/privacy-policy'
     | '/en-gb/recent-jobs'
     | '/en-gb/replace-or-extend-old-fuse-box'
     | '/en-gb/spoed-elektricien-amsterdam'
     | '/en-gb/stroomstoring-amsterdam'
+    | '/en-gb/three-phase-connection-amsterdam'
     | '/en-gb/upgrade-power-connection-liander'
     | '/en-gb/'
     | '/_authenticated/admin/aanmeldingen'
@@ -2025,6 +2114,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnGbElectricianAmsterdamCentreRouteImport
       parentRoute: typeof EnGbRoute
     }
+    '/en-gb/electrician-amsterdam-de-pijp': {
+      id: '/en-gb/electrician-amsterdam-de-pijp'
+      path: '/electrician-amsterdam-de-pijp'
+      fullPath: '/en-gb/electrician-amsterdam-de-pijp'
+      preLoaderRoute: typeof EnGbElectricianAmsterdamDePijpRouteImport
+      parentRoute: typeof EnGbRoute
+    }
+    '/en-gb/electrician-amsterdam-ijburg': {
+      id: '/en-gb/electrician-amsterdam-ijburg'
+      path: '/electrician-amsterdam-ijburg'
+      fullPath: '/en-gb/electrician-amsterdam-ijburg'
+      preLoaderRoute: typeof EnGbElectricianAmsterdamIjburgRouteImport
+      parentRoute: typeof EnGbRoute
+    }
+    '/en-gb/electrician-amsterdam-noord': {
+      id: '/en-gb/electrician-amsterdam-noord'
+      path: '/electrician-amsterdam-noord'
+      fullPath: '/en-gb/electrician-amsterdam-noord'
+      preLoaderRoute: typeof EnGbElectricianAmsterdamNoordRouteImport
+      parentRoute: typeof EnGbRoute
+    }
+    '/en-gb/electrician-amsterdam-oost': {
+      id: '/en-gb/electrician-amsterdam-oost'
+      path: '/electrician-amsterdam-oost'
+      fullPath: '/en-gb/electrician-amsterdam-oost'
+      preLoaderRoute: typeof EnGbElectricianAmsterdamOostRouteImport
+      parentRoute: typeof EnGbRoute
+    }
     '/en-gb/electrician-amsterdam-west': {
       id: '/en-gb/electrician-amsterdam-west'
       path: '/electrician-amsterdam-west'
@@ -2037,6 +2154,13 @@ declare module '@tanstack/react-router' {
       path: '/electrician-amsterdam-zuid'
       fullPath: '/en-gb/electrician-amsterdam-zuid'
       preLoaderRoute: typeof EnGbElectricianAmsterdamZuidRouteImport
+      parentRoute: typeof EnGbRoute
+    }
+    '/en-gb/electrician-diemen': {
+      id: '/en-gb/electrician-diemen'
+      path: '/electrician-diemen'
+      fullPath: '/en-gb/electrician-diemen'
+      preLoaderRoute: typeof EnGbElectricianDiemenRouteImport
       parentRoute: typeof EnGbRoute
     }
     '/en-gb/elektricien-amsterdam': {
@@ -2095,6 +2219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnGbPerilexAmsterdamRouteImport
       parentRoute: typeof EnGbRoute
     }
+    '/en-gb/perilex-plug': {
+      id: '/en-gb/perilex-plug'
+      path: '/perilex-plug'
+      fullPath: '/en-gb/perilex-plug'
+      preLoaderRoute: typeof EnGbPerilexPlugRouteImport
+      parentRoute: typeof EnGbRoute
+    }
     '/en-gb/privacy-policy': {
       id: '/en-gb/privacy-policy'
       path: '/privacy-policy'
@@ -2128,6 +2259,13 @@ declare module '@tanstack/react-router' {
       path: '/stroomstoring-amsterdam'
       fullPath: '/en-gb/stroomstoring-amsterdam'
       preLoaderRoute: typeof EnGbStroomstoringAmsterdamRouteImport
+      parentRoute: typeof EnGbRoute
+    }
+    '/en-gb/three-phase-connection-amsterdam': {
+      id: '/en-gb/three-phase-connection-amsterdam'
+      path: '/three-phase-connection-amsterdam'
+      fullPath: '/en-gb/three-phase-connection-amsterdam'
+      preLoaderRoute: typeof EnGbThreePhaseConnectionAmsterdamRouteImport
       parentRoute: typeof EnGbRoute
     }
     '/en-gb/upgrade-power-connection-liander': {
@@ -2475,8 +2613,13 @@ interface EnGbRouteChildren {
   EnGbEarthingAmsterdamRoute: typeof EnGbEarthingAmsterdamRoute
   EnGbElectricianAmstelveenRoute: typeof EnGbElectricianAmstelveenRoute
   EnGbElectricianAmsterdamCentreRoute: typeof EnGbElectricianAmsterdamCentreRoute
+  EnGbElectricianAmsterdamDePijpRoute: typeof EnGbElectricianAmsterdamDePijpRoute
+  EnGbElectricianAmsterdamIjburgRoute: typeof EnGbElectricianAmsterdamIjburgRoute
+  EnGbElectricianAmsterdamNoordRoute: typeof EnGbElectricianAmsterdamNoordRoute
+  EnGbElectricianAmsterdamOostRoute: typeof EnGbElectricianAmsterdamOostRoute
   EnGbElectricianAmsterdamWestRoute: typeof EnGbElectricianAmsterdamWestRoute
   EnGbElectricianAmsterdamZuidRoute: typeof EnGbElectricianAmsterdamZuidRoute
+  EnGbElectricianDiemenRoute: typeof EnGbElectricianDiemenRoute
   EnGbElektricienAmsterdamRoute: typeof EnGbElektricienAmsterdamRoute
   EnGbEvChargerInstallationAmsterdamRoute: typeof EnGbEvChargerInstallationAmsterdamRoute
   EnGbFaqRoute: typeof EnGbFaqRoute
@@ -2485,11 +2628,13 @@ interface EnGbRouteChildren {
   EnGbHowToAssembleAFuseBoxRoute: typeof EnGbHowToAssembleAFuseBoxRoute
   EnGbOverOnsRoute: typeof EnGbOverOnsRoute
   EnGbPerilexAmsterdamRoute: typeof EnGbPerilexAmsterdamRoute
+  EnGbPerilexPlugRoute: typeof EnGbPerilexPlugRoute
   EnGbPrivacyPolicyRoute: typeof EnGbPrivacyPolicyRoute
   EnGbRecentJobsRoute: typeof EnGbRecentJobsRoute
   EnGbReplaceOrExtendOldFuseBoxRoute: typeof EnGbReplaceOrExtendOldFuseBoxRoute
   EnGbSpoedElektricienAmsterdamRoute: typeof EnGbSpoedElektricienAmsterdamRoute
   EnGbStroomstoringAmsterdamRoute: typeof EnGbStroomstoringAmsterdamRoute
+  EnGbThreePhaseConnectionAmsterdamRoute: typeof EnGbThreePhaseConnectionAmsterdamRoute
   EnGbUpgradePowerConnectionLianderRoute: typeof EnGbUpgradePowerConnectionLianderRoute
   EnGbIndexRoute: typeof EnGbIndexRoute
 }
@@ -2501,8 +2646,13 @@ const EnGbRouteChildren: EnGbRouteChildren = {
   EnGbEarthingAmsterdamRoute: EnGbEarthingAmsterdamRoute,
   EnGbElectricianAmstelveenRoute: EnGbElectricianAmstelveenRoute,
   EnGbElectricianAmsterdamCentreRoute: EnGbElectricianAmsterdamCentreRoute,
+  EnGbElectricianAmsterdamDePijpRoute: EnGbElectricianAmsterdamDePijpRoute,
+  EnGbElectricianAmsterdamIjburgRoute: EnGbElectricianAmsterdamIjburgRoute,
+  EnGbElectricianAmsterdamNoordRoute: EnGbElectricianAmsterdamNoordRoute,
+  EnGbElectricianAmsterdamOostRoute: EnGbElectricianAmsterdamOostRoute,
   EnGbElectricianAmsterdamWestRoute: EnGbElectricianAmsterdamWestRoute,
   EnGbElectricianAmsterdamZuidRoute: EnGbElectricianAmsterdamZuidRoute,
+  EnGbElectricianDiemenRoute: EnGbElectricianDiemenRoute,
   EnGbElektricienAmsterdamRoute: EnGbElektricienAmsterdamRoute,
   EnGbEvChargerInstallationAmsterdamRoute:
     EnGbEvChargerInstallationAmsterdamRoute,
@@ -2513,11 +2663,14 @@ const EnGbRouteChildren: EnGbRouteChildren = {
   EnGbHowToAssembleAFuseBoxRoute: EnGbHowToAssembleAFuseBoxRoute,
   EnGbOverOnsRoute: EnGbOverOnsRoute,
   EnGbPerilexAmsterdamRoute: EnGbPerilexAmsterdamRoute,
+  EnGbPerilexPlugRoute: EnGbPerilexPlugRoute,
   EnGbPrivacyPolicyRoute: EnGbPrivacyPolicyRoute,
   EnGbRecentJobsRoute: EnGbRecentJobsRoute,
   EnGbReplaceOrExtendOldFuseBoxRoute: EnGbReplaceOrExtendOldFuseBoxRoute,
   EnGbSpoedElektricienAmsterdamRoute: EnGbSpoedElektricienAmsterdamRoute,
   EnGbStroomstoringAmsterdamRoute: EnGbStroomstoringAmsterdamRoute,
+  EnGbThreePhaseConnectionAmsterdamRoute:
+    EnGbThreePhaseConnectionAmsterdamRoute,
   EnGbUpgradePowerConnectionLianderRoute:
     EnGbUpgradePowerConnectionLianderRoute,
   EnGbIndexRoute: EnGbIndexRoute,

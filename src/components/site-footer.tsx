@@ -29,6 +29,7 @@ export function SiteFooter() {
       ? [
           { to: "/en-gb/spoed-elektricien-amsterdam", label: "Emergency electrician" },
           { to: "/en-gb/groepenkast-amsterdam", label: "Fuse box replacement" },
+          { to: "/en-gb/three-phase-connection-amsterdam", label: "Three-phase connection" },
           { to: "/en-gb/perilex-amsterdam", label: "Perilex socket" },
           { to: "/en-gb/stroomstoring-amsterdam", label: "Power outage" },
           { to: "/en-gb/ev-charger-installation-amsterdam", label: "EV charger installation" },
@@ -51,6 +52,7 @@ export function SiteFooter() {
     locale === "en"
       ? [
           { to: "/en-gb/recent-jobs", label: "Recent jobs" },
+          { to: "/en-gb/perilex-plug", label: "Perilex plug explained" },
           { to: "/en-gb/how-to-assemble-a-fuse-box", label: "How to assemble a fuse box" },
           { to: "/en-gb/replace-or-extend-old-fuse-box", label: "Old fuse box: replace or extend" },
           { to: "/en-gb/upgrade-power-connection-liander", label: "Upgrading to three-phase power" },

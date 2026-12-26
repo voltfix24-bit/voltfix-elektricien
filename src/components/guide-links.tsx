@@ -35,6 +35,11 @@ const GUIDES_NL: Guide[] = [
 
 const GUIDES_EN: Guide[] = [
   {
+    to: "/en-gb/perilex-plug",
+    title: "Perilex plug: types, connection and safety",
+    text: "What the plug tells you about your hob or oven connection, and what you can do yourself.",
+  },
+  {
     to: "/en-gb/how-to-assemble-a-fuse-box",
     title: "How to assemble a fuse box",
     text: "How many circuits and RCDs you need, explained step by step.",

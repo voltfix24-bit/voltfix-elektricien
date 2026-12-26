@@ -269,10 +269,21 @@ function Page() {
     >
       <Prose>
         <p>
-          A power outage is more than an inconvenience — it brings your whole home to a standstill.
-          The cause can range from a simple tripped circuit to a fault deeper in your installation.{" "}
-          <strong>VoltFix traces and fixes power outages across Amsterdam</strong>, quickly and
-          safely, with a 24/7 fault service.
+          A power outage is more than an inconvenience: the fridge stops, the internet goes down and
+          everything is harder in the dark. Sometimes it is a simple tripped circuit, sometimes a
+          serious fault in the installation.{" "}
+          <strong>VoltFix fixes power outages in Amsterdam quickly and safely</strong> and explains
+          exactly what was wrong. We are available day and night.
+        </p>
+
+        <h2>What exactly is a power outage?</h2>
+        <p>
+          In a power outage, some or all of your electricity stops working. There can be several
+          causes. A <strong>short circuit</strong> happens when two wires touch that should not. Far
+          too much current then flows and the protection switches off.{" "}
+          <strong>Overload</strong> happens when too many appliances run on one circuit at the same
+          time. And <strong>leakage current</strong> makes the RCD trip to protect you from electric
+          shock.
         </p>
 
         <h2>Is the fault yours or the grid operator's?</h2>
@@ -292,32 +303,57 @@ function Page() {
           or a circuit has tripped; in a safe situation, VoltFix can inspect your own installation.
         </p>
 
-        <h2>Common causes we resolve</h2>
-        <ul>
-          <li>A faulty RCD or a leakage current from an appliance</li>
-          <li>An overloaded circuit from too many appliances</li>
-          <li>Moisture problems in older buildings</li>
-          <li>A damaged socket, switch or cable</li>
-          <li>Outdated wiring in monumental canal houses</li>
-        </ul>
-
-        <h2>What you can do yourself</h2>
+        <h2>Step by step: what you can check yourself</h2>
         <p>
-          Only carry out normal self-checks if there are <strong>no danger signs</strong> (no smoke,
-          sparks, burning smell or heat). Check whether only your home or the whole street is
-          affected, unplug appliances that may be causing the fault, and never touch exposed or
-          damaged wires. Do you see smoke or sparks from the fuse box, or smell burning? Keep your
-          distance and do not touch the fuse box or main switch. In case of fire or immediate
-          danger, move to a safe place and call{" "}
-          <a href="tel:112" className="font-medium text-primary underline underline-offset-4">
+          You can do a few basic checks before you call. Do this{" "}
+          <strong>only if there are no danger signs</strong> (no smoke, sparks, burning smell or
+          heat) and never touch damaged or exposed wiring:
+        </p>
+        <ul>
+          <li>
+            <strong>Look in the fuse box.</strong> Is a circuit or RCD in the off position?
+          </li>
+          <li>
+            <strong>Try to switch the circuit back on.</strong> If it trips again straight away, leave
+            it off.
+          </li>
+          <li>
+            <strong>Unplug appliances.</strong> Unplug the appliances on that circuit and try again.
+            Sometimes this shows you which one is causing the fault.
+          </li>
+          <li>
+            <strong>Watch for danger signs.</strong> Do you smell burning, see smoke or sparks, or does
+            the fuse box feel warm? Keep your distance and do not touch the fuse box or main switch. In
+            case of fire or immediate danger, move to a safe place and call{" "}
+            <a href="tel:112" className="font-medium text-primary underline underline-offset-4">
             112
           </a>{" "}
-          immediately. For urgent, unsafe damage to the meter or mains connection without fire or
-          immediate danger to life, call Liander on{" "}
+            immediately. For urgent, unsafe damage to the meter or mains connection without fire or
+            immediate danger to life, call Liander on{" "}
+            <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">
+            0800 9009
+          </a>
+            .
+          </li>
+        </ul>
+
+        <h2>When should you call an electrician?</h2>
+        <p>
+          If you cannot safely restore the power, or a circuit or RCD keeps tripping, there is a real
+          fault. With smoke, sparks or a burning smell at the fuse box, do not call an electrician
+          first: keep your distance and do not touch the fuse box or main switch. In case of fire or
+          immediate danger, call{" "}
+          <a href="tel:112" className="font-medium text-primary underline underline-offset-4">
+            112
+          </a>
+          . For urgent, unsafe damage to the meter or mains connection without fire or immediate danger
+          to life, call Liander on{" "}
           <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">
             0800 9009
           </a>
-          .
+          . Is the situation safe, but do you see damaged wiring or does the circuit keep tripping? Do
+          not touch anything and call a professional. VoltFix traces the cause with the right measuring
+          equipment and fixes the problem at the source.
         </p>
 
         <h2>From our work: no power in the kitchen</h2>
@@ -340,12 +376,61 @@ function Page() {
           .
         </p>
 
-        <h2>Fast, transparent and safe</h2>
+        <h2>Fixing short circuits in Amsterdam</h2>
         <p>
-          When you call, you get a professional on the line straight away who thinks along with you.
-          We come to you quickly, measure the installation, trace the cause and agree a price up
-          front. Many outages are resolved on the first visit, keeping costs down. Call directly or
-          send a WhatsApp with a short description and your address in Amsterdam.
+          A short circuit is a common cause of faults, especially in older Amsterdam homes with outdated
+          wiring. We test the installation step by step, isolate the affected circuit and find out which
+          part or appliance causes the short circuit. Often it is a faulty appliance, a damaged cable or
+          moisture. After the repair we check that the whole installation works safely again.
+        </p>
+
+        <h2>Prevention is better than repair</h2>
+        <p>
+          Do circuits often trip in your home, or do you still have an old fuse box without enough RCDs?
+          Then a recurring fault is often a sign of an outdated installation. We give you honest advice on
+          whether it is wise to <strong>replace the fuse box</strong> or extend it. That prevents repeat
+          faults and makes your home safer. Read more in our guide{" "}
+          <Link to="/en-gb/replace-or-extend-old-fuse-box" className="font-medium text-primary underline underline-offset-4">
+            Old fuse box: replace or extend?
+          </Link>
+        </p>
+
+        <h2>24/7 fault service, transparent price</h2>
+        <p>
+          A power outage does not keep office hours. That is why VoltFix is available day and night for
+          faults across Amsterdam. In an emergency we are on site within 1 hour. We agree a fixed price
+          first and fix most faults straight away. No power? Call us or send a WhatsApp with a short
+          description and your address.
+        </p>
+
+        <h2>Common causes of a power outage</h2>
+        <p>
+          Most power outages in Amsterdam have only a few causes. Often a faulty appliance causes a short
+          circuit as soon as you switch it on, such as a broken kettle, washing machine or charger. An
+          overloaded circuit is also common, for example when several heavy appliances run on the same
+          circuit. In older buildings, moisture and outdated wiring play a role, and a worn RCD sometimes
+          trips for no reason. By testing step by step, we rule out causes one by one until we find the
+          real one.
+        </p>
+
+        <h2>Fault inside or outside your fuse box?</h2>
+        <p>
+          Is the whole street or apartment building affected? Then it is probably a network fault at
+          Liander (
+          <a href="tel:08009009" className="whitespace-nowrap font-medium text-primary underline underline-offset-4">
+            0800 9009
+          </a>
+          ). If only your home has no power, the cause may be in your own installation or in Liander's
+          individual connection or main fuse. Never open the seal yourself. In a safe situation, VoltFix
+          checks your own installation, fixes the fault on site and advises whether a lasting solution,
+          such as <strong>replacing the fuse box</strong>, is wise.
+        </p>
+        <p>
+          Looking for other electrical help in the city? See everything we do as an{" "}
+          <Link to="/en-gb/elektricien-amsterdam" className="font-medium text-primary underline underline-offset-4">
+            electrician in Amsterdam
+          </Link>
+          .
         </p>
 
       <EnAreaLinks />

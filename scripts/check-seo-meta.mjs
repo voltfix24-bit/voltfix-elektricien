@@ -32,18 +32,36 @@ const PAIRED = [
   "/aarding-amsterdam",
   "/uitgevoerde-klussen",
   "/aansluiting-verzwaren-liander",
+  "/elektricien-amsterdam-oost",
+  "/elektricien-amsterdam-noord",
+  "/elektricien-amsterdam-de-pijp",
+  "/elektricien-amsterdam-ijburg",
+  "/elektricien-amstelveen",
+  "/elektricien-diemen",
+  "/3-fase-aansluiting-amsterdam",
+  "/perilex-stekker",
+  "/laadpaal-amsterdam",
+  "/groepenkast-samenstellen",
+  "/veelgestelde-vragen",
   "/oude-groepenkast-vervangen-of-uitbreiden",
 ];
 
 // NL-only routes (no EN counterpart). hreflang must only emit nl-NL + x-default.
 const NL_ONLY = [
-  "/elektricien-amsterdam-oost",
-  "/elektricien-amsterdam-noord",
-  "/elektricien-amsterdam-de-pijp",
-  "/elektricien-amsterdam-ijburg",
 ];
 
 const EN_PATH_MAP = {
+  "/elektricien-amsterdam-oost": "/en-gb/electrician-amsterdam-oost",
+  "/elektricien-amsterdam-noord": "/en-gb/electrician-amsterdam-noord",
+  "/elektricien-amsterdam-de-pijp": "/en-gb/electrician-amsterdam-de-pijp",
+  "/elektricien-amsterdam-ijburg": "/en-gb/electrician-amsterdam-ijburg",
+  "/elektricien-amstelveen": "/en-gb/electrician-amstelveen",
+  "/elektricien-diemen": "/en-gb/electrician-diemen",
+  "/3-fase-aansluiting-amsterdam": "/en-gb/three-phase-connection-amsterdam",
+  "/perilex-stekker": "/en-gb/perilex-plug",
+  "/laadpaal-amsterdam": "/en-gb/ev-charger-installation-amsterdam",
+  "/groepenkast-samenstellen": "/en-gb/how-to-assemble-a-fuse-box",
+  "/veelgestelde-vragen": "/en-gb/faq",
   "/elektricien-amsterdam-centrum": "/en-gb/electrician-amsterdam-centre",
   "/elektricien-amsterdam-zuid": "/en-gb/electrician-amsterdam-zuid",
   "/elektricien-amsterdam-west": "/en-gb/electrician-amsterdam-west",

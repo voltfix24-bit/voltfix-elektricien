@@ -32,18 +32,18 @@ describe("taalknop en onthouden taal", () => {
     }
   });
 
-  it("laat pagina's zonder Engelse versie staan, zoals een tekenlink of een wijk", () => {
+  it("laat pagina's zonder Engelse versie staan, zoals een tekenlink", () => {
     for (const path of [
       "/ondertekenen",
       "/aanvullen",
       "/auth",
       "/admin/leads",
-      "/elektricien-diemen",
       "/bestaat-niet",
     ]) {
       expect(counterpartPath(path), path).toBeNull();
     }
-    expect(otherLangPath("/elektricien-diemen")).toBe("/en-gb/elektricien-amsterdam");
+    expect(otherLangPath("/elektricien-diemen")).toBe("/en-gb/electrician-diemen");
+    expect(otherLangPath("/perilex-zelf-aansluiten")).toBe("/en-gb/perilex-amsterdam");
     expect(otherLangPath("/ondertekenen")).toBe("/en-gb");
     expect(otherLangPath("/en-gb/additional-information")).toBe("/");
   });
