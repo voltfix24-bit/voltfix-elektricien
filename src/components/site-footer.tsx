@@ -52,6 +52,7 @@ export function SiteFooter() {
       ? [
           { to: "/en-gb/recent-jobs", label: "Recent jobs" },
           { to: "/en-gb/how-to-assemble-a-fuse-box", label: "How to assemble a fuse box" },
+          { to: "/en-gb/upgrade-power-connection-liander", label: "Upgrading to three-phase power" },
           { to: "/en-gb/faq", label: "Frequently asked questions" },
         ]
       : [

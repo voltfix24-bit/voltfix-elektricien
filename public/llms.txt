@@ -48,6 +48,7 @@
 - [Perilex connection Amsterdam](https://www.voltfix.nl/en-gb/perilex-amsterdam): fixed connection rate €145.20 incl. VAT (€120 excl.) when a suitable Perilex socket and working, suitable circuit already exist. Travel costs included; Perilex plug and connection cable not included. Priority within 24 hours is €175.45 incl. VAT (€145 excl.) in total, subject to confirmed availability. New installation work is assessed and quoted.
 - [EV charger installation Amsterdam](https://www.voltfix.nl/en-gb/ev-charger-installation-amsterdam): English-speaking installation of home and business EV wallboxes, fixed price from € 650, NEN 1010 certificate included.
 - [Earthing repair Amsterdam](https://www.voltfix.nl/en-gb/earthing-amsterdam): measuring and repairing earthing, including boilers that lock out because of poor earthing. €90 per hour incl. VAT during office hours.
+- [Upgrading to three-phase power with Liander](https://www.voltfix.nl/en-gb/upgrade-power-connection-liander): guide to upgrading from single-phase to three-phase in Amsterdam: main switch, application, costs and waiting times.
 - [Recent jobs](https://www.voltfix.nl/en-gb/recent-jobs): real examples of faults and installation work in and around Amsterdam.
 - [Contact (EN)](https://www.voltfix.nl/en-gb/contact): request a quote or book an appointment in English.
 

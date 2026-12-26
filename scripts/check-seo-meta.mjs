@@ -31,6 +31,7 @@ const PAIRED = [
   "/elektricien-amsterdam-west",
   "/aarding-amsterdam",
   "/uitgevoerde-klussen",
+  "/aansluiting-verzwaren-liander",
 ];
 
 // NL-only routes (no EN counterpart). hreflang must only emit nl-NL + x-default.
@@ -39,7 +40,6 @@ const NL_ONLY = [
   "/elektricien-amsterdam-noord",
   "/elektricien-amsterdam-de-pijp",
   "/elektricien-amsterdam-ijburg",
-  "/aansluiting-verzwaren-liander",
 
 ];
 
@@ -49,6 +49,7 @@ const EN_PATH_MAP = {
   "/elektricien-amsterdam-west": "/en-gb/electrician-amsterdam-west",
   "/aarding-amsterdam": "/en-gb/earthing-amsterdam",
   "/uitgevoerde-klussen": "/en-gb/recent-jobs",
+  "/aansluiting-verzwaren-liander": "/en-gb/upgrade-power-connection-liander",
 };
 
 const enPath = (p) => EN_PATH_MAP[p] ?? (p === "/" ? "/en-gb" : `/en-gb${p}`);
