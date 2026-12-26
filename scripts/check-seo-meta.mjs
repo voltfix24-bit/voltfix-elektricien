@@ -32,6 +32,7 @@ const PAIRED = [
   "/aarding-amsterdam",
   "/uitgevoerde-klussen",
   "/aansluiting-verzwaren-liander",
+  "/oude-groepenkast-vervangen-of-uitbreiden",
 ];
 
 // NL-only routes (no EN counterpart). hreflang must only emit nl-NL + x-default.
@@ -40,8 +41,6 @@ const NL_ONLY = [
   "/elektricien-amsterdam-noord",
   "/elektricien-amsterdam-de-pijp",
   "/elektricien-amsterdam-ijburg",
-  "/oude-groepenkast-vervangen-of-uitbreiden",
-
 ];
 
 const EN_PATH_MAP = {
@@ -50,6 +49,7 @@ const EN_PATH_MAP = {
   "/elektricien-amsterdam-west": "/en-gb/electrician-amsterdam-west",
   "/aarding-amsterdam": "/en-gb/earthing-amsterdam",
   "/uitgevoerde-klussen": "/en-gb/recent-jobs",
+  "/oude-groepenkast-vervangen-of-uitbreiden": "/en-gb/replace-or-extend-old-fuse-box",
   "/aansluiting-verzwaren-liander": "/en-gb/upgrade-power-connection-liander",
 };
 

@@ -40,6 +40,11 @@ const GUIDES_EN: Guide[] = [
     text: "How many circuits and RCDs you need, explained step by step.",
   },
   {
+    to: "/en-gb/replace-or-extend-old-fuse-box",
+    title: "Old fuse box: replace or extend?",
+    text: "What we find in older Amsterdam homes, with figures from our own work.",
+  },
+  {
     to: "/en-gb/upgrade-power-connection-liander",
     title: "Upgrading to three-phase power with Liander",
     text: "What you need first, what it costs and how long it takes in Amsterdam.",
