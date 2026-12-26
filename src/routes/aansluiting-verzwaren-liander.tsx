@@ -4,7 +4,7 @@ import { ServicePage } from "@/components/service-page";
 import { Prose } from "@/components/prose";
 import { GuideLinks } from "@/components/guide-links";
 import { absoluteUrl, altLinks, breadcrumbSchema, faqSchema, ldScript, pageMeta } from "@/lib/seo";
-import { eurCentsNl, fromNl, lianderTariffs, prices, vatConsumerNoteNl } from "@/lib/pricing";
+import { eurCentsNl, eurNl, fromNl, lianderTariffs, prices, vatConsumerNoteNl } from "@/lib/pricing";
 
 const path = "/aansluiting-verzwaren-liander";
 const photo = "/images/work/groepenkast-3-fase-amsterdam-west-1200.webp";
@@ -19,7 +19,7 @@ const faqs = [
   },
   {
     q: "Heb ik altijd een nieuwe groepenkast nodig voor 3-fase?",
-    a: `Nee. Is uw kast modern en geschikt voor 3-fase, dan is een nieuwe 4-polige hoofdschakelaar soms genoeg. Dat kost bij VoltFix ${eurCentsNl(prices.mainSwitch4Pole)} inclusief btw, materiaal en montage, als we hem één op één kunnen vervangen.`,
+    a: `Nee. Is uw kast modern en geschikt voor 3-fase, dan is een nieuwe 4-polige hoofdschakelaar soms genoeg. Dat kost bij VoltFix in 2027 ${eurNl(prices.mainSwitch4Pole)} inclusief btw, materiaal en montage, als we hem één op één kunnen vervangen.`,
   },
   {
     q: "Kan ik elektrisch koken op 1-fase?",
@@ -187,8 +187,8 @@ function Page() {
         <h2>Is alleen een nieuwe hoofdschakelaar genoeg?</h2>
         <p>
           Soms wel. Dat kan als uw groepenkast modern is, geschikt is voor 3-fase en er ruimte is voor
-          een 4-polige hoofdschakelaar. Kunnen we hem één op één vervangen? Dan kost dat{" "}
-          <strong>{eurCentsNl(prices.mainSwitch4Pole)}</strong>, inclusief btw, materiaal en montage.
+          een 4-polige hoofdschakelaar. Kunnen we hem één op één vervangen? Dan kost dat in 2027{" "}
+          <strong>{eurNl(prices.mainSwitch4Pole)}</strong>, inclusief btw, materiaal en montage.
         </p>
         <p>
           Een nieuwe{" "}
@@ -284,8 +284,7 @@ function Page() {
         </p>
         <h3>Moet de straat open?</h3>
         <p>
-          Meestal niet. Bij woningen zagen wij het de afgelopen vijf jaar naar schatting in ongeveer 15%
-          van de gevallen. Liander bepaalt dit na een berekening van het net.
+          Meestal niet. Bij woningen was het de afgelopen vijf jaar in 15% van onze gevallen nodig. Liander bepaalt dit na een berekening van het net.
         </p>
 
         <h2>Twijfelt u over uw meterkast?</h2>

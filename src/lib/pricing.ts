@@ -45,8 +45,9 @@ export const prices = {
   groepenkastBrandAbbHaf: 85,
 
   // Alleen de hoofdschakelaar één op één vervangen door een 4-polige (3-fase),
-  // incl. materiaal en montage. Eigenaar 26-12-2026: € 225 excl. btw.
-  mainSwitch4Pole: 272.25,
+  // incl. materiaal en montage. Eigenaar 26-12-2026: klanten betalen in 2027
+  // € 225 totaal incl. btw (regulier € 272,25 incl. btw). Na 2027 nalopen.
+  mainSwitch4Pole: 225,
 
   // Laadpaal / EV
   laadpaal1PhaseFrom: 650,
