@@ -222,7 +222,7 @@ describe('serverbeslissing', () => {
     const result = decideAssessment(base({ decision: 'site_survey', checklist: {}, workItems: ['new_circuit'] }));
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.amountExVatCents).toBe(9000);
+    expect(result.amountExVatCents).toBe(7438);
     expect(result.deductible).toBe(true);
     expect(result.status).toBe('ready');
   });

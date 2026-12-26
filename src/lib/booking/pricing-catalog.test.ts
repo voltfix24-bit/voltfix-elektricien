@@ -80,7 +80,7 @@ describe('perilexprijsregels', () => {
     expect(perilexCatalog.rules.existing_connection_standard.amountExVatCents).toBe(12000);
     expect(perilexCatalog.rules.existing_connection_priority_24h.amountExVatCents).toBe(14500);
     expect(perilexCatalog.rules.existing_connection_priority_24h.subjectToAvailability).toBe(true);
-    expect(perilexCatalog.rules.site_survey.amountExVatCents).toBe(9000);
+    expect(perilexCatalog.rules.site_survey.amountExVatCents).toBe(7438);
     expect(perilexCatalog.rules.site_survey.deductible).toBe(true);
   });
 

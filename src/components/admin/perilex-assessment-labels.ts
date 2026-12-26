@@ -86,7 +86,7 @@ export const missingInfoLabel: Record<MissingInfoItem, string> = {
 export const decisionLabel: Record<AssessmentDecision, string> = {
   fixed_existing_standard: 'Vast aansluittarief € 120 excl. btw · voorrijden incl. · stekker en kabel excl.',
   fixed_existing_priority_24h: 'Voorrang 24 uur totaal € 145 excl. btw · voorrijden incl. · stekker en kabel excl.',
-  site_survey: 'Schouw € 90 excl. btw (verrekenbaar)',
+  site_survey: 'Schouw € 90 incl. btw (verrekenbaar)',
   additional_information_required: 'Aanvullende informatie nodig',
   custom_quote_required: 'Offerte nodig',
   safety_contact_required: 'Veiligheidscontact nodig',

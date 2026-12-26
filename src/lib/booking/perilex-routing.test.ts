@@ -64,7 +64,7 @@ describe('Perilex — bestaande aansluiting', () => {
       expect(review.amountExVatCents).toBeNull();
       const survey = derivePerilexBookingResult(answers({ intent: 'connect_existing', preparation, reviewChoice: 'site_survey' }));
       expect(survey.priceRuleId).toBe('site_survey');
-      expect(survey.amountExVatCents).toBe(9000);
+      expect(survey.amountExVatCents).toBe(7438);
       expect(survey.priceRuleId).not.toBe('existing_connection_standard');
     }
   });
@@ -80,10 +80,10 @@ describe('Perilex — beoordeling en schouw', () => {
     expect(result).toMatchObject({ route: 'photo_review', priceStatus: 'review_needed', priceRuleId: null, amountExVatCents: null });
   });
 
-  it('P09 schouw geeft exact €90 excl. btw en is verrekenbaar', () => {
+  it('P09 schouw geeft exact €90 incl. btw en is verrekenbaar', () => {
     const result = derivePerilexBookingResult(answers({ intent: 'new_installation', reviewChoice: 'site_survey' }));
     expect(result.route).toBe('site_survey');
-    expect(result.amountExVatCents).toBe(9000);
+    expect(result.amountExVatCents).toBe(7438);
     expect(result.deductible).toBe(true);
     expect(perilexDeductibleNote.nl).toContain('verrekenbaar');
     expect(perilexDeductibleNote.en).toContain('credited against the final invoice');
@@ -181,8 +181,8 @@ describe('Perilex — copy NL/EN', () => {
 
   it('P21 heeft een statuslabel per route in beide talen', () => {
     const survey = derivePerilexBookingResult(answers({ intent: 'unsure', reviewChoice: 'site_survey' }));
-    expect(perilexStatusLabel(survey, 'nl')).toBe('Schouw €90 excl. btw');
-    expect(perilexStatusLabel(survey, 'en')).toBe('Survey €90 excl. VAT');
+    expect(perilexStatusLabel(survey, 'nl')).toBe('Schouw €74,38 excl. btw');
+    expect(perilexStatusLabel(survey, 'en')).toBe('Survey €74.38 excl. VAT');
     const review = derivePerilexBookingResult(answers({ intent: 'unsure', reviewChoice: 'photo_review' }));
     expect(perilexStatusLabel(review, 'nl')).toBe('Prijs na beoordeling');
     expect(perilexStatusLabel(review, 'en')).toBe('Price after review');

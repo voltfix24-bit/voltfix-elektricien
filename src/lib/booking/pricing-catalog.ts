@@ -70,6 +70,9 @@ export type PerilexPriceRule = {
   en: string;
 };
 
+/** Schouw: één prijs incl. btw voor alle diensten (€ 90), hier teruggerekend naar netto. */
+const surveyExVatCents = Math.round((prices.groepenkastSurvey * 100) / 1.21);
+
 /** Perilex toont bedragen EXCLUSIEF btw; btw-tarief 21%. */
 export const perilexCatalog = {
   currency: 'EUR',
@@ -94,7 +97,7 @@ export const perilexCatalog = {
     },
     site_survey: {
       id: 'site_survey',
-      amountExVatCents: 9000,
+      amountExVatCents: surveyExVatCents,
       subjectToAvailability: false,
       deductible: true,
       nl: 'Schouw ter plaatse — volledig verrekend bij uitvoering',
