@@ -5,7 +5,7 @@ import type { Locale } from "@/lib/i18n";
  * plaatste of zelf beschreef. Alleen feiten die daar staan: geen klantnamen,
  * adressen, wijken of bedragen toevoegen die niet zijn bevestigd.
  */
-export type CaseId = "cv-ketel" | "groepenkast-3-fase" | "kapperszaak" | "knipperend-licht" | "keuken" | "wasmachine";
+export type CaseId = "cv-ketel" | "laadpaal-3-fase" | "groepenkast-3-fase" | "kapperszaak" | "knipperend-licht" | "keuken" | "wasmachine";
 
 type CaseText = { title: string; text: string; linkLabel: string };
 
@@ -27,6 +27,15 @@ export const earthingPhoto = {
   altEn: "New earthing driven into the ground next to the front door, with earth wire and earth tester, in Amsterdam-Zuid",
 };
 
+/** Foto van de eigenaar, 25-12-2026: meter, papieren en registratienummer buiten beeld gesneden. */
+const threePhasePhoto = {
+  src: "/images/work/groepenkast-3-fase-amsterdam-west-1200.webp",
+  srcSet:
+    "/images/work/groepenkast-3-fase-amsterdam-west-640.webp 640w, /images/work/groepenkast-3-fase-amsterdam-west-1200.webp 1200w",
+  altNl: "Nieuwe 3-fase groepenkast van ABB met drie aardlekschakelaars en een krachtgroep, in Amsterdam-West",
+  altEn: "New ABB three-phase fuse box with three RCDs and a three-phase circuit, in Amsterdam-West",
+};
+
 export const practiceCases: PracticeCaseData[] = [
   {
     id: "cv-ketel",
@@ -42,6 +51,22 @@ export const practiceCases: PracticeCaseData[] = [
       title: "A week without heating because of poor earthing",
       text: "A customer in Amsterdam-Zuid had been without heating and hot water for a week. Two other companies could not solve it. The earthing turned out to be faulty, which made the boiler lock out. We drove in new earthing and measured it. The boiler's circuit board had already failed by then; it was replaced by a heating engineer we brought in.",
       linkLabel: "More about earthing and boiler faults",
+    },
+  },
+  {
+    id: "laadpaal-3-fase",
+    nlPath: "/3-fase-aansluiting-amsterdam",
+    enPath: "/en-gb/ev-charger-installation-amsterdam",
+    photo: threePhasePhoto,
+    nl: {
+      title: "Nieuwe 3-fase groepenkast voor een laadpaal",
+      text: "In november 2026 plaatsten we bij een klant in Amsterdam-West een nieuwe 3-fase groepenkast, met een aparte krachtgroep voor een laadpaal. Die groep heeft een eigen aardlekautomaat. Het werk was in twee uur klaar en de klant zat ongeveer een uur zonder stroom. In de kast is ruimte over voor extra groepen later. We hielpen ook met de aanvraag bij Liander. Liander had de verzwaring hier binnen twee weken geregeld.",
+      linkLabel: "Zo werkt een verzwaring naar 3-fase",
+    },
+    en: {
+      title: "New three-phase fuse box for an EV charger",
+      text: "In November 2026 we fitted a new three-phase fuse box for a customer in Amsterdam-West, with a separate three-phase circuit for an EV charger. That circuit has its own RCBO. The work was done in two hours and the customer was without power for about an hour. The fuse box has room for extra circuits later. We also helped with the application to grid operator Liander. Liander arranged the upgrade within two weeks in this case.",
+      linkLabel: "More about installing an EV charger",
     },
   },
   {

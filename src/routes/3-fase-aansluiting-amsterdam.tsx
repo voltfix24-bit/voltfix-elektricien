@@ -37,7 +37,7 @@ const faqs = [
   },
   {
     q: "Wie regelt de verzwaring: de elektricien of de netbeheerder?",
-    a: "Beiden hebben een eigen rol. De netbeheerder (in Amsterdam: Liander) verzwaart de hoofdaansluiting in uw meterkast van 1×35A naar 3×25A en plaatst eventueel een nieuwe meter. Wij als elektricien bouwen uw groepenkast om naar 3-fase: nieuwe hoofdschakelaar, aardlekschakelaars per fase en een nette verdeling van de groepen. Wij stemmen het traject met Liander voor u af.",
+    a: "Beiden hebben een eigen rol. De netbeheerder (in Amsterdam: Liander) verzwaart de hoofdaansluiting in uw meterkast van bijvoorbeeld 1×35A naar 3×25A en plaatst eventueel een nieuwe meter. Wij als elektricien maken eerst uw groepenkast geschikt: er moet een 4-polige hoofdschakelaar voor 3-fase in zitten voordat Liander kan verzwaren. Wij helpen u ook met de aanvraag en stemmen de planning af.",
   },
   {
     q: "Heb ik 3-fase nodig voor een inductiekookplaat?",
@@ -45,7 +45,11 @@ const faqs = [
   },
   {
     q: "Hoe lang duurt de ombouw naar 3-fase krachtstroom?",
-    a: "De ombouw van de groepenkast zelf is doorgaans binnen een halve tot hele werkdag klaar. De verzwaring door Liander heeft een eigen planning (vaak enkele weken wachttijd). Wij adviseren daarom: vraag de verzwaring bij Liander aan zodra u weet dat u 3-fase nodig heeft, dan plannen wij de ombouw direct daarna.",
+    a: "De ombouw van de groepenkast zelf is doorgaans binnen een halve tot hele werkdag klaar. De verzwaring door Liander heeft een eigen planning (vaak enkele weken wachttijd). Begin daarom op tijd en stuur ons eerst een foto van uw meterkast. De groepenkast moet namelijk geschikt zijn voor 3-fase voordat Liander kan verzwaren.",
+  },
+  {
+    q: "Moet mijn hele groepenkast vervangen worden voor 3-fase?",
+    a: "Niet altijd. Liander vraagt om een 4-polige hoofdschakelaar die geschikt is voor 3-fase. Soms is het genoeg om alleen de hoofdschakelaar te vervangen. Is de groepenkast oud of alleen geschikt voor 1-fase, dan is een nieuwe kast vaak verstandiger. Met een foto van uw meterkast kunnen we dat meestal al op afstand zien.",
   },
   ...priceProcessFaqs.nl.drieFase,
 ];
@@ -81,7 +85,7 @@ export const Route = createFileRoute("/3-fase-aansluiting-amsterdam")({
       path,
       ogTitle: "3-Fase Aansluiting Amsterdam | VoltFix",
       ogDescription:
-        "Van 1-fase naar 3-fase krachtstroom: groepenkast-ombouw, vaste prijs en regie richting netbeheerder Liander.",
+        "Van 1-fase naar 3-fase krachtstroom: groepenkast-ombouw, vaste prijs en hulp bij de aanvraag bij Liander.",
       ogImage: absoluteUrl(heroImg.url),
     }),
     links: [{ rel: "canonical", href: absoluteUrl(path) }, ...altLinks(path)],
@@ -113,7 +117,7 @@ function Page() {
       path={path}
       eyebrow="Krachtstroom / 3-fase"
       title="3-fase aansluiting in Amsterdam"
-      intro="Inductiekoken, een laadpaal of warmtepomp, maar uw aansluiting is 1-fase? VoltFix bouwt uw groepenkast in Amsterdam om naar 3-fase krachtstroom — met vaste prijs vooraf en volledige regie richting netbeheerder Liander."
+      intro="Inductiekoken, een laadpaal of warmtepomp, maar uw aansluiting is 1-fase? VoltFix bouwt uw groepenkast in Amsterdam om naar 3-fase krachtstroom — met vaste prijs vooraf en hulp bij de aanvraag bij netbeheerder Liander."
       image={heroImg.url}
       imageAlt="Moderne 3-fase groepenkast geïnstalleerd door VoltFix in Amsterdam"
       whatsappMessage="Hallo VoltFix, ik wil mijn aansluiting in Amsterdam laten verzwaren naar 3-fase krachtstroom."
@@ -170,20 +174,54 @@ function Page() {
         <ul>
           <li>
             <strong>Liander (netbeheerder in Amsterdam)</strong> — alles tot en met de
-            hoofdaansluiting en de meter: het verzwaren van 1×35A naar 3×25A en het plaatsen of
+            hoofdaansluiting en de meter: het verzwaren naar bijvoorbeeld 3×25A of 3×35A en het plaatsen of
             omruilen van de meter. De verzwaring vraagt u bij Liander aan; Liander heeft een eigen
             planning.
           </li>
           <li>
             <strong>VoltFix (elektricien)</strong> — alles ná de meter: de ombouw van uw
-            groepenkast met een 3-fase hoofdschakelaar, aardlekschakelaars per fase, een logische
+            groepenkast met een 4-polige hoofdschakelaar voor 3-fase, aardlekschakelaars per fase, een logische
             groepsindeling, doormeten en opleveren volgens NEN 1010.
           </li>
         </ul>
         <p>
-          De volgorde: eerst laat u uw benodigde vermogen berekenen, daarna vraagt u de verzwaring
-          aan bij Liander, en na de verzwaring bouwen wij de groepenkast om. De verzegeling van de
+          <strong>De juiste volgorde:</strong> eerst bepalen we welke aansluiting u nodig heeft,
+          bijvoorbeeld 3×25A of 3×35A. Daarna maken we uw groepenkast geschikt. Liander vraagt om
+          een 4-polige hoofdschakelaar voor 3-fase. Pas dan kan Liander verzwaren.
+        </p>
+        <p>
+          Soms is een nieuwe hoofdschakelaar genoeg. Is uw groepenkast oud of alleen geschikt voor
+          1-fase? Dan is het vaak verstandiger om de hele kast te vervangen. Met een foto van uw
+          meterkast kunnen we dat meestal al op afstand zien. De verzegeling van de
           hoofdaansluiting blijft dicht; daar werkt alleen de netbeheerder aan.
+        </p>
+
+        <h2>Hulp bij uw aanvraag bij Liander</h2>
+        <p>
+          De verzwaring zelf doet alleen Liander. Wij voeren die niet uit en hebben geen invloed
+          op de planning. Wel kennen we het proces goed, omdat we ook ander werk voor de
+          netbeheerder doen. Die vakkennis gebruiken we om u te helpen met de aanvraag via
+          mijnaansluiting.nl, met de juiste gegevens en foto's. Een aanvraag die meteen compleet
+          is, scheelt vaak wachttijd.
+        </p>
+        <p>
+          <strong>Hoe lang duurt een verzwaring?</strong> Dat verschilt per straat. Liander
+          berekent eerst of het net de zwaardere aansluiting aankan. Soms is de kabel in de straat
+          geschikt en gaat het snel. Soms moet de netbeheerder meer werk doen en duurt het langer.
+          Bij een klant in Amsterdam-West was het binnen twee weken geregeld. Dat is een voorbeeld,
+          geen garantie.{" "}
+          <Link
+            to="/uitgevoerde-klussen"
+            hash="laadpaal-3-fase"
+            className="font-medium text-primary underline underline-offset-4"
+          >
+            Bekijk deze klus
+          </Link>
+          .
+        </p>
+        <p>
+          We vervangen niet alleen uw groepenkast, maar denken ook mee over later. Wilt u misschien
+          nog een laadpaal, inductie of een warmtepomp? Dan houden we daar nu al ruimte voor vrij.
         </p>
 
         <h2>Wat kost een 3-fase aansluiting</h2>
@@ -211,11 +249,12 @@ function Page() {
 
         <h2>Zo verloopt de ombouw naar <span className="whitespace-nowrap">3-fase</span></h2>
         <ul>
-          <li>We controleren uw huidige aansluiting en berekenen uw benodigde vermogen.</li>
-          <li>U ontvangt een vaste prijs voor de ombouw van de groepenkast.</li>
-          <li>U (of wij namens u) vraagt de verzwaring aan bij Liander.</li>
-          <li>Na de verzwaring bouwen wij de groepenkast om — doorgaans binnen één werkdag.</li>
-          <li>We meten alles door en leveren op volgens NEN 1010.</li>
+          <li>U stuurt een foto van uw meterkast en vertelt wat u wilt aansluiten.</li>
+          <li>We adviseren welke aansluiting past en of alleen de hoofdschakelaar of de hele groepenkast moet worden vervangen.</li>
+          <li>U ontvangt een vaste prijs voor ons werk.</li>
+          <li>We maken de groepenkast geschikt voor 3-fase, doorgaans binnen één werkdag, en meten alles door volgens NEN 1010.</li>
+          <li>We helpen u met de aanvraag bij Liander, met de juiste gegevens en foto's.</li>
+          <li>Liander verzwaart de aansluiting. Hoe lang dat duurt, verschilt per straat.</li>
         </ul>
 
         <PracticeCase id="groepenkast-3-fase" />
