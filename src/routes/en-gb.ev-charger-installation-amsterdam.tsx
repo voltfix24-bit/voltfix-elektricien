@@ -188,6 +188,13 @@ function Page() {
         </ul>
 
         <PracticeCase id="laadpaal-3-fase" lang="en" />
+        <p>
+          Need more power first? Read our guide to{" "}
+          <Link to="/en-gb/upgrade-power-connection-liander" className="font-medium text-primary underline underline-offset-4">
+            upgrading to three-phase power with Liander
+          </Link>
+          .
+        </p>
 
         <h2>Brands and models</h2>
         <p>

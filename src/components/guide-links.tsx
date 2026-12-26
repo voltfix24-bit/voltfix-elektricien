@@ -35,6 +35,11 @@ const GUIDES_EN: Guide[] = [
     text: "How many circuits and RCDs you need, explained step by step.",
   },
   {
+    to: "/en-gb/upgrade-power-connection-liander",
+    title: "Upgrading to three-phase power with Liander",
+    text: "What you need first, what it costs and how long it takes in Amsterdam.",
+  },
+  {
     to: "/en-gb/faq",
     title: "Frequently asked questions",
     text: "Rates, response times, guarantees and the NEN 1010 standard.",

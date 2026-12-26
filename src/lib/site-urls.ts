@@ -58,6 +58,7 @@ export const SITE_ENTRIES: SitemapEntry[] = [
   { path: "/en-gb/ev-charger-installation-amsterdam", changefreq: "monthly", priority: "0.8", lastmod: "2026-12-24" },
   { path: "/en-gb/earthing-amsterdam", changefreq: "monthly", priority: "0.8", lastmod: "2026-12-25" },
   { path: "/en-gb/recent-jobs", changefreq: "monthly", priority: "0.6", lastmod: "2026-12-25" },
+  { path: "/en-gb/upgrade-power-connection-liander", changefreq: "monthly", priority: "0.7", lastmod: "2026-12-26" },
   { path: "/en-gb/how-to-assemble-a-fuse-box", changefreq: "monthly", priority: "0.6" },
   { path: "/en-gb/electrician-amsterdam-zuid", changefreq: "monthly", priority: "0.8", lastmod: "2026-12-24" },
   { path: "/en-gb/electrician-amsterdam-west", changefreq: "monthly", priority: "0.8", lastmod: "2026-12-24" },

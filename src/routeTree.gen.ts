@@ -84,6 +84,7 @@ import { Route as EnGbPrivacyPolicyRouteImport } from './routes/en-gb.privacy-po
 import { Route as EnGbRecentJobsRouteImport } from './routes/en-gb.recent-jobs'
 import { Route as EnGbSpoedElektricienAmsterdamRouteImport } from './routes/en-gb.spoed-elektricien-amsterdam'
 import { Route as EnGbStroomstoringAmsterdamRouteImport } from './routes/en-gb.stroomstoring-amsterdam'
+import { Route as EnGbUpgradePowerConnectionLianderRouteImport } from './routes/en-gb.upgrade-power-connection-liander'
 import { Route as AuthenticatedAdminAanmeldingenRouteImport } from './routes/_authenticated/admin.aanmeldingen'
 import { Route as AuthenticatedAdminAdvertentiecontactenRouteImport } from './routes/_authenticated/admin.advertentiecontacten'
 import { Route as AuthenticatedAdminBiedingsanalyseRouteImport } from './routes/_authenticated/admin.biedingsanalyse'
@@ -524,6 +525,12 @@ const EnGbStroomstoringAmsterdamRoute =
     path: '/stroomstoring-amsterdam',
     getParentRoute: () => EnGbRoute,
   } as any)
+const EnGbUpgradePowerConnectionLianderRoute =
+  EnGbUpgradePowerConnectionLianderRouteImport.update({
+    id: '/upgrade-power-connection-liander',
+    path: '/upgrade-power-connection-liander',
+    getParentRoute: () => EnGbRoute,
+  } as any)
 const AuthenticatedAdminAanmeldingenRoute =
   AuthenticatedAdminAanmeldingenRouteImport.update({
     id: '/admin/aanmeldingen',
@@ -834,6 +841,7 @@ export interface FileRoutesByFullPath {
   '/en-gb/recent-jobs': typeof EnGbRecentJobsRoute
   '/en-gb/spoed-elektricien-amsterdam': typeof EnGbSpoedElektricienAmsterdamRoute
   '/en-gb/stroomstoring-amsterdam': typeof EnGbStroomstoringAmsterdamRoute
+  '/en-gb/upgrade-power-connection-liander': typeof EnGbUpgradePowerConnectionLianderRoute
   '/en-gb/': typeof EnGbIndexRoute
   '/admin/aanmeldingen': typeof AuthenticatedAdminAanmeldingenRoute
   '/admin/advertentiecontacten': typeof AuthenticatedAdminAdvertentiecontactenRoute
@@ -950,6 +958,7 @@ export interface FileRoutesByTo {
   '/en-gb/recent-jobs': typeof EnGbRecentJobsRoute
   '/en-gb/spoed-elektricien-amsterdam': typeof EnGbSpoedElektricienAmsterdamRoute
   '/en-gb/stroomstoring-amsterdam': typeof EnGbStroomstoringAmsterdamRoute
+  '/en-gb/upgrade-power-connection-liander': typeof EnGbUpgradePowerConnectionLianderRoute
   '/en-gb': typeof EnGbIndexRoute
   '/admin/aanmeldingen': typeof AuthenticatedAdminAanmeldingenRoute
   '/admin/advertentiecontacten': typeof AuthenticatedAdminAdvertentiecontactenRoute
@@ -1069,6 +1078,7 @@ export interface FileRoutesById {
   '/en-gb/recent-jobs': typeof EnGbRecentJobsRoute
   '/en-gb/spoed-elektricien-amsterdam': typeof EnGbSpoedElektricienAmsterdamRoute
   '/en-gb/stroomstoring-amsterdam': typeof EnGbStroomstoringAmsterdamRoute
+  '/en-gb/upgrade-power-connection-liander': typeof EnGbUpgradePowerConnectionLianderRoute
   '/en-gb/': typeof EnGbIndexRoute
   '/_authenticated/admin/aanmeldingen': typeof AuthenticatedAdminAanmeldingenRoute
   '/_authenticated/admin/advertentiecontacten': typeof AuthenticatedAdminAdvertentiecontactenRoute
@@ -1188,6 +1198,7 @@ export interface FileRouteTypes {
     | '/en-gb/recent-jobs'
     | '/en-gb/spoed-elektricien-amsterdam'
     | '/en-gb/stroomstoring-amsterdam'
+    | '/en-gb/upgrade-power-connection-liander'
     | '/en-gb/'
     | '/admin/aanmeldingen'
     | '/admin/advertentiecontacten'
@@ -1304,6 +1315,7 @@ export interface FileRouteTypes {
     | '/en-gb/recent-jobs'
     | '/en-gb/spoed-elektricien-amsterdam'
     | '/en-gb/stroomstoring-amsterdam'
+    | '/en-gb/upgrade-power-connection-liander'
     | '/en-gb'
     | '/admin/aanmeldingen'
     | '/admin/advertentiecontacten'
@@ -1422,6 +1434,7 @@ export interface FileRouteTypes {
     | '/en-gb/recent-jobs'
     | '/en-gb/spoed-elektricien-amsterdam'
     | '/en-gb/stroomstoring-amsterdam'
+    | '/en-gb/upgrade-power-connection-liander'
     | '/en-gb/'
     | '/_authenticated/admin/aanmeldingen'
     | '/_authenticated/admin/advertentiecontacten'
@@ -2076,6 +2089,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnGbStroomstoringAmsterdamRouteImport
       parentRoute: typeof EnGbRoute
     }
+    '/en-gb/upgrade-power-connection-liander': {
+      id: '/en-gb/upgrade-power-connection-liander'
+      path: '/upgrade-power-connection-liander'
+      fullPath: '/en-gb/upgrade-power-connection-liander'
+      preLoaderRoute: typeof EnGbUpgradePowerConnectionLianderRouteImport
+      parentRoute: typeof EnGbRoute
+    }
     '/_authenticated/admin/aanmeldingen': {
       id: '/_authenticated/admin/aanmeldingen'
       path: '/admin/aanmeldingen'
@@ -2428,6 +2448,7 @@ interface EnGbRouteChildren {
   EnGbRecentJobsRoute: typeof EnGbRecentJobsRoute
   EnGbSpoedElektricienAmsterdamRoute: typeof EnGbSpoedElektricienAmsterdamRoute
   EnGbStroomstoringAmsterdamRoute: typeof EnGbStroomstoringAmsterdamRoute
+  EnGbUpgradePowerConnectionLianderRoute: typeof EnGbUpgradePowerConnectionLianderRoute
   EnGbIndexRoute: typeof EnGbIndexRoute
 }
 
@@ -2454,6 +2475,8 @@ const EnGbRouteChildren: EnGbRouteChildren = {
   EnGbRecentJobsRoute: EnGbRecentJobsRoute,
   EnGbSpoedElektricienAmsterdamRoute: EnGbSpoedElektricienAmsterdamRoute,
   EnGbStroomstoringAmsterdamRoute: EnGbStroomstoringAmsterdamRoute,
+  EnGbUpgradePowerConnectionLianderRoute:
+    EnGbUpgradePowerConnectionLianderRoute,
   EnGbIndexRoute: EnGbIndexRoute,
 }
 

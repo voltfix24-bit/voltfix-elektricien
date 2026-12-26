@@ -76,6 +76,9 @@ export const lianderTariffs = {
 export const eurCentsNl = (n: number) =>
   `€ ${n.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?=,))/g, ".")}`;
 
+/** Amount with cents, English notation: "€390.36". */
+export const eurCentsEn = (n: number) => `€${n.toFixed(2).replace(/\B(?=(\d{3})+(?=\.))/g, ",")}`;
+
 // ---------------------------------------------------------------------------
 // Format helpers — NL gebruikt "€ 120" (met spatie), EN "€120" (zonder spatie)
 // ---------------------------------------------------------------------------
