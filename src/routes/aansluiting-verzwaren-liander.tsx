@@ -11,6 +11,7 @@ const photo = "/images/work/groepenkast-3-fase-amsterdam-west-1200.webp";
 const link = "font-medium text-primary underline underline-offset-4";
 
 // Vakkennis van de eigenaar (26-12-2026), feiten en tarieven van liander.nl.
+// 316 van 386 aanvragen zonder juiste hoofdschakelaar: eigen telling van de eigenaar.
 const faqs = [
   {
     q: "Wat kost het om van 1-fase naar 3-fase te gaan bij Liander?",
@@ -215,7 +216,7 @@ function Page() {
 
         <h2>Wat gaat er vaak mis bij de aanvraag?</h2>
         <ul>
-          <li><strong>De aanvraag is te vroeg.</strong> Dit zien wij het vaakst. De 4-polige hoofdschakelaar zit er nog niet in. Dan kan Liander het werk niet inplannen en krijgt u de aanvraag terug.</li>
+          <li><strong>De aanvraag is te vroeg.</strong> De 4-polige hoofdschakelaar zit er dan nog niet in. Dit zien wij het vaakst: bij ongeveer 316 van de 386 aanvragen die wij de afgelopen jaren kregen. Dat is ruim 8 op de 10. Liander kan het werk dan niet inplannen en u krijgt de aanvraag terug.</li>
           <li><strong>De foto is onduidelijk.</strong> De hoofdschakelaar moet goed te zien zijn.</li>
           <li><strong>De verkeerde aansluitwaarde is gekozen.</strong> Reken niet alleen met het nieuwe apparaat, maar met alles wat tegelijk aanstaat.</li>
         </ul>
