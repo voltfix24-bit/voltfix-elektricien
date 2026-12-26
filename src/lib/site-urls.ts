@@ -41,6 +41,7 @@ export const SITE_ENTRIES: SitemapEntry[] = [
   { path: "/laadpaal-amsterdam", changefreq: "monthly", priority: "0.9", lastmod: "2026-12-24" },
   { path: "/aarding-amsterdam", changefreq: "monthly", priority: "0.9", lastmod: "2026-12-25" },
   { path: "/uitgevoerde-klussen", changefreq: "monthly", priority: "0.7", lastmod: "2026-12-25" },
+  { path: "/aansluiting-verzwaren-liander", changefreq: "monthly", priority: "0.8", lastmod: "2026-12-26" },
   { path: "/groepenkast-samenstellen", changefreq: "monthly", priority: "0.7", lastmod: "2026-12-24" },
   { path: "/veelgestelde-vragen", changefreq: "monthly", priority: "0.7", lastmod: "2026-12-24" },
   { path: "/over-ons", changefreq: "yearly", priority: "0.5", lastmod: "2026-12-24" },

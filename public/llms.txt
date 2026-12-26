@@ -85,6 +85,7 @@
 - [Over ons](https://www.voltfix.nl/over-ons): wie VoltFix is en waar we voor staan.
 - [Contact & offerte](https://www.voltfix.nl/contact): neem contact op of vraag een offerte aan.
 - [Perilex stekker uitleg](https://www.voltfix.nl/perilex-stekker): uitleg over perilex-stekkers en aansluitingen.
+- [Aansluiting verzwaren bij Liander](https://www.voltfix.nl/aansluiting-verzwaren-liander): gids over 1-fase naar 3-fase in Amsterdam: hoofdschakelaar, aanvraag, kosten, wachttijd en stijgleidingen.
 - [Groepenkast samenstellen](https://www.voltfix.nl/groepenkast-samenstellen): uitleg over het samenstellen van een groepenkast.
 
 ## Social & profielen

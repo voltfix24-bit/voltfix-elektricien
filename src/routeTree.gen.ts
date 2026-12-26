@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as R3FaseAansluitingAmsterdamRouteImport } from './routes/3-fase-aansluiting-amsterdam'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AanmeldenRouteImport } from './routes/aanmelden'
+import { Route as AansluitingVerzwarenLianderRouteImport } from './routes/aansluiting-verzwaren-liander'
 import { Route as AanvullenRouteImport } from './routes/aanvullen'
 import { Route as AardingAmsterdamRouteImport } from './routes/aarding-amsterdam'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -145,6 +146,12 @@ const AanmeldenRoute = AanmeldenRouteImport.update({
   path: '/aanmelden',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AansluitingVerzwarenLianderRoute =
+  AansluitingVerzwarenLianderRouteImport.update({
+    id: '/aansluiting-verzwaren-liander',
+    path: '/aansluiting-verzwaren-liander',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AanvullenRoute = AanvullenRouteImport.update({
   id: '/aanvullen',
   path: '/aanvullen',
@@ -757,6 +764,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/3-fase-aansluiting-amsterdam': typeof R3FaseAansluitingAmsterdamRoute
   '/aanmelden': typeof AanmeldenRoute
+  '/aansluiting-verzwaren-liander': typeof AansluitingVerzwarenLianderRoute
   '/aanvullen': typeof AanvullenRoute
   '/aarding-amsterdam': typeof AardingAmsterdamRoute
   '/auth': typeof AuthRoute
@@ -873,6 +881,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/3-fase-aansluiting-amsterdam': typeof R3FaseAansluitingAmsterdamRoute
   '/aanmelden': typeof AanmeldenRoute
+  '/aansluiting-verzwaren-liander': typeof AansluitingVerzwarenLianderRoute
   '/aanvullen': typeof AanvullenRoute
   '/aarding-amsterdam': typeof AardingAmsterdamRoute
   '/auth': typeof AuthRoute
@@ -990,6 +999,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/3-fase-aansluiting-amsterdam': typeof R3FaseAansluitingAmsterdamRoute
   '/aanmelden': typeof AanmeldenRoute
+  '/aansluiting-verzwaren-liander': typeof AansluitingVerzwarenLianderRoute
   '/aanvullen': typeof AanvullenRoute
   '/aarding-amsterdam': typeof AardingAmsterdamRoute
   '/auth': typeof AuthRoute
@@ -1108,6 +1118,7 @@ export interface FileRouteTypes {
     | '/'
     | '/3-fase-aansluiting-amsterdam'
     | '/aanmelden'
+    | '/aansluiting-verzwaren-liander'
     | '/aanvullen'
     | '/aarding-amsterdam'
     | '/auth'
@@ -1224,6 +1235,7 @@ export interface FileRouteTypes {
     | '/'
     | '/3-fase-aansluiting-amsterdam'
     | '/aanmelden'
+    | '/aansluiting-verzwaren-liander'
     | '/aanvullen'
     | '/aarding-amsterdam'
     | '/auth'
@@ -1340,6 +1352,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/3-fase-aansluiting-amsterdam'
     | '/aanmelden'
+    | '/aansluiting-verzwaren-liander'
     | '/aanvullen'
     | '/aarding-amsterdam'
     | '/auth'
@@ -1458,6 +1471,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   R3FaseAansluitingAmsterdamRoute: typeof R3FaseAansluitingAmsterdamRoute
   AanmeldenRoute: typeof AanmeldenRoute
+  AansluitingVerzwarenLianderRoute: typeof AansluitingVerzwarenLianderRoute
   AanvullenRoute: typeof AanvullenRoute
   AardingAmsterdamRoute: typeof AardingAmsterdamRoute
   AuthRoute: typeof AuthRoute
@@ -1563,6 +1577,13 @@ declare module '@tanstack/react-router' {
       path: '/aanmelden'
       fullPath: '/aanmelden'
       preLoaderRoute: typeof AanmeldenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aansluiting-verzwaren-liander': {
+      id: '/aansluiting-verzwaren-liander'
+      path: '/aansluiting-verzwaren-liander'
+      fullPath: '/aansluiting-verzwaren-liander'
+      preLoaderRoute: typeof AansluitingVerzwarenLianderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aanvullen': {
@@ -2443,6 +2464,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   R3FaseAansluitingAmsterdamRoute: R3FaseAansluitingAmsterdamRoute,
   AanmeldenRoute: AanmeldenRoute,
+  AansluitingVerzwarenLianderRoute: AansluitingVerzwarenLianderRoute,
   AanvullenRoute: AanvullenRoute,
   AardingAmsterdamRoute: AardingAmsterdamRoute,
   AuthRoute: AuthRoute,
