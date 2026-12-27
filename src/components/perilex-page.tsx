@@ -1,3 +1,4 @@
+import { SparkyBlok } from '@/components/sparky-site/blok';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, Camera, Check, ExternalLink, Phone, ShieldCheck, Star } from 'lucide-react';
@@ -234,6 +235,8 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
         </nav>
       </div>
     </section>
+
+    <SparkyBlok plek="perilex" taal={en ? 'en' : 'nl'} />
 
     {/* SITUATIES */}
     <section id="situaties" className="scroll-mt-28 border-b border-border">

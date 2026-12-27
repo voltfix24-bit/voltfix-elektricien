@@ -1,3 +1,4 @@
+import { SparkyBlok } from '@/components/sparky-site/blok';
 import { useEffect, useState } from 'react';
 import { setBookingActive } from '@/lib/booking-active';
 import { ArrowRight, Camera, Check, ClipboardList, ShieldCheck } from 'lucide-react';
@@ -77,6 +78,7 @@ export function GroepenkastPage({ lang }: { lang: GroupLocale }) {
     </section>
 
     {/* Kort antwoord — direct citeerbaar voor zoek- en AI-machines */}
+    <SparkyBlok plek="groepenkast" taal={lang} />
     <section aria-label={en ? 'Short answer' : 'Kort antwoord'} className="border-b border-border bg-muted/40">
       <div className="mx-auto max-w-3xl px-4 py-6">
         <p className="text-base leading-relaxed">{groupShortAnswer[lang]}</p>

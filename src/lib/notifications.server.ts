@@ -106,6 +106,20 @@ function readGroupFields(answers: unknown): GroupBookingFields | null {
   }
 }
 
+/** De keuzes uit de Sparky-chat, of null bij elke andere aanvraag. Laadt de vragenlijsten alleen dan. */
+async function sparkyOpslag(quote: Pick<QuoteRow, 'service_answers'>) {
+  if (!(quote.service_answers as { sparky?: unknown } | null)?.sparky) return null
+  const { leesOpslag } = await import('./sparky/aanvraag')
+  return leesOpslag(quote.service_answers)
+}
+async function sparkyVoorKlant(
+  opslag: NonNullable<Awaited<ReturnType<typeof sparkyOpslag>>>,
+  locale: 'nl' | 'en',
+) {
+  const { voorKlant } = await import('./sparky/aanvraag')
+  return voorKlant(opslag.werkbon, locale)
+}
+
 async function runOne(
   supabase: SupabaseClient<Database>,
   quote: QuoteRow,
@@ -118,9 +132,11 @@ async function runOne(
   const perilex = perilexFollowUp(quote);
   if (kind === "internal_lead") {
     const { createAndDispatchLead } = await import("./leads-intake.server");
-    const isUrgent = /spoed|storing|urgent|emergency/i.test(
-      `${quote.job_type} ${quote.message ?? ""}`,
-    );
+    // Sparky zegt zelf of het spoed is. In zijn omschrijving staan vaste labels die anders meetellen.
+    const sparky = await sparkyOpslag(quote);
+    const isUrgent = sparky
+      ? sparky.spoed
+      : /spoed|storing|urgent|emergency/i.test(`${quote.job_type} ${quote.message ?? ""}`);
     // Keuzes uit het aanvraagformulier komen als losse velden mee; alleen de
     // toelichting van de klant blijft vrije tekst in de omschrijving.
     const fields = readGroupFields(quote.service_answers);
@@ -269,18 +285,21 @@ async function runOne(
   }
 
   if (!quote.email) return
+  // De omschrijving van Sparky is voor kantoor en altijd Nederlands. De klant krijgt zijn eigen taal.
+  const sparky = await sparkyOpslag(quote)
+  const klus = sparky ? await sparkyVoorKlant(sparky, locale) : null
   await sendTemplateEmail('quote-confirmation', quote.email, {
     idempotencyKey: `quote-confirmation-${quote.id}`,
     templateData: {
       name: quote.name,
-      jobType: quote.job_type,
-      message: perilex?.message ?? quote.message ?? undefined,
+      jobType: klus?.jobType ?? quote.job_type,
+      message: klus ? klus.message : perilex?.message ?? quote.message ?? undefined,
       postalCode: quote.postal_code ?? undefined,
       attachmentsCount: quote.attachment_paths?.length ?? 0,
       locale,
       appointmentDate: quote.appointment_date ?? undefined,
-      appointmentSlot: quote.appointment_slot ?? undefined,
-      appointmentNote: quote.appointment_note ?? undefined,
+      appointmentSlot: klus?.slot ?? quote.appointment_slot ?? undefined,
+      appointmentNote: klus ? undefined : quote.appointment_note ?? undefined,
     },
   })
 }

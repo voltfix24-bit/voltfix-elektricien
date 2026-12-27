@@ -6,6 +6,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { getBookingActive, getBookingActiveServer, setBookingActive, subscribeBookingActive } from "@/lib/booking-active";
 import { getPerilexSticky, getPerilexStickyServer, requestPerilexBooking, subscribePerilexSticky } from "@/lib/perilex-sticky";
 
+import { SparkyBalkKnop } from "@/components/sparky-site/blok";
 import { business, telHref, whatsappHref } from "@/lib/business";
 import { whatsappMessageFor } from "@/lib/whatsapp-messages";
 import { useLocale, useT } from "@/lib/i18n";
@@ -60,6 +61,7 @@ export function MobileCtaBar() {
           {t.callDirect} · <span className="whitespace-nowrap">{business.phoneDisplay}</span>
         </span>
       </a>
+      <SparkyBalkKnop taal={locale} />
       <a
         href={whatsappHref(waMessage, { campaign: pathname, content: "mobile-bar", term: locale })}
         target="_blank"

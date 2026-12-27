@@ -1,0 +1,68 @@
+import { useEffect, useSyncExternalStore } from "react";
+import { getRouteApi } from "@tanstack/react-router";
+import type { Actie } from "@/lib/sparky/gesprek";
+import type { SparkyPlek } from "@/lib/sparky/schakelaar";
+
+/**
+ * De knoppen op de pagina vragen om de chat, de chat zelf wordt pas dan geladen. Dit bestand is
+ * bewust klein: het zit in de gewone website.
+ */
+export type Oproep = {
+  /** De eerste stap die bij de pagina past. */
+  start?: Actie[];
+  /** Een voorbeeldvraag, alsof de klant hem typt. */
+  zin?: string;
+  /** Begin opnieuw, ook als er al een gesprek loopt. */
+  nieuw?: boolean;
+};
+type Stand = { oproep: Oproep | null; loopt: boolean; laadt: boolean; mislukt: boolean };
+const LEEG: Stand = { oproep: null, loopt: false, laadt: false, mislukt: false };
+let stand = LEEG;
+const luisteraars = new Set<() => void>();
+export const zetSparky = (n: Partial<Stand>) => {
+  stand = { ...stand, ...n };
+  luisteraars.forEach((l) => l());
+};
+export const useSparkyStand = () =>
+  useSyncExternalStore(
+    (l) => {
+      luisteraars.add(l);
+      return () => luisteraars.delete(l);
+    },
+    () => stand,
+    () => LEEG,
+  );
+/** Laadde de chat eerder niet, dan helpt nog een tik niet. De melding blijft dan staan. */
+export const vraagSparky = (oproep: Oproep) => {
+  if (!stand.mislukt) zetSparky({ oproep, laadt: true });
+};
+
+/** Staat er nog een gesprek in dit tabblad? Zonder de chat te laden. */
+export function gesprekLoopt(): boolean {
+  try {
+    const b = JSON.parse(sessionStorage.getItem("sparky:gesprek") ?? "null");
+    return Array.isArray(b?.gesprek?.pad) && b.gesprek.pad.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+const root = getRouteApi("__root__");
+/** De plekken waar Sparky aan staat. Leeg betekent: de website is precies zoals zonder Sparky. */
+export function useSparkyPlekken(): readonly SparkyPlek[] {
+  const data = root.useLoaderData() as { sparky?: SparkyPlek[] } | undefined;
+  return data?.sparky ?? [];
+}
+
+/** Met één blok op de pagina weten we ook welke eerste stap bij de knop onderaan hoort. */
+let paginaStart: Actie[] | undefined;
+export const leesPaginaStart = () => paginaStart;
+export function usePaginaStart(start: Actie[] | undefined, aan: boolean) {
+  useEffect(() => {
+    if (!aan) return;
+    paginaStart = start;
+    return () => {
+      paginaStart = undefined;
+    };
+  }, [start, aan]);
+}

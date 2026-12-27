@@ -7,10 +7,11 @@ import {
   uuidPattern,
   validateAttachmentSet,
   type AttachmentChoice,
+  type AttachmentMime,
 } from "./attachments";
 
 type Client = SupabaseClient<Database>;
-type StoredChoice = AttachmentChoice & { linkedTo: string | null };
+type StoredChoice = AttachmentChoice & { linkedTo: string | null; mime: AttachmentMime };
 const rules = attachmentRulesFor("perilex");
 
 // Eén selectie voor de dossiergegevens, ontbrekende informatie en koppeling.
@@ -50,7 +51,7 @@ export async function readDraftAttachments(
     const category = selection ? selection.find((item) => item.id === id)?.category : row.category;
     if (!isAttachmentCategory(category)) return invalid;
     if (row.quote_request_id && row.category !== category) return invalid;
-    files.push({ id, category, linkedTo: row.quote_request_id });
+    files.push({ id, category, linkedTo: row.quote_request_id, mime });
   }
   return { ok: true, files };
 }

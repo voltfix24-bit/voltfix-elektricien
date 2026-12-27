@@ -1,3 +1,4 @@
+import { SparkyBoven, useSparkyBoven } from "@/components/sparky-site/blok";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -238,10 +239,13 @@ function RatePanel() {
 
 function Home() {
   const track = useTrackConversion();
+  const sparky = useSparkyBoven();
   return (
     <>
       {/* 01 — HERO met bewijs */}
-      <section className="relative overflow-hidden bg-background text-foreground">
+      <section
+        className={`relative overflow-hidden text-foreground ${sparky ? "vf-lila" : "bg-background"}`}
+      >
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 right-1/3 h-[520px] w-[520px] rounded-full bg-primary/10 blur-3xl" />
           <div className="absolute -bottom-40 -left-32 h-[520px] w-[520px] rounded-full bg-butter/50 blur-3xl" />
@@ -249,25 +253,31 @@ function Home() {
 
         <div className="relative z-10 mx-auto grid max-w-7xl gap-8 px-4 pb-10 pt-6 sm:pt-10 lg:grid-cols-[55fr_45fr] lg:items-center lg:pt-16">
           <div className="flex max-w-xl flex-col justify-center">
-            <a
-              href={telHref}
-              className="gtm-cta-call inline-flex w-fit items-center min-h-11 gap-2 rounded-full bg-destructive px-3.5 t-meta font-bold text-destructive-foreground shadow-md ring-1 ring-destructive/70"
-              data-gtm="cta-call"
-              data-gtm-location="home-hero-urgency"
-              onClick={() => track("call", "home-hero-urgency")}
-              aria-label="24/7 emergency — call now"
-            >
-              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-destructive-foreground/20">
-                <Zap className="h-3 w-3" fill="currentColor" />
-              </span>
-              24/7 Emergency — Call Now
-            </a>
+            {sparky ? (
+              <SparkyBoven taal="en" />
+            ) : (
+              <>
+                <a
+                  href={telHref}
+                  className="gtm-cta-call inline-flex w-fit items-center min-h-11 gap-2 rounded-full bg-destructive px-3.5 t-meta font-bold text-destructive-foreground shadow-md ring-1 ring-destructive/70"
+                  data-gtm="cta-call"
+                  data-gtm-location="home-hero-urgency"
+                  onClick={() => track("call", "home-hero-urgency")}
+                  aria-label="24/7 emergency — call now"
+                >
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-destructive-foreground/20">
+                    <Zap className="h-3 w-3" fill="currentColor" />
+                  </span>
+                  24/7 Emergency — Call Now
+                </a>
 
-            <h1 className="mt-5 t-display text-balance">
-              <span className="text-foreground">Electrician in Amsterdam</span>
-              <br />
-              <span className="text-primary">Power outage? Call now, 24/7.</span>
-            </h1>
+                <h1 className="mt-5 t-display text-balance">
+                  <span className="text-foreground">Electrician in Amsterdam</span>
+                  <br />
+                  <span className="text-primary">Power outage? Call now, 24/7.</span>
+                </h1>
+              </>
+            )}
 
             <p className="mt-4 measure t-body font-medium text-foreground/85">
               Call, speak directly to an electrician and know the cost up front.

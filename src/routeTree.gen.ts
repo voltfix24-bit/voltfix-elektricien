@@ -109,6 +109,7 @@ import { Route as AuthenticatedAdminVandaagRouteImport } from './routes/_authent
 import { Route as ApiAdminAttachmentRouteImport } from './routes/api/admin/attachment'
 import { Route as ApiPublicPerilexAttachmentRouteImport } from './routes/api/public/perilex-attachment'
 import { Route as ApiPublicQuoteRequestRouteImport } from './routes/api/public/quote-request'
+import { Route as ApiPublicSparkyBerichtRouteImport } from './routes/api/public/sparky-bericht'
 import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as AuthenticatedAdminLeadsPlakkenRouteImport } from './routes/_authenticated/admin.leads_.plakken'
 import { Route as AuthenticatedAdminOffertesIdRouteImport } from './routes/_authenticated/admin.offertes_.$id'
@@ -679,6 +680,11 @@ const ApiPublicQuoteRequestRoute = ApiPublicQuoteRequestRouteImport.update({
   path: '/api/public/quote-request',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSparkyBerichtRoute = ApiPublicSparkyBerichtRouteImport.update({
+  id: '/api/public/sparky-bericht',
+  path: '/api/public/sparky-bericht',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailEventsRoute = LovableEmailEventsRouteImport.update({
   id: '/lovable/email/events',
   path: '/lovable/email/events',
@@ -928,6 +934,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/attachment': typeof ApiAdminAttachmentRoute
   '/api/public/perilex-attachment': typeof ApiPublicPerilexAttachmentRoute
   '/api/public/quote-request': typeof ApiPublicQuoteRequestRoute
+  '/api/public/sparky-bericht': typeof ApiPublicSparkyBerichtRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin/leads/plakken': typeof AuthenticatedAdminLeadsPlakkenRoute
   '/admin/offertes/$id': typeof AuthenticatedAdminOffertesIdRoute
@@ -1054,6 +1061,7 @@ export interface FileRoutesByTo {
   '/api/admin/attachment': typeof ApiAdminAttachmentRoute
   '/api/public/perilex-attachment': typeof ApiPublicPerilexAttachmentRoute
   '/api/public/quote-request': typeof ApiPublicQuoteRequestRoute
+  '/api/public/sparky-bericht': typeof ApiPublicSparkyBerichtRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/admin/leads/plakken': typeof AuthenticatedAdminLeadsPlakkenRoute
   '/admin/offertes/$id': typeof AuthenticatedAdminOffertesIdRoute
@@ -1183,6 +1191,7 @@ export interface FileRoutesById {
   '/api/admin/attachment': typeof ApiAdminAttachmentRoute
   '/api/public/perilex-attachment': typeof ApiPublicPerilexAttachmentRoute
   '/api/public/quote-request': typeof ApiPublicQuoteRequestRoute
+  '/api/public/sparky-bericht': typeof ApiPublicSparkyBerichtRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/_authenticated/admin/leads_/plakken': typeof AuthenticatedAdminLeadsPlakkenRoute
   '/_authenticated/admin/offertes_/$id': typeof AuthenticatedAdminOffertesIdRoute
@@ -1312,6 +1321,7 @@ export interface FileRouteTypes {
     | '/api/admin/attachment'
     | '/api/public/perilex-attachment'
     | '/api/public/quote-request'
+    | '/api/public/sparky-bericht'
     | '/lovable/email/events'
     | '/admin/leads/plakken'
     | '/admin/offertes/$id'
@@ -1438,6 +1448,7 @@ export interface FileRouteTypes {
     | '/api/admin/attachment'
     | '/api/public/perilex-attachment'
     | '/api/public/quote-request'
+    | '/api/public/sparky-bericht'
     | '/lovable/email/events'
     | '/admin/leads/plakken'
     | '/admin/offertes/$id'
@@ -1566,6 +1577,7 @@ export interface FileRouteTypes {
     | '/api/admin/attachment'
     | '/api/public/perilex-attachment'
     | '/api/public/quote-request'
+    | '/api/public/sparky-bericht'
     | '/lovable/email/events'
     | '/_authenticated/admin/leads_/plakken'
     | '/_authenticated/admin/offertes_/$id'
@@ -1652,6 +1664,7 @@ export interface RootRouteChildren {
   ApiAdminAttachmentRoute: typeof ApiAdminAttachmentRoute
   ApiPublicPerilexAttachmentRoute: typeof ApiPublicPerilexAttachmentRoute
   ApiPublicQuoteRequestRoute: typeof ApiPublicQuoteRequestRoute
+  ApiPublicSparkyBerichtRoute: typeof ApiPublicSparkyBerichtRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicBookingBalanceRoute: typeof ApiPublicBookingBalanceRoute
   ApiPublicHooksAdsOutboxRoute: typeof ApiPublicHooksAdsOutboxRoute
@@ -2380,6 +2393,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicQuoteRequestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sparky-bericht': {
+      id: '/api/public/sparky-bericht'
+      path: '/api/public/sparky-bericht'
+      fullPath: '/api/public/sparky-bericht'
+      preLoaderRoute: typeof ApiPublicSparkyBerichtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/events': {
       id: '/lovable/email/events'
       path: '/lovable/email/events'
@@ -2737,6 +2757,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminAttachmentRoute: ApiAdminAttachmentRoute,
   ApiPublicPerilexAttachmentRoute: ApiPublicPerilexAttachmentRoute,
   ApiPublicQuoteRequestRoute: ApiPublicQuoteRequestRoute,
+  ApiPublicSparkyBerichtRoute: ApiPublicSparkyBerichtRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicBookingBalanceRoute: ApiPublicBookingBalanceRoute,
   ApiPublicHooksAdsOutboxRoute: ApiPublicHooksAdsOutboxRoute,

@@ -38,7 +38,11 @@ import {
   type PerilexPriceSnapshot,
 } from '@/lib/booking/perilex-routing'
 import { conflictsWithRate, perilexRate } from "@/lib/booking/perilex-planning";
-import { parseAttachmentSelection, requiredFollowUpItems } from '@/lib/booking/attachments'
+import {
+  attachmentStoragePath,
+  parseAttachmentSelection,
+  requiredFollowUpItems,
+} from '@/lib/booking/attachments'
 import { linkDraftAttachments, readDraftAttachments } from '@/lib/booking/draft-attachments.server'
 
 // ---------------------------------------------------------------------------
@@ -363,6 +367,45 @@ export const Route = createFileRoute('/api/public/quote-request')({
           turnstileToken: form.get('turnstileToken') ? String(form.get('turnstileToken')) : '',
         }
 
+        // Aanvraag uit de Sparky-chat. De browser stuurt codes en eigen woorden; soort klus,
+        // omschrijving, prijs en moment bepaalt de server zelf.
+        const sparkyRaw = form.get('sparkyBooking')
+        let sparky: import('@/lib/sparky/aanvraag').GelezenAanvraag | null = null
+        let sparkyIssue: import('@/lib/sparky/aanvraag').Weigering | null = null
+        let sparkyStored: import('@/lib/sparky/aanvraag').SparkyOpslag | null = null
+        const sparkyError = (status: number, code: string) =>
+          Response.json({ success: false, code, error: 'Sparky request rejected' }, { status })
+        if (sparkyRaw !== null) {
+          const { sparkyStaatAan } = await import('@/lib/sparky/schakelaar.server')
+          if (!sparkyStaatAan()) return sparkyError(403, 'uit')
+          if (typeof sparkyRaw !== 'string' || form.get('groupBooking') !== null || form.get('perilexBooking') !== null) {
+            return sparkyError(400, 'ongeldig')
+          }
+          const { alsAanvraag, keurAanvraag, leesAanvraag } = await import('@/lib/sparky/aanvraag')
+          const gelezen = leesAanvraag(sparkyRaw)
+          if (!gelezen.ok) return sparkyError(gelezen.code === 'gevaar' ? 422 : 400, gelezen.code)
+          sparky = gelezen.aanvraag
+          // Prijs en moment veranderen met de tijd. Een herhaalde poging van een aanvraag die al
+          // is opgeslagen mag daar niet op stranden, dus de weigering volgt pas verderop.
+          sparkyIssue = keurAanvraag(sparky.werkbon)
+          raw.jobType = 'Sparky'
+          raw.message = undefined
+          raw.locale = sparky.werkbon.taal
+          if (!sparkyIssue) {
+            const { opslag, ...velden } = alsAanvraag(
+              sparky,
+              { naam: raw.name, telefoon: raw.phone, email: raw.email || null, postcode: raw.postalCode },
+              parseAttachmentSelection(form)?.length ?? 0,
+            )
+            sparkyStored = opslag
+            raw.jobType = velden.jobType
+            raw.message = velden.message
+            raw.appointmentDate = velden.appointmentDate ?? undefined
+            raw.appointmentSlot = velden.appointmentSlot ?? undefined
+            raw.appointmentNote = velden.appointmentNote
+          }
+        }
+
         const parsed = bodySchema.safeParse(raw)
         if (!parsed.success) {
           return jsonError(400, 'Invalid form data', parsed.error.flatten())
@@ -674,21 +717,36 @@ export const Route = createFileRoute('/api/public/quote-request')({
         // Een herhaalde poging van een al opgeslagen aanvraag (zelfde
         // herhaalsleutel) telt niet als piek: die krijgt verderop gewoon
         // dezelfde aanvraag terug in plaats van een controledossier.
-        const burstIdemRaw = String(form.get('idempotencyKey') ?? '').trim().slice(0, 100)
-        const isKnownRetry = /^[A-Za-z0-9_-]{8,100}$/.test(burstIdemRaw)
-          ? Boolean((await supabase.from('quote_requests').select('id').eq('idempotency_key', burstIdemRaw).maybeSingle()).data)
-          : false
+        const idempotencyKeyRaw = String(form.get('idempotencyKey') ?? '').trim().slice(0, 100)
+        const idempotencyKey = /^[A-Za-z0-9_-]{8,100}$/.test(idempotencyKeyRaw) ? idempotencyKeyRaw : null
+        const reviewError = () => jsonError(503, data.locale === 'en'
+          ? 'We could not save your request. Please try again.'
+          : 'We konden je aanvraag niet opslaan. Probeer het opnieuw.')
+        const lookup = (key: string) => supabase.from('quote_requests')
+          .select('id, request_hash, service_answers, name, phone, email, postal_code, street, house_number, city, job_type, message, locale, source_path')
+          .eq('idempotency_key', key).maybeSingle()
+        if (sparky && !idempotencyKey) return sparkyError(400, 'ongeldig')
+        const found = idempotencyKey ? await lookup(idempotencyKey) : null
+        if (sparky && found?.error) return reviewError()
+        const existing = found?.data ?? null
+        const isKnownRetry = Boolean(existing)
+        let reviewReason: string | null = null
+        if (sparkyIssue && !isKnownRetry) return sparkyError(sparkyIssue === 'ongeldig' ? 400 : 409, sparkyIssue)
         if (!isKnownRetry) {
           const windowStart = burstWindowStart()
+          // Vastgehouden Sparky-aanvragen tellen niet mee, anders houden ze de gewone formulieren langer dicht.
           const sender = await supabase
             .from('quote_requests')
             .select('id', { count: 'exact', head: true })
             .gte('created_at', windowStart)
+            .neq('notification_status', 'spam_review')
             .or(`ip_hash.eq.${ipHash ?? '-'},phone.eq.${data.phone}`)
           const overall = await supabase
             .from('quote_requests')
             .select('id', { count: 'exact', head: true })
             .gte('created_at', windowStart)
+            .neq('notification_status', 'spam_review')
+          if (sparky && (sender.error || overall.error)) return reviewError()
           const decision = burstDecision({
             sameSender: sender.count ?? 0,
             total: overall.count ?? 0,
@@ -704,28 +762,25 @@ export const Route = createFileRoute('/api/public/quote-request')({
           }
           if (decision.hold) {
             console.warn('Quote request held by burst guard', decision.reason)
-            const storedForReview = await storeBurstReviewLead(
-              {
-                name: data.name,
-                phone: data.phone,
-                email: data.email ?? null,
-                postalCode: data.postalCode ?? null,
-                jobType: data.jobType,
-                description: data.message ?? null,
-                source: 'website_form',
-                sourcePath: data.sourcePath ?? null,
-              },
-              decision.reason,
-            )
-            if (!storedForReview) {
-              return jsonError(
-                503,
-                data.locale === 'en'
-                  ? 'We could not save your request. Please try again.'
-                  : 'We konden je aanvraag niet opslaan. Probeer het opnieuw.',
+            if (sparky) {
+              reviewReason = decision.reason
+            } else {
+              const storedForReview = await storeBurstReviewLead(
+                {
+                  name: data.name,
+                  phone: data.phone,
+                  email: data.email ?? null,
+                  postalCode: data.postalCode ?? null,
+                  jobType: data.jobType,
+                  description: data.message ?? null,
+                  source: 'website_form',
+                  sourcePath: data.sourcePath ?? null,
+                },
+                decision.reason,
               )
+              if (!storedForReview) return reviewError()
+              return Response.json({ success: true })
             }
-            return Response.json({ success: true })
           }
         }
 
@@ -735,8 +790,6 @@ export const Route = createFileRoute('/api/public/quote-request')({
         // afgedwongen; een uitgeschakelde knop alleen is onvoldoende. Een
         // vernieuwd Turnstile-token verandert de zakelijke inhoud niet.
         // -------------------------------------------------------------------
-        const idempotencyKeyRaw = String(form.get('idempotencyKey') ?? '').trim().slice(0, 100)
-        const idempotencyKey = /^[A-Za-z0-9_-]{8,100}$/.test(idempotencyKeyRaw) ? idempotencyKeyRaw : null
         const attachmentDraftId = String(form.get('attachmentDraftId') ?? '').toLowerCase()
         const selection = parseAttachmentSelection(form)
         const invalidFiles = () => jsonError(400, data.locale === 'en'
@@ -745,11 +798,21 @@ export const Route = createFileRoute('/api/public/quote-request')({
         const attachmentError = () => jsonError(503, data.locale === 'en'
           ? 'We could not attach your files. Please try sending again.'
           : 'We konden je bestanden niet koppelen. Probeer het opnieuw te versturen.')
-        if (selection === undefined || (!perilexSnapshot && (attachmentDraftId || selection !== null))) {
+        if (selection === undefined || (!perilexSnapshot && !sparky && (attachmentDraftId || selection !== null))) {
           return invalidFiles()
         }
+        // Bij Sparky telt wat de klant stuurde, niet de tekst die de server ervan maakt: die kan na
+        // een update van de vragenlijst anders zijn terwijl het dezelfde aanvraag is.
         const requestHash = await sha256Hex(
-          JSON.stringify({
+          JSON.stringify(sparky ? {
+            name: data.name,
+            phone: data.phone,
+            email: data.email,
+            postalCode: data.postalCode,
+            sparky: sparkyRaw,
+            attachmentDraftId,
+            selection,
+          } : {
             name: data.name,
             phone: data.phone,
             email: data.email,
@@ -767,26 +830,19 @@ export const Route = createFileRoute('/api/public/quote-request')({
         // Eerst herkennen of deze aanvraag al bestaat, dan pas de bestanden lezen. Na een
         // verloren antwoord horen die bij de vorige aanvraag: met andere gegevens moet de
         // klant dan 409 krijgen (nieuwe aanvraag) en geen bestandsfout waar hij in vastloopt.
-        const { data: existing } = idempotencyKey
-          ? await supabase
-              .from('quote_requests')
-              .select('id, request_hash')
-              .eq('idempotency_key', idempotencyKey)
-              .maybeSingle()
-          : { data: null }
-        if (existing?.request_hash && existing.request_hash !== requestHash) {
-          return jsonError(
-            409,
-            data.locale === 'en'
-              ? 'This request was already sent with different details. Please try again.'
-              : 'Deze aanvraag is al verstuurd met andere gegevens. Probeer opnieuw te versturen.',
-          )
-        }
+        const conflict = () => jsonError(
+          409,
+          data.locale === 'en'
+            ? 'This request was already sent with different details. Please try again.'
+            : 'Deze aanvraag is al verstuurd met andere gegevens. Probeer opnieuw te versturen.',
+        )
+        if (existing?.request_hash && existing.request_hash !== requestHash) return conflict()
+        if (sparky && (files.length || meterCabinetPhoto)) return invalidFiles()
         const draft = await readDraftAttachments(supabase, attachmentDraftId, selection)
         if (!draft.ok) return draft.status === 400 ? invalidFiles() : attachmentError()
         const linkFiles = (id: string) => linkDraftAttachments(supabase, attachmentDraftId, draft.files, id)
 
-        // Standaard Perilex-aanvraag doorzetten naar VoltFix Booking. Standaard
+        // Sparky of standaard Perilex doorzetten naar VoltFix Booking. Standaard
         // uit, alleen server-naar-server, pas ná opslag,
         // en nooit van invloed op het antwoord aan de klant.
         const emails = [
@@ -794,9 +850,18 @@ export const Route = createFileRoute('/api/public/quote-request')({
           ...(data.email && !formTest ? [{ kind: "customer_email" as const }] : []),
         ];
         const forwardToBooking = async (quoteRequestId: string, imagePaths: string[]) => {
-          if (!perilexSnapshot || !perilexAnswers) return;
+          if (!sparkyStored && !perilexSnapshot) return;
           try {
             const { queueBookingForward } = await import("@/lib/booking-forward.server");
+            if (sparky && sparkyStored && idempotencyKey && !reviewReason && draft.ok) {
+              return await queueBookingForward(supabase, {
+                hostname: new URL(request.url).hostname, isTest: Boolean(formTest),
+                quoteRequestId, idempotencyKey, name: data.name, phone: data.phone,
+                email: data.email ?? null, postalCode: data.postalCode ?? '',
+                address: sparky.adres, sparky: sparkyStored, photoCount: draft.files.length,
+              }, process.env, { imagePaths, emails })
+            }
+            if (!perilexSnapshot || !perilexAnswers) return;
             return await queueBookingForward(
               supabase,
               {
@@ -825,19 +890,45 @@ export const Route = createFileRoute('/api/public/quote-request')({
           }
         }
 
-        if (existing) {
-          // Herhaalde poging na een verloren antwoord: dezelfde aanvraag-ID,
-          // maar wel controleren of de opvolgtaken echt bestaan en draaien,
-          // én of de eerder geüploade bijlagen alsnog gekoppeld worden.
-          if (!await linkFiles(existing.id)) return attachmentError()
+        type Saved = NonNullable<typeof existing>
+        const finishReview = async (quote: Saved, reason: string) => {
+          const stored = await storeBurstReviewLead({
+            name: quote.name,
+            phone: quote.phone,
+            email: quote.email,
+            postalCode: quote.postal_code,
+            address: [quote.street, quote.house_number].filter(Boolean).join(' '),
+            city: quote.city,
+            jobType: quote.job_type,
+            description: quote.message,
+            locale: quote.locale === 'en' ? 'en' : 'nl',
+            source: 'website_form',
+            sourcePath: quote.source_path,
+          }, reason, quote.id)
+          return stored ? Response.json({ success: true, stored: true }) : reviewError()
+        }
+        // Ook na een unieke-sleutelconflict beslist uitsluitend de opgeslagen rij.
+        const retry = async (quote: Saved) => {
+          if (quote.request_hash && quote.request_hash !== requestHash) return conflict()
+          if (!await linkFiles(quote.id)) return attachmentError()
+          const answers = quote.service_answers
+          if (answers && typeof answers === 'object' && 'sparky_review' in answers) {
+            return typeof answers.sparky_review === 'string'
+              ? finishReview(quote, answers.sparky_review) : reviewError()
+          }
           if (formTest) {
             const { bindFormTestLink } = await import('@/lib/form-test-link.server')
-            await bindFormTestLink(supabase as any, formTest.linkId, existing.id)
+            await bindFormTestLink(supabase as any, formTest.linkId, quote.id)
           }
-          await recoverFollowUp(supabase, existing.id, formTest ? null : data.email, Boolean(formTest))
-          return Response.json({ success: true, id: existing.id, duplicate: true })
+          await recoverFollowUp(supabase, quote.id, formTest ? null : data.email, Boolean(formTest))
+          return Response.json({ success: true, id: quote.id, duplicate: true })
         }
-        if (draft.files.some(file => file.linkedTo)) return invalidFiles()
+        if (existing) return retry(existing)
+        if (draft.files.some(file => file.linkedTo)) {
+          // De andere poging kan tussen de eerste lezing en de fotocontrole klaar zijn.
+          const winner = sparky && idempotencyKey ? (await lookup(idempotencyKey)).data : null
+          return winner ? retry(winner) : invalidFiles()
+        }
         const usableMeterCabinetPhoto = meterCabinetPhoto && meterCabinetAllowed && meterCabinetPhoto.size <= MAX_ATTACHMENT_BYTES && ALLOWED_MIME.has(meterCabinetPhoto.type)
           ? meterCabinetPhoto
           : null
@@ -899,6 +990,22 @@ export const Route = createFileRoute('/api/public/quote-request')({
         }
 
         const attachmentCategories = draft.files.map(file => file.category)
+        // Foto's uit Sparky staan al in de beveiligde opslag. De monteur ziet ze via de leadbucket,
+        // kantoor via de link in de mail. Lukt een kopie niet, dan gaat de aanvraag gewoon door.
+        if (sparky) {
+          await Promise.all(draft.files.map(async (file) => {
+            const path = attachmentStoragePath(attachmentDraftId, file.id, file.mime)
+            uploadedPaths.push(path)
+            if (reviewReason || file.mime === 'application/pdf') return
+            const { data: blob, error } = await supabase.storage.from('quote-attachments').download(path)
+            if (error || !blob) return console.error('Sparky photo copy failed', error?.message)
+            const { error: copyError } = await supabase.storage
+              .from('lead-attachments')
+              .upload(path, new Uint8Array(await blob.arrayBuffer()), { contentType: file.mime, upsert: true })
+            if (copyError) console.error('Sparky photo copy failed', copyError.message)
+            else leadImagePaths.push(path)
+          }))
+        }
         const followUpItems = perilexSnapshot
           ? requiredFollowUpItems({
               route: perilexSnapshot.route,
@@ -918,9 +1025,9 @@ export const Route = createFileRoute('/api/public/quote-request')({
             phone: data.phone,
             email: data.email,
             postal_code: data.postalCode,
-            street: groupBooking?.street ?? perilexAddress?.street ?? null,
-            house_number: groupBooking?.houseNumber ?? perilexAddress?.houseNumber ?? null,
-            city: groupBooking?.city ?? perilexAddress?.city ?? null,
+            street: groupBooking?.street ?? perilexAddress?.street ?? sparky?.adres.straat ?? null,
+            house_number: groupBooking?.houseNumber ?? perilexAddress?.houseNumber ?? sparky?.adres.huisnummer ?? null,
+            city: groupBooking?.city ?? perilexAddress?.city ?? sparky?.adres.plaats ?? null,
             job_type: data.jobType,
             message: data.message ?? null,
             locale: data.locale,
@@ -939,7 +1046,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
             ip_hash: ipHash,
             booking_service: bookingServiceId,
             booking_intent: bookingIntentId,
-            booking_route: groupBooking?.photoReview ?? perilexSnapshot?.route ?? null,
+            booking_route: groupBooking?.photoReview ?? perilexSnapshot?.route ?? sparky?.werkbon.getoond.route ?? null,
             price_status: priceSnapshot?.status ?? perilexSnapshot?.status ?? null,
             // Stabiele codes, nooit vertaalde UI-teksten.
             service_answers: {
@@ -947,6 +1054,8 @@ export const Route = createFileRoute('/api/public/quote-request')({
               // Losse keuzevelden van de groepenkast-aanvraag; de lead leest ze
               // hieruit, zodat de monteur geen lap tekst krijgt.
               ...(groupFields ? { groepenkast: groupFields } : {}),
+              ...(reviewReason ? { sparky_review: reviewReason } : {}),
+              ...(sparkyStored ? { sparky: sparkyStored } : {}),
               ...(perilexSnapshot
                 ? {
                     required_follow_up_items: followUpItems,
@@ -961,12 +1070,13 @@ export const Route = createFileRoute('/api/public/quote-request')({
             price_total_cents:
               priceSnapshot && priceSnapshot.totalEur !== null
                 ? Math.round(priceSnapshot.totalEur * 100)
-                : perilexSnapshot?.amountExVatCents ?? null,
+                : perilexSnapshot?.amountExVatCents ?? sparky?.werkbon.getoond.prijs?.totaalCenten ?? null,
             price_snapshot: ((priceSnapshot ?? perilexSnapshot) ?? null) as never,
             catalog_version: priceSnapshot || perilexSnapshot ? priceCatalogVersionFor(bookingServiceId ?? 'groepenkast') : null,
             postal_area: postalAreaOf(data.postalCode),
             idempotency_key: idempotencyKey,
             request_hash: requestHash,
+            ...(reviewReason ? { notification_status: 'spam_review' } : {}),
             ...(adVisitorHash ? { ad_visitor_hash: adVisitorHash } : {}),
             // Alleen na een geldige, gereserveerde beheerderstestlink.
             ...(formTest ? { is_test: true } : {}),
@@ -992,29 +1102,10 @@ export const Route = createFileRoute('/api/public/quote-request')({
           // idempotentiesleutel. Geef dezelfde aanvraag terug in plaats van een
           // duplicaat aan te maken.
           if (insertError.code === '23505' && idempotencyKey) {
-            const { data: existing } = await supabase
-              .from('quote_requests')
-              .select('id, request_hash')
-              .eq('idempotency_key', idempotencyKey)
-              .maybeSingle()
-            if (existing) {
-              if (existing.request_hash && existing.request_hash !== requestHash) {
-                return jsonError(
-                  409,
-                  data.locale === 'en'
-                    ? 'This request was already sent with different details. Please try again.'
-                    : 'Deze aanvraag is al verstuurd met andere gegevens. Probeer opnieuw te versturen.',
-                )
-              }
-              if (!await linkFiles(existing.id)) return attachmentError()
-              if (formTest) {
-                const { bindFormTestLink } = await import('@/lib/form-test-link.server')
-                await bindFormTestLink(supabase as any, formTest.linkId, existing.id)
-              }
-              await recoverFollowUp(supabase, existing.id, formTest ? null : data.email, Boolean(formTest))
-              return Response.json({ success: true, id: existing.id, duplicate: true })
-            }
+            const winner = (await lookup(idempotencyKey)).data
+            if (winner) return retry(winner)
           }
+          if (reviewReason) return reviewError()
           console.error('Failed to insert quote_request', insertError)
           if (formTest) return jsonError(503, 'Testaanvraag niet opgeslagen (testmarkering niet beschikbaar).')
           return jsonError(500, 'Failed to save request')
@@ -1031,6 +1122,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
         // koppeling alsnog af — nooit een dubbele aanvraag, nooit een
         // medewerker zonder bestanden.
         if (!await linkFiles(inserted.id)) return attachmentError()
+        if (reviewReason) return finishReview({ ...quoteRow, id: inserted.id, email: data.email ?? null, postal_code: data.postalCode ?? null }, reviewReason)
 
         // -------------------------------------------------------------------
         // Opvolging via een duurzame wachtrij. De aanvraag staat al veilig

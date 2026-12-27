@@ -1,3 +1,6 @@
+import type { SparkyAdres, SparkyOpslag } from './sparky/aanvraag'
+import { DIENSTEN } from './sparky/diensten'
+import { leesAntwoord, naamVan, ROUTE } from './sparky/werkbon'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 
@@ -6,11 +9,11 @@ import type { PerilexAnswers } from '@/lib/booking/perilex-routing'
 import { isProductionHost } from '@/lib/turnstile-policy'
 
 /**
- * Doorzetten van een opgeslagen standaard Perilex-aanvraag naar VoltFix Booking.
+ * Doorzetten van een opgeslagen Sparky- of standaard Perilex-aanvraag naar VoltFix Booking.
  *
  * Contract: docs/RELEASE.md van het Booking-project ("Website handoff").
  * - Alleen server-naar-server, nooit vanuit de browser.
- * - Alleen de route `fixed_existing_standard`; elke andere route blijft
+ * - Bij Perilex alleen de route `fixed_existing_standard`; elke andere route blijft
  *   uitsluitend in het bestaande kantoorproces.
  * - Standaard UIT: zonder expliciete schakelaar, geldig adres en gedeeld
  *   geheim wordt er niets klaargezet en niets verstuurd.
@@ -37,24 +40,26 @@ export type BookingForwardConfig =
 
 /**
  * Leest de configuratie. Alles moet kloppen, anders staat de koppeling uit:
- * - BOOKING_PERILEX_FORWARD_ENABLED is exact "true"
+ * - BOOKING_{PERILEX,SPARKY}_FORWARD_ENABLED is exact "true"
  * - WEB_INTAKE_SECRET heeft minimaal 32 tekens (zelfde waarde als in Booking)
- * - BOOKING_PERILEX_FORWARD_URL is een https-adres dat exact op het
+ * - BOOKING_{PERILEX,SPARKY}_FORWARD_URL is een https-adres dat exact op het
  *   contractpad eindigt, zonder inloggegevens, zoekdeel of anker
  * - de backoffice-testmodus staat uit
  */
-export function bookingForwardConfig(env: Record<string, string | undefined>): BookingForwardConfig {
-  if (env['BOOKING_PERILEX_FORWARD_ENABLED'] !== 'true') return { enabled: false, reason: 'switch_off' }
+export function bookingForwardConfig(env: Record<string, string | undefined>, service: 'sparky' | 'perilex' = 'perilex'): BookingForwardConfig {
+  const prefix = 'BOOKING_' + service.toUpperCase() + '_FORWARD_'
+  const path = service === 'sparky' ? '/api/public/web-intake/sparky' : INTAKE_PATH
+  if (env[prefix + 'ENABLED'] !== 'true') return { enabled: false, reason: 'switch_off' }
   if (env['VOLTFIX_TEST_MODE'] === 'true') return { enabled: false, reason: 'test_mode' }
   const secret = env['WEB_INTAKE_SECRET'] ?? ''
   if (secret.length < 32) return { enabled: false, reason: 'secret_missing' }
   let url: URL
   try {
-    url = new URL(env['BOOKING_PERILEX_FORWARD_URL'] ?? '')
+    url = new URL(env[prefix + 'URL'] ?? '')
   } catch {
     return { enabled: false, reason: 'url_invalid' }
   }
-  if (url.protocol !== 'https:' || url.pathname !== INTAKE_PATH || url.search || url.hash || url.username || url.password) {
+  if (url.protocol !== 'https:' || url.pathname !== path || url.search || url.hash || url.username || url.password) {
     return { enabled: false, reason: 'url_invalid' }
   }
   return { enabled: true, url: url.href, secret }
@@ -180,6 +185,79 @@ export function buildBookingForwardFields(input: BookingForwardInput): BookingFo
   return { ok: true, fields }
 }
 
+export type SparkyForwardInput = Pick<BookingForwardInput,
+  'hostname' | 'isTest' | 'quoteRequestId' | 'name' | 'phone' | 'email'
+> & {
+  idempotencyKey: string
+  postalCode: string
+  sparky: SparkyOpslag
+  address: SparkyAdres
+  photoCount: number
+}
+
+function beperkt(tekst: string) {
+  const einde = '\n(Ingekort, het volledige dossier staat op de website.)'
+  return tekst.length <= 2000 ? tekst : tekst.slice(0, 2000 - einde.length).replace(/[\uD800-\uDBFF]$/, '') + einde
+}
+
+export function buildSparkyFields(input: SparkyForwardInput): BookingForwardFields {
+  if (!isProductionHost(input.hostname)) return { ok: false, reason: 'not_production_host' }
+  if (input.isTest) return { ok: false, reason: 'test_request' }
+  if (!bookingMirror.shape.postalCode.safeParse(input.postalCode).success || input.photoCount > 20)
+    return { ok: false, reason: 'contract_mismatch' }
+  const { werkbon: w, spoed } = input.sparky
+  const { voorkeur: v, getoond: { prijs, route }, groepenkastV1: kast } = w
+  const def = DIENSTEN[w.dienst]
+  const regels = ['Aanvraag via Sparky', 'Dienst: ' + (w.dienst === 'storing' ? 'Storing' : def.naam.nl)]
+  const notities: string[] = []
+  // Letterlijk wat de klant typte. Kantoor heeft de contactgegevens al en een monteur leest dit pas na het aannemen.
+  function note(label: string, waarde?: string) {
+    if (waarde?.trim()) notities.push(label + ': ' + waarde.replaceAll('\0', ' ').trim())
+  }
+  // Uitsluitend gevalideerde opties weergeven. Verwijder eigen tekst vóór het opmaken.
+  for (const vraag of def.vragen) {
+    let a = w.antwoorden[vraag.code]
+    if (!a || a.soort === 'foto') continue
+    const label = naamVan(vraag).nl
+    if (a.soort === 'tekst' || a.soort === 'keuze') {
+      note(label, a.tekst)
+      if (a.soort === 'tekst') continue
+      a = { soort: 'keuze', code: a.code }
+    }
+    if (a.soort === 'huis') {
+      for (const plek of a.plekken) note(label, plek.anders)
+      a = { ...a, plekken: a.plekken.map(p => ({ ...p, anders: '' })) }
+    }
+    regels.push(label + ': ' + leesAntwoord(vraag, a, 'nl'))
+  }
+  for (const optie of def.extras?.opties ?? [])
+    if (w.extras.includes(optie.code)) regels.push('Extra: ' + optie.naam.nl)
+  regels.push("Foto's en tekeningen: " + (input.photoCount || 'Geen'), 'Vervolg: ' + ROUTE[route])
+  note('Eigen woorden', w.eigenWoorden)
+  note('Opmerking', kast?.opmerking)
+  if (kast) {
+    const apparaten = kast.route === 'zelf' ? kast.plan.devices : [...kast.existing ?? [], ...kast.now ?? [], ...kast.later ?? []]
+    for (const d of apparaten) {
+      note('Apparaat', d.name)
+      note('Model', d.model)
+      note('Toelichting', d.detail)
+      note('Laden', d.charge)
+    }
+  }
+  return { ok: true, fields: {
+    contract: 'sparky-v1', quoteRequestId: input.quoteRequestId, idempotencyKey: input.idempotencyKey,
+    locale: w.taal, sparkyService: w.dienst, shownRoute: route,
+    shownPriceKind: prijs?.vorm ?? '', shownPriceInclVatCents: String(prijs?.totaalCenten ?? ''),
+    urgent: String(spoed), preferenceKind: v.soort, preferenceDate: v.soort === 'datum' ? v.datum : '',
+    preferenceBlock: v.soort === 'datum' ? v.blok : '',
+    confirmVia: w.whatsapp ? (input.email ? 'whatsapp_email' : 'whatsapp') : (input.email ? 'email' : 'phone'),
+    name: input.name, phone: input.phone, email: input.email ?? '', postalCode: input.postalCode,
+    houseNumber: input.address.huisnummer, street: input.address.straat, city: input.address.plaats,
+    summary: beperkt(regels.join('\n')), customerNote: beperkt(notities.join('\n')),
+    photoCount: String(input.photoCount), hasBoxDesign: String(Boolean(kast)),
+  } }
+}
+
 /* -------------------------------------------------------------------------- */
 /* Ondertekening (HMAC volgens het contract)                                   */
 /* -------------------------------------------------------------------------- */
@@ -251,8 +329,8 @@ export async function deliverBookingForward(
   }
   if (status === 408 || (status > 200 && status < 300))
     return { kind: "retry", reason: "bad_response" };
-  // 503 = ingang dicht of prijsverschil; 401 = sleutel of klok; 429/5xx = tijdelijk.
-  if (status === 503) return { kind: "terminal", reason: "http_503" };
+  // Bij Sparky blijft iedere 5xx onzeker. Bij Perilex: 503 = ingang dicht of prijsverschil; 401 = sleutel of klok; 429/5xx = tijdelijk.
+  if (status === 503 && fields.contract !== 'sparky-v1') return { kind: "terminal", reason: "http_503" };
   if (status === 401 || status === 429 || status >= 500)
     return { kind: "retry", reason: `http_${status}` };
   if (status === 0 || (status >= 300 && status < 400)) return { kind: 'terminal', reason: 'redirect' }
@@ -272,13 +350,13 @@ export async function deliverBookingForward(
  */
 export async function queueBookingForward(
   supabase: SupabaseClient<Database>,
-  input: BookingForwardInput,
+  input: BookingForwardInput | SparkyForwardInput,
   env: Record<string, string | undefined> = process.env,
   followUp?: { imagePaths: string[]; emails: Array<{ kind: "owner_email" | "customer_email" }> },
 ): Promise<'queued' | 'skipped'> {
   try {
-    if (!bookingForwardConfig(env).enabled) return 'skipped'
-    const built = buildBookingForwardFields(input)
+    if (!bookingForwardConfig(env, 'sparky' in input ? 'sparky' : 'perilex').enabled) return 'skipped'
+    const built = 'sparky' in input ? buildSparkyFields(input) : buildBookingForwardFields(input)
     if (!built.ok) {
       if (built.reason === 'contract_mismatch') console.warn('Booking forward skipped: contract mismatch', input.quoteRequestId)
       return 'skipped'
@@ -304,7 +382,7 @@ export async function queueBookingForward(
 /** Voert één klaargezette doorzetting uit (aangeroepen door de wachtrij). */
 export async function runBookingForward(
   supabase: SupabaseClient<Database>,
-  quote: { id: string; booking_service?: string | null; booking_route?: string | null; is_test?: boolean | null },
+  quote: { id: string; service_answers?: unknown; notification_status?: string | null; booking_service?: string | null; booking_route?: string | null; is_test?: boolean | null },
   payload: Record<string, unknown>,
   deliveryToken: string,
   timeoutMs?: number,
@@ -314,15 +392,20 @@ export async function runBookingForward(
   if (typeof payload.fallbackReason === "string")
     throw new BookingForwardTerminalError(payload.fallbackReason);
   if (quote.is_test) throw new BookingForwardTerminalError('test request')
-  if (quote.booking_service !== 'perilex' || quote.booking_route !== BOOKING_FORWARD_ROUTE) {
-    throw new BookingForwardTerminalError('not eligible')
-  }
-  const config = bookingForwardConfig(process.env);
-  if (!config.enabled) throw new BookingForwardTerminalError(`forward disabled: ${config.reason}`)
   const rawFields = payload['fields']
   if (!rawFields || typeof rawFields !== 'object' || Object.values(rawFields).some((v) => typeof v !== 'string')) {
     throw new BookingForwardTerminalError('payload missing')
   }
+  const fields = rawFields as Record<string, string>
+  const answers = quote.service_answers as Record<string, unknown> | null
+  const sparky = fields.contract === 'sparky-v1'
+  if (sparky ? (!answers?.sparky || answers.sparky_review || quote.notification_status === 'spam_review' ||
+      fields.quoteRequestId !== quote.id || fields.shownRoute !== quote.booking_route)
+    : (fields.contract !== undefined || quote.booking_service !== 'perilex' || quote.booking_route !== BOOKING_FORWARD_ROUTE)) {
+    throw new BookingForwardTerminalError('not eligible')
+  }
+  const config = bookingForwardConfig(process.env, sparky ? 'sparky' : 'perilex')
+  if (!config.enabled) throw new BookingForwardTerminalError(`forward disabled: ${config.reason}`)
   // Schrijf vóór de POST onder de actieve lease. Ook na een crash moet de
   // volgende worker uitgaan van mogelijke opslag. Alleen een bevestigde
   // weigering kan de onzekerheid van deze ene poging wegnemen.
@@ -338,11 +421,11 @@ export async function runBookingForward(
     .select("id");
   if (!marked?.length) throw new Error("booking forward: lease unavailable");
 
-  const outcome = await deliverBookingForward(config, rawFields as Record<string, string>, {
+  const outcome = await deliverBookingForward(config, fields, {
     timeoutMs,
   });
   // Bij 409 heeft Booking al een aanvraag onder deze sleutel.
-  if (outcome.kind !== "stored" && /^http_(4(?!09)[0-9]{2}|503)$/.test(outcome.reason)) {
+  if (outcome.kind !== "stored" && !(sparky && outcome.reason === "http_503") && /^http_(4(?!09)[0-9]{2}|503)$/.test(outcome.reason)) {
     payload.possiblyStored = previouslyUncertain;
   }
   if (outcome.kind === 'retry') throw new Error(`booking forward: ${outcome.reason}`)
