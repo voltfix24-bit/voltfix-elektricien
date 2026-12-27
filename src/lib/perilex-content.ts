@@ -166,7 +166,11 @@ export function resolvedCtaPriceStatus(id: PerilexCtaId): PerilexCtaPriceStatus 
 
 /** Consumentenweergave: "€125 incl. btw" / "€125 incl. VAT"; centen alleen als ze er zijn. */
 export function perilexConsumerMoney(amountExVatCents: number, lang: GroupLocale): string {
-  const inc = perilexIncVatCents(amountExVatCents);
+  return formatPerilexGross(perilexIncVatCents(amountExVatCents), lang);
+}
+
+/** Al vastgelegd bedrag, ook bij een latere wijziging van de prijslijst. */
+export function formatPerilexGross(inc: number, lang: GroupLocale): string {
   const euros = Math.floor(inc / 100);
   if (inc % 100 === 0) return lang === 'en' ? `€${euros} incl. VAT` : `€${euros} incl. btw`;
   const cents = String(inc % 100).padStart(2, '0');

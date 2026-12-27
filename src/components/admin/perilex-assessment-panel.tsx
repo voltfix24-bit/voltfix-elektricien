@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from "react";
 import { useServerFn } from '@tanstack/react-start'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, Download, FileText, Loader2, Phone, RefreshCw, Save } from 'lucide-react'
@@ -22,6 +22,7 @@ import {
   type ChecklistCode,
 } from '@/lib/booking/perilex-assessment'
 import {
+  assessmentAmount,
   categoryLabel,
   checklistLabel,
   decisionLabel,
@@ -180,11 +181,6 @@ export function PerilexAssessmentPanel({ quoteRequestId, phone }: { quoteRequest
   const events: any[] = query.data?.events ?? []
   const busy = saveMut.isPending || decideMut.isPending || availabilityMut.isPending
 
-  const amount = useMemo(() => {
-    if (!assessment?.amount_ex_vat_cents) return null
-    return `€ ${(assessment.amount_ex_vat_cents / 100).toFixed(2).replace('.', ',')} excl. btw`
-  }, [assessment?.amount_ex_vat_cents])
-
   if (query.isLoading) {
     return (
       <section className="rounded-xl border border-border p-4" aria-busy="true">
@@ -200,6 +196,7 @@ export function PerilexAssessmentPanel({ quoteRequestId, phone }: { quoteRequest
     )
   }
 
+  const amount = assessmentAmount(assessment);
   return (
     <section className="space-y-5" aria-label="Interne beoordeling">
       <div className="flex flex-wrap items-center gap-2.5">

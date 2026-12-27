@@ -164,7 +164,8 @@ export async function storeBurstReviewLead(input: Partial<LeadIntake>, reason: s
  * vanuit de backoffice alsnog verstuurd worden.
  */
 export async function createAndDispatchLead(
-  input: LeadIntake,
+  // Alleen de server vult dit uit de opgeslagen aanvraag, nooit het publieke JSON-formulier.
+  input: LeadIntake & { fixedPerilexCents?: number },
   channel: "telegram" | "booking" = "telegram",
 ): Promise<{ id: string } | null> {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
@@ -174,6 +175,46 @@ export async function createAndDispatchLead(
   if (input.externalRef) {
     const { data: existing } = await supabaseAdmin.from('leads').select('*').eq('external_ref', input.externalRef).maybeSingle()
     if (existing) row = existing
+  }
+
+  const fixedPrice =
+    input.fixedPerilexCents == null
+      ? null
+      : ({
+          customer_price_cents: input.fixedPerilexCents,
+          price_status: "fixed",
+          pricing_type: "fixed",
+        } as const);
+
+  // Een vóór de prijswissel klaargezette Booking-taak kan nu alsnog naar Telegram.
+  // Vul uitsluitend een nog leeg, ongeclaimd dossier aan. Laat handmatige afspraken intact.
+  if (
+    row &&
+    channel === "telegram" &&
+    fixedPrice &&
+    row.status === "new" &&
+    !row.claimed_by &&
+    row.customer_price_cents == null &&
+    row.price_status === "none" &&
+    row.pricing_type === "standard" &&
+    row.pricing_note == null &&
+    row.agreed_price_details == null
+  ) {
+    const { data: updated, error } = await supabaseAdmin
+      .from("leads")
+      .update(fixedPrice)
+      .eq("id", row.id)
+      .eq("status", "new")
+      .is("claimed_by", null)
+      .is("customer_price_cents", null)
+      .eq("price_status", "none")
+      .eq("pricing_type", "standard")
+      .is("pricing_note", null)
+      .is("agreed_price_details", null)
+      .select("*");
+    if (error || !updated?.length)
+      throw new Error("Dossier gewijzigd, lees opnieuw voor verzending");
+    row = updated[0];
   }
 
   if (!row) {
@@ -232,6 +273,7 @@ export async function createAndDispatchLead(
         ad_consent_ad_user_data: consent,
         ...(visitorHash ? { consent_visitor_hash: visitorHash } : {}),
     }
+    if (fixedPrice) Object.assign(leadRow, fixedPrice);
     let { data: inserted, error } = await supabaseAdmin
       .from('leads')
       .insert(leadRow as never)

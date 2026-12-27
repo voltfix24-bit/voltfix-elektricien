@@ -405,6 +405,7 @@ export function euro(cents: number): string {
 
 export type LeadRow = {
   id: string
+  external_ref?: string | null;
   ref_number?: number | null
   customer_name: string
   customer_phone: string
@@ -440,11 +441,23 @@ export function languageLine(lead: LeadRow): string {
   return lead.customer_language === 'en' ? `<b>Taal:</b> Engels` : `<b>Taal:</b> Nederlands`
 }
 
+function agreementStatus(lead: LeadRow) {
+  // Bij oudere afspraken kan alleen pricing_type gevuld zijn.
+  return lead.price_status && lead.price_status !== "none" ? lead.price_status : lead.pricing_type;
+}
+
+/** De vaste prijs van een aanvraag staat los van de vergoeding voor de lead. */
+function fixedCustomerPrice(lead: LeadRow): string | null {
+  return agreementStatus(lead) === "fixed" &&
+    lead.external_ref?.startsWith("quote:") &&
+    !lead.quote_kind &&
+    typeof lead.customer_price_cents === "number"
+    ? `<b>Vaste prijs klant:</b> ${euro(lead.customer_price_cents)} incl. btw`
+    : null;
+}
+
 function priceAgreementLine(lead: LeadRow): string {
-  // price_status is de bron; staat die op 'none' terwijl pricing_type wél een
-  // afspraak kent, dan telt pricing_type — anders verdwijnt de prijsafspraak.
-  const raw = lead.price_status && lead.price_status !== 'none' ? lead.price_status : lead.pricing_type
-  const status = raw === 'standard' ? 'none' : (raw ?? 'none')
+  const status = agreementStatus(lead);
   const details = (lead.agreed_price_details ?? lead.pricing_note)?.trim()
   if (status === 'hourly') return `<b>Prijsafspraak:</b> Uurtarief${details ? ` — ${escapeHtml(details)}` : ''}`
   if (status === 'fixed') return `<b>Prijsafspraak:</b> Vaste prijs${details ? ` — ${escapeHtml(details)}` : ''}`
@@ -600,7 +613,9 @@ function structuredTeaser(lead: LeadRow): string | null {
 }
 
 export function groupTeaser(lead: LeadRow): string {
-  const structured = structuredTeaser(lead)
+  // Bij vaste aanvragen blijft het gekozen tijdslot een eigen regel.
+  const fixed = fixedCustomerPrice(lead);
+  const structured = fixed ? null : structuredTeaser(lead);
   if (structured) return structured
   const publicLead: LeadRow = {
     ...lead,
@@ -611,7 +626,7 @@ export function groupTeaser(lead: LeadRow): string {
   const { preference, rest } = parseDescription(publicLead.description)
   const summary = workSummary(rest)
   const arrived = lead.dispatched_at ?? lead.created_at ?? null
-  const agreement = priceAgreementLine(publicLead)
+  const agreement = fixed ?? priceAgreementLine(publicLead);
   return [
     groupHead(lead),
     [
@@ -680,7 +695,8 @@ export function privateDetails(lead: LeadRow, opts?: { balanceCents?: number | n
     options.length
       ? `<b>Opties:</b> ${options.map((o: { label: string; priceCents: number }) => `${escapeHtml(o.label)} +${euro(o.priceCents)}`).join(' · ')}`
       : null,
-    total !== null ? `<b>Richtprijs klant:</b> ${euro(total)} incl. btw (${check})` : null,
+    fixedCustomerPrice(lead) ??
+      (total !== null ? `<b>Richtprijs klant:</b> ${euro(total)} incl. btw (${check})` : null),
     preference ? `<b>Installatie:</b> ${escapeHtml(preference)}` : null,
   ].filter((line): line is string => line !== null)
 
