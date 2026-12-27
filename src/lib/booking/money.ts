@@ -48,6 +48,8 @@ export function exVatFromIncVat(amountIncVatCents: number, vatRateBps: number): 
 /** Bouwt de uitsplitsing vanuit een bedrag EXCL. btw (Perilex-basis). */
 export function breakdownFromExVat(input: {
   amountExVatCents: number;
+  /** Alleen als de prijs incl. btw is vastgesteld: dan is de btw het verschil. */
+  amountIncVatCents?: number;
   vatRateBps?: number;
   displayTaxMode?: DisplayTaxMode;
   catalogVersion: string;
@@ -55,7 +57,10 @@ export function breakdownFromExVat(input: {
 }): MoneyBreakdown {
   const vatRateBps = input.vatRateBps ?? VAT_RATE_BPS_STANDARD;
   const ex = Math.round(input.amountExVatCents);
-  const vat = vatFromExVat(ex, vatRateBps);
+  const vat =
+    input.amountIncVatCents === undefined
+      ? vatFromExVat(ex, vatRateBps)
+      : Math.round(input.amountIncVatCents) - ex;
   return {
     currency: 'EUR',
     display_tax_mode: input.displayTaxMode ?? 'ex_vat',

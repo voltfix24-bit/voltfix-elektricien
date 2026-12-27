@@ -150,13 +150,13 @@ describe('veiligheid', () => {
 });
 
 describe('serverbeslissing', () => {
-  it('rekent €120 excl. btw bij voldoende zekerheid', () => {
+  it('rekent €125 incl. btw bij voldoende zekerheid', () => {
     const result = decideAssessment(base());
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.priceRuleId).toBe('existing_connection_standard');
-    expect(result.amountExVatCents).toBe(12000);
-    expect(result.money?.amount_inc_vat_cents).toBe(14520);
+    expect(result.amountExVatCents).toBe(10331);
+    expect(result.money?.amount_inc_vat_cents).toBe(12500);
     expect(result.money?.display_tax_mode).toBe('ex_vat');
     expect(result.catalogVersion).toBe(perilexCatalogVersion);
     expect(result.status).toBe('ready');
@@ -183,7 +183,7 @@ describe('serverbeslissing', () => {
     }
   });
 
-  it('rekent €145 alleen met klantverzoek én bevestigde beschikbaarheid', () => {
+  it('rekent voorrang alleen met klantverzoek én bevestigde beschikbaarheid', () => {
     const priority: Partial<DecisionInput> = { decision: 'fixed_existing_priority_24h' };
     expect(decideAssessment(base({ ...priority, customerRequestedPriority: false }))).toEqual({
       ok: false,
@@ -214,7 +214,7 @@ describe('serverbeslissing', () => {
     );
     expect(ok.ok).toBe(true);
     if (!ok.ok) return;
-    expect(ok.amountExVatCents).toBe(14500);
+    expect(ok.amountExVatCents).toBe(10331);
     expect(ok.priceRuleId).toBe('existing_connection_priority_24h');
   });
 

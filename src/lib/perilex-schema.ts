@@ -44,8 +44,8 @@ export function perilexServiceOffers(lang: GroupLocale, path: string) {
         'existing_connection_priority_24h',
         en ? 'Same connection with priority within 24 hours' : 'Dezelfde aansluiting met voorrang binnen 24 uur',
         en
-          ? 'Total fixed connection rate for the same job with priority within 24 hours, only with confirmed availability and never guaranteed. Not a surcharge. Travel costs included; Perilex plug and connection cable not included.'
-          : 'Totaal vast aansluittarief voor dezelfde klus met voorrang binnen 24 uur, alleen bij bevestigde beschikbaarheid en nooit gegarandeerd. Geen toeslag. Voorrijkosten inbegrepen; Perilex-stekker en aansluitkabel niet inbegrepen.',
+          ? 'Same fixed connection rate with priority within 24 hours, only with confirmed availability and never guaranteed. No surcharge. Travel costs included; Perilex plug and connection cable not included.'
+          : 'Hetzelfde vaste aansluittarief met voorrang binnen 24 uur, alleen bij bevestigde beschikbaarheid en nooit gegarandeerd. Geen toeslag. Voorrijkosten inbegrepen; Perilex-stekker en aansluitkabel niet inbegrepen.',
       ),
       offer(
         'site_survey',

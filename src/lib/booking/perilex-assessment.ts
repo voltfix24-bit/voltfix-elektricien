@@ -1,5 +1,5 @@
 import { breakdownFromExVat, type MoneyBreakdown } from './money';
-import { perilexCatalog, perilexCatalogVersion, type PerilexPriceRuleId } from './pricing-catalog';
+import { perilexCatalog, perilexCatalogVersion, perilexIncVatCents, type PerilexPriceRuleId } from './pricing-catalog';
 
 /**
  * Interne Perilex-beoordeling (fase 5A) — pure regels, geen database en geen UI-tekst.
@@ -289,7 +289,7 @@ export type DecisionInput = {
   workItems: readonly string[];
   /** Heeft de klant zelf voorrang binnen 24 uur gevraagd (uit de intake)? */
   customerRequestedPriority: boolean;
-  /** Wie heeft de beschikbaarheid bevestigd; verplicht bij €145. */
+  /** Wie heeft de beschikbaarheid bevestigd; verplicht bij voorrang. */
   availabilityConfirmedBy?: string | null;
   availabilityConfirmedAt?: string | null;
 };
@@ -330,6 +330,7 @@ function money(ruleId: PerilexPriceRuleId): MoneyBreakdown {
   const rule = perilexCatalog.rules[ruleId];
   return breakdownFromExVat({
     amountExVatCents: rule.amountExVatCents,
+    amountIncVatCents: perilexIncVatCents(rule.amountExVatCents),
     vatRateBps: perilexCatalog.vatRateBps,
     displayTaxMode: 'ex_vat',
     catalogVersion: perilexCatalogVersion,

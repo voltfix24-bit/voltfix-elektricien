@@ -7,8 +7,7 @@ import {
   type PerilexBookingResult,
   type PerilexPriceStatus,
 } from '@/lib/booking/perilex-routing';
-import { vatFromExVat } from '@/lib/booking/money';
-import { perilexCatalog, type PerilexPriceRuleId } from '@/lib/booking/pricing-catalog';
+import { perilexCatalog, perilexIncVatCents, type PerilexPriceRuleId } from '@/lib/booking/pricing-catalog';
 
 /**
  * Inhoud en CTA-matrix van de publieke Perilexpagina (fase 6).
@@ -165,9 +164,9 @@ export function resolvedCtaPriceStatus(id: PerilexCtaId): PerilexCtaPriceStatus 
 /* Bedragen (altijd uit de catalogus; netto excl. btw, publiek incl. btw)      */
 /* -------------------------------------------------------------------------- */
 
-/** Consumentenweergave: nettobedrag + btw als "€145,20 incl. btw" / "€145.20 incl. VAT"; hele euro's zonder centen. */
+/** Consumentenweergave: "€125 incl. btw" / "€125 incl. VAT"; centen alleen als ze er zijn. */
 export function perilexConsumerMoney(amountExVatCents: number, lang: GroupLocale): string {
-  const inc = amountExVatCents + vatFromExVat(amountExVatCents, perilexCatalog.vatRateBps);
+  const inc = perilexIncVatCents(amountExVatCents);
   const euros = Math.floor(inc / 100);
   if (inc % 100 === 0) return lang === 'en' ? `€${euros} incl. VAT` : `€${euros} incl. btw`;
   const cents = String(inc % 100).padStart(2, '0');
@@ -178,10 +177,8 @@ export const perilexConsumerAmount = (ruleId: PerilexPriceRuleId, lang: GroupLoc
   perilexConsumerMoney(perilexCatalog.rules[ruleId].amountExVatCents, lang);
 
 /** Bedrag incl. btw in euro's — voor structured data, gelijk aan de zichtbare prijs. */
-export function perilexAmountIncVatEur(ruleId: PerilexPriceRuleId): number {
-  const ex = perilexCatalog.rules[ruleId].amountExVatCents;
-  return (ex + vatFromExVat(ex, perilexCatalog.vatRateBps)) / 100;
-}
+export const perilexAmountIncVatEur = (ruleId: PerilexPriceRuleId): number =>
+  perilexIncVatCents(perilexCatalog.rules[ruleId].amountExVatCents) / 100;
 
 /**
  * Zichtbaar prijslabel in het aanvraagvenster (incl. btw). Zelfde beslissing
@@ -230,8 +227,8 @@ export const perilexRequestNote = {
 export const perilexPriorityLine = (lang: GroupLocale): string => {
   const priority = perilexConsumerAmount('existing_connection_priority_24h', lang);
   return lang === 'en'
-    ? `Priority within 24 hours: ${priority} in total for the same job. Not a surcharge on top of the standard rate, only when we confirm availability and never guaranteed.`
-    : `Met voorrang binnen 24 uur: ${priority} totaal voor dezelfde klus. Geen toeslag bovenop het standaardtarief, alleen bij bevestigde beschikbaarheid en nooit gegarandeerd.`;
+    ? `Fixed price throughout 2027. Priority within 24 hours costs the same: ${priority}, only when we confirm availability and never guaranteed.`
+    : `Vaste prijs, heel 2027. Met voorrang binnen 24 uur betaal je hetzelfde: ${priority}, alleen bij bevestigde beschikbaarheid en nooit gegarandeerd.`;
 };
 
 export const perilexConnectionTerms = {
@@ -349,7 +346,7 @@ export function perilexFaqs(lang: GroupLocale): { q: string; a: string }[] {
   const survey = perilexConsumerAmount('site_survey', lang);
   if (lang === 'en') {
     return [
-      { q: 'What does connecting a Perilex plug cost?', a: `The fixed connection rate is ${standard}. It applies when a suitable Perilex socket and a working, suitable cooking circuit are already in place. Travel costs are included, as are connecting and testing. The Perilex plug and connection cable are not included. If a new cable, circuit, socket, consumer unit alteration or building work is needed, we assess the job and quote for it.` },
+      { q: 'What does connecting a Perilex plug cost?', a: `The fixed connection rate is ${standard}, throughout 2027. It applies when a suitable Perilex socket and a working, suitable cooking circuit are already in place. Travel costs are included, as are connecting and testing. The Perilex plug and connection cable are not included. If a new cable, circuit, socket, consumer unit alteration or building work is needed, we assess the job and quote for it.` },
       { q: 'What is the difference with installing a new socket?', a: 'The fixed connection rate covers fitting your existing plug and connection cable to an existing, suitable connection point. The plug and connection cable themselves are not included. A new socket means new cabling from the consumer unit, a protective device and mounting work. That is quoted separately.' },
       { q: 'Should I have the connection checked for a new hob?', a: 'Yes, when you do not know how the existing point is wired. The shape of a Perilex socket does not prove how many phases are connected or which appliance it suits. We check the wiring, the circuit and the manufacturer diagram.' },
       { q: 'We are moving from gas to induction. What is needed?', a: 'A cooking connection has to be created: a cable from the consumer unit, a suitable circuit with its own protective device and a connection point in the kitchen. We assess the situation and quote for the whole job.' },
@@ -358,13 +355,13 @@ export function perilexFaqs(lang: GroupLocale): { q: string; a: string }[] {
       { q: 'When is a new circuit needed?', a: 'When there is no separate cooking circuit, when the existing circuit is too light for the appliance, or when the consumer unit has no free space. This follows from the manufacturer diagram and the installation on site, not from the wattage alone.' },
       { q: 'Do I need to send photos now?', a: 'No. Photos are optional with your first request. What helps: a photo of the visible wall socket, a photo of the outside of the fuse box without opening anything, and the rating plate or model number of your appliance. Assessing them is free, and we can also check everything during the follow-up call or on site.' },
       { q: 'What does the site visit cost and is it deducted?', a: `A site visit with advice costs ${survey}. You only pay this when we make a special trip; if we are already working in your home, we look at other work for free. It is deducted in full from the final invoice, only when VoltFix carries out the quoted work. You only book it when you explicitly choose it.` },
-      { q: 'How quickly can you come out?', a: `We confirm availability after assessing your situation. ${priority} is the total rate for the same straightforward job with priority within 24 hours, and only after we have confirmed availability; it is never guaranteed. It is not a surcharge on top of the standard rate.` },
+      { q: 'How quickly can you come out?', a: `We confirm availability after assessing your situation. With priority within 24 hours you pay the same fixed price of ${priority}. Priority is only possible after we have confirmed availability and is never guaranteed.` },
       { q: 'Do you also connect ovens and cookers?', a: 'Yes. Built-in ovens, freestanding cookers and hobs are connected to the correct connection point and circuit, following the manufacturer diagram.' },
       { q: 'Do you work for businesses as well as households?', a: 'Yes. We connect cooking appliances for households and for business premises in Amsterdam and the surrounding area.' },
     ];
   }
   return [
-    { q: 'Wat kost het aansluiten van een Perilex-stekker?', a: `Het vaste aansluittarief is ${standard}. Dat geldt bij een bestaande, geschikte Perilex-wandcontactdoos én een werkende, geschikte kookgroep. Voorrijkosten zijn inbegrepen, net als aansluiten en testen. De Perilex-stekker en aansluitkabel zijn niet inbegrepen. Is een nieuwe kabel, groep, wandcontactdoos, groepenkastaanpassing of bouwkundig werk nodig, dan beoordelen en offreren we de klus.` },
+    { q: 'Wat kost het aansluiten van een Perilex-stekker?', a: `Het vaste aansluittarief is ${standard}, geldig in heel 2027. Dat geldt bij een bestaande, geschikte Perilex-wandcontactdoos én een werkende, geschikte kookgroep. Voorrijkosten zijn inbegrepen, net als aansluiten en testen. De Perilex-stekker en aansluitkabel zijn niet inbegrepen. Is een nieuwe kabel, groep, wandcontactdoos, groepenkastaanpassing of bouwkundig werk nodig, dan beoordelen en offreren we de klus.` },
     { q: 'Wat is het verschil met een nieuw stopcontact aanleggen?', a: 'Het vaste aansluittarief omvat het monteren van je aanwezige stekker en aansluitkabel op een bestaand, geschikt aansluitpunt. De stekker en aansluitkabel zelf zijn niet inbegrepen. Een nieuw stopcontact betekent nieuwe bekabeling vanuit de groepenkast, een beveiliging en montagewerk. Dat wordt apart geoffreerd.' },
     { q: 'Moet ik de aansluiting laten controleren bij een nieuwe kookplaat?', a: 'Ja, als je niet weet hoe het bestaande punt is aangesloten. De vorm van een Perilex-stopcontact bewijst niet hoeveel fasen er zijn aangesloten of welk apparaat erop past. Wij controleren de bedrading, de groep en het fabrikantschema.' },
     { q: 'We gaan van gas naar inductie. Wat is er nodig?', a: 'Er moet een kookaansluiting worden gemaakt: een kabel vanuit de groepenkast, een geschikte groep met eigen beveiliging en een aansluitpunt in de keuken. Wij beoordelen de situatie en offreren het complete werk.' },
@@ -373,7 +370,7 @@ export function perilexFaqs(lang: GroupLocale): { q: string; a: string }[] {
     { q: 'Wanneer is een nieuwe groep nodig?', a: 'Als er geen aparte kookgroep is, als de bestaande groep te licht is voor het apparaat, of als er geen ruimte vrij is in de groepenkast. Dat volgt uit het fabrikantschema en de installatie ter plaatse, niet uit het wattage alleen.' },
     { q: 'Moet ik nu al foto\u2019s sturen?', a: 'Nee. Foto\u2019s zijn optioneel bij je eerste aanvraag. Wat helpt: een foto van de zichtbare wandcontactdoos, een foto van de buitenkant van de groepenkast zonder iets open te maken, en het typeplaatje of modelnummer van je apparaat. Het beoordelen daarvan is gratis, en we kunnen alles ook in de opvolging of op locatie controleren.' },
     { q: 'Wat kost een schouw en wordt die verrekend?', a: `Een schouw met advies op locatie kost ${survey}. Je betaalt dit alleen als we er speciaal voor langskomen; zijn we al bij je aan het werk, dan kijken we gratis mee naar ander werk. Dat bedrag wordt volledig verrekend op de eindfactuur, alleen wanneer VoltFix de geoffreerde werkzaamheden uitvoert. Je boekt de schouw alleen als je daar zelf expliciet voor kiest.` },
-    { q: 'Hoe snel kunnen jullie komen?', a: `We bevestigen de beschikbaarheid nadat we je situatie hebben beoordeeld. ${priority} is het totale tarief voor dezelfde eenvoudige klus met voorrang binnen 24 uur, en alleen na bevestigde beschikbaarheid; voorrang is nooit gegarandeerd. Het is dus geen toeslag bovenop het standaardtarief.` },
+    { q: 'Hoe snel kunnen jullie komen?', a: `We bevestigen de beschikbaarheid nadat we je situatie hebben beoordeeld. Met voorrang binnen 24 uur betaal je dezelfde vaste prijs van ${priority}. Voorrang kan alleen na bevestigde beschikbaarheid en is nooit gegarandeerd.` },
     { q: 'Sluiten jullie ook ovens en fornuizen aan?', a: 'Ja. Inbouwovens, vrijstaande fornuizen en kookplaten sluiten we aan op het juiste aansluitpunt en de juiste groep, volgens het schema van de fabrikant.' },
     { q: 'Werken jullie ook voor bedrijven?', a: 'Ja. We sluiten kookapparatuur aan voor particulieren en voor bedrijfsruimtes in Amsterdam en omgeving.' },
   ];

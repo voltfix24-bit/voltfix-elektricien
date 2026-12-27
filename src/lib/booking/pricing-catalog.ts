@@ -1,4 +1,5 @@
 import { prices } from '@/lib/pricing';
+import { VAT_RATE_BPS_STANDARD, exVatFromIncVat, vatFromExVat } from './money';
 import type { BookingServiceId } from './types';
 
 /**
@@ -70,18 +71,32 @@ export type PerilexPriceRule = {
   en: string;
 };
 
-/** Schouw: één prijs incl. btw voor alle diensten (€ 90), hier teruggerekend naar netto. */
-const surveyExVatCents = Math.round((prices.groepenkastSurvey * 100) / 1.21);
+/**
+ * De eigenaar stelt deze prijzen vast INCL. btw (hele euro's in pricing.ts); de
+ * catalogus bewaart netto. Niet elk bedrag komt na afronden op de cent terug:
+ * € 125 → 103,31 netto → 125,01. Daarom loopt netto → incl. via `perilexIncVatCents`.
+ */
+const connectionIncVatCents = prices.perilexConnection * 100;
+const surveyIncVatCents = prices.groepenkastSurvey * 100;
+const connectionExVatCents = exVatFromIncVat(connectionIncVatCents, VAT_RATE_BPS_STANDARD);
+const surveyExVatCents = exVatFromIncVat(surveyIncVatCents, VAT_RATE_BPS_STANDARD);
+
+/** Bedrag incl. btw bij een Perilex-nettobedrag; oude nettobedragen rekenen gewoon door. */
+export function perilexIncVatCents(amountExVatCents: number): number {
+  if (amountExVatCents === connectionExVatCents) return connectionIncVatCents;
+  if (amountExVatCents === surveyExVatCents) return surveyIncVatCents;
+  return amountExVatCents + vatFromExVat(amountExVatCents, VAT_RATE_BPS_STANDARD);
+}
 
 /** Perilex toont bedragen EXCLUSIEF btw; btw-tarief 21%. */
 export const perilexCatalog = {
   currency: 'EUR',
   displayTaxMode: 'ex_vat',
-  vatRateBps: 2100,
+  vatRateBps: VAT_RATE_BPS_STANDARD,
   rules: {
     existing_connection_standard: {
       id: 'existing_connection_standard',
-      amountExVatCents: 12000,
+      amountExVatCents: connectionExVatCents,
       subjectToAvailability: false,
       deductible: false,
       nl: 'Bestaande, werkende perilexaansluiting op een geschikte groep',
@@ -89,7 +104,7 @@ export const perilexCatalog = {
     },
     existing_connection_priority_24h: {
       id: 'existing_connection_priority_24h',
-      amountExVatCents: 14500,
+      amountExVatCents: connectionExVatCents,
       subjectToAvailability: true,
       deductible: false,
       nl: 'Voorrang binnen 24 uur (op basis van beschikbaarheid)',

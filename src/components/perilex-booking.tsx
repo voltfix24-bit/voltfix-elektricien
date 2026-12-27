@@ -149,16 +149,16 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   const standard = standardAmount.split(" ")[0];
   const priority = perilexConsumerAmount("existing_connection_priority_24h", lang).split(" ")[0];
   const priorityHint = en
-    ? `Need it within 24 hours? Choose priority for ${priority}.`
-    : `Binnen 24 uur nodig? Kies voorrang voor ${priority}.`;
+    ? `Need it within 24 hours? Choose priority, also ${priority}.`
+    : `Binnen 24 uur nodig? Kies voorrang, ook ${priority}.`;
   const rateError =
     rate === "standard"
       ? en
         ? "Choose a later date or switch to priority."
         : "Kies een latere datum of stap over op voorrang."
       : en
-        ? `Choose a new date within 24 hours or switch back to ${standard}.`
-        : `Kies een nieuwe datum binnen 24 uur of ga terug naar ${standard}.`;
+        ? `Choose a new date within 24 hours or switch back to standard scheduling.`
+        : `Kies een nieuwe datum binnen 24 uur of ga terug naar de normale planning.`;
   const conflict = conflictsWithRate(rate, planning);
   const checkPlanning = () =>
     conflictsWithRate(rate, planning) ? rateError : planningError(planning, lang);

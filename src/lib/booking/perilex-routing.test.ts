@@ -29,19 +29,19 @@ describe('Perilex — activatie', () => {
 });
 
 describe('Perilex — bestaande aansluiting', () => {
-  it('P03 voorbereiding "ja" + standaard geeft exact €120 excl. btw', () => {
+  it('P03 voorbereiding "ja" + standaard geeft exact €125 incl. btw', () => {
     const result = derivePerilexBookingResult(answers({ intent: 'connect_existing', preparation: 'yes', urgency: 'standard' }));
     expect(result.route).toBe('fixed_existing_standard');
     expect(result.priceStatus).toBe('fixed');
     expect(result.priceRuleId).toBe('existing_connection_standard');
-    expect(result.amountExVatCents).toBe(12000);
+    expect(result.amountExVatCents).toBe(10331);
     expect(result.subjectToAvailability).toBe(false);
   });
 
-  it('P04 voorrang geeft exact €145 excl. btw op basis van beschikbaarheid', () => {
+  it('P04 voorrang geeft dezelfde €125 incl. btw op basis van beschikbaarheid', () => {
     const result = derivePerilexBookingResult(answers({ intent: 'connect_existing', preparation: 'yes', urgency: 'priority_24h' }));
     expect(result.route).toBe('fixed_existing_priority');
-    expect(result.amountExVatCents).toBe(14500);
+    expect(result.amountExVatCents).toBe(10331);
     expect(result.subjectToAvailability).toBe(true);
     expect(perilexAvailabilityNote.nl).toContain('beschikbaarheid');
     expect(perilexAvailabilityNote.en).toContain('availability');
@@ -118,7 +118,7 @@ describe('Perilex — storing en veiligheid', () => {
     expect(perilexStatusLabel(result, 'en')).toBe('Call VoltFix');
   });
 
-  it('P14 geen enkele storingsroute levert €120 of €145 op', () => {
+  it('P14 geen enkele storingsroute levert een aansluitprijs op', () => {
     for (const issueType of ['circuit_trips_or_error', 'connection_hot', 'burning_smell_or_sparks', 'other'] as const) {
       const result = derivePerilexBookingResult(answers({ intent: 'fault_or_issue', issueType, preparation: 'yes', urgency: 'priority_24h' }));
       expect(result.amountExVatCents).toBeNull();
@@ -140,9 +140,9 @@ describe('Perilex — serverberekening', () => {
       currency: 'EUR',
       display_tax_mode: 'ex_vat',
       vat_rate_bps: 2100,
-      amount_ex_vat_cents: 14500,
-      vat_amount_cents: 3045,
-      amount_inc_vat_cents: 17545,
+      amount_ex_vat_cents: 10331,
+      vat_amount_cents: 2169,
+      amount_inc_vat_cents: 12500,
       price_rule_id: 'perilex:existing_connection_priority_24h',
     });
   });

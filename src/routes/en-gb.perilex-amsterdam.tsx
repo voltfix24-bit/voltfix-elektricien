@@ -27,12 +27,12 @@ export const Route = createFileRoute("/en-gb/perilex-amsterdam")({
       ...pageMeta({
         title: "Perilex connection Amsterdam: cost and request | VoltFix",
         description:
-          "Perilex or induction hob connection in Amsterdam: €145.20 incl. VAT with a suitable socket and working cooking circuit. Call-out and testing included.",
+          "Perilex or induction hob connection in Amsterdam: €125 incl. VAT with a suitable socket and working cooking circuit. Call-out and testing included.",
         path,
         locale: "en",
         ogTitle: "Perilex connection in Amsterdam: cost and request",
         ogDescription:
-          "€145.20 incl. VAT with a suitable Perilex socket and working cooking circuit. Call-out, connecting and testing included; plug and connection cable not.",
+          "€125 incl. VAT with a suitable Perilex socket and working cooking circuit. Call-out, connecting and testing included; plug and connection cable not.",
         ogType: "article",
         ogImage: absoluteUrl(heroImg.url),
       }),

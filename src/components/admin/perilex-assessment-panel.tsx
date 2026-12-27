@@ -345,7 +345,7 @@ export function PerilexAssessmentPanel({ quoteRequestId, phone }: { quoteRequest
       <div className="rounded-xl border border-border p-4">
         <h4 className="text-[13.5px] font-bold">Voorrang binnen 24 uur</h4>
         <p className="mt-1 text-[13px] text-muted-foreground">
-          {priorityRequested ? 'De klant heeft voorrang gevraagd.' : 'De klant heeft geen voorrang gevraagd — € 145 is niet mogelijk.'}
+          {priorityRequested ? 'De klant heeft voorrang gevraagd.' : 'De klant heeft geen voorrang gevraagd.'}
         </p>
         <p className="mt-1 text-[13px] text-muted-foreground">
           {availabilityConfirmed
