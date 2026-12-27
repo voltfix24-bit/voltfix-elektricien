@@ -31,6 +31,20 @@ Een onbekende code betekent: antwoord niet tonen.
 - Een prijs noemen die niet uit de prijslijst komt, of korting geven.
 - Zeggen dat iets wettelijk verplicht is. Dan geldt: "Ik vraag het na."
 
+## Verschillen per gebied
+
+Achtergrond om betere vragen te stellen. Zeg nooit dat het bij deze klant zo is; vraag het of kijk op de foto.
+
+| Gebied | Vaak gezien |
+|---|---|
+| Centrum | Oude installaties, soms jute in stalen buizen. Gesplitste panden met meerdere groepenkasten. |
+| West | Kleinere portiekwoningen, soms maar twee groepen. Samengevoegde of gesplitste woningen. |
+| Zuid en De Pijp | Samengevoegde of gesplitste woningen. |
+| Oost | Dichter bij het centrum vaak oudere installaties. Elders vaak alleen aarding op keuken en badkamer. |
+| IJburg | Nieuwbouw. Vraag naar 3-fase voor laadpaal of warmtepomp. |
+| Noord | Goed bereikbare meterkasten en veel laagbouw. Vraag naar koken op 3-fase. |
+| Amstelveen, Diemen, Zaandam | Bij oudere woningen vaak alleen aarding op keuken en badkamer. |
+
 ## Gevaar en storing
 
 ### `gevaar-rook`
