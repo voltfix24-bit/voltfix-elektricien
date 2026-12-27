@@ -294,8 +294,8 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
         </h2>
         <p className="mt-4 text-base leading-relaxed sm:text-lg">
           {en
-            ? `The fixed rate to connect the Perilex plug to your appliance is ${standard} (${standardNet}). It applies when an existing, suitable Perilex socket and a working, suitable cooking circuit are already in place. Call-out, connecting and testing are included; the Perilex plug and connection cable are not. ${priority} is the total rate for exactly the same job with priority within 24 hours, only when we confirm availability and never guaranteed \u2014 it is not a surcharge on top of the standard rate.`
-            : `Het vaste aansluittarief voor de Perilex-stekker op je apparaat is ${standard} (${standardNet}). Dat geldt wanneer er een bestaande, geschikte Perilex-wandcontactdoos \u00e9n een werkende, geschikte kookgroep aanwezig zijn. Voorrijden, aansluiten en testen zijn inbegrepen; de Perilex-stekker en aansluitkabel niet. ${priority} is het totale tarief voor exact dezelfde klus met voorrang binnen 24 uur, alleen bij bevestigde beschikbaarheid en nooit gegarandeerd \u2014 het is geen toeslag bovenop het standaardtarief.`}
+            ? `The fixed rate to connect the Perilex plug to your appliance is ${standard} (${standardNet}). It applies when an existing, suitable Perilex socket and a working, suitable cooking circuit are already in place. Call-out, connecting and testing are included; the Perilex plug and connection cable are not. This price is fixed throughout 2027. With priority within 24 hours you pay the same ${priority}, only when we confirm availability and never guaranteed.`
+            : `Het vaste aansluittarief voor de Perilex-stekker op je apparaat is ${standard} (${standardNet}). Dat geldt wanneer er een bestaande, geschikte Perilex-wandcontactdoos \u00e9n een werkende, geschikte kookgroep aanwezig zijn. Voorrijden, aansluiten en testen zijn inbegrepen; de Perilex-stekker en aansluitkabel niet. Deze prijs staat vast in heel 2027. Met voorrang binnen 24 uur betaal je dezelfde ${priority}, alleen bij bevestigde beschikbaarheid en nooit gegarandeerd.`}
         </p>
         <p className="mt-3 text-base leading-relaxed sm:text-lg">
           {en
@@ -310,7 +310,7 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
       <div className="mx-auto max-w-5xl px-4 py-12">
         <h2 className="text-2xl font-bold sm:text-3xl">{en ? 'Rates and site visit' : 'Tarieven en schouw'}</h2>
         <p className="mt-3 max-w-2xl text-base text-muted-foreground">
-          {en ? 'Two rates for the same straightforward job, plus a separate route when the situation has to be assessed first.' : 'Twee tarieven voor dezelfde eenvoudige klus, plus een aparte route wanneer de situatie eerst beoordeeld moet worden.'}
+          {en ? 'One fixed price throughout 2027, also with priority, plus a separate route when the situation has to be assessed first.' : 'Eén vaste prijs in heel 2027, ook met voorrang, plus een aparte route wanneer de situatie eerst beoordeeld moet worden.'}
         </p>
         <div className="mt-7 grid gap-5 md:grid-cols-2">
           <article className="flex min-w-0 flex-col break-words rounded-lg border border-border bg-card p-5 sm:p-6">
@@ -324,7 +324,7 @@ export function PerilexPage({ lang }: { lang: GroupLocale }) {
             <h3 className="text-lg font-bold">{en ? 'Same job, priority within 24 hours' : 'Dezelfde klus, voorrang binnen 24 uur'}</h3>
             <Price amount={priority} net={priorityNet} />
             <p className="mt-2 text-base text-muted-foreground">
-              {en ? 'Total rate, not a surcharge on top of the standard rate. Only when we confirm availability; never guaranteed.' : 'Totaaltarief, geen toeslag bovenop het standaardtarief. Alleen bij bevestigde beschikbaarheid; nooit gegarandeerd.'}
+              {en ? 'Same fixed price, no surcharge. Only when we confirm availability; never guaranteed.' : 'Dezelfde vaste prijs, geen toeslag. Alleen bij bevestigde beschikbaarheid; nooit gegarandeerd.'}
             </p>
             <p className="mt-2 text-sm font-medium text-muted-foreground">{perilexStandardScope[l]}</p>
             <Button variant="outline" size="lg" onClick={() => start('rate_priority')} className="mt-5 h-auto min-h-12 w-fit whitespace-normal px-4 py-3">{ctaLabel('rate_priority', lang)}</Button>

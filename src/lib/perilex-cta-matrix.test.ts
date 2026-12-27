@@ -56,19 +56,19 @@ describe('CTA-matrix — beginselectie en vervolgvraag', () => {
 });
 
 describe('CTA-matrix — eindoverzicht per ingang', () => {
-  it('C01 tariefknop verklaart de aansluiting niet geschikt; pas na "ja" volgt €120', () => {
+  it('C01 tariefknop verklaart de aansluiting niet geschikt; pas na "ja" volgt €125 incl. btw', () => {
     const selected = fromCta('rate_standard');
     expect(selected.preparation).toBeNull();
     const complete = derivePerilexBookingResult({ ...selected, preparation: 'yes' });
     expect(complete.route).toBe('fixed_existing_standard');
-    expect(complete.amountExVatCents).toBe(12000);
-    expect(perilexStatusLabel(complete, 'nl')).toBe('€120 excl. btw');
+    expect(complete.amountExVatCents).toBe(10331);
+    expect(perilexStatusLabel(complete, 'nl')).toBe('€103,31 excl. btw');
   });
 
   it('C02 voorrang blijft onder voorbehoud van bevestigde beschikbaarheid', () => {
     const complete = derivePerilexBookingResult({ ...fromCta('rate_priority'), preparation: 'yes' });
     expect(complete.route).toBe('fixed_existing_priority');
-    expect(complete.amountExVatCents).toBe(14500);
+    expect(complete.amountExVatCents).toBe(10331);
     expect(complete.subjectToAvailability).toBe(true);
   });
 
@@ -104,7 +104,7 @@ describe('CTA-matrix — eindoverzicht per ingang', () => {
     const selected = { ...fromCta('rate_priority'), preparation: 'yes' } as PerilexAnswers;
     const snapshot = recalculatePerilexPrice(selected);
     expect(snapshot.priceRuleId).toBe('existing_connection_priority_24h');
-    expect(snapshot.amountExVatCents).toBe(14500);
+    expect(snapshot.amountExVatCents).toBe(10331);
     expect(snapshot.answers).toEqual(selected);
   });
 });

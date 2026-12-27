@@ -45,7 +45,7 @@ const faqs = [
   },
   {
     q: "Wat kost het aansluiten van een perilex stekker?",
-    a: `Het vaste aansluittarief is ${standard} bij een bestaande, geschikte wandcontactdoos en werkende, geschikte groep. Voorrijkosten zijn inbegrepen. De Perilex-stekker en aansluitkabel zijn niet inbegrepen. ${priority} is het totale tarief voor exact dezelfde klus met voorrang binnen 24 uur, uitsluitend na bevestigde beschikbaarheid. Nieuwe aanleg of aanpassing wordt beoordeeld en geoffreerd.`,
+    a: `Het vaste aansluittarief is ${standard} bij een bestaande, geschikte wandcontactdoos en werkende, geschikte groep. Voorrijkosten zijn inbegrepen. De Perilex-stekker en aansluitkabel zijn niet inbegrepen. Deze prijs staat vast in heel 2027. Met voorrang binnen 24 uur betaal je dezelfde ${priority}, uitsluitend na bevestigde beschikbaarheid. Nieuwe aanleg of aanpassing wordt beoordeeld en geoffreerd.`,
   },
   {
     q: "Hoe weet ik of mijn Perilex-aansluiting bij mijn apparaat past?",
@@ -298,8 +298,8 @@ function Page() {
                de Perilex-stekker en aansluitkabel niet.
             </li>
             <li>
-               <strong>Dezelfde klus met voorrang binnen 24 uur</strong> — {priority} totaal,
-               uitsluitend na bevestigde beschikbaarheid. Dit is geen toeslag bovenop {standard}.
+               <strong>Dezelfde klus met voorrang binnen 24 uur</strong> — dezelfde vaste prijs van{" "}
+               {priority}, uitsluitend na bevestigde beschikbaarheid.
              </li>
              <li>
                <strong>Schouw en advies op locatie</strong> — {survey}. Dit bedrag wordt volledig

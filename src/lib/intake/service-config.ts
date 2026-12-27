@@ -1,5 +1,4 @@
 import { prices } from '../pricing';
-import { perilexCatalog } from '../booking/pricing-catalog';
 import type { ServiceConfig, ServiceId } from './types';
 
 // ---------------------------------------------------------------------------
@@ -86,7 +85,7 @@ export const SERVICES: ServiceConfig[] = [
     id: 'perilex',
     naam: 'Perilex / kookgroep',
     actief: true,
-    vanaf: perilexCatalog.rules.existing_connection_standard.amountExVatCents / 100,
+    vanaf: prices.perilexConnection,
     vragen: [
       {
         id: 'situatie',
@@ -94,7 +93,7 @@ export const SERVICES: ServiceConfig[] = [
         titel: 'Wat is de situatie?',
         sub: 'Foto en modelgegevens zijn optioneel; de aansluiting kan ook op locatie worden beoordeeld.',
         opties: [
-          { id: 'bestaand', naam: 'Bestaande geschikte aansluiting', sub: 'Stekker op het apparaat aansluiten · excl. btw', prijs: perilexCatalog.rules.existing_connection_standard.amountExVatCents / 100 },
+          { id: 'bestaand', naam: 'Bestaande geschikte aansluiting', sub: 'Stekker op het apparaat aansluiten · incl. btw', prijs: prices.perilexConnection },
         ],
       },
     ],
@@ -104,7 +103,7 @@ export const SERVICES: ServiceConfig[] = [
       waarschuwing: 'Meet niet onder spanning en schroef niets los. Foto’s en modelgegevens zijn bij de eerste aanvraag optioneel.',
     },
     trust:
-      '€120 excl. btw geldt uitsluitend voor aansluiting van de stekker op het apparaat bij een bestaande geschikte Perilex-wandcontactdoos en werkende groep. Nieuwe aanleg wordt beoordeeld en geoffreerd.',
+      '€125 incl. btw geldt uitsluitend voor aansluiting van de stekker op het apparaat bij een bestaande geschikte Perilex-wandcontactdoos en werkende groep. Nieuwe aanleg wordt beoordeeld en geoffreerd.',
   },
   {
     id: 'storing',

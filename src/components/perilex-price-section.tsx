@@ -17,7 +17,7 @@ const copy = {
     card1: {
       title: "Perilex aansluiten",
       price: perilexConsumerAmount("existing_connection_standard", "nl"),
-      unit: "Bij bestaande geschikte aansluiting",
+      unit: "Vaste prijs in heel 2027, bij bestaande geschikte aansluiting",
       points: [
         "Aanwezige stekker op het apparaat aansluiten",
         "Bestaande geschikte wandcontactdoos",
@@ -66,7 +66,7 @@ const copy = {
     card1: {
       title: "Perilex connection",
       price: perilexConsumerAmount("existing_connection_standard", "en"),
-      unit: "For an existing, suitable connection",
+      unit: "Fixed price throughout 2027, for an existing, suitable connection",
       points: [
         "Connect the existing plug to the appliance",
         "Existing suitable socket",

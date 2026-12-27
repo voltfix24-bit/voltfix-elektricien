@@ -40,6 +40,11 @@ export const prices = {
   // Eigenaar 26-12-2026: € 90 incl. btw, geldig heel 2027 (regulier € 90 excl.
   // = € 108,90 incl.). Alleen bij speciaal langskomen. Eind 2027 nalopen.
   groepenkastSurvey: 90,
+  // Perilex-stekker aansluiten op een bestaande, geschikte aansluiting. Eigenaar
+  // 27-12-2026: vaste prijs € 125 incl. btw, geldig heel 2027, ook binnen 24 uur
+  // (geen spoedkosten). Daarvoor € 145,20, met voorrang € 175,45. Eind 2027 nalopen.
+  // VoltFix Booking controleert dit bedrag zelf: pas daar de prijs eerst aan, dan hier.
+  perilexConnection: 125,
   // Merktoeslagen groepenkast. Nog niet zichtbaar in de aanvraagflow: de
   // merkkeuze wordt pas geactiveerd als UI, server, opslag en tests kloppen.
   groepenkastBrandVoltfix: 0,

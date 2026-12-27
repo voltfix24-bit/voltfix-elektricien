@@ -1,5 +1,5 @@
 import { breakdownFromExVat, type MoneyBreakdown } from './money';
-import { perilexCatalog, perilexCatalogVersion, type PerilexPriceRuleId } from './pricing-catalog';
+import { perilexCatalog, perilexCatalogVersion, perilexIncVatCents, type PerilexPriceRuleId } from './pricing-catalog';
 import type { GroupLocale } from '@/lib/groepenkast';
 
 /**
@@ -255,6 +255,7 @@ export function recalculatePerilexPrice(answers: PerilexAnswers): PerilexPriceSn
     result.priceStatus === 'fixed' && result.amountExVatCents !== null && result.priceRuleId
       ? breakdownFromExVat({
           amountExVatCents: result.amountExVatCents,
+          amountIncVatCents: perilexIncVatCents(result.amountExVatCents),
           vatRateBps: perilexCatalog.vatRateBps,
           displayTaxMode: 'ex_vat',
           catalogVersion: perilexCatalogVersion,

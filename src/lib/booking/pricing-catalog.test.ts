@@ -5,6 +5,7 @@ import {
   canonicalVersion,
   groepenkastCatalogVersion,
   perilexCatalog,
+  perilexIncVatCents,
   perilexCatalogVersion,
   priceCatalogVersionFor,
 } from './pricing-catalog';
@@ -77,8 +78,8 @@ describe('perilexprijsregels', () => {
     expect(perilexCatalog.currency).toBe('EUR');
     expect(perilexCatalog.displayTaxMode).toBe('ex_vat');
     expect(perilexCatalog.vatRateBps).toBe(2100);
-    expect(perilexCatalog.rules.existing_connection_standard.amountExVatCents).toBe(12000);
-    expect(perilexCatalog.rules.existing_connection_priority_24h.amountExVatCents).toBe(14500);
+    expect(perilexCatalog.rules.existing_connection_standard.amountExVatCents).toBe(10331);
+    expect(perilexCatalog.rules.existing_connection_priority_24h.amountExVatCents).toBe(10331);
     expect(perilexCatalog.rules.existing_connection_priority_24h.subjectToAvailability).toBe(true);
     expect(perilexCatalog.rules.site_survey.amountExVatCents).toBe(7438);
     expect(perilexCatalog.rules.site_survey.deductible).toBe(true);
@@ -86,6 +87,9 @@ describe('perilexprijsregels', () => {
 
   it('rekent 21% btw exact in centen', () => {
     expect(vatFromExVat(12000, 2100)).toBe(2520);
+    // Afgesproken prijs incl. btw blijft exact €125; oude aanvragen rekenen als vanouds.
+    expect(perilexIncVatCents(10331)).toBe(12500);
+    expect(perilexIncVatCents(12000)).toBe(14520);
     expect(vatFromExVat(14500, 2100)).toBe(3045);
     expect(vatFromExVat(9000, 2100)).toBe(1890);
     const b = breakdownFromExVat({ amountExVatCents: 12000, catalogVersion: perilexCatalogVersion, priceRuleId: 'existing_connection_standard' });

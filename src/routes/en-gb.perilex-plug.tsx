@@ -47,7 +47,7 @@ const faqs = [
   },
   {
     q: "What does connecting a Perilex plug cost?",
-    a: `The fixed connection rate is ${standard} with an existing, suitable socket and a working, suitable circuit. Travel costs are included. The Perilex plug and connection cable are not included. ${priority} is the total rate for exactly the same job with priority within 24 hours, only after we confirm availability. New installation work or changes are assessed and quoted.`,
+    a: `The fixed connection rate is ${standard} with an existing, suitable socket and a working, suitable circuit. Travel costs are included. The Perilex plug and connection cable are not included. This price is fixed throughout 2027. With priority within 24 hours you pay the same ${priority}, only after we confirm availability. New installation work or changes are assessed and quoted.`,
   },
   {
     q: "How do I know if my Perilex connection suits my appliance?",
@@ -300,8 +300,8 @@ function Page() {
               included; the Perilex plug and connection cable are not.
             </li>
             <li>
-              <strong>The same job with priority within 24 hours</strong> — {priority} in total, only
-              after we confirm availability. This is not a surcharge on top of {standard}.
+              <strong>The same job with priority within 24 hours</strong> — the same fixed price
+              of {priority}, only after we confirm availability.
              </li>
              <li>
               <strong>Site visit and advice</strong> — {survey}. We deduct this in full from the final
