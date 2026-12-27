@@ -1,3 +1,6 @@
+import { storedPerilexGross } from "@/lib/booking/perilex-snapshot";
+import { perilexMoney } from "@/lib/booking/perilex-routing";
+import { formatPerilexGross } from "@/lib/perilex-content";
 import type {
   AssessmentDecision,
   AssessmentStatus,
@@ -83,10 +86,22 @@ export const missingInfoLabel: Record<MissingInfoItem, string> = {
   access_details: 'Toegang / bereikbaarheid',
 }
 
+// Een besluit beschrijft het werk. Alleen de vastgelegde beoordeling bepaalt het bedrag.
+export function assessmentAmount(assessment: {
+  amount_ex_vat_cents: number | null;
+  price_snapshot: unknown;
+}): string | null {
+  const net = assessment.amount_ex_vat_cents;
+  if (net == null) return null;
+  const gross = storedPerilexGross(assessment.price_snapshot, net);
+  const secondary = perilexMoney(net, "nl");
+  return gross === null ? secondary : `${formatPerilexGross(gross, "nl")} (${secondary})`;
+}
+
 export const decisionLabel: Record<AssessmentDecision, string> = {
-  fixed_existing_standard: 'Vast aansluittarief € 125 incl. btw · voorrijden incl. · stekker en kabel excl.',
-  fixed_existing_priority_24h: 'Voorrang 24 uur, ook € 125 incl. btw · voorrijden incl. · stekker en kabel excl.',
-  site_survey: 'Schouw € 90 incl. btw (verrekenbaar)',
+  fixed_existing_standard: "Vast aansluittarief · voorrijden incl. · stekker en kabel excl.",
+  fixed_existing_priority_24h: "Voorrang 24 uur · voorrijden incl. · stekker en kabel excl.",
+  site_survey: "Schouw op locatie (verrekenbaar)",
   additional_information_required: 'Aanvullende informatie nodig',
   custom_quote_required: 'Offerte nodig',
   safety_contact_required: 'Veiligheidscontact nodig',

@@ -2,6 +2,12 @@ import { createHash, createHmac } from 'node:crypto'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { render } from "@react-email/render";
+import { createElement } from "react";
+import { TEMPLATES } from "./email-templates/registry";
+import type { sendTemplateEmail } from "./email-templates/send-email";
+import { groupTeaser, privateDetails } from "./telegram.server";
+import { perilexService } from "./booking/services/perilex";
 import recorded from '@/lib/booking/fixtures/booking-website-payload.recorded.json'
 import {
   BOOKING_FORWARD_KIND,
@@ -29,7 +35,7 @@ import {
  */
 
 const dispatchLead = vi.fn()
-const sendEmail = vi.fn(async () => ({ sent: true }))
+const sendEmail = vi.fn<typeof sendTemplateEmail>().mockResolvedValue({ sent: true });
 let database: { from: unknown };
 vi.mock("@/integrations/supabase/client.server", () => ({
   get supabaseAdmin() {
@@ -46,7 +52,9 @@ vi.mock("@/lib/ads-consent.server", () => ({
   consentForStorage: () => null,
 }));
 vi.mock("@/lib/ads-outbox.server", () => ({ enqueueRequestReceived: vi.fn() }));
-vi.mock('@/lib/email-templates/send-email', () => ({ sendTemplateEmail: (...a: unknown[]) => sendEmail(...(a as [])) }))
+vi.mock("@/lib/email-templates/send-email", () => ({
+  sendTemplateEmail: (...a: Parameters<typeof sendTemplateEmail>) => sendEmail(...a),
+}));
 
 const SECRET = 'synthetic-test-secret-0123456789-abcdef' // geen echt geheim
 const URL_OK = 'https://booking.example.test/api/public/web-intake/perilex'
@@ -402,6 +410,146 @@ describe('wachtrij', () => {
     expect(sendEmail).not.toHaveBeenCalled()
     expect(dispatchLead).not.toHaveBeenCalled()
   })
+  it.each(["nl", "en"] as const)(
+    "dezelfde opgeslagen klantprijs bij e-mail en Telegram-terugval (%s)",
+    async (locale) => {
+      const db = fakeSupabase();
+      const i = inputFrom(`standard.${locale}`, { quoteRequestId: QUOTE_ID });
+      const snapshot = recalculatePerilexPrice(i.answers);
+      const message = perilexService.payload(
+        { ...(i.rawBooking as object), callbackRequested: true },
+        locale,
+      ).message;
+      // Een bedrag in het vrije bericht is geen bron voor de vaste prijs.
+      Object.assign(db.quotes[0]!, {
+        locale,
+        price_snapshot: snapshot,
+        price_total_cents: snapshot.amountExVatCents,
+        appointment_date: "2027-01-15",
+        appointment_slot: "08:00 – 09:00",
+        price_status: "fixed",
+        message: message.replace(/€103[,.]31/, "€666"),
+      });
+      await queueBookingForward(
+        db as never,
+        { ...i, catalogVersion: snapshot.catalogVersion, message },
+        ENV_ON,
+        {
+          imagePaths: [],
+          emails: [{ kind: "customer_email" }, { kind: "owner_email" }],
+        },
+      );
+      await runNotificationsForRequest(db as never, QUOTE_ID);
+      expect(sendEmail).toHaveBeenCalledTimes(2);
+      expect(sendEmail.mock.calls.map(([template]) => template).sort()).toEqual([
+        "quote-confirmation",
+        "quote-notification",
+      ]);
+      for (const [template, , options] of sendEmail.mock.calls) {
+        const body = await render(
+          createElement(TEMPLATES[template]!.component, options?.templateData),
+          { plainText: true },
+        );
+        expect(body).toContain(locale === "nl" ? "€125 incl. btw" : "€125 incl. VAT");
+        expect(body).toContain(locale === "nl" ? "Terugbelverzoek" : "Callback requested");
+        expect(body).toContain("Synthetische testaanvraag");
+        expect(body).not.toMatch(/€666|€103[,.]31|fixed_existing|Prijsstatus|Price status/);
+      }
+      fetchMock.mockResolvedValueOnce(status(503));
+      await runBookingForwardForRequest(db as never, QUOTE_ID);
+      db.makeDue();
+      await processDueNotifications(db as never);
+      expect(db.leads).toHaveLength(1);
+      expect(dispatchLead).toHaveBeenCalledTimes(1);
+      const lead = dispatchLead.mock.calls[0]![0];
+      expect(lead).toMatchObject({
+        customer_price_cents: 12500,
+        price_cents: 1000,
+        pricing_type: "fixed",
+        price_status: "fixed",
+      });
+      expect(groupTeaser(lead)).toContain("Gewenst:");
+      expect(groupTeaser(lead)).toContain("08:00 – 09:00 uur");
+      for (const text of [groupTeaser(lead), privateDetails(lead)]) {
+        expect(text).toContain("Vaste prijs klant:</b> €125,00 incl. btw");
+        expect(text).toContain("lead €10,00 ex. btw");
+        expect(text).not.toMatch(/666|Richtprijs|fotocontrole|Geen \(klant/);
+      }
+      expect(sendEmail).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("bewaart de originele prijs bij terugval van een oud dossier zonder prijsafspraak", async () => {
+    const db = fakeSupabase();
+    const snapshot = recalculatePerilexPrice(input().answers);
+    Object.assign(db.quotes[0]!, {
+      price_status: "fixed",
+      price_total_cents: 12000,
+      price_snapshot: {
+        ...snapshot,
+        amountExVatCents: 12000,
+        money: {
+          ...snapshot.money,
+          amount_ex_vat_cents: 12000,
+          amount_inc_vat_cents: 14520,
+          vat_amount_cents: 2520,
+        },
+      },
+    });
+    db.leads.push({
+      id: "existing",
+      external_ref: `quote:${QUOTE_ID}`,
+      price_cents: 2000,
+      status: "new",
+      claimed_by: null,
+      pricing_type: "standard",
+      price_status: "none",
+      customer_price_cents: null,
+      pricing_note: null,
+      agreed_price_details: null,
+    });
+    fetchMock.mockResolvedValueOnce(status(503));
+    await queueAndRun(db);
+    expect(dispatchLead).toHaveBeenCalledTimes(1);
+    expect(dispatchLead).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "existing",
+        customer_price_cents: 14520,
+        price_status: "fixed",
+        price_cents: 2000,
+      }),
+    );
+  });
+
+  it.each([true, false])(
+    "beschermt een bestaand dossier bij terugval (geclaimd: %s)",
+    async (claimed) => {
+      const db = fakeSupabase();
+      Object.assign(db.quotes[0]!, {
+        price_status: "fixed",
+        price_total_cents: 10331,
+        price_snapshot: recalculatePerilexPrice(input().answers),
+      });
+      const lead = {
+        id: "existing",
+        external_ref: `quote:${QUOTE_ID}`,
+        price_cents: 2000,
+        status: "new",
+        claimed_by: claimed ? "tech" : null,
+        pricing_type: claimed ? "standard" : "fixed",
+        price_status: claimed ? "none" : "fixed",
+        customer_price_cents: claimed ? null : 15000,
+        pricing_note: null,
+        agreed_price_details: null,
+      };
+      db.leads.push(lead);
+      fetchMock.mockResolvedValueOnce(status(503));
+      await queueAndRun(db);
+      expect(lead.customer_price_cents).toBe(claimed ? null : 15000);
+      expect(dispatchLead).toHaveBeenCalledTimes(claimed ? 0 : 1);
+    },
+  );
+
   it("503 geeft direct één Telegram-bericht, ook bij herhaalde inzending", async () => {
     const db = fakeSupabase()
     fetchMock.mockImplementation(async () => status(503));

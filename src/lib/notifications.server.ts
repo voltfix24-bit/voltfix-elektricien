@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import type { Database } from '@/integrations/supabase/types'
 import { BOOKING_CHECK_LABEL, needsBookingCheck } from '@/lib/booking-check'
+import { perilexFollowUp } from "@/lib/booking/perilex-snapshot";
 import { business } from '@/lib/business'
 import type { GroupBookingFields } from '@/lib/groepenkast'
 
@@ -114,6 +115,7 @@ async function runOne(
   bookingTimeoutMs?: number,
 ) {
   const locale = (quote.locale === "en" ? "en" : "nl") as "nl" | "en";
+  const perilex = perilexFollowUp(quote);
   if (kind === "internal_lead") {
     const { createAndDispatchLead } = await import("./leads-intake.server");
     const isUrgent = /spoed|storing|urgent|emergency/i.test(
@@ -137,7 +139,7 @@ async function runOne(
           ? fields.customerNote
           : [
               payload.bookingFields ? "Kanaal bij ontvangst: Booking" : null,
-              quote.message,
+              perilex?.description ?? quote.message,
               quote.appointment_date
                 ? `Voorkeur: ${quote.appointment_date}${quote.appointment_slot ? ` · ${quote.appointment_slot}` : ""}`
                 : null,
@@ -148,6 +150,7 @@ async function runOne(
               .filter(Boolean)
               .join("\n"),
         customerPriceCents: fields?.totalPriceCents ?? null,
+        fixedPerilexCents: perilex?.gross,
         quoteKind: fields?.quoteKind ?? null,
         quotePackage: fields?.packageName ?? null,
         quoteOptions: fields?.options ?? null,
@@ -251,7 +254,7 @@ async function runOne(
         email: quote.email ?? undefined,
         postalCode: quote.postal_code ?? undefined,
         jobType: quote.job_type,
-        message: quote.message ?? undefined,
+        message: perilex?.message ?? quote.message ?? undefined,
         locale,
         sourcePath: quote.source_path ?? undefined,
         appointmentDate: quote.appointment_date ?? undefined,
@@ -271,7 +274,7 @@ async function runOne(
     templateData: {
       name: quote.name,
       jobType: quote.job_type,
-      message: quote.message ?? undefined,
+      message: perilex?.message ?? quote.message ?? undefined,
       postalCode: quote.postal_code ?? undefined,
       attachmentsCount: quote.attachment_paths?.length ?? 0,
       locale,
