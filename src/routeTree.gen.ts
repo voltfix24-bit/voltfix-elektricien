@@ -116,6 +116,7 @@ import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/e
 import { Route as AuthenticatedAdminLeadsPlakkenRouteImport } from './routes/_authenticated/admin.leads_.plakken'
 import { Route as AuthenticatedAdminOffertesIdRouteImport } from './routes/_authenticated/admin.offertes_.$id'
 import { Route as ApiPublicBookingBalanceRouteImport } from './routes/api/public/booking/balance'
+import { Route as ApiPublicBookingGroupNoticeRouteImport } from './routes/api/public/booking/group-notice'
 import { Route as ApiPublicCompletionSignatureIndexRouteImport } from './routes/api/public/completion-signature/index'
 import { Route as ApiPublicHooksAdsOutboxRouteImport } from './routes/api/public/hooks/ads-outbox'
 import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
@@ -721,6 +722,12 @@ const ApiPublicBookingBalanceRoute = ApiPublicBookingBalanceRouteImport.update({
   path: '/api/public/booking/balance',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicBookingGroupNoticeRoute =
+  ApiPublicBookingGroupNoticeRouteImport.update({
+    id: '/api/public/booking/group-notice',
+    path: '/api/public/booking/group-notice',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicCompletionSignatureIndexRoute =
   ApiPublicCompletionSignatureIndexRouteImport.update({
     id: '/api/public/completion-signature/',
@@ -960,6 +967,7 @@ export interface FileRoutesByFullPath {
   '/admin/leads/plakken': typeof AuthenticatedAdminLeadsPlakkenRoute
   '/admin/offertes/$id': typeof AuthenticatedAdminOffertesIdRoute
   '/api/public/booking/balance': typeof ApiPublicBookingBalanceRoute
+  '/api/public/booking/group-notice': typeof ApiPublicBookingGroupNoticeRoute
   '/api/public/hooks/ads-outbox': typeof ApiPublicHooksAdsOutboxRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/lead-digest': typeof ApiPublicHooksLeadDigestRoute
@@ -1090,6 +1098,7 @@ export interface FileRoutesByTo {
   '/admin/leads/plakken': typeof AuthenticatedAdminLeadsPlakkenRoute
   '/admin/offertes/$id': typeof AuthenticatedAdminOffertesIdRoute
   '/api/public/booking/balance': typeof ApiPublicBookingBalanceRoute
+  '/api/public/booking/group-notice': typeof ApiPublicBookingGroupNoticeRoute
   '/api/public/hooks/ads-outbox': typeof ApiPublicHooksAdsOutboxRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/lead-digest': typeof ApiPublicHooksLeadDigestRoute
@@ -1223,6 +1232,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/leads_/plakken': typeof AuthenticatedAdminLeadsPlakkenRoute
   '/_authenticated/admin/offertes_/$id': typeof AuthenticatedAdminOffertesIdRoute
   '/api/public/booking/balance': typeof ApiPublicBookingBalanceRoute
+  '/api/public/booking/group-notice': typeof ApiPublicBookingGroupNoticeRoute
   '/api/public/hooks/ads-outbox': typeof ApiPublicHooksAdsOutboxRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/lead-digest': typeof ApiPublicHooksLeadDigestRoute
@@ -1356,6 +1366,7 @@ export interface FileRouteTypes {
     | '/admin/leads/plakken'
     | '/admin/offertes/$id'
     | '/api/public/booking/balance'
+    | '/api/public/booking/group-notice'
     | '/api/public/hooks/ads-outbox'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/lead-digest'
@@ -1486,6 +1497,7 @@ export interface FileRouteTypes {
     | '/admin/leads/plakken'
     | '/admin/offertes/$id'
     | '/api/public/booking/balance'
+    | '/api/public/booking/group-notice'
     | '/api/public/hooks/ads-outbox'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/lead-digest'
@@ -1618,6 +1630,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/leads_/plakken'
     | '/_authenticated/admin/offertes_/$id'
     | '/api/public/booking/balance'
+    | '/api/public/booking/group-notice'
     | '/api/public/hooks/ads-outbox'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/lead-digest'
@@ -1705,6 +1718,7 @@ export interface RootRouteChildren {
   ApiPublicSparkyBerichtRoute: typeof ApiPublicSparkyBerichtRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicBookingBalanceRoute: typeof ApiPublicBookingBalanceRoute
+  ApiPublicBookingGroupNoticeRoute: typeof ApiPublicBookingGroupNoticeRoute
   ApiPublicHooksAdsOutboxRoute: typeof ApiPublicHooksAdsOutboxRoute
   ApiPublicHooksIndexnowRoute: typeof ApiPublicHooksIndexnowRoute
   ApiPublicHooksLeadDigestRoute: typeof ApiPublicHooksLeadDigestRoute
@@ -2481,6 +2495,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBookingBalanceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/booking/group-notice': {
+      id: '/api/public/booking/group-notice'
+      path: '/api/public/booking/group-notice'
+      fullPath: '/api/public/booking/group-notice'
+      preLoaderRoute: typeof ApiPublicBookingGroupNoticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/completion-signature/': {
       id: '/api/public/completion-signature/'
       path: '/api/public/completion-signature'
@@ -2823,6 +2844,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSparkyBerichtRoute: ApiPublicSparkyBerichtRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicBookingBalanceRoute: ApiPublicBookingBalanceRoute,
+  ApiPublicBookingGroupNoticeRoute: ApiPublicBookingGroupNoticeRoute,
   ApiPublicHooksAdsOutboxRoute: ApiPublicHooksAdsOutboxRoute,
   ApiPublicHooksIndexnowRoute: ApiPublicHooksIndexnowRoute,
   ApiPublicHooksLeadDigestRoute: ApiPublicHooksLeadDigestRoute,
