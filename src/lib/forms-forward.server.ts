@@ -41,7 +41,7 @@ export const perilexFormRoutes = {
 } as const;
 
 const dangerWords =
-  /power (outage|cut)|power(\s?('s|’s)| is| was| went| has gone) (\w+ ){0,2}(out|off|down)\b|(no|lost|without) (power|electricity)|short circuit|burning|smoke(?![ -]?(detector|alarm|sensor))|sparks|electric shock|geen (stroom|elektra)|zonder stroom|stroom(uitval|loos)|stroom.{0,25}(uitgevallen|valt|weg)\b|(stroom|elektra) (is|was) (\w+ ){0,2}uit\b|(stroom|elektra) uit\b(?! (de|het|een)\b)|kortsluiting|brandlucht|verbrand|\brook\b|vonk|\bschok/i;
+  /power (outage|cut)|power(\s?('s|’s)| is| was| went| has gone) (\w+ ){0,2}(out|off|down)\b|(no|lost|without) (power|electricity)|short circuit|burning|smoke(?![ -]?(detector|alarm|sensor))|sparks|electric shock|geen (stroom|elektra)|zonder stroom|stroom(uitval|loos)|stroom.{0,25}(uitgevallen|valt|viel|weg(ge\w+|val\w*|viel)?)\b|(stroom|elektra) (is|was) (\w+ ){0,2}uit\b|(stroom|elektra) uit\b(?! (de|het|een)\b)|kortsluiting|brandlucht|verbrand|\brook\b|vonk|\bschok/i;
 
 /**
  * Huisnummer uit "straat + nummer". Een reeks zoals 12-14 blijft staan zoals getypt; PDOK
