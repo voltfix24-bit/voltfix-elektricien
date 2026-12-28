@@ -406,8 +406,8 @@ function PrivacyPage() {
             naam, contactgegevens, antwoorden of IP-adres, en plaatsen hiervoor niets op je
             apparaat. Alleen met jouw toestemming bewaren we ook via welk soort bron je kwam en of
             je een telefoon, tablet of computer gebruikt. We bewaren deze metingen maximaal 14
-            maanden, op basis van ons gerechtvaardigd belang; voor bron en apparaat op basis van
-            je toestemming.
+            maanden, op basis van ons gerechtvaardigd belang; voor bron en apparaat op basis van je
+            toestemming.
           </p>
 
           <h2 id="beveiliging">9. Beveiliging</h2>

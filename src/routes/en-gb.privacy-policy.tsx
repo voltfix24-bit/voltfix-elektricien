@@ -394,12 +394,12 @@ function PrivacyPage() {
           </p>
 
           <p>
-            <strong>Improving our forms and chat:</strong> to improve our forms and chat, we
-            measure which steps are viewed and completed. We do not store your name, contact
-            details, answers or IP address, and we place nothing on your device for this. Only
-            with your consent do we also store the type of source you came from and whether you use
-            a phone, tablet or computer. We keep these measurements for a maximum of 14 months,
-            based on our legitimate interest; for source and device, based on your consent.
+            <strong>Improving our forms and chat:</strong> to improve our forms and chat, we measure
+            which steps are viewed and completed. We do not store your name, contact details,
+            answers or IP address, and we place nothing on your device for this. Only with your
+            consent do we also store the type of source you came from and whether you use a phone,
+            tablet or computer. We keep these measurements for a maximum of 14 months, based on our
+            legitimate interest; for source and device, based on your consent.
           </p>
 
           <h2 id="security">9. Security</h2>
