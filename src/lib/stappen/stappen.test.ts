@@ -146,10 +146,14 @@ it("houdt eerdere cijfers zichtbaar als opslaan uit staat", async () => {
     .mockResolvedValueOnce({
       data: {
         eersteMeting: "2026-12-01",
-        formulieren: [{ formulier: "perilex", gestart: 4, stappen: [] }],
+        formulieren: [{ formulier: "perilex", gestart: 4, stappen: [], perDag: [] }],
       },
     })
-    .mockResolvedValueOnce({ error: { code: "42P01" } });
-  expect(await overzicht(7)).toMatchObject({ actief: false, formulieren: [{ gestart: 4 }] });
+    .mockResolvedValueOnce({ error: { code: "42P01" } })
+    .mockResolvedValueOnce({ error: { code: "57014" } });
+  const eerder = await overzicht(7);
+  expect(eerder).toMatchObject({ actief: false, formulieren: [{ gestart: 4 }] });
+  expect(eerder.formulieren[0].perDag).toHaveLength(7);
   expect(await overzicht(7)).toMatchObject({ actief: false, formulieren: [] });
+  await expect(overzicht(7)).rejects.toThrow();
 });

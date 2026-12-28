@@ -19,14 +19,14 @@ BEGIN
   INSERT INTO public.stap_gebeurtenissen
     (id,poging,volgnummer,formulier,versie,pad,taal,soort,stap,seconden,ontvangen_op)
   SELECT id,p,n,'perilex','huidig-1','/','nl',s,k,t,ontvangen FROM (VALUES
-    (eerste,a,3,'getoond','foto',10,now()-interval '25 hours'),
-    (gen_random_uuid(),a,1,'getoond','situatie',0,now()-interval '24 hours'),
-    (gen_random_uuid(),a,2,'voltooid','situatie',10,now()-interval '24 hours'),
-    (gen_random_uuid(),b,1,'getoond','overzicht',0,now()-interval '25 hours'),
+    (eerste,a,3,'getoond','foto',10,now()-interval '27 hours'),
+    (gen_random_uuid(),a,1,'getoond','situatie',0,now()-interval '25 hours'),
+    (gen_random_uuid(),a,2,'voltooid','situatie',10,now()-interval '25 hours'),
+    (gen_random_uuid(),b,1,'getoond','overzicht',0,now()-interval '27 hours'),
     (gen_random_uuid(),b,4,'verzonden','overzicht',60,now()),
     (gen_random_uuid(),b,2,'fout','overzicht',30,now()),
     (gen_random_uuid(),b,3,'fout','overzicht',40,now()),
-    (gen_random_uuid(),c,1,'getoond','foto',0,now()-interval '23 hours')
+    (gen_random_uuid(),c,1,'getoond','foto',0,now()-interval '24 hours')
   ) v(id,p,n,s,k,t,ontvangen);
   BEGIN
     INSERT INTO public.stap_gebeurtenissen
@@ -35,6 +35,10 @@ BEGIN
     RAISE EXCEPTION 'Dubbel id aanvaard';
   EXCEPTION WHEN unique_violation THEN NULL;
   END;
+  INSERT INTO public.stap_gebeurtenissen (id,poging,volgnummer,formulier,versie,pad,taal,soort,stap,seconden)
+    VALUES (gen_random_uuid(),gen_random_uuid(),1,'sparky','nieuw-2','/','nl','getoond','nieuwe_stap',0);
+  ASSERT (SELECT ontvangen_op = date_trunc('hour',now()) FROM public.stap_gebeurtenissen WHERE versie='nieuw-2');
+  DELETE FROM public.stap_gebeurtenissen WHERE versie='nieuw-2';
   f := public.stappen_overzicht(current_date-5,current_date+1)->'formulieren'->0;
   ASSERT f @> '{"gestart":3,"verzonden":1,"metFout":1,"afgehaakt":1,"bezig":1,"mediaanSeconden":60,
     "stappen":[{"code":"foto","gestopt":1,"bereikt":2},{"code":"situatie","voltooid":1,"mediaanSeconden":10}],
