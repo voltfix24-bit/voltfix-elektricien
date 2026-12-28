@@ -398,33 +398,33 @@
 }
 :root {
   @variant dark {
-    --background: #14121c;
-    --surface: #1b1826;
-    --surface-muted: #181521;
-    --card: #221f30;
-    --popover: #2b273c;
-    --muted: #2b273c;
-    --secondary: #2f2a45;
-    --accent: #332c52;
+    --background: #14111d;
+    --surface: #1a1628;
+    --surface-muted: #17131f;
+    --card: #1f1a2e;
+    --popover: #2c2543;
+    --muted: #2c2543;
+    --secondary: #2c2543;
+    --accent: #352b57;
 
-    --foreground: #eceaf4;
-    --card-foreground: #eceaf4;
-    --popover-foreground: #eceaf4;
-    --surface-foreground: #eceaf4;
-    --accent-ink: #e0d9ff;
-    --muted-foreground: #b5b0c8;
-    --secondary-foreground: #e0d9ff;
-    --accent-foreground: #e0d9ff;
+    --foreground: #f1edfb;
+    --card-foreground: #f1edfb;
+    --popover-foreground: #f1edfb;
+    --surface-foreground: #f1edfb;
+    --accent-ink: #d3c4ff;
+    --muted-foreground: #ada2cc;
+    --secondary-foreground: #d3c4ff;
+    --accent-foreground: #d3c4ff;
 
     /* Merkpaars: als vlak rustiger, als tekst lichter. --brand-panel is voor de grote banen. */
     --primary: #5440b5;
     --primary-hover: #6450c8;
     --primary-foreground: #ffffff;
-    --primary-ink: #c3b6ff;
-    --iris-deep: #c3b6ff;
+    --primary-ink: #d3c4ff;
+    --iris-deep: #d3c4ff;
     --brand-panel: #2e2366;
-    --brand-deep: #1c1633;
-    --ring: #c3b6ff;
+    --brand-deep: #1a1033;
+    --ring: #d3c4ff;
 
     /* Bellen en WhatsApp: licht vlak met donkere tekst. Het enige felle in beeld. */
     --destructive: #ff6679;
@@ -442,8 +442,8 @@
     --butter: #f1e48c;
     --butter-foreground: #241a4d;
 
-    --border: #37324a;
-    --input: #8a83a6;
+    --border: #3a3354;
+    --input: #8a80a8;
 
     --shadow-gold: none;
     --shadow-elegant: none;
@@ -478,23 +478,23 @@
 .groepenkast-page,
 .groepenkast-flow {
   @variant dark {
-    --background: #14121c;
-    --card: #221f30;
-    --popover: #2b273c;
-    --muted: #2b273c;
-    --secondary: #2f2a45;
-    --accent: #332c52;
-    --foreground: #eceaf4;
-    --card-foreground: #eceaf4;
-    --popover-foreground: #eceaf4;
-    --muted-foreground: #b5b0c8;
-    --secondary-foreground: #e0d9ff;
-    --accent-foreground: #e0d9ff;
+    --background: #14111d;
+    --card: #1f1a2e;
+    --popover: #2c2543;
+    --muted: #2c2543;
+    --secondary: #2c2543;
+    --accent: #352b57;
+    --foreground: #f1edfb;
+    --card-foreground: #f1edfb;
+    --popover-foreground: #f1edfb;
+    --muted-foreground: #ada2cc;
+    --secondary-foreground: #d3c4ff;
+    --accent-foreground: #d3c4ff;
     --primary: #5440b5;
     --primary-hover: #6450c8;
     --primary-foreground: #ffffff;
-    --primary-ink: #c3b6ff;
-    --ring: #c3b6ff;
+    --primary-ink: #d3c4ff;
+    --ring: #d3c4ff;
     --destructive: #ff6679;
     --destructive-foreground: #140205;
     --destructive-ink: #ff9db0;
@@ -504,8 +504,8 @@
     --cta: #f5b540;
     --cta-hover: #ffc863;
     --cta-foreground: #1a1408;
-    --border: #37324a;
-    --input: #8a83a6;
+    --border: #3a3354;
+    --input: #8a80a8;
   }
 }
 
