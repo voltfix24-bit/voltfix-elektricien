@@ -34,7 +34,7 @@ export const faqsNl: Faq[] = [
   },
   {
     q: "Wat kost het vervangen van een groepenkast?",
-    a: `All-in pakketten vanaf ${eurNl(prices.groepenkastFrom)} voor 1-fase basis met 6–8 groepen. 3-fase basis met 6–8 groepen kost ${eurNl(prices.groepenkast3Phase)}; 3-fase uitgebreid met 10–12 groepen ${eurNl(prices.groepenkast3PhaseExtended)}. Inclusief materiaal, montage en 21% btw. De definitieve vaste prijs bevestigen we na foto- of schouwcontrole.`,
+    a: `All-in pakketten vanaf ${eurNl(prices.groepenkastFrom)} voor 1-fase basis met 6–8 groepen. 3-fase basis met 9 groepen kost ${eurNl(prices.groepenkast3Phase)}. Een extra groep kost vanaf ${eurNl(prices.groepenkastExtraGroup)} per stuk. Inclusief materiaal, montage en 21% btw. De definitieve vaste prijs bevestigen we na foto- of schouwcontrole.`,
   },
   {
     q: "Wat kost een perilex of kookgroep aansluiten?",

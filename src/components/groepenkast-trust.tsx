@@ -218,8 +218,8 @@ export function GroepenkastServiceArea({ lang }: { lang: GroupLocale }) {
 export function GroepenkastCosts2026({ lang }: { lang: GroupLocale }) {
   const en = lang === 'en';
   const rows: [string, number][] = en
-    ? [['Single-phase basic, 6–8 circuits', prices.groepenkast1Phase], ['Three-phase basic, 6–8 circuits', prices.groepenkast3Phase], ['Three-phase extended, 10–12 circuits', prices.groepenkast3PhaseExtended]]
-    : [['1-fase basis, 6–8 groepen', prices.groepenkast1Phase], ['3-fase basis, 6–8 groepen', prices.groepenkast3Phase], ['3-fase uitgebreid, 10–12 groepen', prices.groepenkast3PhaseExtended]];
+    ? [['Single-phase basic, 6–8 circuits', prices.groepenkast1Phase], ['Three-phase basic, 9 circuits', prices.groepenkast3Phase], ['Extra circuit in the new box, each', prices.groepenkastExtraGroup]]
+    : [['1-fase basis, 6–8 groepen', prices.groepenkast1Phase], ['3-fase basis, 9 groepen', prices.groepenkast3Phase], ['Extra groep in de nieuwe kast, per stuk', prices.groepenkastExtraGroup]];
   return (
     <section aria-label={en ? 'Fuse box replacement cost 2026' : 'Kosten groepenkast vervangen 2026'} className="border-t border-border bg-muted/30 py-14 sm:py-20">
       <div className="mx-auto max-w-3xl px-4">
@@ -308,7 +308,7 @@ export function GroepenkastExtraWork({ lang }: { lang: GroupLocale }) {
   const onQuote = en ? 'Based on photo or site inspection' : 'Op basis van foto/schouw';
   const rows: [string, string][] = en
     ? [
-        ['Adding an extra circuit', `${en ? 'from' : 'vanaf'} ${fmt(prices.groepenkastExtraGroupFrom, lang)}`],
+        ['Adding a circuit to your existing box', `${en ? 'from' : 'vanaf'} ${fmt(prices.groepenkastExtraGroupFrom, lang)}`],
         ['Cooker circuit / induction', `+${fmt(prices.groepenkastInduction, lang)}`],
         ['PV / solar circuit', `+${fmt(prices.groepenkastSolar, lang)}`],
         ['Surge protection', `+${fmt(prices.groepenkastSurge, lang)}`],
@@ -316,7 +316,7 @@ export function GroepenkastExtraWork({ lang }: { lang: GroupLocale }) {
         ['Rewiring or repairs outside the board', onQuote],
       ]
     : [
-        ['Extra groep bijplaatsen', `vanaf ${fmt(prices.groepenkastExtraGroupFrom, lang)}`],
+        ['Groep bijplaatsen in je bestaande kast', `vanaf ${fmt(prices.groepenkastExtraGroupFrom, lang)}`],
         ['Kookgroep / inductie', `+${fmt(prices.groepenkastInduction, lang)}`],
         ['PV / zonnepanelen', `+${fmt(prices.groepenkastSolar, lang)}`],
         ['Overspanningsbeveiliging', `+${fmt(prices.groepenkastSurge, lang)}`],
