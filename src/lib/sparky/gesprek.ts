@@ -19,6 +19,7 @@ import { tijdblokken } from "./moment";
 
 import { begin, vraag as kastVraag, antwoord as kastAntwoord, type Concept } from "./kast";
 import { kastAan } from "./kast-route";
+import type { Merk } from "./merk";
 export type Stap =
   | "kast"
   | "begin"
@@ -42,6 +43,8 @@ export type Stap =
 export type Stand = {
   kast?: Concept;
   kastKeuze?: { key: string; waarde: unknown };
+  /** Het merk van de nieuwe kast. Leeg is het gewone merk. */
+  merk?: Merk;
   stap: Stap;
   dienst: Dienst | null;
   vraag: string | null;
@@ -79,6 +82,7 @@ export type Gesprek = Stand & { pad: Stand[] };
 
 const leeg: Stand = {
   kast: undefined,
+  merk: undefined,
   stap: "begin",
   dienst: null,
   vraag: null,
@@ -147,6 +151,7 @@ export type Actie =
   | { type: "check"; vermoeden: Vermoeden; antwoord: 0 | 1; klaar: boolean }
   | { type: "meekijken" }
   | { type: "extra"; code: string }
+  | { type: "merk"; merk: Merk }
   | { type: "dag"; datum: string }
   | { type: "voorkeur"; voorkeur: Voorkeur }
   | { type: "woorden"; tekst: string }
@@ -293,7 +298,7 @@ function maakAf(g: Gesprek, b: Bewerk | null | undefined): Gesprek {
     n = { ...doe(n, { type: "antwoord", antwoord: oud.antwoord }), zin: oud.zin };
   }
   if (n.dienst !== b.oud.dienst) return n;
-  return naarOverzicht({ ...n, extras: b.oud.extras }, alle.slice(b.beurt));
+  return naarOverzicht({ ...n, extras: b.oud.extras, merk: b.oud.merk }, alle.slice(b.beurt));
 }
 /** Stond de klant al bij het overzicht, dan komt hij daar na een wijziging meteen weer terug. */
 function naarOverzicht(g: Gesprek, oud: Stand[]): Gesprek {
@@ -393,6 +398,7 @@ export function doe(g: Gesprek, a: Actie): Gesprek {
         ...leeg,
         dienst: a.dienst,
         kast: kastAan && a.dienst === "groepenkast" ? (g.kast ?? beginKast(antwoorden)) : undefined,
+        merk: a.dienst === "groepenkast" ? g.merk : undefined,
         antwoorden,
         eigenWoorden: a.woorden ?? g.eigenWoorden,
         klaar: Object.keys(antwoorden).filter((c) => codes.has(c)),
@@ -461,6 +467,8 @@ export function doe(g: Gesprek, a: Actie): Gesprek {
           ? g.extras.filter((x) => x !== a.code)
           : [...g.extras, a.code],
       };
+    case "merk":
+      return g.kast ? { ...g, merk: a.merk } : g;
     case "dag":
       return zet(g, { datum: a.datum, stap: "tijd" });
     case "voorkeur":

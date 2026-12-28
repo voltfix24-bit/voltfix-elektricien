@@ -211,6 +211,9 @@ export function sparkyForwardText({ werkbon: w }: SparkyOpslag, photoCount: numb
   function note(label: string, waarde?: string) {
     if (waarde?.trim()) notities.push(label + ': ' + waarde.replaceAll('\0', ' ').trim())
   }
+  // Het merk staat achter in een vrije opmerking. Vooraan in de samenvatting valt het nooit weg.
+  const merk = kast?.opmerking.match(/Merk: (?:Eaton|Hager), €\s?\d+ extra/)?.[0]
+  if (merk) regels.push(merk)
   // Uitsluitend gevalideerde opties weergeven. Verwijder eigen tekst vóór het opmaken.
   for (const vraag of def.vragen) {
     let a = w.antwoorden[vraag.code]

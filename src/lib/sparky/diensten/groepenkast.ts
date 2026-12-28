@@ -61,12 +61,7 @@ export const groepenkast: DienstDefinitie = {
     const wensen = meer(a, "wensen");
     const zwaar = wensen.includes("laadpaal") || wensen.includes("warmtepomp");
     const groepen = keuze(a, "groepen");
-    const pakket =
-      keuze(a, "fasen") !== "drie"
-        ? "groepenkast1Phase"
-        : zwaar || groepen === "9_12" || groepen === "meer_12"
-          ? "groepenkast3PhaseExtended"
-          : "groepenkast3Phase";
+    const pakket = keuze(a, "fasen") !== "drie" ? "groepenkast1Phase" : "groepenkast3Phase";
     const extra = [
       ...(wensen.includes("koken") ? (["groepenkastInduction"] as const) : []),
       ...(wensen.includes("zon") ? (["groepenkastSolar"] as const) : []),
@@ -76,8 +71,9 @@ export const groepenkast: DienstDefinitie = {
       wensen.includes("weet_niet") ||
       keuze(a, "fasen") === "weet_niet" ||
       groepen === "weet_niet" ||
+      // Meer groepen komen boven op de startprijs.
       groepen === "meer_12" ||
-      (keuze(a, "fasen") === "een" && groepen === "9_12");
+      groepen === "9_12";
     const p: Prijs = prijs(onzeker ? "vanaf" : "richtprijs", pakket, ...extra);
     const geenFoto = a["foto_meterkast"]?.soort === "foto" && a["foto_meterkast"].overgeslagen;
     return {
@@ -93,8 +89,8 @@ export const groepenkast: DienstDefinitie = {
         ...(keuze(a, "fasen") !== "drie" && onzeker
           ? [
               T(
-                `Met 3 fasen begint het bij ${bedrag(prices.groepenkast3Phase * 100, "nl")}, met 10 tot 12 groepen bij ${bedrag(prices.groepenkast3PhaseExtended * 100, "nl")}.`,
-                `With 3 phases it starts at ${bedrag(prices.groepenkast3Phase * 100, "en")}, or ${bedrag(prices.groepenkast3PhaseExtended * 100, "en")} with 10 to 12 circuits.`,
+                `Met 3 fasen begint het bij ${bedrag(prices.groepenkast3Phase * 100, "nl")} met 9 groepen. Een extra groep kost vanaf ${bedrag(prices.groepenkastExtraGroup * 100, "nl")}.`,
+                `With 3 phases it starts at ${bedrag(prices.groepenkast3Phase * 100, "en")} with 9 circuits. An extra circuit costs from ${bedrag(prices.groepenkastExtraGroup * 100, "en")}.`,
               ),
             ]
           : []),

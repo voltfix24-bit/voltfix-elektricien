@@ -16,8 +16,8 @@ const KAARTEN: Record<string, Kaartje> = {
     /groepenkast|meterkast|fuse ?box/i,
     (t) =>
       t === "nl"
-        ? `Met 3 fasen en 10 tot 12 groepen vanaf ${e(prices.groepenkast3PhaseExtended, t)}. Je hoeft zelf niet te kiezen: stuur een foto voor een vaste prijs.`
-        : `With 3 phases and 10 to 12 circuits from ${e(prices.groepenkast3PhaseExtended, t)}. No need to choose yourself: send a photo for a fixed price.`,
+        ? `Met 3 fasen zitten er 9 groepen in. Een extra groep kost vanaf ${e(prices.groepenkastExtraGroup, t)}, afhankelijk van het type. Je hoeft zelf niet te kiezen: stuur een foto voor een vaste prijs.`
+        : `With 3 phases, 9 circuits are included. An extra circuit costs from ${e(prices.groepenkastExtraGroup, t)}, depending on the type. No need to choose yourself: send a photo for a fixed price.`,
     {
       soort: "prijskaart",
       dienst: "groepenkast",

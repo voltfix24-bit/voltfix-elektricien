@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { kastAan, kastInvoer, kastRegels } from "@/lib/sparky/kast-route";
+import { leesMerk, MERKEN, merkVan } from "@/lib/sparky/merk";
+import { kastAan, kastInvoer, kastRegels, meerGroepen } from "@/lib/sparky/kast-route";
 import { prices } from "@/lib/pricing";
 import { REACTIE, SPOED } from "@/lib/sparky/beloften";
 import {
@@ -93,6 +94,8 @@ export type Omgeving = {
   bel: (e: React.MouseEvent) => void;
   /** De eigenschappen van een link naar WhatsApp. */
   app: (plek: string, bericht?: string) => React.AnchorHTMLAttributes<HTMLAnchorElement>;
+  /** Verder met een mens, met alles wat al is ingevuld. */
+  geefDoor: (naar: "whatsapp" | "mail", plek: string, vraag?: string) => void;
   fotos: Foto[];
   kiesFoto: (categorieen?: readonly FotoCategorie[]) => void;
   /** Een foto als begin van een nieuwe groepenkast. */
@@ -953,24 +956,13 @@ const VORM: Record<Prijs["vorm"], Tekst> = {
 /** Een laadpaal of warmtepomp vraagt vaak om een grotere kast. */
 const zwareKast = (g: Gesprek) =>
   [...(g.kast?.now ?? []), ...(g.kast?.later ?? [])].some((d) => ["ev", "pump"].includes(d.type)) ||
-  (g.kast?.groepen ?? 0) > 8;
-const EerstOverleggen = ({ o }: { o: Omgeving }) => {
-  const klus = o.g.dienst ? DIENSTEN[o.g.dienst].naam[o.taal] : "";
-  const nl = o.taal === "nl";
-  return (
-    <a
-      className="link"
-      {...o.app(
-        "uitkomst",
-        nl
-          ? `Hoi ${o.klant.bedrijf}, ik heb een vraag over: ${klus}.`
-          : `Hi ${o.klant.bedrijf}, I have a question about: ${klus}.`,
-      )}
-    >
-      {nl ? "Eerst overleggen? App ons" : "Questions first? WhatsApp us"}
-    </a>
-  );
-};
+  (g.kast?.groepen ?? 0) > 8 ||
+  meerGroepen(g.kast);
+const EerstOverleggen = ({ o }: { o: Omgeving }) => (
+  <button type="button" className="link" onClick={() => o.geefDoor("whatsapp", "uitkomst")}>
+    {o.taal === "nl" ? "Eerst overleggen? App ons" : "Questions first? WhatsApp us"}
+  </button>
+);
 
 /** Koos de klant al een kast, dan staat alleen die prijs er. Bij zwaar gebruik ook 3 fasen. */
 function kastPrijzen(g: Gesprek): [Tekst, number][] {
@@ -981,13 +973,35 @@ function kastPrijzen(g: Gesprek): [Tekst, number][] {
   const alle: [Tekst, number, boolean][] = [
     [T("1 fase", "1 phase"), prices.groepenkast1Phase, fase !== "drie"],
     [T("3 fasen", "3 phases"), prices.groepenkast3Phase, fase !== "een" || zwaar],
-    [
-      T("3 fasen, 10 tot 12 groepen", "3 phases, 10 to 12 circuits"),
-      prices.groepenkast3PhaseExtended,
-      zwaar,
-    ],
+    [T("Extra groep, per stuk", "Extra circuit, each"), prices.groepenkastExtraGroup, zwaar],
   ];
   return alle.flatMap(([naam, euro, toon]) => (toon ? [[naam, euro]] : []));
+}
+/** ABB of AEG zit in de prijs. Eaton en Hager kunnen ook, voor een vaste meerprijs. */
+function MerkKeuze({ o, vast = false }: { o: Omgeving; vast?: boolean }) {
+  const { g, taal } = o;
+  const nl = taal === "nl";
+  if (!g.kast) return null;
+  const nu = merkVan(g.merk);
+  return (
+    <details>
+      <summary>{nl ? `Merk: ${nu.naam}` : `Brand: ${nu.naam}`}</summary>
+      <div className="keuze" role="group" aria-label={nl ? "Merk kiezen" : "Choose a brand"}>
+        {MERKEN.map((m) => (
+          <button
+            key={m.code}
+            type="button"
+            disabled={vast}
+            aria-pressed={m.code === nu.code}
+            onClick={() => o.doe({ type: "merk", merk: m.code })}
+          >
+            <span>{m.naam}</span>
+            <b>{m.meer ? `+ ${bedrag(m.meer * 100, taal)}` : nl ? "in de prijs" : "included"}</b>
+          </button>
+        ))}
+      </div>
+    </details>
+  );
 }
 
 /** Wat het kost, zoals het net op het scherm stond. Voor het overzicht vlak voor versturen. */
@@ -1002,6 +1016,7 @@ function prijsRegels(g: Gesprek, taal: Taal): [string, string][] {
   const tekst = g.kast
     ? kastPrijzen(g)
         .map(([naam, n]) => `${naam[taal]}, ${van} ${euro(n * 100)}`)
+        .concat(merkVan(g.merk).meer ? [leesMerk(g.merk, taal)] : [])
         .join("\n")
     : p
       ? {
@@ -1069,6 +1084,12 @@ export function UitkomstScherm({ o }: { o: Omgeving }) {
                 <b>{`${nl ? "vanaf" : "from"} ${bedrag(euro * 100, taal)}`}</b>
               </p>
             ))}
+            {merkVan(g.merk).meer ? (
+              <p className="regel">
+                <span>{nl ? `Merk ${merkVan(g.merk).naam}` : `${merkVan(g.merk).naam} brand`}</span>
+                <b>+ {bedrag(merkVan(g.merk).meer * 100, taal)}</b>
+              </p>
+            ) : null}
             {u.schouwprijs ? (
               <p className="regel">
                 <span>{nl ? "Schouw bij jou thuis" : "Visit to your home"}</span>
@@ -1083,6 +1104,7 @@ export function UitkomstScherm({ o }: { o: Omgeving }) {
           </div>
         }
       >
+        <MerkKeuze o={o} />
         <div className="kn">
           <button className="ja" onClick={() => o.doe({ type: "verder" })}>
             {nl ? "Kies een moment" : "Pick a moment"}
@@ -1840,6 +1862,7 @@ export function Adres({
       >
         <Bon regels={overzicht(o, contact, naarVeld)} taal={o.taal} vast={bezig} />
         <ExtraKeuze o={o} vast={bezig} />
+        <MerkKeuze o={o} vast={bezig} />
         {/* Onzichtbaar tijdens het versturen, zodat de knop niet verspringt. */}
         <div className="fotodeel" style={bezig ? { visibility: "hidden" } : undefined}>
           <FotosBijOverzicht o={o} mist={mist} zonderFoto={zonderFoto} />
@@ -2356,7 +2379,7 @@ export function Nagevraagd({ o, vraag }: { o: Omgeving; vraag: KantoorVraag | un
   );
 }
 
-/** Sparky kan deze vraag niet zelf beantwoorden. Dan is een mens één tik weg. */
+/** Sparky kan deze vraag niet zelf beantwoorden. Een mens neemt het over, met wat er al is ingevuld. */
 function NaarMens({ o }: { o: Omgeving }) {
   const nl = o.taal === "nl";
   const vraag = o.g.antwoordTekst;
@@ -2374,16 +2397,30 @@ function NaarMens({ o }: { o: Omgeving }) {
       }
       uitleg={
         nl
-          ? "Bel of app ons. Dan krijg je antwoord van een mens."
-          : "Call or message us and a person will help you."
+          ? "Een collega helpt je verder. We zetten klaar wat je al hebt ingevuld. Je leest het eerst zelf en verstuurt het dan."
+          : "A colleague will help you. We'll prepare what you've already filled in. You read it first, then send it yourself."
       }
     >
       <div className="kn">
-        <a className="ja" href={o.klant.telefoon.link} onClick={o.bel}>
-          {nl ? "Bel ons" : "Call us"}
-        </a>
-        <a {...o.app("vraag", vraag || undefined)}>{nl ? "App ons" : "WhatsApp us"}</a>
+        <button className="ja" onClick={() => o.geefDoor("whatsapp", "vraag", vraag)}>
+          {nl ? "Verder via WhatsApp" : "Continue on WhatsApp"}
+        </button>
+        <button onClick={() => o.geefDoor("mail", "vraag", vraag)}>
+          {nl ? "Verder via mail" : "Continue by email"}
+        </button>
       </div>
+      <p className="stil">
+        {o.fotos.length
+          ? nl
+            ? "Je foto's gaan niet vanzelf mee. Voeg ze toe in WhatsApp of je mail. "
+            : "Your photos aren't included. Add them in WhatsApp or your email. "
+          : ""}
+        {nl ? "Opent je mail niet? Ons adres is " : "Email not opening? Our address is "}
+        {o.klant.mail}.
+      </p>
+      <a className="link" href={o.klant.telefoon.link} onClick={o.bel}>
+        {nl ? "Liever bellen" : "Rather call"}
+      </a>
       {o.g.dienst ? <VerderMet o={o} voorstel={null} /> : <Wegwijs o={o} />}
     </Kaart>
   );
