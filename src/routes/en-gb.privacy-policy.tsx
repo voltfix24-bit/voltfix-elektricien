@@ -4,7 +4,7 @@ import { absoluteUrl, altLinks, pageMeta, privacyPolicySchema } from "@/lib/seo"
 import { business, mailHref, telHref } from "@/lib/business";
 
 const path = "/en-gb/privacy-policy";
-const lastUpdated = "27 July 2026";
+const lastUpdated = "28 December 2026";
 
 export const Route = createFileRoute("/en-gb/privacy-policy")({
   head: () => ({
@@ -391,6 +391,15 @@ function PrivacyPage() {
             <em>accept all</em>, <em>essential only</em> and <em>manage preferences</em>, and
             withdraw your choice later. Until then, you can refuse cookies via your browser
             settings; this does not affect how the website or the form works.
+          </p>
+
+          <p>
+            <strong>Improving our forms and chat:</strong> to improve our forms and chat, we
+            measure which steps are viewed and completed. We do not store your name, contact
+            details, answers or IP address, and we place nothing on your device for this. Only
+            with your consent do we also store the type of source you came from and whether you use
+            a phone, tablet or computer. We keep these measurements for a maximum of 14 months,
+            based on our legitimate interest; for source and device, based on your consent.
           </p>
 
           <h2 id="security">9. Security</h2>
