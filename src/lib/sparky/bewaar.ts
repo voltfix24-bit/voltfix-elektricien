@@ -1,6 +1,7 @@
 import { parseAttachmentSelection, type AttachmentChoice } from "@/lib/booking/attachments";
 import type { Contact, Foto, Taal, Werkbon } from "./contract";
 import { DIENSTEN, isSchouw } from "./diensten";
+import type { Plan } from "./kast";
 import type { Bewerk, Gesprek } from "./gesprek";
 import { tijdblokken } from "./moment";
 
@@ -51,7 +52,6 @@ export function zendingVan<F extends { id: string }>(
   const toen = ids.flatMap((id) => fotos.find((f) => f.id === id) ?? []);
   if (toen.length !== ids.length && !p.selectie?.length) return null;
   return { werkbon: p.werkbon, contact, fotos: toen };
-
 }
 export type Bewaard = {
   versie: string;
@@ -69,6 +69,8 @@ export type Bewaard = {
   gelezen: string[];
   fotos: string[];
   ontbrekend?: number;
+  /** De half ingedeelde groepenkast. */
+  plan?: Plan;
 };
 const SLEUTEL = "sparky:gesprek";
 const DAG = 24 * 60 * 60_000;

@@ -501,8 +501,8 @@ export function doe(g: Gesprek, a: Actie): Gesprek {
     case "stop":
     case "terug": {
       const vorige = g.pad.at(-1);
-      // Na gevaar begint het gesprek altijd opnieuw.
-      if (!vorige || (g.stap === "gevaar" && a.type === "terug")) return nieuwGesprek();
+      // Ook na een waarschuwing: wat de klant al invulde blijft staan, de gevaarlijke zin niet.
+      if (!vorige) return nieuwGesprek();
       return { ...vorige, pad: g.pad.slice(0, -1) };
     }
   }

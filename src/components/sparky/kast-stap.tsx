@@ -3,7 +3,7 @@ import { snelleNotitie, start, vraag, type Concept, type Plan, type Type } from 
 import { ontwerpZin } from "@/lib/sparky/kast-route";
 import { kastTekst } from "@/lib/sparky/kast-taal";
 import { prices } from "@/lib/pricing";
-import { Kaart, Vink, type Omgeving } from "./schermen";
+import { Kaart, veilig, Vink, type Omgeving } from "./schermen";
 
 const GENOEMD: [Type, RegExp][] = [
   ["hob", /inductie|elektrisch koken|induction/i],
@@ -21,15 +21,8 @@ const beginPlan = (o: Omgeving): Plan => {
     : s;
 };
 
-export function KastStap({
-  o,
-  oud,
-  plan,
-}: {
-  o: Omgeving;
-  oud?: Concept;
-  plan: React.RefObject<Plan | undefined>;
-}) {
+export function KastStap({ o, oud }: { o: Omgeving; oud?: Concept }) {
+  const { plan } = o;
   const x = o.g.kast!,
     q = vraag(x),
     woorden = o.g.eigenWoorden ?? "",
@@ -78,6 +71,11 @@ export function KastStap({
       if (!actief.current) return;
       venster.current = openKast({
         plan: plan.current ?? oud?.plan ?? beginPlan(o),
+        taal: o.taal,
+        onWijzig: (p) => {
+          plan.current = p;
+          o.bewaarPlan();
+        },
         vanaf: { 1: prices.groepenkast1Phase, 3: prices.groepenkast3Phase },
         onTerug: (p) => {
           actief.current = false;
@@ -86,7 +84,9 @@ export function KastStap({
         onBevestig: (p) => {
           actief.current = false;
           plan.current = p;
-          geef(p, ontwerpZin(p));
+          // Een eigen naam of type is vrije tekst, dus daar geldt de gevaarregel ook.
+          const eigen = p.devices.flatMap((d) => [d.type === "other" ? d.name : "", d.model ?? ""]);
+          veilig(o, eigen.filter(Boolean).join(". "), () => geef(p, ontwerpZin(p, o.taal)));
         },
       });
     } catch {
@@ -119,7 +119,13 @@ export function KastStap({
               : undefined
       }
     >
-      {fout && <p role="alert">Het ontwerp kon niet openen. Probeer het opnieuw.</p>}
+      {fout && (
+        <p role="alert">
+          {nl
+            ? "Het ontwerp kon niet openen. Probeer het opnieuw."
+            : "The design could not be opened. Please try again."}
+        </p>
+      )}
       {q.key === "route" && /nu.*inductie.*(later|volgend jaar).*laadpaal/i.test(woorden) && (
         <p>
           Ik lees dat je nu op inductie wilt koken en later misschien een laadpaal wilt. Bij ‘Help
@@ -127,12 +133,7 @@ export function KastStap({
         </p>
       )}
       {q.soort === "keuze" && (
-        <div className="keuze">
-          {q.keuzes
-            // De kast zelf indelen kan alleen in het Nederlands.
-            .filter((k) => nl || k.waarde !== "zelf")
-            .map((k) => knop(k.label, k.waarde))}
-        </div>
+        <div className="keuze">{q.keuzes.map((k) => knop(k.label, k.waarde))}</div>
       )}
       {q.soort === "aantal" && (
         <>
@@ -161,6 +162,7 @@ export function KastStap({
               </button>
               <input
                 type="number"
+                aria-label={nl ? "Aantal groepen" : "Number of circuits"}
                 inputMode="numeric"
                 min="1"
                 max="999"
@@ -273,7 +275,7 @@ export function KastStap({
       {q.soort === "ontwerper" && (
         <div className="kn">
           <button type="button" className="ja" onClick={open}>
-            Kast indelen
+            {nl ? "Kast indelen" : "Arrange the box"}
           </button>
         </div>
       )}
@@ -297,7 +299,11 @@ export function KastStap({
             <button
               type="button"
               className="ja"
-              onClick={() => geef(tekst, tekst.trim() || (nl ? "Geen opmerkingen" : "No notes"))}
+              onClick={() =>
+                veilig(o, tekst, () =>
+                  geef(tekst, tekst.trim() || (nl ? "Geen opmerkingen" : "No notes")),
+                )
+              }
             >
               {tekst.trim() ? (nl ? "Verder" : "Next") : nl ? "Geen opmerkingen" : "No notes"}
             </button>

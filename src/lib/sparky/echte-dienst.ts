@@ -112,7 +112,8 @@ export function maakEchteDienst(opties: { controle: () => Promise<string> }): Sp
         const q = encodeURIComponent(`postcode:${pc} and huisnummer:${parseInt(huisnummer, 10)}`);
         const r = await fetch(
           `https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?fq=type:adres&rows=1&q=${q}`,
-          signal
+          // Oudere iPhones kennen AbortSignal.any niet. Een oud antwoord wordt daar genegeerd.
+          signal && "any" in AbortSignal
             ? { signal: AbortSignal.any([signal, AbortSignal.timeout(ADRES)]) }
             : metKlok(ADRES),
         );

@@ -10,6 +10,8 @@ const EN: Record<string, string> = {
     "Which appliances do you already have and want to keep?",
   "Wat wil je nu extra aansluiten?": "What do you want to connect now?",
   "Wat wil je in de toekomst nog kunnen aansluiten?": "What might you connect in the future?",
+  "Stel je kast samen. Je kunt de onderdelen ook verslepen.":
+    "Put your fuse box together. You can also drag the parts.",
   "Hoeveel groepen heb je nodig?": "How many circuits do you need?",
   "Weet ik niet, help mij hierbij": "I don't know, help me with this",
   "Wat wil je ons verder nog vertellen?": "Anything else you'd like to tell us?",

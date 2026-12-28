@@ -15,6 +15,8 @@ import {
   type Foto,
   type FotoCategorie,
   type KantoorVraag,
+  type NieuwePrijs,
+  type Prijs,
   type SparkyDienst,
   type Taal,
   type Tekst,
@@ -62,6 +64,7 @@ import { Denkt, VOORBEELDEN, Zin } from "./bouw";
 import { KAMERS } from "@/lib/sparky/huis";
 import { leesBlok, leesDag, opMoment } from "@/lib/sparky/moment";
 import { prijsMetExtras } from "@/lib/sparky/prijs";
+import { bedrag } from "@/lib/sparky/tarief";
 import { kenmerkVan, leesAntwoord, leesVoorkeur } from "@/lib/sparky/werkbon";
 import { Beeld, KlantProvider, VOLTFIX, type Klant } from "./klant";
 import {
@@ -91,7 +94,7 @@ import { Bijschrift, lampsterkte } from "./vorm";
 import "./sparky.css";
 import "./jas.css";
 import "./prijskaart.css";
-import { useGeenZoom, useScrollen } from "./scrollen";
+import { rustig, useScrollen } from "./scrollen";
 import { useToetsenbord } from "./toetsenbord";
 
 export type SparkyHandvat = {
@@ -161,6 +164,21 @@ const WEIGERING: Partial<Record<string, Tekst>> = {
     "De controle tegen spam lukte niet. Probeer het opnieuw.",
     "The spam check didn't work. Please try again.",
   ),
+};
+/** Wat er veranderde, met het oude en het nieuwe bedrag. */
+const nieuwBedrag = (was: Prijs | null, nu: NieuwePrijs, taal: Taal, bekend: boolean): string => {
+  const [a, b] = [was && bedrag(was.totaalCenten, taal), bedrag(nu.totaalCenten, taal)];
+  return taal === "nl"
+    ? `De prijs is intussen veranderd: ${a ? `eerst ${a}, nu ${b}` : `nu ${b}`}. ${
+        bekend
+          ? "Ga je akkoord? Verstuur dan opnieuw."
+          : "Ververs de pagina om verder te gaan. Je gegevens blijven staan."
+      }`
+    : `The price has changed: ${a ? `it was ${a}, now ${b}` : `now ${b}`}. ${
+        bekend
+          ? "Happy with this? Then send again."
+          : "Refresh the page to continue. Your details will still be there."
+      }`;
 };
 /** Bij deze antwoorden heeft de server gekeken: de aanvraag is er niet. */
 const ZEKER_NIET = new Set([
@@ -314,6 +332,12 @@ export function Sparky({
   const [controle, zetControle] = useState(false);
   const [poging, zetPoging] = useState<Poging | null>(null);
   const [zeker, zetZeker] = useState(false);
+  /** Hoeveel foto's er al weg zijn, tijdens het versturen. */
+  const [fotoStand, zetFotoStand] = useState<[klaar: number, totaal: number] | null>(null);
+  /** Deze foto kwam niet aan. */
+  const [fotoMis, zetFotoMis] = useState<string | null>(null);
+  /** Waarom de laatste poging niet lukte, als dat bekend is. Dat blijft bij de knop staan. */
+  const [waarom, zetWaarom] = useState("");
   const [voorgelezen, zetVoorgelezen] = useState("");
   const venster = useRef<HTMLDialogElement>(null);
   const vak = useRef<HTMLDivElement>(null);
@@ -333,10 +357,14 @@ export function Sparky({
   const klaarOp = useRef(0);
   const code = useRef("");
   const ontbrekend = useRef(0);
+  const [mist, zetMist] = useState(0);
+  const mistFotos = (n: number) => {
+    ontbrekend.current = n;
+    zetMist(n);
+  };
   const kastConcept = useRef<import("@/lib/sparky/kast").Plan | undefined>(undefined);
   const t = (x: Tekst) => x[taal];
   useToetsenbord(vak);
-  useGeenZoom(vak);
   const { meer, verder, naTik } = useScrollen(podium, laatste, open);
 
   useEffect(() => dienst.volgVragen(zetVragen), [dienst]);
@@ -373,10 +401,14 @@ export function Sparky({
     zetFotos([]);
     if (code.current) void bewaarFotos(code.current, []);
     code.current = "";
-    ontbrekend.current = 0;
+    mistFotos(0);
+    zetFotoMis(null);
+    zetWaarom("");
+    zetTekst("");
     stuur({ type: "opnieuw" });
   };
-  const heeftChat = g.pad.length > 0 && g.stap !== "gevaar";
+  // De waarschuwing zelf is geen gesprek, wat ervoor kwam wel.
+  const heeftChat = g.pad.length > (g.stap === "gevaar" ? 1 : 0);
   const toon = () => {
     const d = venster.current;
     if (d && !d.open) {
@@ -396,7 +428,8 @@ export function Sparky({
   const doeOpen = (acties?: Actie[], c?: Partial<Contact>, begin?: string) => {
     // Een knop op de pagina toont dan alleen de lopende chat.
     if (bezigMetSturen.current || poging?.onbekend) return toon();
-    if (acties || g.stap === "gevaar") opnieuw();
+    if (acties) opnieuw();
+    else if (g.stap === "gevaar") stuur({ type: "terug" });
     if (c) zetContact((oud) => ({ ...oud, ...c }));
     if (acties?.length)
       stuur({
@@ -408,7 +441,9 @@ export function Sparky({
       });
     toon();
     if (begin) void zeg(begin, true);
-    else if (!acties && g.stap === "begin") veld.current?.focus();
+    // Bij een vraag met knoppen zou het toetsenbord die juist bedekken.
+    else if (!acties?.length && ["begin", "gevaar"].includes(g.stap))
+      setTimeout(() => veld.current?.focus());
   };
   const naDicht = () => {
     beurt.current++;
@@ -445,7 +480,7 @@ export function Sparky({
     };
     window.addEventListener("popstate", terug);
     // Na verversen blijft de chat dicht. De plek die hij in de geschiedenis had, ruimen we op.
-    if (inGesprek() && !venster.current?.open) {
+    if (inGesprek() && !venster.current?.open && !loopt.current) {
       loopt.current = true;
       history.back();
     }
@@ -463,16 +498,19 @@ export function Sparky({
     const haal = async () => {
       if (!b) return;
       const lokaal = b.fotos.length ? await leesFotos(b.id) : [];
-      const terug = lokaal.filter(f => b.fotos.includes(f.id));
+      const terug = lokaal.filter((f) => b.fotos.includes(f.id));
       for (const f of lokaal) if (!terug.includes(f)) URL.revokeObjectURL(f.url);
-      if (weg || (begonnen.current && !b.poging?.onbekend)) return terug.forEach((f) => URL.revokeObjectURL(f.url));
+      if (weg || (begonnen.current && !b.poging?.onbekend))
+        return terug.forEach((f) => URL.revokeObjectURL(f.url));
       code.current = b.id;
       zetPoging(b.poging);
       zetControle(b.controle);
       let gesprek = b.poging?.onbekend ? b.gesprek : metGeldigMoment(b.gesprek);
       let bewerkt = b.bewerk;
       // Zijn de foto's weg, dan vragen we ze opnieuw. Anders denkt kantoor dat ze er zijn.
-      ontbrekend.current = (b.ontbrekend ?? 0) + b.fotos.filter(id => !terug.some(f => f.id === id)).length;
+      mistFotos(
+        (b.ontbrekend ?? 0) + b.fotos.filter((id) => !terug.some((f) => f.id === id)).length,
+      );
       if (ontbrekend.current && !b.poging?.onbekend) {
         zetControle(false);
         const alle: Stand[] = [...gesprek.pad, gesprek];
@@ -485,8 +523,8 @@ export function Sparky({
         }
         zetMelding(
           T(
-            "Je foto is niet bewaard. Stuur hem opnieuw.",
-            "Your photo wasn't kept. Please resend.",
+            "Je foto is niet bewaard. Stuur hem opnieuw of ga zonder foto verder.",
+            "Your photo wasn't kept. Send it again or continue without it.",
           )[b.taal],
         );
       }
@@ -497,6 +535,7 @@ export function Sparky({
       zetFotos(terug);
       zetMijn(b.mijn);
       zetGelezen(b.gelezen);
+      if (b.plan) kastConcept.current = b.plan;
     };
     void haal().finally(() => !weg && zetTeruggehaald(true));
     return () => {
@@ -507,13 +546,16 @@ export function Sparky({
   }, []);
   const bewaarNu = () => {
     if (!teruggehaald) return;
-    if (verstuurd || g.stap === "gevaar" || !g.pad.length) return wis();
+    // Een foto vóór het eerste bericht telt ook als begin.
+    if (verstuurd || (!heeftChat && !fotos.length)) return wis();
+    const nu = g.stap === "gevaar" ? doe(g, { type: "terug" }) : g;
     code.current ||= crypto.randomUUID();
     return bewaar({
       id: code.current,
       taal,
-      gesprek: g,
+      gesprek: nu,
       bewerk,
+      plan: kastConcept.current,
       contact,
       controle,
       poging: teBewarenPoging(onderwegNu.current, poging),
@@ -524,7 +566,9 @@ export function Sparky({
     });
   };
   useEffect(
-    () => { bewaarNu(); },
+    () => {
+      bewaarNu();
+    },
     // Alleen bewaren als er echt iets verandert.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [teruggehaald, verstuurd, g, controle, poging, taal, bewerk, contact, mijn, gelezen, fotos],
@@ -554,20 +598,40 @@ export function Sparky({
   /** Het formulier en het overzicht zijn dezelfde beurt, maar wel een ander scherm. */
   const beeld = `${aantal}:${controle}:${poging?.onbekend ?? false}`;
   const metAdvies = g.advies !== null;
+  const [stapNu, denktNu] = [useRef(g.stap), useRef(bezig)];
+  stapNu.current = g.stap;
+  denktNu.current = bezig;
   useEffect(() => {
     const vak = podium.current;
     const el = laatste.current;
     if (!open || !vak || !el) return void (eerder.current = "");
     const boven = el.getBoundingClientRect().top - vak.getBoundingClientRect().top + vak.scrollTop;
-    const rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
     vak.scrollTo({
       top: aantal === 1 ? 0 : boven - 44,
-      behavior: eerder.current && !rustig ? "smooth" : "instant",
+      behavior: eerder.current && !rustig() ? "smooth" : "instant",
     });
+    // Op een telefoon bedekt het toetsenbord anders de knoppen van de volgende vraag.
+    if (
+      eerder.current !== beeld &&
+      document.activeElement === veld.current &&
+      matchMedia("(pointer: coarse)").matches &&
+      !denktNu.current &&
+      !["begin", "antwoord"].includes(stapNu.current)
+    )
+      veld.current?.blur();
     if (eerder.current && eerder.current !== beeld && document.activeElement?.tagName !== "INPUT")
       el.focus({ preventScroll: true });
     eerder.current = beeld;
+    // denktNu en stapNu zijn refs en veranderen nooit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aantal, beeld, open]);
+  /** Bij een waarschuwing gaat de aandacht daarheen, ook van het toetsenbord en de schermlezer. */
+  const gevaarNu = open && g.stap === "gevaar";
+  useEffect(() => {
+    if (!gevaarNu) return;
+    podium.current?.scrollTo({ top: 0, behavior: "instant" });
+    podium.current?.querySelector<HTMLElement>("[data-gevaar]")?.focus({ preventScroll: true });
+  }, [gevaarNu]);
   useEffect(() => {
     if (!metAdvies) return;
     // Leest de klant intussen iets terug, dan blijft dat staan.
@@ -576,7 +640,10 @@ export function Sparky({
     // Eerst groeit het vlak uit, dan pas is te zien hoeveel ruimte het nodig heeft.
     const id = setTimeout(
       () =>
-        laatste.current?.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+        laatste.current?.lastElementChild?.scrollIntoView({
+          block: "nearest",
+          behavior: rustig() ? "instant" : "smooth",
+        }),
       500,
     );
     return () => clearTimeout(id);
@@ -635,7 +702,7 @@ export function Sparky({
           ),
         ),
       );
-    ontbrekend.current = Math.max(0, ontbrekend.current - nieuw.length);
+    mistFotos(Math.max(0, ontbrekend.current - nieuw.length));
     zetFotos([...fotos, ...nieuw]);
     if (voorKast.current && nieuw.length && !bezig)
       return void volg(
@@ -655,6 +722,7 @@ export function Sparky({
     const f = fotos.find((x) => x.id === id);
     if (f) URL.revokeObjectURL(f.url);
     zetFotos(fotos.filter((x) => x.id !== id));
+    if (fotoMis === id) zetFotoMis(null);
   };
 
   /* ---------- Eigen woorden ---------- */
@@ -674,6 +742,8 @@ export function Sparky({
   };
   const tik = (a: Actie) => {
     if (bezig || bezigMetSturen.current) return;
+    // Kiest de klant bij de fotovraag zelf hoe hij verdergaat, dan missen we geen oude foto meer.
+    if (a.type === "antwoord" && a.antwoord.soort === "foto") mistFotos(0);
     if (a.type === "met") return void volg(a.actie, a.zin);
     const zin = zinVan(a, g, taal);
     if (zin === null) return stuur(a);
@@ -874,15 +944,27 @@ export function Sparky({
     );
     const zending = zendingVan(p, fotos);
     if (!zending || (ontbrekend.current && !p.onbekend)) {
-      zetMelding(t(p.onbekend
-        ? T("De oorspronkelijke foto's ontbreken. Bel ons om je aanvraag te controleren.",
-            "The original photos are missing. Call us to check your request.")
-        : T("Je foto is niet bewaard. Stuur hem opnieuw.", "Your photo wasn't kept. Please resend.")));
+      zetMelding(
+        t(
+          p.onbekend
+            ? T(
+                "De oorspronkelijke foto's ontbreken. Bel ons om je aanvraag te controleren.",
+                "The original photos are missing. Call us to check your request.",
+              )
+            : T(
+                "Je foto is niet bewaard. Voeg hem opnieuw toe of ga zonder foto verder.",
+                "Your photo wasn't kept. Add it again or continue without it.",
+              ),
+        ),
+      );
       return p.onbekend ? "onbekend" : "mislukt";
     }
     bezigMetSturen.current = true;
     zetVerstuurt(true);
     zetZeker(false);
+    zetFotoMis(null);
+    zetWaarom("");
+    zetFotoStand(zending.fotos.length ? [0, zending.fotos.length] : null);
     let actief = true;
     let klok = 0;
     try {
@@ -891,12 +973,19 @@ export function Sparky({
           ...zending,
           idempotencyKey: p.sleutel,
           selectie: p.selectie,
+          fotoVoortgang: (klaar, totaal) => actief && zetFotoStand([klaar, totaal]),
           voorPost(selectie) {
             if (!actief) return false;
             onderwegNu.current = { ...p, selectie, onbekend: true };
             if (!bewaarNu()) {
-              zetMelding(t(T("Opslag lukt niet. Houd dit tabblad open tot je antwoord krijgt.",
-                "Storage is unavailable. Keep this tab open until you get a response.")));
+              zetMelding(
+                t(
+                  T(
+                    "Opslag lukt niet. Houd dit tabblad open tot je antwoord krijgt.",
+                    "Storage is unavailable. Keep this tab open until you get a response.",
+                  ),
+                ),
+              );
             }
             return true;
           },
@@ -910,8 +999,22 @@ export function Sparky({
         const nogOnbekend = p.onbekend && !ZEKER_NIET.has(r.code);
         zetPoging({ ...(onderwegNu.current ?? p), onbekend: nogOnbekend });
         meet("fout", "versturen");
-        const waarom = WEIGERING[r.code];
-        if (waarom) zetMelding(t(waarom));
+        zetFotoMis(r.fotoId ?? null);
+        const reden = WEIGERING[r.code];
+        if (r.nieuwePrijs) {
+          // Kent deze pagina de nieuwe prijs nog niet, dan helpt alleen verversen.
+          const vers = maakWerkbon(g, taal, contact.whatsapp)?.getoond.prijs?.totaalCenten;
+          zetWaarom(
+            nieuwBedrag(
+              bon.getoond.prijs,
+              r.nieuwePrijs,
+              taal,
+              vers === r.nieuwePrijs.totaalCenten,
+            ),
+          );
+        } else if (reden) zetWaarom(t(reden));
+        // Dan staat de klant niet meer bij de verzendknop.
+        if (reden && (r.code === "moment" || nogOnbekend)) zetMelding(t(reden));
         // Is het moment intussen voorbij, dan kiest de klant opnieuw. De rest blijft staan.
         if (r.code === "moment") zetGesprek({ type: "herstel", gesprek: metGeldigMoment(g) });
         if (r.code === "gevaar") zetGesprek({ type: "naar", stap: "gevaar" });
@@ -943,6 +1046,7 @@ export function Sparky({
       bezigMetSturen.current = false;
       onderwegNu.current = null;
       zetVerstuurt(false);
+      zetFotoStand(null);
     }
   };
 
@@ -1037,7 +1141,15 @@ export function Sparky({
   const beginNieuw = () => {
     if (bezigMetSturen.current) return;
     opnieuw();
-    zetTekst("");
+  };
+  /** Echt alles weg, ook naam en adres. */
+  const wisAlles = () => {
+    if (bezigMetSturen.current) return;
+    opnieuw();
+    zetContact(leegContact);
+    zetMijn([]);
+    zetGelezen([]);
+    wis();
   };
   const omgeving = (s: Stand): Omgeving => {
     const ack = reactie(s);
@@ -1060,6 +1172,9 @@ export function Sparky({
       kiesFoto,
       kastFoto: (fase) => kiesFoto(vraagMeterkast.fotos, fase ?? true),
       haalWeg,
+      fotoMis,
+      plan: kastConcept,
+      bewaarPlan: () => void bewaarNu(),
       vast: (id) => dienst.vast?.(id, taal) ?? null,
       kanMeekijken: meekijken !== undefined,
     };
@@ -1075,7 +1190,7 @@ export function Sparky({
         return <Diensten o={o} />;
       case "kast":
         return s.kast ? (
-          <KastStap plan={kastConcept} key={kastVraag(s.kast).key} o={o} oud={bewerk?.oud.kast} />
+          <KastStap key={kastVraag(s.kast).key} o={o} oud={bewerk?.oud.kast} />
         ) : null;
       case "vraag":
         return v ? <VraagScherm key={`${v.code}:${s.kamer}`} o={o} v={v} /> : null;
@@ -1107,6 +1222,10 @@ export function Sparky({
             }}
             onbekend={poging?.onbekend ?? false}
             bezig={verstuurt}
+            waarom={waarom}
+            fotoStand={fotoStand}
+            mist={mist}
+            zonderFoto={() => mistFotos(0)}
           />
         );
       case "klaar":
@@ -1446,10 +1565,18 @@ export function Sparky({
                   e.preventDefault();
                   if (bezig) return;
                   const q = tekst;
+                  // Met alleen een foto weten we nog niet wat er is. Dan kiest de klant de klus.
+                  if (!q.trim()) {
+                    if (fotos.length && g.stap === "begin")
+                      tik({
+                        type: "met",
+                        zin: t(T("Hier is mijn foto", "Here's my photo")),
+                        actie: { type: "naar", stap: "diensten" },
+                      });
+                    else veld.current?.focus();
+                    return;
+                  }
                   zetTekst("");
-                  veld.current?.blur();
-                  if (!q.trim() && fotos.length && g.stap === "begin")
-                    return tik({ type: "dienst", dienst: "storing" });
                   void zeg(q);
                 }}
               >
@@ -1521,7 +1648,7 @@ export function Sparky({
                     <button
                       type="button"
                       onClick={() => {
-                        beginNieuw();
+                        wisAlles();
                         zetMelding(t(T("Je begint opnieuw.", "Starting over.")));
                       }}
                     >
