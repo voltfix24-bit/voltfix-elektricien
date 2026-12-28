@@ -12,7 +12,8 @@ const zegt = (q: string, taal: "nl" | "en" = "nl") => {
 describe("gewone klantvragen krijgen het juiste antwoord", () => {
   it.each([
     ["wat kost een groepenkast", "gk-prijs"],
-    ["wat kost een extra groep", "gk-prijs"],
+    ["wat kost een extra groep", "gk-uitbreiden"],
+    ["hoeveel kost een extra groep in een nieuwe kast", "gk-prijs"],
     ["hoeveel kost hager", "gk-merk"],
     ["plaatsen jullie ook schneider", "gk-merk"],
     ["kan ik een eaton kast krijgen", "gk-merk"],
@@ -44,6 +45,9 @@ describe("gewone klantvragen krijgen het juiste antwoord", () => {
     "Wat kost het aansluiten van zonnepanelen?",
     "How much do you charge for fitting a ceiling fan?",
     "Can you install an AEG oven?",
+    "How much does it cost to replace a fuse?",
+    "Wat kost een groep vervangen in de meterkast?",
+    "What does a new circuit in my fuse box cost?",
     "Wat kost een Hager rookmelder?",
     "Wat kost een monteur per dag?",
     "Wat kost een stopcontact in de meterkast?",

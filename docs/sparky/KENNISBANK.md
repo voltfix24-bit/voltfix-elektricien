@@ -150,7 +150,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `gk-prijs`
 
-- **Vragen:** Wat kost een nieuwe groepenkast? · Wat kost een groepenkast vervangen? · Wat kost een extra groep? · Hoeveel kost een extra groep in een nieuwe kast? · What does a new fuse box cost? · What does an extra circuit cost?
+- **Vragen:** Wat kost een nieuwe groepenkast? · Wat kost een groepenkast vervangen? · Hoeveel kost een extra groep in een nieuwe kast? · What does a new fuse box cost?
 - **NL:** Een 1-fase kast met 6 tot 8 groepen kost vanaf {groepenkast1Phase}. Een 3-fase kast met 9 groepen kost vanaf {groepenkast3Phase}. Extra groepen komen daarbij, vanaf {groepenkastExtraGroup} per groep. De prijs hangt af van het type. Dat is met materiaal, montage en btw. De vaste prijs krijg je nadat we je foto hebben bekeken.
 - **EN:** A single-phase box with 6 to 8 circuits costs from {groepenkast1Phase}. A three-phase box with 9 circuits costs from {groepenkast3Phase}. Extra circuits are added on top, from {groepenkastExtraGroup} each. The price depends on the type. That includes materials, fitting and VAT. You get the fixed price after we have checked your photo.
 - **Daarna:** Heb je 1 of 3 fasen? Wat wil je aansluiten? Foto van de open meterkast.
@@ -181,7 +181,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `gk-uitbreiden`
 
-- **Vragen:** Kan ik een groep erbij krijgen? · Uitbreiden of vervangen? · Kan mijn oude kast blijven? · Can I add a circuit?
+- **Vragen:** Kan ik een groep erbij krijgen? · Uitbreiden of vervangen? · Kan mijn oude kast blijven? · Wat kost een extra groep? · Wat kost een groep erbij? · Can I add a circuit? · What does an extra circuit cost?
 - **NL:** Uitbreiden kan als je kast goed is, er plek is en de bedrading het aankan. Is de kast oud of vol, dan is vervangen vaak slimmer. Kan het allebei, dan krijg je twee prijzen. Een extra groep kost vanaf {groepenkastExtraGroupFrom}.
 - **EN:** You can extend if your box is in good condition, there is space and the wiring can handle it. If the box is old or full, replacing it is often the better choice. If both are possible, you get two prices. An extra circuit costs from {groepenkastExtraGroupFrom}.
 - **Daarna:** Waar is de extra groep voor? Foto van de groepenkast.

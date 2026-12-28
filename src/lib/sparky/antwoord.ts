@@ -41,12 +41,18 @@ const vraagtPrijsVan = (kern: RegExp, lijst: Set<string>) => (q: string) => {
 };
 const FASE =
   "1 2 3 fase fasen phase phases single three met with inclusief including btw vat totaal total";
-const overNieuweKast = vraagtPrijsVan(
+const kastPrijsVraag = vraagtPrijsVan(
   /^(groepenkast(en)?|meterkast(en)?|fuse|fusebox)$/,
   woorden(
     `${GEWOON} ${PRIJS} ${FASE} 6 7 8 9 10 11 12 groep groepen circuit circuits box boxes extra`,
   ),
 );
+/** Eén zekering of een groep ín de kast is geen nieuwe kast. */
+const overNieuweKast = (q: string) =>
+  kastPrijsVraag(q) &&
+  !/\bfuses?\b(?! ?box)|\b(in|into) .*(kast|fuse ?box)|\bgroep(en)? (vervang|plaats|aanleg)/i.test(
+    q,
+  );
 const overLaadpaal = vraagtPrijsVan(
   /^(laadpaal|laadpalen|charger|chargers)$/,
   woorden(`${GEWOON} ${PRIJS} ${FASE} ev car auto thuis home aansluiten`),
