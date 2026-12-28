@@ -10,6 +10,7 @@ const sendPhoto = vi.fn(async (_opts: any) => ({ message_id: 12 }))
 const sendDocumentUpload = vi.fn(async (_opts: any) => ({ message_id: 13 }))
 
 vi.mock('@/lib/telegram.server', () => ({
+  claimsEnabled: () => true,
   groupChatId: () => '-100123',
   groupTeaser: () => 'Nieuwe lead',
   leadKeyboard: () => [[{ text: 'Claim', callback_data: 'x' }]],

@@ -432,6 +432,63 @@ describe('wachtrij', () => {
   })
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
+  it.each([200, 400, 503])(
+    "Groepenkast houdt één kanaal bij %i, ook zonder klantnotitie",
+    async (code) => {
+      for (const [k, v] of Object.entries(sparkyEnv)) vi.stubEnv(k, v);
+      vi.stubEnv("BOOKING_SPARKY_FORWARD_ENABLED", "");
+      vi.stubEnv("BOOKING_GROEPENKAST_FORWARD_ENABLED", "true");
+      const db = fakeSupabase();
+      const choices = {
+        packageName: "Basis",
+        totalPriceCents: 95000,
+        options: [],
+        quoteKind: "package",
+      };
+      Object.assign(db.quotes[0]!, {
+        booking_service: "groepenkast",
+        booking_route: "later",
+        service_answers: { groepenkast: choices },
+        job_type: "Groepenkast vervangen",
+      });
+      if (code !== 200) fetchMock.mockImplementation(() => status(code));
+      const group = {
+        photoReview: "later",
+        street: "Teststraat",
+        houseNumber: "1",
+        city: "Teststad",
+        postalCode: "1010AA",
+        extraGroups: 0,
+        customerNote: "",
+        planning: { schemaVersion: 1, mode: "preference", kind: "asap", date: null, daypart: null },
+      } as const;
+      const request = {
+        hostname: "voltfix.nl",
+        isTest: false,
+        quoteRequestId: QUOTE_ID,
+        idempotencyKey: "voorbeeld001",
+        name: "Sam Voorbeeld",
+        phone: "0600000000",
+        email: null,
+        photoCount: 0,
+        group,
+        choices,
+        locale: "nl" as const,
+      };
+      await Promise.all([
+        queueBookingForward(db as never, request),
+        queueBookingForward(db as never, request),
+      ]);
+      for (let n = 0; n < 9; n++) {
+        db.makeDue();
+        await processDueNotifications(db as never);
+      }
+      expect(db.leads).toHaveLength(1);
+      expect(dispatchLead).toHaveBeenCalledTimes(code === 400 ? 1 : 0);
+      expect(fetchMock).toHaveBeenCalledTimes(code === 503 ? 6 : 1);
+      if (code === 503) expect(db.leads[0]?.description).toMatch(/^Controleer Booking/);
+    },
+  );
   it.each([200, 400, 502, 503, 0])('Sparky één kanaal bij %i', async (code) => {
     for (const [k,v] of Object.entries(sparkyEnv)) vi.stubEnv(k,v)
     vi.stubEnv('BOOKING_PERILEX_FORWARD_ENABLED', '')

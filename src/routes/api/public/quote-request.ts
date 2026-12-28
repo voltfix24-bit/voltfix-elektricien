@@ -871,9 +871,34 @@ export const Route = createFileRoute('/api/public/quote-request')({
         }
         let sparkyFollowUp: SparkyFollowUp | undefined
         const forwardToBooking = async (quoteRequestId: string, imagePaths: string[]) => {
-          if (!sparkyStored && !perilexSnapshot) return;
+          if (!groupBooking && !sparkyStored && !perilexSnapshot) return;
           try {
             const { queueBookingForward } = await import("@/lib/booking-forward.server");
+            if (
+              groupBooking &&
+              groupFields &&
+              bookingServiceId === "groepenkast" &&
+              idempotencyKey
+            ) {
+              return await queueBookingForward(
+                supabase,
+                {
+                  hostname: new URL(request.url).hostname,
+                  isTest: Boolean(formTest),
+                  quoteRequestId,
+                  idempotencyKey,
+                  name: data.name,
+                  phone: data.phone,
+                  email: data.email ?? null,
+                  locale: data.locale,
+                  group: groupBooking,
+                  choices: groupFields,
+                  photoCount: uploadedPaths.length,
+                },
+                process.env,
+                { imagePaths, emails },
+              );
+            }
             if (sparky && sparkyStored && idempotencyKey && sparkyFollowUp?.text && draft.ok) {
               return await queueBookingForward(supabase, {
                 hostname: new URL(request.url).hostname, isTest: Boolean(formTest),
