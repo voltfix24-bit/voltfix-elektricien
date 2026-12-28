@@ -592,8 +592,7 @@ function LeadsPage() {
                         <span className="min-w-0 break-words text-[14.5px] font-bold">{title}</span>
                         {(lead as any).is_test && <Badge variant="secondary">TEST</Badge>}
                         {checkBooking && <Badge variant="warning">{BOOKING_CHECK_LABEL}</Badge>}
-                        {/* Twee dagen open zonder monteur: zichtbaar in de lijst,
-                            niet alleen in de ochtendsamenvatting. */}
+                        {/* Twee dagen open zonder monteur: zichtbaar in de lijst. */}
                         {isStaleOpen(lead, now) && <Badge variant="destructive">&gt;48 u zonder monteur</Badge>}
                       <LeadStatusBadge lead={lead} now={now} />
                         {lead.customer_language === 'en' && (
