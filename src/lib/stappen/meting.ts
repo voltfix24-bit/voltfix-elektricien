@@ -4,6 +4,7 @@ import { isLikelyBot } from "../analytics";
 import { readConsent } from "../consent";
 import { detectDevice } from "../conversion-context";
 import { isFormTestSession } from "../form-test-link";
+import type { Meting } from "../sparky/meting";
 import type { Formulier, Soort } from "./contract";
 import { MAX_EVENTS, STAP_VOLGORDE } from "./stappen";
 
@@ -94,19 +95,22 @@ export function useStappenmeting(
   return meting;
 }
 
-// Sparky meldt unieke schermen. Daaruit is geen geslaagde Verder-klik af te leiden.
-export function maakSparkyMeting(taal: "nl" | "en") {
-  const m = maakMeting("sparky", taal);
-  return ({
-    soort,
-    stap,
-  }: {
-    soort: "geopend" | "gestart" | "stap" | "verzonden" | "doorverwezen" | "fout";
-    stap: string;
-  }) => {
+// Sparky meldt elke stap één keer, ook als de klant teruggaat. Een nieuwe stap betekent dus
+// dat de vorige is beantwoord.
+export function maakSparkyMeting(taal: () => "nl" | "en") {
+  let m: ReturnType<typeof maakMeting> | null = null;
+  let vorige = "";
+  return ({ soort, stap }: Pick<Meting, "soort" | "stap">) => {
+    m ??= maakMeting("sparky", taal());
     if (soort === "geopend") {
-      if (stap !== "verder") m.start("begin");
-    } else if (soort === "gestart" || soort === "stap") m.getoond(stap);
-    else m[soort]();
+      if (stap === "verder" || vorige) return;
+      m.start((vorige = "begin"));
+    } else if (soort === "stap") {
+      if (vorige && vorige !== stap) m.voltooid();
+      m.getoond((vorige = stap));
+    } else if (soort === "verzonden") {
+      m.verzonden();
+      vorige = "";
+    } else if (soort !== "gestart") m[soort]();
   };
 }

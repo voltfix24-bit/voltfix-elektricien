@@ -123,11 +123,23 @@ it("slaat testsessies over en stuurt geen Sparky-inhoud", () => {
   const events = browser();
   testsessie.mockReturnValueOnce(true);
   maakMeting("groepenkast", "en").start("foto");
-  const meet = maakSparkyMeting("nl");
-  meet({ soort: "stap", stap: "kast_fase" });
-  meet({ soort: "stap", stap: "vrije tekst" });
+  const meet = maakSparkyMeting(() => "nl");
+  meet({ soort: "geopend", stap: "nieuw" });
+  meet({ soort: "gestart", stap: "kast_route" });
+  meet({ soort: "stap", stap: "kast_route" });
+  meet({ soort: "geopend", stap: "verder" });
+  meet({ soort: "stap", stap: "kast_groepen" });
   meet({ soort: "doorverwezen", stap: "112" });
-  expect(events.map((e) => e.stap)).toEqual(["kast_fase", "kast_fase"]);
+  meet({ soort: "verzonden", stap: "klaar" });
+  expect(events.map((e) => [e.soort, e.stap])).toEqual([
+    ["getoond", "begin"],
+    ["voltooid", "begin"],
+    ["getoond", "kast_route"],
+    ["voltooid", "kast_route"],
+    ["getoond", "kast_groepen"],
+    ["doorverwezen", "kast_groepen"],
+    ["verzonden", "kast_groepen"],
+  ]);
   events.forEach((e) => gebeurtenis.parse(e));
 });
 it("gebruikt Amsterdamse kalenderdagen rond beide klokwissels", () => {
