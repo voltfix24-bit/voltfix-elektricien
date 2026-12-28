@@ -591,6 +591,40 @@ export type Database = {
         }
         Relationships: []
       }
+      stap_gebeurtenissen: {
+        Row: {
+          id: string;
+          poging: string;
+          volgnummer: number;
+          formulier: string;
+          versie: string;
+          pad: string;
+          taal: string;
+          soort: string;
+          stap: string;
+          seconden: number;
+          herkomst: string | null;
+          apparaat: string | null;
+          ontvangen_op: string;
+        };
+        Insert: {
+          id: string;
+          poging: string;
+          volgnummer: number;
+          formulier: string;
+          versie: string;
+          pad: string;
+          taal: string;
+          soort: string;
+          stap: string;
+          seconden: number;
+          herkomst: string | null;
+          apparaat: string | null;
+          ontvangen_op?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
       booking_charges: {
         Row: {
           amount_cents: number | null
@@ -3084,6 +3118,8 @@ export type Database = {
         Args: { _amount_cents: number; _lead_id: string; _rating?: number }
         Returns: Json
       }
+      stappen_overzicht: { Args: { _vanaf: string; _tot: string }; Returns: Json };
+      stappen_opschonen: { Args: Record<PropertyKey, never>; Returns: undefined };
       booking_balances: { Args: { _emails: string[] }; Returns: Json }
       booking_charge: {
         Args: {
