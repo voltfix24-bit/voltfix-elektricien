@@ -54,7 +54,7 @@ export const prices = {
   groepenkastBrandEaton: 45,
   groepenkastBrandAbbHaf: 85,
   // Meerprijs per merk in Sparky, incl. btw. ABB en AEG zitten in de gewone prijs.
-  // Voorstel van 28-12-2026: de eigenaar bevestigt deze bedragen vóór activeren.
+  // Bevestigd door de eigenaar op 28-12-2026.
   groepenkastMerkEaton: 75,
   groepenkastMerkHager: 175,
 

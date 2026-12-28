@@ -95,7 +95,7 @@ export const priceProcessFaqs = {
     groepenkast: [
       {
         q: "Wat kost een nieuwe groepenkast en zit alles bij die prijs in?",
-        a: `All-in pakketten vanaf ${eurNl(prices.groepenkastFrom)}: 1-fase basis met 6–8 groepen. 3-fase basis met 6–8 groepen kost ${eurNl(prices.groepenkast3Phase)}; 3-fase uitgebreid met 10–12 groepen ${eurNl(prices.groepenkast3PhaseExtended)}. Inclusief materiaal, montage, 21% btw, testen, labelen en afvoer van de oude kast. Dit zijn richtprijzen; de definitieve vaste prijs bevestigen we na foto- of schouwcontrole, vóór de start.`,
+        a: `All-in pakketten vanaf ${eurNl(prices.groepenkastFrom)}: 1-fase basis met 6–8 groepen. 3-fase basis met 9 groepen kost ${eurNl(prices.groepenkast3Phase)}. Een extra groep kost vanaf ${eurNl(prices.groepenkastExtraGroup)} per stuk. Inclusief materiaal, montage, 21% btw, testen, labelen en afvoer van de oude kast. Dit zijn richtprijzen; de definitieve vaste prijs bevestigen we na foto- of schouwcontrole, vóór de start.`,
       },
       {
         q: "Hoe verloopt het vervangen van een groepenkast?",
@@ -219,7 +219,7 @@ export const priceProcessFaqs = {
     groepenkast: [
       {
         q: "How much does a new fuse box cost and what is included?",
-        a: `All-in packages from ${eurEn(prices.groepenkastFrom)}: single-phase basic with 6–8 circuits. Three-phase basic with 6–8 circuits costs ${eurEn(prices.groepenkast3Phase)}; three-phase extended with 10–12 circuits ${eurEn(prices.groepenkast3PhaseExtended)}. Materials, installation, 21% VAT, testing, labelling and old-box removal included. These are guide prices; we confirm the final fixed price after a photo review or site inspection, before work starts.`,
+        a: `All-in packages from ${eurEn(prices.groepenkastFrom)}: single-phase basic with 6–8 circuits. Three-phase basic with 9 circuits costs ${eurEn(prices.groepenkast3Phase)}. An extra circuit costs from ${eurEn(prices.groepenkastExtraGroup)} each. Materials, installation, 21% VAT, testing, labelling and old-box removal included. These are guide prices; we confirm the final fixed price after a photo review or site inspection, before work starts.`,
       },
       {
         q: "How does a fuse box replacement work?",

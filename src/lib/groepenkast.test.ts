@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupBookingMessage, groupBookingSchema, groupChips, groupFaqs, groupMoney, groupOptions, groupPackages, groupTotal } from './groepenkast';
+import { groupBookingMessage, groupBookingSchema, groupChips, groupFaqs, groupMoney, groupOptions, groupPackages, groupPackagesShown, groupShortAnswer, groupTotal } from './groepenkast';
 import { ratingLine } from '@/data/reviews';
 import { redactLeadText } from './lead-privacy';
 
@@ -15,6 +15,17 @@ describe('Fuse box packages NL and EN', () => {
     // Extra groepen: EUR 35 per groep, bovenop pakket en opties.
     expect(groupTotal('single', [], 3).total).toBe(800);
     expect(groupTotal('single', ['socket'], 99).extraGroups).toBe(12);
+  });
+  it('offers three-phase with 9 circuits plus extra circuits, no longer the 10-12 package', () => {
+    expect(groupPackagesShown.map(p => [p.id, p.circuits])).toEqual([['single', '6–8'], ['three', '9']]);
+    expect(groupTotal('three', [], 3).total).toBe(950);
+    for (const lang of ['nl', 'en'] as const) {
+      const text = JSON.stringify([groupFaqs(lang), groupShortAnswer[lang]]);
+      expect(text).toContain('€35');
+      expect(text).not.toMatch(/1[.,]095|10–12/);
+    }
+    // Een aanvraag die al onderweg was, blijft geldig.
+    expect(groupBookingSchema.safeParse({ ...booking, packageId: 'extended' }).success).toBe(true);
   });
   it('validates address and selections and ignores a client-provided price', () => {
     const parsed = groupBookingSchema.parse({ ...booking, total: 1 });

@@ -140,9 +140,12 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
       const stored = localStorage.getItem('voltfix-groepenkast-draft');
       if (!stored) return;
       const draft = JSON.parse(stored) as { packageId?: PackageId; options?: OptionId[]; extraGroups?: number; route?: string; planning?: unknown };
-      if (draft.packageId && !packageId) setPackageId(draft.packageId);
+      // Het oude pakket met 10–12 groepen is nu de 3-fase kast (9) met drie extra groepen.
+      const oudPakket = draft.packageId === 'extended';
+      if (draft.packageId && !packageId) setPackageId(oudPakket ? 'three' : draft.packageId);
       if (Array.isArray(draft.options)) setOptions(draft.options);
-      if (typeof draft.extraGroups === 'number') setExtraGroups(Math.min(groupExtraGroupsMax, Math.max(0, Math.trunc(draft.extraGroups))));
+      const eerder = (typeof draft.extraGroups === 'number' ? Math.trunc(draft.extraGroups) : 0) + (oudPakket && !packageId ? 3 : 0);
+      setExtraGroups(Math.min(groupExtraGroupsMax, Math.max(0, eerder)));
       if (draft.route === 'later') setLater(true);
       if (draft.route === 'survey') setSurvey(true);
       // Een verlopen datum uit een oud concept mag niet stil terugkomen.
