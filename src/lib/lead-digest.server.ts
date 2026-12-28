@@ -76,6 +76,14 @@ export async function handleLeadDigest(request: Request): Promise<Response> {
     return new Response('Unauthorized', { status: 401 })
   }
 
+  // Ook bij uitgeschakelde meting blijft de bewaartermijn gelden.
+  try {
+    const result = await supabaseAdmin.rpc("stappen_opschonen");
+    if (result.error) console.warn("Stappen opschonen mislukt", result.error.code);
+  } catch {
+    console.warn("Stappen opschonen mislukt");
+  }
+
   const { data, error } = await supabaseAdmin
     .from('leads')
     .select('id, ref_number, job_type, city, postal_code, is_urgent, is_test, dispatched_at, created_at')

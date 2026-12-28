@@ -4,7 +4,7 @@ import { absoluteUrl, altLinks, pageMeta, privacyPolicySchema } from "@/lib/seo"
 import { business, mailHref, telHref } from "@/lib/business";
 
 const path = "/privacybeleid";
-const lastUpdated = "27 juli 2026";
+const lastUpdated = "28 december 2026";
 
 export const Route = createFileRoute("/privacybeleid")({
   head: () => ({
@@ -398,6 +398,16 @@ function PrivacyPage() {
             <em>voorkeuren instellen</em>, en waarmee je je keuze later kunt intrekken. Tot die
             tijd kun je cookies weigeren via de instellingen van je browser; dat heeft geen
             invloed op de werking van de website of het formulier.
+          </p>
+
+          <p>
+            <strong>Formulieren en chat verbeteren:</strong> om onze formulieren en chat te
+            verbeteren, meten we welke stappen worden bekeken en afgerond. We bewaren daarbij geen
+            naam, contactgegevens, antwoorden of IP-adres, en plaatsen hiervoor niets op je
+            apparaat. Alleen met jouw toestemming bewaren we ook via welk soort bron je kwam en of
+            je een telefoon, tablet of computer gebruikt. We bewaren deze metingen maximaal 14
+            maanden, op basis van ons gerechtvaardigd belang; voor bron en apparaat op basis van je
+            toestemming.
           </p>
 
           <h2 id="beveiliging">9. Beveiliging</h2>

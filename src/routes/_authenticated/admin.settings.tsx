@@ -61,6 +61,7 @@ function SettingsPage() {
           <CardContent className="flex flex-col gap-2">
             {[
               ['/admin/advertentiecontacten', 'Advertentiecontacten beoordelen'],
+              ['/admin/formulieren', 'Formulieren: waar mensen stoppen'],
               ['/admin/terugmeldingen', 'Terugmeldingen aan Google'],
               ['/admin/offertes', 'Offertes'],
               ['/admin/catalogus', 'Catalogus'],

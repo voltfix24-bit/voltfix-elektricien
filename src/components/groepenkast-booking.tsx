@@ -1,3 +1,4 @@
+import { useStappenmeting } from "@/lib/stappen/meting";
 import { appendFormTest } from '@/lib/form-test-link';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { CheckCircle2, Phone } from 'lucide-react';
@@ -81,6 +82,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
   const [acceptedCatalog, setAcceptedCatalog] = useState(priceCatalogVersion);
   const totals = groupTotal(packageId || 'unknown', options, extraGroups);
   const selected = groupPackages.find(p => p.id === packageId);
+  const meting = useStappenmeting("groepenkast", lang, open && !done, step);
   const steps = service.stepLabels(lang);
   const ctaLabels = service.stepCta(lang);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -357,7 +359,12 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
       reject();
       return;
     }
-    if (step < steps.length) { trackBooking('booking_step_completed', { ...eventBase(), step, stepId: service.steps[step - 1] }); move(step + 1); return; }
+    if (step < steps.length) {
+      meting.voltooid();
+      trackBooking('booking_step_completed', { ...eventBase(), step, stepId: service.steps[step - 1] });
+      move(step + 1);
+      return;
+    }
     if (returnForExpiredDate()) return;
     const result = groupBookingSchema.safeParse({ packageId, optionIds: options, extraGroups, customerNote: customerNote.trim(), photoReview: photoRoute, postalCode: fields.postalCode, houseNumber: fields.houseNumber, street: fields.street, city: fields.city, planning: normalisePlanning(planning) });
     if (!result.success || (!photos.length && !survey && !later) || !fields.name.trim() || !fields.phone.trim() || !consent) {
@@ -403,12 +410,14 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
           if (typeof answer.price?.catalogVersion === 'string') setAcceptedCatalog(answer.price.catalogVersion);
         },
       });
+      meting.verzonden();
       submitted.current = true;
       trackBooking('lead_submitted', { ...eventBase(), step, stepId: 'summary' });
       if (data.id) trackLeadSuccess({ type: 'schedule', leadId: String(data.id), language: lang, pagePath: window.location.pathname, location: 'groepenkast-booking', ga4Lead: true });
       setDone(true);
       requestAnimationFrame(() => document.getElementById('group-success')?.focus());
     } catch (err) {
+      meting.fout();
       // Nooit de kale browser- of serverfout tonen; de klant krijgt altijd een begrijpelijke melding.
       reject(submitFailureMessage(classifyThrown(err), lang));
     }
@@ -449,7 +458,7 @@ export function GroepenkastBooking({ lang, packageId, setPackageId, step, setSte
         <Button asChild size="xl" variant="whatsapp" className="h-auto min-h-12 whitespace-normal py-3"><a href={whatsappHref(whatsappMessage)} target="_blank" rel="noopener noreferrer"><WhatsAppIcon className="size-5" ariaLabel="WhatsApp" />{later ? (en ? 'Send photo via WhatsApp' : 'Foto via WhatsApp sturen') : (en ? 'Open WhatsApp' : 'Open WhatsApp')}</a></Button>
         <Button asChild size="xl" variant="outline" className="h-auto min-h-12 whitespace-normal py-3"><a href={telHref}><Phone />{en ? 'Call VoltFix' : 'Bel VoltFix'}</a></Button>
       </div>
-    </div> : <form id="group-booking-form" onSubmit={submit} aria-busy={busy}>
+    </div> : <form id="group-booking-form" onSubmit={submit} aria-busy={busy} onClickCapture={meting.contactKlik}>
       <fieldset disabled={busy} className="min-w-0 space-y-4">
         <legend className="sr-only">{steps[step - 1]}</legend>
         <h2 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none"><span className="sr-only">{en ? `Step ${step} of ${steps.length}: ` : `Stap ${step} van ${steps.length}: `}</span>{steps[step - 1]}</h2>

@@ -1,3 +1,4 @@
+import { useStappenmeting } from "@/lib/stappen/meting";
 import { appendFormTest } from '@/lib/form-test-link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CheckCircle2, Phone } from 'lucide-react';
@@ -135,6 +136,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
   } as const;
 
   const result = derivePerilexBookingResult(answers);
+  const meting = useStappenmeting("perilex", lang, open && !done, step);
   const steps = service.stepLabels(lang);
   const ctaLabels = service.stepCta(lang);
   // `status` (netto) blijft de waarde voor events; de klant ziet incl. btw.
@@ -460,6 +462,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       if (problem) { setContactProblem(problem); reject(); return; }
     }
     if (step < steps.length) {
+      meting.voltooid();
       trackBooking('booking_step_completed', { ...eventBase(), step, stepId: service.steps[step - 1] });
       move(step + 1);
       return;
@@ -531,6 +534,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
         // Bij een gewijzigde prijs is er niets opgeslagen en blijven de bestanden bruikbaar.
         onRejected: (status, { code }) => { if (status === 409 && code !== 'price_changed') startNewRequest(); },
       });
+      meting.verzonden();
       submitted.current = true;
       trackBooking('lead_submitted', { ...eventBase(), step, stepId: 'summary' });
       // Bevestigde aanvraag met het dossiernummer van de server: precies één
@@ -546,6 +550,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
       }
       setDone(true);
     } catch (err) {
+      meting.fout();
       // Alle invoer blijft staan; de klant kan direct opnieuw versturen.
       const failure = classifyThrown(err);
       trackSubmitFailed(failure.kind.startsWith('security') ? 'security' : failure.kind);
@@ -693,7 +698,7 @@ export function PerilexBooking({ lang, open, onClose, sourcePage, request }: {
         </Button>
         <Button asChild size="xl" variant="outline" className="h-auto min-h-12 whitespace-normal py-3"><a href={telHref}><Phone />{en ? 'Call VoltFix' : 'Bel VoltFix'}</a></Button>
       </div>
-    </div> : <form id="perilex-booking-form" onSubmit={submit} aria-busy={busy}>
+    </div> : <form id="perilex-booking-form" onSubmit={submit} aria-busy={busy} onClickCapture={meting.contactKlik}>
       <fieldset disabled={busy} className="min-w-0 space-y-4">
         <legend className="sr-only">{steps[step - 1]}</legend>
         <h2 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none"><span className="sr-only">{en ? `Step ${step} of ${steps.length}: ` : `Stap ${step} van ${steps.length}: `}</span>{steps[step - 1]}</h2>

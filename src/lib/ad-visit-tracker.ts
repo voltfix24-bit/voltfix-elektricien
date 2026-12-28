@@ -144,3 +144,10 @@ export function __resetAdVisit() {
   visit = null; current = null; installed = false;
   if (heartbeat) clearInterval(heartbeat);
 }
+
+export function bezoekHerkomst() {
+  return (
+    visit?.source ??
+    detectVisit(window.location.search, "", document.referrer, window.location.hostname).source
+  );
+}
