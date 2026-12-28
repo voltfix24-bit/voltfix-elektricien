@@ -47,8 +47,9 @@ export default function Chat({ taal: paginaTaal }: { taal: Taal }) {
       dienst={dienst}
       opStap={(m) => {
         trackSparky(m);
-        stappen(m);
+        stappen.meld(m);
       }}
+      opOpnieuw={stappen.opnieuw}
       opLoopt={(loopt) => zetSparky({ loopt })}
       opKlaar={() => zetKlaar(true)}
       terugPlek={() => document.querySelector<HTMLElement>("main .vf-knop, .vf-balkknop")}

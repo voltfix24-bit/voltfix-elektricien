@@ -95,22 +95,33 @@ export function useStappenmeting(
   return meting;
 }
 
-// Sparky meldt elke stap één keer, ook als de klant teruggaat. Een nieuwe stap betekent dus
-// dat de vorige is beantwoord.
+// Sparky meldt elke stap één keer per gesprek, ook als de klant teruggaat. Een nieuwe stap
+// betekent dus dat de vorige is beantwoord. Elk gesprek is een eigen poging in de taal van dat moment.
 export function maakSparkyMeting(taal: () => "nl" | "en") {
   let m: ReturnType<typeof maakMeting> | null = null;
-  let vorige = "";
-  return ({ soort, stap }: Pick<Meting, "soort" | "stap">) => {
-    m ??= maakMeting("sparky", taal());
-    if (soort === "geopend") {
-      if (stap === "verder" || vorige) return;
-      m.start((vorige = "begin"));
-    } else if (soort === "stap") {
-      if (vorige && vorige !== stap) m.voltooid();
-      m.getoond((vorige = stap));
-    } else if (soort === "verzonden") {
-      m.verzonden();
-      vorige = "";
-    } else if (soort !== "gestart") m[soort]();
+  const toon = (stap: string) => {
+    if (m) m.voltooid();
+    else {
+      m = maakMeting("sparky", taal());
+      m.start("begin");
+      if (stap === "begin") return;
+      m.voltooid();
+    }
+    m.getoond(stap);
+  };
+  return {
+    opnieuw() {
+      m = null;
+    },
+    meld({ soort, stap }: Pick<Meting, "soort" | "stap">) {
+      if (soort === "geopend") {
+        if (!m && stap === "nieuw") toon("begin");
+      } else if (soort === "stap") toon(stap);
+      else if (soort === "verzonden") {
+        toon("klaar");
+        m?.verzonden();
+        m = null;
+      } else if (soort !== "gestart") m?.[soort]();
+    },
   };
 }

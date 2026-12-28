@@ -124,23 +124,30 @@ it("slaat testsessies over en stuurt geen Sparky-inhoud", () => {
   const events = browser();
   testsessie.mockReturnValueOnce(true);
   maakMeting("groepenkast", "en").start("foto");
-  const meet = maakSparkyMeting(() => "nl");
+  let taal: "nl" | "en" = "nl";
+  const { meld: meet, opnieuw } = maakSparkyMeting(() => taal);
   meet({ soort: "geopend", stap: "nieuw" });
   meet({ soort: "gestart", stap: "kast_route" });
   meet({ soort: "stap", stap: "kast_route" });
   meet({ soort: "geopend", stap: "verder" });
-  meet({ soort: "stap", stap: "kast_groepen" });
   meet({ soort: "doorverwezen", stap: "112" });
+  taal = "en";
+  opnieuw();
+  meet({ soort: "stap", stap: "adres" });
   meet({ soort: "verzonden", stap: "klaar" });
-  expect(events.map((e) => [e.soort, e.stap])).toEqual([
-    ["getoond", "begin"],
-    ["voltooid", "begin"],
-    ["getoond", "kast_route"],
-    ["voltooid", "kast_route"],
-    ["getoond", "kast_groepen"],
-    ["doorverwezen", "kast_groepen"],
-    ["verzonden", "kast_groepen"],
+  expect(events.map((e) => [e.soort, e.stap, e.taal])).toEqual([
+    ["getoond", "begin", "nl"],
+    ["voltooid", "begin", "nl"],
+    ["getoond", "kast_route", "nl"],
+    ["doorverwezen", "kast_route", "nl"],
+    ["getoond", "begin", "en"],
+    ["voltooid", "begin", "en"],
+    ["getoond", "adres", "en"],
+    ["voltooid", "adres", "en"],
+    ["getoond", "klaar", "en"],
+    ["verzonden", "klaar", "en"],
   ]);
+  expect(new Set(events.map((e) => e.poging)).size).toBe(2);
   events.forEach((e) => gebeurtenis.parse(e));
 });
 it("gebruikt Amsterdamse kalenderdagen rond beide klokwissels", () => {
