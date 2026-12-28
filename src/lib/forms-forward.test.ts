@@ -112,7 +112,14 @@ it("houdt klanttekst apart en kapt af", async () => {
   });
 });
 it("weigert onvolledige of dubbelzinnige adressen en een ontbrekend PDOK-resultaat", async () => {
-  for (const line of ["Teststraat", "1e Teststraat", "Teststraat 1, 2", "12B"])
+  for (const line of [
+    "Teststraat",
+    "1e Teststraat",
+    "Teststraat 1, 2",
+    "Teststraat 1 en 2",
+    "Teststraat 0",
+    "12B",
+  ])
     expect(scheduleNumber(line)).toBeNull();
   expect(scheduleNumber("1e Teststraat 12")).toBe("12");
   expect(scheduleNumber("2de Teststraat 12 hs")).toBe("12 hs");
@@ -203,6 +210,11 @@ it("houdt alles wat dringend kan zijn bij de spoedschakelaar", () => {
       { message: "Wij hebben stroomuitval" },
       { message: "De stroom is uitgevallen" },
       { message: "I smell burning" },
+      { message: "De stroom is uit" },
+      { message: "De stroom is ineens uit" },
+      { message: "The power is out" },
+      { message: "The power went off" },
+      { message: "There is smoke" },
       { message: "Er komt een brandlucht uit de meterkast" },
       { ...slot, appointmentDate: "Vandaag (2028-04-04)" },
     ]) {
@@ -223,4 +235,14 @@ it("houdt alles wat dringend kan zijn bij de spoedschakelaar", () => {
   } finally {
     vi.useRealTimers();
   }
+});
+
+it("laat gewone klussen met rookmelders of stroomkabels geen spoed worden", () => {
+  for (const message of [
+    "Please install a smoke detector",
+    "Rookmelder ophangen",
+    "Een stroomkabel wegwerken",
+    "Stroom uit de meterkast naar de schuur",
+  ])
+    expect(prepareForm({ ...data, message }, form, null, null, false)).not.toBeNull();
 });

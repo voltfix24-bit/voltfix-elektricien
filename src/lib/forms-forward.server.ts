@@ -41,7 +41,7 @@ export const perilexFormRoutes = {
 } as const;
 
 const dangerWords =
-  /power (outage|cut)|(no|lost|without) (power|electricity)|short circuit|burning|smoke|sparks|electric shock|geen (stroom|elektra)|zonder stroom|stroom(uitval|loos)|stroom.{0,25}(uitgevallen|valt|weg)|kortsluiting|brandlucht|verbrand|\brook\b|vonk|\bschok/i;
+  /power (outage|cut)|power(\s?('s|’s)| is| was| went| has gone) (\w+ ){0,2}(out|off|down)\b|(no|lost|without) (power|electricity)|short circuit|burning|smoke(?![ -]?(detector|alarm|sensor))|sparks|electric shock|geen (stroom|elektra)|zonder stroom|stroom(uitval|loos)|stroom.{0,25}(uitgevallen|valt|weg)\b|(stroom|elektra) (is|was) (\w+ ){0,2}uit\b|(stroom|elektra) uit\b(?! (de|het|een)\b)|kortsluiting|brandlucht|verbrand|\brook\b|vonk|\bschok/i;
 
 /**
  * Huisnummer uit "straat + nummer". Een reeks zoals 12-14 blijft staan zoals getypt; PDOK
@@ -50,7 +50,8 @@ const dangerWords =
 export function scheduleNumber(line: unknown) {
   if (typeof line !== "string" || line.length > 160) return null;
   const match = /^(?:\d{1,2}(?:e|de|ste)\s)?[^\d]*\p{L}[^\d]*(\d.*)$/iu.exec(line.trim());
-  return match && number.test(match[1]) ? match[1] : null;
+  if (!match || /\d\s+(en|and)\s+\d/i.test(match[1])) return null;
+  return number.test(match[1]) ? match[1] : null;
 }
 
 const address = z.object({

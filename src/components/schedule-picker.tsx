@@ -472,7 +472,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
       return;
     }
     // Een straat zonder nummer is geen adres; de server zoekt met postcode en huisnummer.
-    if (!/\p{L}{2}.*\d/u.test(form.address)) {
+    if (!/\p{L}{2}\D*[1-9]/u.test(form.address)) {
       setError(t.addressError);
       return;
     }
