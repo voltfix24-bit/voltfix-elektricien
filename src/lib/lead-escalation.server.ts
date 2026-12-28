@@ -36,7 +36,7 @@ export async function handleLeadEscalations(request: Request): Promise<Response>
   let sent = 0
   let failed = 0
   let givenUp = 0
-  // Geplande klussen: wel afgevinkt, geen los bericht.
+  // Geplande klussen: wel afgevinkt, geen bericht.
   let deferred = 0
   for (const lead of (reserved ?? []) as any[]) {
     const chat = adminChatId(lead)
@@ -47,7 +47,7 @@ export async function handleLeadEscalations(request: Request): Promise<Response>
     }
     try {
       // Alleen echte spoed rechtvaardigt een los bericht; geplande klussen
-      // gaan mee in de dagelijkse samenvatting naar de beheerder.
+      // staan alleen in de lijst met open leads.
       if (!isEmergencyLead(lead)) {
         await supabaseAdmin.from('leads').update({ escalated_at: new Date().toISOString() }).eq('id', lead.id)
         deferred++

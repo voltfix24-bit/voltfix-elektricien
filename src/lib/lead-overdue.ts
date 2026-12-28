@@ -62,8 +62,7 @@ export const STALE_OPEN_HOURS = 48
 
 /**
  * Langer dan twee dagen open zonder monteur. Zulke klussen zakken weg in de
- * lijst; ze krijgen een eigen markering zodat ze opvallen zonder de
- * ochtendsamenvatting.
+ * lijst; ze krijgen een eigen markering zodat ze opvallen.
  */
 export function isStaleOpen(
   lead: { status: string; claimed_by?: string | null; dispatched_at: string | null; created_at: string },
