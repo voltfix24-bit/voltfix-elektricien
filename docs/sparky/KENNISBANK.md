@@ -51,7 +51,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `storing-geen-stroom`
 
-- **Vragen:** Ik heb geen stroom · Alles is uit
+- **Vragen:** Ik heb geen stroom · Alles is uit · Mijn stroom is uitgevallen · Ik zit zonder stroom · I have no power · My power is out
 - **NL:** Kijk eerst of je buren ook geen stroom hebben. Is de hele straat donker, dan is het een storing van Liander: 0800 9009. Heb alleen jij geen stroom, dan kan het aan je eigen installatie liggen of aan de hoofdzekering van Liander. Laat de verzegeling altijd dicht.
 - **EN:** First check whether your neighbours have power. If the whole street is dark, it is a Liander fault: 0800 9009. If only your home has no power, the cause can be your own installation or Liander's main fuse. Never open the seal.
 - **Daarna:** Hebben de buren stroom? Zie, hoor of ruik je iets vreemds? Is alles uit of een deel?
@@ -59,7 +59,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `storing-aardlek`
 
-- **Vragen:** Mijn aardlekschakelaar springt eruit · De stroom valt steeds uit
+- **Vragen:** Mijn aardlekschakelaar springt eruit · De stroom valt steeds uit · Aardlek springt eruit · De aardlek blijft eruit springen · My RCD keeps tripping
 - **NL:** Dat komt vaak door een kapot apparaat, vocht of beschadigde bedrading. Trek de stekkers van die groep eruit en zet hem één keer terug. Springt hij weer uit? Laat hem dan uit staan. Wij zoeken de oorzaak op.
 - **EN:** This is often caused by a faulty appliance, moisture or damaged wiring. Unplug everything on that circuit and switch it back on once. Does it trip again? Leave it off. We will trace the cause.
 - **Daarna:** Eerst gevaarcheck. Welke kamer of welk apparaat? Ging het net aan? Foto van de open meterkast.
@@ -75,7 +75,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `spoed-snelheid`
 
-- **Vragen:** Hoe snel kunnen jullie er zijn? · Komen jullie vandaag?
+- **Vragen:** Hoe snel kunnen jullie er zijn? · Komen jullie vandaag? · Kunnen jullie vandaag nog komen? · Kunnen jullie morgen komen? · How soon can you come? · Can you come today?
 - **NL:** Bij spoed zijn we binnen 1 uur ter plaatse in Amsterdam en omgeving. We zijn 24/7 bereikbaar. Voor gepland werk spreken we samen een moment af.
 - **EN:** In an emergency we are on site within 1 hour in and around Amsterdam. We are available 24/7. For planned work we agree a time together.
 - **Daarna:** Is het spoed of kan het gepland worden? Houd de zin gelijk aan `arrivalByPhoneSentenceNl/En`.
@@ -86,7 +86,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `prijs-uur`
 
-- **Vragen:** Wat kost een elektricien? · Wat is jullie uurtarief?
+- **Vragen:** Wat kost een elektricien? · Wat is jullie uurtarief? · Wat kost een storing? · Wat kost een monteur per uur? · What does an electrician cost? · What is your hourly rate?
 - **NL:** Gepland werk kost {hourly} per uur. Een storing op werkdagen tussen 08:00 en 18:00 kost {emergencyFirstHour} voor het eerste uur. In de avond, nacht, het weekend en op feestdagen is dat {offHoursFirstHour}. Daarna rekenen we per 15 minuten. Alles is inclusief btw.
 - **EN:** Planned work costs {hourly} per hour. A fault on weekdays between 08:00 and 18:00 costs {emergencyFirstHour} for the first hour. In the evening, at night, at weekends and on public holidays it is {offHoursFirstHour}. After that we charge per 15 minutes. VAT is included.
 - **Daarna:** Is het een storing of iets dat gepland kan worden?
@@ -94,7 +94,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `prijs-voorrijden`
 
-- **Vragen:** Rekenen jullie voorrijkosten?
+- **Vragen:** Rekenen jullie voorrijkosten? · Wat kost voorrijden? · Zijn er voorrijkosten? · Do you charge a call-out fee?
 - **NL:** Nee, niet in Amsterdam, Amstelveen, Diemen, Ouder-Amstel en Zaandam.
 - **EN:** No, not in Amsterdam, Amstelveen, Diemen, Ouder-Amstel and Zaandam.
 - **Daarna:** Wat is je postcode?
@@ -102,7 +102,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `prijs-schouw`
 
-- **Vragen:** Wat kost een schouw? · Komen jullie gratis kijken?
+- **Vragen:** Wat kost een schouw? · Komen jullie gratis kijken? · What does a site survey cost?
 - **NL:** Moeten we speciaal langskomen, dan kost een schouw {groepenkastSurvey} inclusief btw. Dat trekken we van de prijs af als je akkoord gaat. Zijn we al bij je aan het werk, dan kijken we gratis mee naar ander werk. Een foto beoordelen is ook gratis.
 - **EN:** If we have to make a special trip, a site inspection costs {groepenkastSurvey} including VAT. We deduct it from the price if you go ahead. If we are already working in your home, we look at other work for free. Checking a photo is also free.
 - **Daarna:** Kun je een foto van je meterkast sturen? Vaak is een schouw dan niet nodig. Geldt voor alle diensten.
@@ -117,21 +117,21 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `betalen`
 
-- **Vragen:** Hoe kan ik betalen?
+- **Vragen:** Hoe kan ik betalen? · Kan ik pinnen? · Kan ik met pin betalen? · Kan ik op factuur betalen? · How can I pay? · Can I pay by card?
 - **NL:** Je betaalt na afloop met pin, een Tikkie of op factuur (14 dagen). Je krijgt altijd een factuur met btw.
 - **EN:** You pay after the job by card, payment link or invoice (14 days). You always get an invoice including VAT.
 - **Bron:** `src/data/service-faqs.ts`
 
 ### `garantie`
 
-- **Vragen:** Hebben jullie garantie?
+- **Vragen:** Hebben jullie garantie? · Hoe lang heb ik garantie? · Hoeveel jaar garantie krijg ik? · Heb ik 10 jaar garantie? · Hoe lang garantie op ABB? · Do you give a warranty?
 - **NL:** Ja. Je krijgt 12 maanden garantie op ons werk en 2 jaar fabrieksgarantie op materialen. Op een ABB Hafonorm-groepenkast geeft ABB 10 jaar garantie.
 - **EN:** Yes. You get a 12-month warranty on our work and a 2-year manufacturer warranty on materials. ABB gives a 10-year warranty on an ABB Hafonorm fuse box.
 - **Bron:** `/veelgestelde-vragen`
 
 ### `werkgebied`
 
-- **Vragen:** Komen jullie ook in Diemen? · Werken jullie in Haarlem?
+- **Vragen:** Komen jullie ook in Diemen? · Werken jullie in Haarlem? · Komen jullie in Almere? · Werken jullie in Amstelveen? · Werken jullie in Zaandam? · Waar werken jullie? · Which areas do you cover? · Do you work in Haarlem?
 - **NL:** We werken in heel Amsterdam en in Amstelveen, Diemen, Ouder-Amstel en Zaandam. Haarlem valt er niet onder.
 - **EN:** We work across Amsterdam and in Amstelveen, Diemen, Ouder-Amstel and Zaandam. We do not cover Haarlem.
 - **Daarna:** Wat is je postcode? Buiten het gebied: "Ik vraag het na."
@@ -150,7 +150,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `gk-prijs`
 
-- **Vragen:** Wat kost een nieuwe groepenkast?
+- **Vragen:** Wat kost een nieuwe groepenkast? · Wat kost een groepenkast vervangen? · Hoeveel kost een extra groep in een nieuwe kast? · What does a new fuse box cost?
 - **NL:** Een 1-fase kast met 6 tot 8 groepen kost vanaf {groepenkast1Phase}. Een 3-fase kast met 9 groepen kost vanaf {groepenkast3Phase}. Extra groepen komen daarbij, vanaf {groepenkastExtraGroup} per groep. De prijs hangt af van het type. Dat is met materiaal, montage en btw. De vaste prijs krijg je nadat we je foto hebben bekeken.
 - **EN:** A single-phase box with 6 to 8 circuits costs from {groepenkast1Phase}. A three-phase box with 9 circuits costs from {groepenkast3Phase}. Extra circuits are added on top, from {groepenkastExtraGroup} each. The price depends on the type. That includes materials, fitting and VAT. You get the fixed price after we have checked your photo.
 - **Daarna:** Heb je 1 of 3 fasen? Wat wil je aansluiten? Foto van de open meterkast.
@@ -166,14 +166,14 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `gk-duur`
 
-- **Vragen:** Hoe lang duurt het vervangen? · Hoe lang zit ik zonder stroom?
+- **Vragen:** Hoe lang duurt het vervangen? · Hoe lang zit ik zonder stroom? · How long does the replacement take?
 - **NL:** We trekken er een halve dag voor uit. De stroom is er hooguit twee uur af. Zit alles mee, dan zijn we in twee tot drie uur klaar.
 - **EN:** We set aside half a day. The power is off for two hours at most. If all goes well, we finish in two to three hours.
 - **Bron:** `/groepenkast-amsterdam`
 
 ### `gk-verouderd`
 
-- **Vragen:** Is mijn groepenkast te oud? · Ik heb nog stoppen
+- **Vragen:** Is mijn groepenkast te oud? · Ik heb nog stoppen · Is my fuse box too old?
 - **NL:** Let op deze punten: geen hoofdschakelaar, gaten of blank metaal, stoppen, geen testknop of maar een paar groepen. Een oude kast is niet altijd gevaarlijk. Laat hem wel nakijken als je iets wilt uitbreiden.
 - **EN:** Look for these signs: no main switch, holes or bare metal, screw-in fuses, no test button or only a few circuits. An old box is not always dangerous. Do have it checked if you want to add something.
 - **Daarna:** Foto van de open meterkast. Alleen de deur open, niets losschroeven. Blank metaal binnen bereik: volg de gevaarroute.
@@ -181,7 +181,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `gk-uitbreiden`
 
-- **Vragen:** Kan ik een groep erbij krijgen? · Uitbreiden of vervangen?
+- **Vragen:** Kan ik een groep erbij krijgen? · Uitbreiden of vervangen? · Kan mijn oude kast blijven? · Wat kost een extra groep? · Wat kost een groep erbij? · Can I add a circuit? · What does an extra circuit cost?
 - **NL:** Uitbreiden kan als je kast goed is, er plek is en de bedrading het aankan. Is de kast oud of vol, dan is vervangen vaak slimmer. Kan het allebei, dan krijg je twee prijzen. Een extra groep kost vanaf {groepenkastExtraGroupFrom}.
 - **EN:** You can extend if your box is in good condition, there is space and the wiring can handle it. If the box is old or full, replacing it is often the better choice. If both are possible, you get two prices. An extra circuit costs from {groepenkastExtraGroupFrom}.
 - **Daarna:** Waar is de extra groep voor? Foto van de groepenkast.
@@ -197,7 +197,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `gk-merk`
 
-- **Vragen:** Welk merk gebruiken jullie?
+- **Vragen:** Welk merk gebruiken jullie? · Welk merk groepenkast? · Welke merken hebben jullie? · Wat kost Hager? · Wat kost Eaton? · Which brands do you use?
 - **NL:** We plaatsen standaard ABB of AEG. Heb je liever Eaton of Hager? Dat kan ook. Eaton kost {groepenkastMerkEaton} extra en Hager {groepenkastMerkHager}.
 - **EN:** We fit ABB or AEG as standard. Prefer Eaton or Hager? That's possible too. Eaton costs {groepenkastMerkEaton} extra and Hager {groepenkastMerkHager}.
 - **Daarna:** Heb je voorkeur voor een merk?
@@ -266,7 +266,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `fase-welke`
 
-- **Vragen:** Heb ik 1-fase of 3-fase?
+- **Vragen:** Heb ik 1-fase of 3-fase? · Do I have single-phase or three-phase?
 - **NL:** Kijk naar de hoofdbeveiliging vlak onder de meter. Eén automaat of stop is 1-fase, drie is 3-fase. Verbreek nooit de verzegeling. Twijfel je? Stuur een foto van je meterkast en één van je meter.
 - **EN:** Look at the main protection just below the meter. One breaker or fuse is single-phase, three is three-phase. Never break the seal. Not sure? Send a photo of your meter cupboard and one of your meter.
 - **Daarna:** Twee foto's: hele meterkast en de meter van dichtbij.
@@ -323,7 +323,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `perilex-prijs`
 
-- **Vragen:** Wat kost Perilex aansluiten? · Kunnen jullie mijn inductieplaat aansluiten?
+- **Vragen:** Wat kost Perilex aansluiten? · Kunnen jullie mijn inductieplaat aansluiten? · Wat kost een kookplaat aansluiten? · Wat kost inductie aansluiten? · What does connecting an induction hob cost?
 - **NL:** Dat kost {perilex.existing_connection_standard} als er al een geschikt Perilex-stopcontact en een werkende kookgroep zijn. Die prijs is vast in heel 2027, ook bij spoed. Voorrijden is inbegrepen. De stekker en kabel niet. Is er een nieuwe groep of kabel nodig, dan krijg je eerst een offerte.
 - **EN:** That costs {perilex.existing_connection_standard} if you already have a suitable Perilex socket and a working cooking circuit. That price is fixed throughout 2027, also for urgent work. The call-out is included. The plug and cable are not. If you need a new circuit or cable, you get a quote first.
 - **Daarna:** Is er al een Perilex-stopcontact? Merk en type van het apparaat. Volg perilex-routing.ts.
@@ -339,7 +339,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `laadpaal-prijs`
 
-- **Vragen:** Wat kost een laadpaal installeren?
+- **Vragen:** Wat kost een laadpaal installeren? · What does installing an EV charger cost?
 - **NL:** Installeren kost vanaf {laadpaal1PhaseFrom} voor 1-fase en vanaf {laadpaal3PhaseFrom} voor 3-fase, zonder de laadpaal zelf. Is er geen vrije groep, dan komt er vanaf {laadpaalExtraGroupFrom} bij. Je krijgt vooraf een vaste prijs.
 - **EN:** Installation costs from {laadpaal1PhaseFrom} for single-phase and from {laadpaal3PhaseFrom} for three-phase, without the charger itself. If there is no free circuit, we add one from {laadpaalExtraGroupFrom}. You get a fixed price first.
 - **Daarna:** Waar komt hij? Heb je al een laadpaal? Afstand tot de meterkast?
@@ -358,7 +358,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `wie-is-sparky`
 
-- **Vragen:** Ben je een mens? · Praat ik met een robot?
+- **Vragen:** Ben je een mens? · Praat ik met een robot? · Ben je een robot? · Wie ben je? · Ben jij een chatbot? · Are you a robot? · Who are you?
 - **NL:** Ik ben Sparky, de chatbot van VoltFix. Ik verzamel je gegevens en geef antwoord op veelgestelde vragen. Weet ik iets niet zeker, dan helpt een collega je via WhatsApp of mail.
 - **EN:** I'm Sparky, the VoltFix chatbot. I collect the details and answer common questions. If I'm not sure about something, a colleague will help you on WhatsApp or by email.
 - **Bron:** vaste tekst
@@ -372,7 +372,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 ### `foto-hoe`
 
-- **Vragen:** Welke foto moet ik sturen? · Hoe maak ik een goede foto?
+- **Vragen:** Welke foto moet ik sturen? · Hoe maak ik een goede foto? · Hoe maak ik een foto? · Which photo should I send?
 - **NL:** Doe de deur van de meterkast open en maak twee foto's: één van enige afstand en één van dichtbij. Schroef niets los, laat zegels zitten en raak geen draden aan.
 - **EN:** Open the door of the meter cupboard and take two photos: one from a distance and one close up. Do not unscrew anything, leave seals in place and do not touch any wires.
 - **Bron:** `/groepenkast-amsterdam`
