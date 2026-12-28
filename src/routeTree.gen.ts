@@ -63,6 +63,7 @@ import { Route as VeelgesteldeVragenRouteImport } from './routes/veelgestelde-vr
 import { Route as AuthenticatedSeoMonitorRouteImport } from './routes/_authenticated/seo-monitor'
 import { Route as DevPreviewAanvullenRouteImport } from './routes/dev-preview.aanvullen'
 import { Route as DevPreviewBeoordelingRouteImport } from './routes/dev-preview.beoordeling'
+import { Route as DevPreviewFormulierenRouteImport } from './routes/dev-preview.formulieren'
 import { Route as DevPreviewPerilexRouteImport } from './routes/dev-preview.perilex'
 import { Route as EnGbIndexRouteImport } from './routes/en-gb.index'
 import { Route as EnGbAdditionalInformationRouteImport } from './routes/en-gb.additional-information'
@@ -99,6 +100,7 @@ import { Route as AuthenticatedAdminAdvertentiecontactenRouteImport } from './ro
 import { Route as AuthenticatedAdminBiedingsanalyseRouteImport } from './routes/_authenticated/admin.biedingsanalyse'
 import { Route as AuthenticatedAdminCatalogusRouteImport } from './routes/_authenticated/admin.catalogus'
 import { Route as AuthenticatedAdminContractorsRouteImport } from './routes/_authenticated/admin.contractors'
+import { Route as AuthenticatedAdminFormulierenRouteImport } from './routes/_authenticated/admin.formulieren'
 import { Route as AuthenticatedAdminLeadsRouteImport } from './routes/_authenticated/admin.leads'
 import { Route as AuthenticatedAdminMonteursRouteImport } from './routes/_authenticated/admin.monteurs'
 import { Route as AuthenticatedAdminOffertesRouteImport } from './routes/_authenticated/admin.offertes'
@@ -134,6 +136,7 @@ import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/publi
 import { Route as ApiPublicTrackConsentRouteImport } from './routes/api/public/track/consent'
 import { Route as ApiPublicTrackConsentTicketRouteImport } from './routes/api/public/track/consent-ticket'
 import { Route as ApiPublicTrackConversionRouteImport } from './routes/api/public/track/conversion'
+import { Route as ApiPublicTrackStapRouteImport } from './routes/api/public/track/stap'
 import { Route as ApiPublicTrackVisitRouteImport } from './routes/api/public/track/visit'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
@@ -419,6 +422,11 @@ const DevPreviewBeoordelingRoute = DevPreviewBeoordelingRouteImport.update({
   path: '/dev-preview/beoordeling',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevPreviewFormulierenRoute = DevPreviewFormulierenRouteImport.update({
+  id: '/dev-preview/formulieren',
+  path: '/dev-preview/formulieren',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevPreviewPerilexRoute = DevPreviewPerilexRouteImport.update({
   id: '/dev-preview/perilex',
   path: '/dev-preview/perilex',
@@ -623,6 +631,12 @@ const AuthenticatedAdminContractorsRoute =
     path: '/admin/contractors',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminFormulierenRoute =
+  AuthenticatedAdminFormulierenRouteImport.update({
+    id: '/admin/formulieren',
+    path: '/admin/formulieren',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminLeadsRoute = AuthenticatedAdminLeadsRouteImport.update({
   id: '/admin/leads',
   path: '/admin/leads',
@@ -822,6 +836,11 @@ const ApiPublicTrackConversionRoute =
     path: '/api/public/track/conversion',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicTrackStapRoute = ApiPublicTrackStapRouteImport.update({
+  id: '/api/public/track/stap',
+  path: '/api/public/track/stap',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTrackVisitRoute = ApiPublicTrackVisitRouteImport.update({
   id: '/api/public/track/visit',
   path: '/api/public/track/visit',
@@ -888,6 +907,7 @@ export interface FileRoutesByFullPath {
   '/seo-monitor': typeof AuthenticatedSeoMonitorRoute
   '/dev-preview/aanvullen': typeof DevPreviewAanvullenRoute
   '/dev-preview/beoordeling': typeof DevPreviewBeoordelingRoute
+  '/dev-preview/formulieren': typeof DevPreviewFormulierenRoute
   '/dev-preview/perilex': typeof DevPreviewPerilexRoute
   '/en-gb/additional-information': typeof EnGbAdditionalInformationRoute
   '/en-gb/contact': typeof EnGbContactRoute
@@ -924,6 +944,7 @@ export interface FileRoutesByFullPath {
   '/admin/biedingsanalyse': typeof AuthenticatedAdminBiedingsanalyseRoute
   '/admin/catalogus': typeof AuthenticatedAdminCatalogusRoute
   '/admin/contractors': typeof AuthenticatedAdminContractorsRoute
+  '/admin/formulieren': typeof AuthenticatedAdminFormulierenRoute
   '/admin/leads': typeof AuthenticatedAdminLeadsRoute
   '/admin/monteurs': typeof AuthenticatedAdminMonteursRoute
   '/admin/offertes': typeof AuthenticatedAdminOffertesRoute
@@ -958,6 +979,7 @@ export interface FileRoutesByFullPath {
   '/api/public/track/consent': typeof ApiPublicTrackConsentRoute
   '/api/public/track/consent-ticket': typeof ApiPublicTrackConsentTicketRoute
   '/api/public/track/conversion': typeof ApiPublicTrackConversionRoute
+  '/api/public/track/stap': typeof ApiPublicTrackStapRoute
   '/api/public/track/visit': typeof ApiPublicTrackVisitRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/api/public/completion-signature/': typeof ApiPublicCompletionSignatureIndexRoute
@@ -1015,6 +1037,7 @@ export interface FileRoutesByTo {
   '/seo-monitor': typeof AuthenticatedSeoMonitorRoute
   '/dev-preview/aanvullen': typeof DevPreviewAanvullenRoute
   '/dev-preview/beoordeling': typeof DevPreviewBeoordelingRoute
+  '/dev-preview/formulieren': typeof DevPreviewFormulierenRoute
   '/dev-preview/perilex': typeof DevPreviewPerilexRoute
   '/en-gb/additional-information': typeof EnGbAdditionalInformationRoute
   '/en-gb/contact': typeof EnGbContactRoute
@@ -1051,6 +1074,7 @@ export interface FileRoutesByTo {
   '/admin/biedingsanalyse': typeof AuthenticatedAdminBiedingsanalyseRoute
   '/admin/catalogus': typeof AuthenticatedAdminCatalogusRoute
   '/admin/contractors': typeof AuthenticatedAdminContractorsRoute
+  '/admin/formulieren': typeof AuthenticatedAdminFormulierenRoute
   '/admin/leads': typeof AuthenticatedAdminLeadsRoute
   '/admin/monteurs': typeof AuthenticatedAdminMonteursRoute
   '/admin/offertes': typeof AuthenticatedAdminOffertesRoute
@@ -1085,6 +1109,7 @@ export interface FileRoutesByTo {
   '/api/public/track/consent': typeof ApiPublicTrackConsentRoute
   '/api/public/track/consent-ticket': typeof ApiPublicTrackConsentTicketRoute
   '/api/public/track/conversion': typeof ApiPublicTrackConversionRoute
+  '/api/public/track/stap': typeof ApiPublicTrackStapRoute
   '/api/public/track/visit': typeof ApiPublicTrackVisitRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/api/public/completion-signature': typeof ApiPublicCompletionSignatureIndexRoute
@@ -1145,6 +1170,7 @@ export interface FileRoutesById {
   '/_authenticated/seo-monitor': typeof AuthenticatedSeoMonitorRoute
   '/dev-preview/aanvullen': typeof DevPreviewAanvullenRoute
   '/dev-preview/beoordeling': typeof DevPreviewBeoordelingRoute
+  '/dev-preview/formulieren': typeof DevPreviewFormulierenRoute
   '/dev-preview/perilex': typeof DevPreviewPerilexRoute
   '/en-gb/additional-information': typeof EnGbAdditionalInformationRoute
   '/en-gb/contact': typeof EnGbContactRoute
@@ -1181,6 +1207,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/biedingsanalyse': typeof AuthenticatedAdminBiedingsanalyseRoute
   '/_authenticated/admin/catalogus': typeof AuthenticatedAdminCatalogusRoute
   '/_authenticated/admin/contractors': typeof AuthenticatedAdminContractorsRoute
+  '/_authenticated/admin/formulieren': typeof AuthenticatedAdminFormulierenRoute
   '/_authenticated/admin/leads': typeof AuthenticatedAdminLeadsRoute
   '/_authenticated/admin/monteurs': typeof AuthenticatedAdminMonteursRoute
   '/_authenticated/admin/offertes': typeof AuthenticatedAdminOffertesRoute
@@ -1215,6 +1242,7 @@ export interface FileRoutesById {
   '/api/public/track/consent': typeof ApiPublicTrackConsentRoute
   '/api/public/track/consent-ticket': typeof ApiPublicTrackConsentTicketRoute
   '/api/public/track/conversion': typeof ApiPublicTrackConversionRoute
+  '/api/public/track/stap': typeof ApiPublicTrackStapRoute
   '/api/public/track/visit': typeof ApiPublicTrackVisitRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/api/public/completion-signature/': typeof ApiPublicCompletionSignatureIndexRoute
@@ -1275,6 +1303,7 @@ export interface FileRouteTypes {
     | '/seo-monitor'
     | '/dev-preview/aanvullen'
     | '/dev-preview/beoordeling'
+    | '/dev-preview/formulieren'
     | '/dev-preview/perilex'
     | '/en-gb/additional-information'
     | '/en-gb/contact'
@@ -1311,6 +1340,7 @@ export interface FileRouteTypes {
     | '/admin/biedingsanalyse'
     | '/admin/catalogus'
     | '/admin/contractors'
+    | '/admin/formulieren'
     | '/admin/leads'
     | '/admin/monteurs'
     | '/admin/offertes'
@@ -1345,6 +1375,7 @@ export interface FileRouteTypes {
     | '/api/public/track/consent'
     | '/api/public/track/consent-ticket'
     | '/api/public/track/conversion'
+    | '/api/public/track/stap'
     | '/api/public/track/visit'
     | '/lovable/email/transactional/preview'
     | '/api/public/completion-signature/'
@@ -1402,6 +1433,7 @@ export interface FileRouteTypes {
     | '/seo-monitor'
     | '/dev-preview/aanvullen'
     | '/dev-preview/beoordeling'
+    | '/dev-preview/formulieren'
     | '/dev-preview/perilex'
     | '/en-gb/additional-information'
     | '/en-gb/contact'
@@ -1438,6 +1470,7 @@ export interface FileRouteTypes {
     | '/admin/biedingsanalyse'
     | '/admin/catalogus'
     | '/admin/contractors'
+    | '/admin/formulieren'
     | '/admin/leads'
     | '/admin/monteurs'
     | '/admin/offertes'
@@ -1472,6 +1505,7 @@ export interface FileRouteTypes {
     | '/api/public/track/consent'
     | '/api/public/track/consent-ticket'
     | '/api/public/track/conversion'
+    | '/api/public/track/stap'
     | '/api/public/track/visit'
     | '/lovable/email/transactional/preview'
     | '/api/public/completion-signature'
@@ -1531,6 +1565,7 @@ export interface FileRouteTypes {
     | '/_authenticated/seo-monitor'
     | '/dev-preview/aanvullen'
     | '/dev-preview/beoordeling'
+    | '/dev-preview/formulieren'
     | '/dev-preview/perilex'
     | '/en-gb/additional-information'
     | '/en-gb/contact'
@@ -1567,6 +1602,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/biedingsanalyse'
     | '/_authenticated/admin/catalogus'
     | '/_authenticated/admin/contractors'
+    | '/_authenticated/admin/formulieren'
     | '/_authenticated/admin/leads'
     | '/_authenticated/admin/monteurs'
     | '/_authenticated/admin/offertes'
@@ -1601,6 +1637,7 @@ export interface FileRouteTypes {
     | '/api/public/track/consent'
     | '/api/public/track/consent-ticket'
     | '/api/public/track/conversion'
+    | '/api/public/track/stap'
     | '/api/public/track/visit'
     | '/lovable/email/transactional/preview'
     | '/api/public/completion-signature/'
@@ -1660,6 +1697,7 @@ export interface RootRouteChildren {
   VeelgesteldeVragenRoute: typeof VeelgesteldeVragenRoute
   DevPreviewAanvullenRoute: typeof DevPreviewAanvullenRoute
   DevPreviewBeoordelingRoute: typeof DevPreviewBeoordelingRoute
+  DevPreviewFormulierenRoute: typeof DevPreviewFormulierenRoute
   DevPreviewPerilexRoute: typeof DevPreviewPerilexRoute
   ApiAdminAttachmentRoute: typeof ApiAdminAttachmentRoute
   ApiPublicPerilexAttachmentRoute: typeof ApiPublicPerilexAttachmentRoute
@@ -1686,6 +1724,7 @@ export interface RootRouteChildren {
   ApiPublicTrackConsentRoute: typeof ApiPublicTrackConsentRoute
   ApiPublicTrackConsentTicketRoute: typeof ApiPublicTrackConsentTicketRoute
   ApiPublicTrackConversionRoute: typeof ApiPublicTrackConversionRoute
+  ApiPublicTrackStapRoute: typeof ApiPublicTrackStapRoute
   ApiPublicTrackVisitRoute: typeof ApiPublicTrackVisitRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
   ApiPublicCompletionSignatureIndexRoute: typeof ApiPublicCompletionSignatureIndexRoute
@@ -2071,6 +2110,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevPreviewBeoordelingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dev-preview/formulieren': {
+      id: '/dev-preview/formulieren'
+      path: '/dev-preview/formulieren'
+      fullPath: '/dev-preview/formulieren'
+      preLoaderRoute: typeof DevPreviewFormulierenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dev-preview/perilex': {
       id: '/dev-preview/perilex'
       path: '/dev-preview/perilex'
@@ -2323,6 +2369,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminContractorsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/formulieren': {
+      id: '/_authenticated/admin/formulieren'
+      path: '/admin/formulieren'
+      fullPath: '/admin/formulieren'
+      preLoaderRoute: typeof AuthenticatedAdminFormulierenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/leads': {
       id: '/_authenticated/admin/leads'
       path: '/admin/leads'
@@ -2568,6 +2621,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTrackConversionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/track/stap': {
+      id: '/api/public/track/stap'
+      path: '/api/public/track/stap'
+      fullPath: '/api/public/track/stap'
+      preLoaderRoute: typeof ApiPublicTrackStapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/track/visit': {
       id: '/api/public/track/visit'
       path: '/api/public/track/visit'
@@ -2592,6 +2652,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminBiedingsanalyseRoute: typeof AuthenticatedAdminBiedingsanalyseRoute
   AuthenticatedAdminCatalogusRoute: typeof AuthenticatedAdminCatalogusRoute
   AuthenticatedAdminContractorsRoute: typeof AuthenticatedAdminContractorsRoute
+  AuthenticatedAdminFormulierenRoute: typeof AuthenticatedAdminFormulierenRoute
   AuthenticatedAdminLeadsRoute: typeof AuthenticatedAdminLeadsRoute
   AuthenticatedAdminMonteursRoute: typeof AuthenticatedAdminMonteursRoute
   AuthenticatedAdminOffertesRoute: typeof AuthenticatedAdminOffertesRoute
@@ -2612,6 +2673,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedAdminBiedingsanalyseRoute,
   AuthenticatedAdminCatalogusRoute: AuthenticatedAdminCatalogusRoute,
   AuthenticatedAdminContractorsRoute: AuthenticatedAdminContractorsRoute,
+  AuthenticatedAdminFormulierenRoute: AuthenticatedAdminFormulierenRoute,
   AuthenticatedAdminLeadsRoute: AuthenticatedAdminLeadsRoute,
   AuthenticatedAdminMonteursRoute: AuthenticatedAdminMonteursRoute,
   AuthenticatedAdminOffertesRoute: AuthenticatedAdminOffertesRoute,
@@ -2753,6 +2815,7 @@ const rootRouteChildren: RootRouteChildren = {
   VeelgesteldeVragenRoute: VeelgesteldeVragenRoute,
   DevPreviewAanvullenRoute: DevPreviewAanvullenRoute,
   DevPreviewBeoordelingRoute: DevPreviewBeoordelingRoute,
+  DevPreviewFormulierenRoute: DevPreviewFormulierenRoute,
   DevPreviewPerilexRoute: DevPreviewPerilexRoute,
   ApiAdminAttachmentRoute: ApiAdminAttachmentRoute,
   ApiPublicPerilexAttachmentRoute: ApiPublicPerilexAttachmentRoute,
@@ -2779,6 +2842,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTrackConsentRoute: ApiPublicTrackConsentRoute,
   ApiPublicTrackConsentTicketRoute: ApiPublicTrackConsentTicketRoute,
   ApiPublicTrackConversionRoute: ApiPublicTrackConversionRoute,
+  ApiPublicTrackStapRoute: ApiPublicTrackStapRoute,
   ApiPublicTrackVisitRoute: ApiPublicTrackVisitRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
   ApiPublicCompletionSignatureIndexRoute:
