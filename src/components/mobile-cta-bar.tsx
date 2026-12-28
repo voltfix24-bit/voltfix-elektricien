@@ -54,7 +54,7 @@ export function MobileCtaBar() {
     </div>;
   }
   return (
-    <div ref={barRef} className="fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t border-border bg-background shadow-[0_-6px_20px_-10px_rgba(0,0,0,0.25)] lg:hidden">
+    <div ref={barRef} className="fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t border-border bg-white mobile-cta shadow-[0_-6px_20px_-10px_rgba(0,0,0,0.25)] lg:hidden">
       <a
         href={telHref}
         className={`gtm-cta-call flex flex-1 items-center justify-center gap-2 bg-destructive text-sm font-bold text-destructive-foreground ${metSparky ? "px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2" : "pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"}`}

@@ -11,7 +11,7 @@ export const THEMA_SLEUTEL = "vf-thema";
 export const THEMA_TEST_SLEUTEL = "vf-thema-test";
 
 const ALTIJD_LICHT =
-  /^\/(admin|auth|aanvullen|en-gb\/additional-information|dev-preview|ondertekenen|onboarding|aanmelden|online-boeken|seo-monitor|keyword-tool|conversie-monitor|indexnow|postcode-check|lovable)(\/|$)/;
+  /^\/(admin|auth|inloggen|aanvullen|en-gb\/additional-information|dev-preview|ondertekenen|onboarding|aanmelden|online-boeken|seo-monitor|keyword-tool|conversie-monitor|indexnow|postcode-check|lovable)(\/|$)/;
 export const altijdLicht = (pad: string) => ALTIJD_LICHT.test(pad);
 
 /** Draait in <head>, dus vóór de eerste verf. Zo flitst de pagina niet eerst wit op. */

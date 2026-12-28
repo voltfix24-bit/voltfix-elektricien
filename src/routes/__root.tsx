@@ -258,7 +258,11 @@ function RootShell({ children }: { children: ReactNode }) {
   const lang = pathname === "/en-gb" || pathname.startsWith("/en-gb/") ? "en-GB" : "nl-NL";
   return (
     // Het script in <head> zet de keuze van de bezoeker al vóór React, vandaar de uitzondering.
-    <html lang={lang} data-theme={altijdLicht(pathname) ? "light" : undefined} suppressHydrationWarning>
+    <html
+      lang={lang}
+      data-theme={altijdLicht(pathname) ? "light" : undefined}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themaScript }} />
         <HeadContent />
@@ -370,7 +374,7 @@ function RootComponent() {
       {!isBackoffice && <WhatsAppFloat />}
       {!isBackoffice && <SparkyGastheer taal={locale} />}
       {!isBackoffice && <CookieConsentBanner />}
-      {!isBackoffice && <ThemaKnop />}
+      {!isBackoffice && !altijdLicht(pathname) && <ThemaKnop />}
       <Toaster />
     </QueryClientProvider>
   );

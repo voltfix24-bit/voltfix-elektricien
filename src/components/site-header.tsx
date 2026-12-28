@@ -47,32 +47,20 @@ export function SiteHeader() {
     ? "inline-flex size-11 items-center justify-center rounded-md border border-foreground/20 text-foreground lg:hidden"
     : "inline-flex size-11 items-center justify-center rounded-md border border-white/40 text-white lg:hidden";
 
+  const logoSrc = isLight ? logoPrimair : logoInvers;
+
   return (
     <header className={headerCls}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
         <Link to={t.homeTo} className="flex h-11 items-center" aria-label="VoltFix home">
-          {/* Op een lichte kop het paarse logo, in donker het lichte logo. */}
-          {isLight && (
-            <img
-              src={logoPrimair}
-              loading="eager"
-              decoding="async"
-              alt="VoltFix Elektricien Amsterdam logo"
-              className="h-9 w-auto sm:h-10 dark:hidden"
-              width={179}
-              height={80}
-
-            />
-          )}
           <img
-            src={logoInvers}
+            src={logoSrc}
             loading="eager"
             decoding="async"
             alt="VoltFix Elektricien Amsterdam logo"
-            className={`h-9 w-auto sm:h-10 ${isLight ? "hidden dark:block" : ""}`}
+            className={isLight ? "header-logo h-9 w-auto sm:h-10" : "h-9 w-auto sm:h-10"}
             width={179}
             height={80}
-
           />
         </Link>
 

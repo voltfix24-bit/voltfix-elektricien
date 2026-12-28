@@ -1,11 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { altijdLicht } from "@/lib/thema";
+import { altijdLicht, themaScript } from "@/lib/thema";
 
 /** De twee donkere blokken uit styles.css: de site en de groepenkastpagina. */
 const css = readFileSync("src/styles.css", "utf8");
-const blokken = [...css.matchAll(/@variant dark \{\s*(--background:[\s\S]*?)\n {2}\}/g)].map(([, b]) =>
-  Object.fromEntries([...b!.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{6});/g)].map(([, k, v]) => [k!, v!])),
+const blokken = [...css.matchAll(/@variant dark \{\s*(--background:[\s\S]*?)\n {2}\}/g)].map(
+  ([, b]) =>
+    Object.fromEntries(
+      [...b!.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{6});/g)].map(([, k, v]) => [k!, v!]),
+    ),
 );
 const licht = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -41,7 +44,9 @@ describe("donkere weergave", () => {
   it("tekst haalt op elke laag minstens 4,5:1", () => {
     for (const tekst of ["foreground", "muted-foreground", "primary-ink", "destructive-ink"])
       for (const vlak of ["background", "surface", "card", "popover"])
-        expect(contrast(site[tekst]!, site[vlak]!), `${tekst} op ${vlak}`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(site[tekst]!, site[vlak]!), `${tekst} op ${vlak}`).toBeGreaterThanOrEqual(
+          4.5,
+        );
   });
 
   it("lagen lopen op van donker naar licht, zonder zwart", () => {
@@ -58,7 +63,32 @@ describe("donkere weergave", () => {
 
 describe("altijdLicht", () => {
   it("houdt interne pagina's licht en de website niet", () => {
-    for (const p of ["/admin/leads", "/auth", "/aanvullen", "/ondertekenen"]) expect(altijdLicht(p), p).toBe(true);
-    for (const p of ["/", "/contact", "/en-gb", "/groepenkast-amsterdam"]) expect(altijdLicht(p), p).toBe(false);
+    for (const p of [
+      "/online-boeken",
+      "/admin",
+      "/admin/leads",
+      "/auth",
+      "/inloggen",
+      "/aanvullen",
+      "/en-gb/additional-information",
+      "/ondertekenen",
+    ])
+      expect(altijdLicht(p), p).toBe(true);
+    for (const p of ["/", "/contact", "/en-gb", "/groepenkast-amsterdam"])
+      expect(altijdLicht(p), p).toBe(false);
   });
+});
+
+it("laat een gedwongen licht thema staan bij opgeslagen donker en testmodus", () => {
+  const attrs = new Map([["data-theme", "light"]]);
+  const html = { hasAttribute: attrs.has.bind(attrs), setAttribute: attrs.set.bind(attrs) };
+  const storage = new Map([["vf-thema", "dark"]]);
+  const run = new Function("document", "localStorage", "location", themaScript);
+  run(
+    { documentElement: html },
+    { getItem: storage.get.bind(storage), setItem: storage.set.bind(storage) },
+    { search: "?thema=test" },
+  );
+  expect(storage.get("vf-thema-test")).toBe("1");
+  expect(attrs.get("data-theme")).toBe("light");
 });

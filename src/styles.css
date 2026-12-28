@@ -185,8 +185,6 @@
 }
 
 :root {
-  /* Zegt Safari dat we zelf een donkere versie hebben, zodat "Adaptive Dark Mode" afblijft. */
-  color-scheme: light dark;
   --radius: 0.7rem;
 
   /* Fresh light base */
@@ -399,6 +397,7 @@
 :root {
   @variant dark {
     --background: #14111d;
+    color-scheme: dark;
     --surface: #1a1628;
     --surface-muted: #17131f;
     --card: #1f1a2e;
@@ -569,5 +568,29 @@
     @variant dark {
       filter: brightness(0.88);
     }
+  }
+}
+
+/* Bedieningsranden delen de veldkleur. Decoratieve kaartranden blijven subtiel. */
+:is(a, button, [role="button"], input, select, textarea):is(.border, .border-2) {
+  @variant dark {
+    border-color: var(--input);
+  }
+}
+a[href^="tel:"].border:not(.bg-card) {
+  @variant dark {
+    background-color: var(--destructive);
+    border-color: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+}
+.mobile-cta.bg-white {
+  @variant dark {
+    background-color: var(--background);
+  }
+}
+img.header-logo {
+  @variant dark {
+    content: url("./assets/logos/voltfix-logo-invers.svg");
   }
 }
