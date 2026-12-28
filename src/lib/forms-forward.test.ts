@@ -200,6 +200,8 @@ it("houdt alles wat dringend kan zijn bij de spoedschakelaar", () => {
       { jobType: "Stroomstoring of kortsluiting" },
       { jobType: "Emergency / fault" },
       { message: "We have no power" },
+      { message: "Wij hebben stroomuitval" },
+      { message: "Er komt een brandlucht uit de meterkast" },
       { ...slot, appointmentDate: "Vandaag (2028-04-04)" },
     ]) {
       expect(prepareForm({ ...data, ...urgent }, form, null, null, false)).toBeNull();

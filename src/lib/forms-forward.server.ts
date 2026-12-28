@@ -120,7 +120,9 @@ export function prepareForm(
   const urgent =
     isUrgentLead(data.jobType, data.message) ||
     isEmergencyLead({ job_type: data.jobType }) ||
-    /power outage|no power|short circuit|geen stroom|kortsluiting/i.test(data.message ?? "") ||
+    /power (outage|cut)|no (power|electricity)|short circuit|burning smell|sparks|geen (stroom|elektra)|stroom(uitval|loos)|kortsluiting|brandlucht|vonk/i.test(
+      data.message ?? "",
+    ) ||
     ["fixed_existing_priority", "fault_review", "safety_call"].includes(snapshot?.route ?? "") ||
     (!!date && date <= amsterdamToday());
   if (urgent && !allowUrgent) return null;
