@@ -22,6 +22,8 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MobileCtaBar } from "@/components/mobile-cta-bar";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
+import { SparkyGastheer } from "@/components/sparky-site/gastheer";
+import { getSparkyPlekken } from "@/lib/sparky/schakelaar.functions";
 import { GlobalBookingSection } from "@/components/global-booking-section";
 import { GtmNoScript } from "@/components/gtm-noscript";
 import { CookieConsentBanner } from "@/components/cookie-consent-banner";
@@ -160,6 +162,9 @@ const LEGACY_PATH_REDIRECTS: Record<string, string> = {
 
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Eén keer per bezoek: waar Sparky aan staat. Uit of een fout betekent: nergens.
+  loader: async () => ({ sparky: await getSparkyPlekken() }),
+  staleTime: Infinity,
   beforeLoad: ({ location }) => {
     const raw = location.pathname;
     // 1. Trailing slashes weg (behalve root)
@@ -356,6 +361,7 @@ function RootComponent() {
       </div>
       {!isBackoffice && <MobileCtaBar />}
       {!isBackoffice && <WhatsAppFloat />}
+      {!isBackoffice && <SparkyGastheer taal={locale} />}
       {!isBackoffice && <CookieConsentBanner />}
       <Toaster />
     </QueryClientProvider>

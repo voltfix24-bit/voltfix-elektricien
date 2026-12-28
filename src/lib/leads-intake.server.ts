@@ -115,10 +115,13 @@ async function storeHeldLead(
   input: Partial<LeadIntake>,
   reason: string,
   status: 'blocked_spam' | 'spam_review',
+  quoteId?: string,
 ): Promise<boolean> {
   try {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const ref = quoteId ? `quote:${quoteId}` : null
     const { error } = await supabaseAdmin.from('leads').insert({
+      ...(ref ? { external_ref: ref } : {}),
       customer_name: input.name || 'Onbekend',
       customer_phone: input.phone || 'onbekend',
       customer_email: input.email || null,
@@ -140,6 +143,12 @@ async function storeHeldLead(
         description: input.description ?? null,
       }),
     })
+    // De unieke bronverwijzing beslist ook bij gelijktijdige pogingen.
+    // Een al beoordeeld dossier nooit opnieuw in controle zetten.
+    if (ref && error?.code === '23505') {
+      const existing = await supabaseAdmin.from('leads').select('id').eq('external_ref', ref).maybeSingle()
+      return !existing.error && Boolean(existing.data)
+    }
     if (error) throw error
     return true
   } catch (err) {
@@ -154,8 +163,8 @@ export async function storeBlockedSpamLead(input: Partial<LeadIntake>, reason: s
 }
 
 /** Een verkeerspiek is geen bewijs van spam: bewaar hem zichtbaar voor kantoorcontrole. */
-export async function storeBurstReviewLead(input: Partial<LeadIntake>, reason: string): Promise<boolean> {
-  return storeHeldLead(input, reason, 'spam_review')
+export async function storeBurstReviewLead(input: Partial<LeadIntake>, reason: string, quoteId?: string): Promise<boolean> {
+  return storeHeldLead(input, reason, 'spam_review', quoteId)
 }
 
 /**

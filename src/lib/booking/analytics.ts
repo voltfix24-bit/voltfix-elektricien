@@ -1,5 +1,6 @@
 import { isLikelyBot, pushToDataLayer } from '@/lib/analytics';
 import { markAdVisitAction } from '@/lib/ad-visit-tracker';
+import type { Meting } from '@/lib/sparky/meting';
 import type { BookingContext, BookingIntent, BookingServiceId } from './types';
 
 export type BookingEvent =
@@ -13,6 +14,8 @@ export type BookingEvent =
   | 'lead_submitted'
   // Verzendpoging die niet doorging (reden zonder persoonsgegevens).
   | 'booking_submit_failed'
+  // De klant koos in de chat voor bellen, WhatsApp of een ander adres.
+  | 'booking_referred'
   | 'booking_abandoned';
 
 export type BookingEventPayload = {
@@ -62,6 +65,31 @@ export function trackBooking(event: BookingEvent, payload: BookingEventPayload) 
     booking_price_rule_id: payload.priceRuleId ?? null,
     booking_answers: payload.answers ?? null,
     booking_failure_reason: payload.reason ?? null,
+  });
+}
+
+const SPARKY_SERVICE: Partial<Record<string, BookingServiceId>> = {
+  groepenkast: 'groepenkast',
+  perilex: 'perilex',
+  laadpaal: 'laadpaal',
+  storing: 'spoed',
+  stopcontact_verlichting: 'stopcontact',
+};
+const SPARKY_EVENT = {
+  geopend: 'cta_clicked',
+  gestart: 'booking_started',
+  stap: 'booking_step_completed',
+  verzonden: 'lead_submitted',
+  doorverwezen: 'booking_referred',
+  fout: 'booking_submit_failed',
+} as const satisfies Record<Meting['soort'], BookingEvent>;
+/** De Sparky-chat meet in hetzelfde systeem. Alleen vaste codes, nooit wat de klant typt. */
+export function trackSparky(m: Meting) {
+  trackBooking(SPARKY_EVENT[m.soort], {
+    service: SPARKY_SERVICE[m.dienst ?? ''] ?? 'algemeen',
+    route: 'sparky',
+    stepId: `sparky_${m.stap}`,
+    ...(m.soort === 'fout' ? { reason: `sparky_${m.stap}` } : {}),
   });
 }
 

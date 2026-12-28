@@ -1,3 +1,4 @@
+import { SparkyBlok } from "@/components/sparky-site/blok";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import heroImg from "@/assets/voltfix-storing-scene.webp.asset.json";
@@ -218,6 +219,7 @@ function Page() {
       whatsappMessage="Hi VoltFix, I have a power outage in Amsterdam, can you help?"
       faqs={faqs}
       beforeContent={
+        <>
         <section
           aria-label="Emergency safety guidance for power outages"
           className="border-b border-destructive/30 bg-destructive/5"
@@ -265,6 +267,8 @@ function Page() {
             </div>
           </div>
         </section>
+          <SparkyBlok plek="storing" taal="en" />
+        </>
       }
     >
       <Prose>

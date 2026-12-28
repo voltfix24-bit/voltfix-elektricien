@@ -1,0 +1,33 @@
+{
+  "uitleg": "Verzonnen aanvraag. Dit geheim is alleen voor tests. Zelfde bestand in de website en in Booking.",
+  "testSecret": "alleen-voor-tests-geen-echt-geheim-0001",
+  "timestamp": "1798761600000",
+  "digest": "e69b09ef6b0f60e02c3718b1cbbdf98269e537e036455b5bd8e64a28a9ee3544",
+  "signature": "06e5f2a4a683f1568200a240b4b412af8d09ae0ff6afa6fc5d09df4e09a94cc6",
+  "fields": {
+    "contract": "sparky-v1",
+    "quoteRequestId": "00000000-0000-4000-8000-000000000001",
+    "idempotencyKey": "sparky-proef-0001",
+    "locale": "nl",
+    "sparkyService": "groepenkast",
+    "shownRoute": "fotobeoordeling",
+    "shownPriceKind": "",
+    "shownPriceInclVatCents": "",
+    "urgent": "false",
+    "preferenceKind": "datum",
+    "preferenceDate": "2027-03-29",
+    "preferenceBlock": "10-12",
+    "confirmVia": "whatsapp_email",
+    "name": "Proef Klant",
+    "phone": "06 00000000",
+    "email": "proef@example.com",
+    "postalCode": "1012JS",
+    "houseNumber": "1",
+    "street": "Teststraat",
+    "city": "Amsterdam",
+    "summary": "Aanvraag via Sparky\nDienst: Nieuwe groepenkast\nFasen: 3 fasen\nFoto's en tekeningen: 1\nVervolg: Foto beoordelen",
+    "customerNote": "Opmerking: de kast hangt achter een deur.",
+    "photoCount": "1",
+    "hasBoxDesign": "true"
+  }
+}

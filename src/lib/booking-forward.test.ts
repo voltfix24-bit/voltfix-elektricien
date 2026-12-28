@@ -1,3 +1,6 @@
+import fixture from './sparky/sparky-v1.fixture.json'
+import { alsAanvraag } from './sparky/aanvraag'
+import { buildSparkyFields, bookingForwardDigest, type SparkyForwardInput } from './booking-forward.server'
 import { createHash, createHmac } from 'node:crypto'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -347,6 +350,56 @@ function fakeSupabase() {
   }
 }
 
+const sparkyUrl = URL_OK.replace('/perilex', '/sparky')
+const sparkyEnv = { BOOKING_SPARKY_FORWARD_ENABLED: 'true', BOOKING_SPARKY_FORWARD_URL: sparkyUrl, WEB_INTAKE_SECRET: SECRET }
+function proef(): SparkyForwardInput {
+  const address = { straat: 'Teststraat', plaats: 'Amsterdam', huisnummer: '1' }
+  const klant = { naam: 'Proef Klant', telefoon: '06 00000000', email: 'proef@example.com', postcode: '1012JS' }
+  const { opslag } = alsAanvraag({ adres: address, werkbon: {
+    versie: 1, taal: 'nl', dienst: 'groepenkast', dienstVersie: 1, whatsapp: true,
+    voorkeur: { soort: 'datum', datum: '2027-03-29', blok: '10-12' },
+    getoond: { route: 'fotobeoordeling', prijs: null }, extras: [], eigenWoorden: '', check: null,
+    antwoorden: { fasen: { soort: 'keuze', code: 'drie' } },
+    groepenkastV1: { versie: 1, route: 'hulp', groepen: null, existing: [], now: [], later: [],
+      opmerking: 'de kast hangt achter een deur.' },
+  } }, klant, 1)
+  return { hostname: 'voltfix.nl', isTest: false, quoteRequestId: '00000000-0000-4000-8000-000000000001',
+    idempotencyKey: 'sparky-proef-0001', name: klant.naam, phone: klant.telefoon, email: klant.email,
+    postalCode: klant.postcode, sparky: opslag, address, photoCount: 1 }
+}
+
+it('Sparky v1 komt exact overeen met Booking', async () => {
+  const r = buildSparkyFields(proef())
+  if (!r.ok) throw Error(r.reason)
+  expect(r.fields).toEqual(fixture.fields)
+  expect(await bookingForwardDigest(r.fields)).toBe(fixture.digest)
+  expect(await signBookingForward(fixture.testSecret, fixture.timestamp, r.fields)).toBe(fixture.signature)
+})
+it('houdt eigen woorden heel en uit de werkbon, en kort te lange tekst in', () => {
+  const i = proef()
+  i.sparky.werkbon.antwoorden.fasen = { soort: 'keuze', code: 'drie', tekst: 'anders graag' }
+  i.name = 'Jan de Vries'
+  const woorden = 'Bel de buurman en/of 06-12345678, Kerkstraat 12'
+  i.sparky.werkbon.eigenWoorden = woorden
+  i.sparky.werkbon.groepenkastV1!.opmerking = 'x'.repeat(3000)
+  const r = buildSparkyFields(i)
+  if (!r.ok) throw Error(r.reason)
+  expect(r.fields.summary).toEqual(fixture.fields.summary)
+  expect(r.fields.customerNote).toContain('Fasen: anders graag')
+  expect(r.fields.customerNote).toContain('Eigen woorden: ' + woorden)
+  expect(r.fields.summary).not.toMatch(/12345678|Kerkstraat|Vries/)
+  expect(r.fields.customerNote.length).toBeLessThanOrEqual(2000)
+  expect(r.fields.customerNote).toContain('volledige dossier staat op de website')
+})
+it('onafhankelijke schakelaars en contractpaden', () => {
+  expect(bookingForwardConfig(sparkyEnv).enabled).toBe(false)
+  expect(bookingForwardConfig(ENV_ON, 'sparky').enabled).toBe(false)
+  expect(bookingForwardConfig(sparkyEnv, 'sparky').enabled).toBe(true)
+  for (const patch of [{ VOLTFIX_TEST_MODE: 'true' }, { WEB_INTAKE_SECRET: '' },
+    { BOOKING_SPARKY_FORWARD_ENABLED: 'TRUE' }, ...[URL_OK, sparkyUrl + '?a', sparkyUrl.replace('https:', 'http:')].map(BOOKING_SPARKY_FORWARD_URL => ({ BOOKING_SPARKY_FORWARD_URL }))])
+    expect(bookingForwardConfig({ ...sparkyEnv, ...patch }, 'sparky').enabled).toBe(false)
+})
+
 describe('wachtrij', () => {
   let fetchMock: ReturnType<typeof vi.fn>
   const ok = () => new Response(JSON.stringify({ success: true, id: 'WR-42', status: 'received', replay: false }), { status: 200 })
@@ -371,6 +424,32 @@ describe('wachtrij', () => {
   })
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
+  it.each([200, 400, 502, 503, 0])('Sparky één kanaal bij %i', async (code) => {
+    for (const [k,v] of Object.entries(sparkyEnv)) vi.stubEnv(k,v)
+    vi.stubEnv('BOOKING_PERILEX_FORWARD_ENABLED', '')
+    const db = fakeSupabase()
+    const i = { ...proef(), quoteRequestId: QUOTE_ID }
+    Object.assign(db.quotes[0]!, { booking_service: null, booking_route: 'fotobeoordeling',
+      service_answers: { sparky: i.sparky }, job_type: 'Groepenkast vervangen' })
+    if (!code) fetchMock.mockRejectedValue(Error('timeout'))
+    else if (code !== 200) fetchMock.mockImplementation(() => status(code))
+    expect(await queueBookingForward(db as never, i, process.env, { imagePaths: [], emails: [{ kind: 'customer_email' }] })).toBe('queued')
+    i.sparky.werkbon.eigenWoorden = 'gewijzigd'
+    for (let n = 0; n < 9; n++) {
+      db.makeDue()
+      await processDueNotifications(db as never)
+    }
+    expect(db.leads).toHaveLength(1)
+    expect(sendEmail).toHaveBeenCalledTimes(1)
+    expect(dispatchLead).toHaveBeenCalledTimes(code === 400 ? 1 : 0)
+    const twijfel = !code || code >= 500
+    expect(fetchMock).toHaveBeenCalledTimes(twijfel ? 6 : 1)
+    if (twijfel) expect(db.forward()?.last_error).toBe('Controleer Booking')
+    for (const [url, init] of fetchMock.mock.calls) {
+      expect(url).toBe(sparkyUrl)
+      expect(Object.fromEntries(new URLSearchParams(init.body))).toEqual({ ...fixture.fields, quoteRequestId: QUOTE_ID })
+    }
+  })
   it('standaard uit: niets klaargezet, niets verstuurd', async () => {
     vi.stubEnv('BOOKING_PERILEX_FORWARD_ENABLED', '')
     const db = fakeSupabase()

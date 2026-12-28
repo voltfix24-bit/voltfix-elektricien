@@ -1,3 +1,4 @@
+import { SparkyBlok } from "@/components/sparky-site/blok";
 import { createFileRoute } from "@tanstack/react-router";
 
 import heroImg from "@/assets/voltfix-groepenkast-abb-modern.webp.asset.json";
@@ -123,6 +124,7 @@ function Page() {
       image={heroImg.url}
       imageAlt="Modern consumer unit with RCBOs assembled to NEN 1010 by VoltFix in Amsterdam"
       whatsappMessage="Hi VoltFix, I'd like help designing a new fuse box for my Amsterdam property."
+      beforeContent={<SparkyBlok plek="samenstellen" taal="en" />}
       faqs={faqs}
     >
       <Prose>
