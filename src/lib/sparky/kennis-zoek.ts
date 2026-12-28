@@ -27,6 +27,12 @@ const VULWOORD = new Set(
     " ",
   ),
 );
+/** Woorden die een vraag niet anders maken. */
+const NEUTRAAL = new Set(
+  "altijd eigenlijk ongeveer precies misschien alsjeblieft hoi hallo zo nog wel hoeveel jouw the a an is are do does please about my your".split(
+    " ",
+  ),
+);
 const kern = (x: string) =>
   new Set(
     plat(x)
@@ -58,7 +64,10 @@ export function zoek(lijst: readonly Kennis[], vraag: string): Kennis | undefine
     .filter((k) => !isVast(k))
     .map((k) => ({ k, n: Math.max(...k.vragen.map((x) => lijkt(v, kern(x)))) }))
     .sort((a, b) => b.n - a.n);
-  return een && een.n >= 0.6 && een.n > (twee?.n ?? 0) ? een.k : undefined;
+  if (!een || een.n < 0.6 || een.n <= (twee?.n ?? 0)) return undefined;
+  // Eén vreemd woord maakt er vaak een andere klus van: "Hager rookmelder" is geen groepenkast.
+  const bekend = new Set(een.k.vragen.flatMap((x) => [...kern(x)]));
+  return [...v].every((w) => bekend.has(w) || NEUTRAAL.has(w)) ? een.k : undefined;
 }
 /** Of iets wettelijk moet, zegt Sparky nooit zelf. */
 export const vraagtNaarWet = (q: string) =>

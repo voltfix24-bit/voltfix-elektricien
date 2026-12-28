@@ -30,6 +30,27 @@ function overUurtarief(q: string): boolean {
   );
 }
 const e = (n: number, t: Taal) => bedrag(n * 100, t);
+const NIEUW = /^(nieuwe?|new|vervang\w*|replac\w*|aanleg\w*|install\w*|plaats\w*)$/;
+const vraagtPrijsVan = (kern: RegExp, lijst: Set<string>) => (q: string) => {
+  const w = inWoorden(q);
+  return (
+    w.some((x) => kern.test(x)) &&
+    w.some((x) => woorden(PRIJS).has(x) || NIEUW.test(x)) &&
+    w.every((x) => lijst.has(x) || kern.test(x) || NIEUW.test(x))
+  );
+};
+const FASE =
+  "1 2 3 fase fasen phase phases single three met with inclusief including btw vat totaal total";
+const overNieuweKast = vraagtPrijsVan(
+  /^(groepenkast(en)?|meterkast(en)?|fuse|fusebox)$/,
+  woorden(
+    `${GEWOON} ${PRIJS} ${FASE} 6 7 8 9 10 11 12 groep groepen circuit circuits box boxes extra`,
+  ),
+);
+const overLaadpaal = vraagtPrijsVan(
+  /^(laadpaal|laadpalen|charger|chargers)$/,
+  woorden(`${GEWOON} ${PRIJS} ${FASE} ev car auto thuis home aansluiten`),
+);
 /**
  * Prijskaarten en het werkgebied, met bedragen uit de prijslijst. De naam is het ID uit de
  * kennisbank: is dat antwoord goedgekeurd, dan staat die tekst bij de kaart. Al het andere
@@ -37,8 +58,7 @@ const e = (n: number, t: Taal) => bedrag(n * 100, t);
  */
 const KAARTEN: Record<string, Kaartje> = {
   "gk-prijs": [
-    // Alleen de prijs van een nieuwe kast, niet van verplaatsen of repareren.
-    /^(?!.*(verplaats|verhang|reparat|repare|schoonma|schilder|deur|\bmove|moving|relocat|repair|paint|door))(?=.*(kost|prijs|cost|price|how much|nieuw|new|vervang|replac)).*(groepenkast|meterkast|fuse ?box)/i,
+    { test: overNieuweKast },
     (t) =>
       t === "nl"
         ? `Met 3 fasen zitten er 9 groepen in. Een extra groep kost vanaf ${e(prices.groepenkastExtraGroup, t)}, afhankelijk van het type. Je hoeft zelf niet te kiezen: stuur een foto voor een vaste prijs.`
@@ -64,7 +84,7 @@ const KAARTEN: Record<string, Kaartje> = {
     },
   ],
   "laadpaal-prijs": [
-    /laadpaal|charger/i,
+    { test: overLaadpaal },
     (t) =>
       t === "nl"
         ? `Met btw, als er een vrije groep is. Anders komt er vanaf ${e(prices.laadpaalExtraGroupFrom, t)} bij. De laadpaal zelf zit er niet bij.`
@@ -88,7 +108,7 @@ const KAARTEN: Record<string, Kaartje> = {
     },
   ],
   werkgebied: [
-    /waar werk|werkgebied|kom(en|t) .*in|which area|where do you/i,
+    /waar werk|werkgebied|kom(en|t) (jullie|je) (ook )?in (?!de|het|een|week)|which area|where do you work/i,
     (t) =>
       t === "nl"
         ? "Woon je daarbuiten? Vraag het gerust, dan kijkt kantoor of we kunnen komen."
