@@ -13,8 +13,55 @@ import { bedrag } from "./tarief";
 export * from "./kennis-zoek";
 import type { Kennis } from "./kennis-zoek";
 
-/** Alleen de eigenaar keurt goed. Zet hier de ID's van goedgekeurde antwoorden neer. */
-export const GOEDGEKEURD: readonly string[] = [];
+/**
+ * Alleen de eigenaar keurt goed. Zet hier de ID's van goedgekeurde antwoorden neer. Wijzigt een
+ * tekst daarna, haal het ID dan weg tot de eigenaar de nieuwe tekst heeft gelezen.
+ * Goedgekeurd op 28-12-2026.
+ */
+export const GOEDGEKEURD: readonly string[] = [
+  "gevaar-rook",
+  "gevaar-warm",
+  "gevaar-tinteling",
+  "gevaar-water",
+  "gevaar-gas",
+  "storing-geen-stroom",
+  "storing-aardlek",
+  "storing-ketel",
+  "spoed-snelheid",
+  "prijs-uur",
+  "prijs-voorrijden",
+  "prijs-schouw",
+  "prijs-vast",
+  "betalen",
+  "garantie",
+  "werkgebied",
+  "keuring",
+  "gk-duurder",
+  "gk-duur",
+  "gk-verouderd",
+  "gk-uitbreiden",
+  "gk-past",
+  "gk-schakelt-uit",
+  "gk-huur-vve",
+  "aarding-ontbreekt",
+  "aarding-weg",
+  "aarding-prijs",
+  "bedrading",
+  "kleuren",
+  "fase-welke",
+  "fase-nodig",
+  "verzwaren-volgorde",
+  "verzwaren-kosten",
+  "verzwaren-schakelaar",
+  "verzwaren-duur",
+  "stijgleiding",
+  "perilex-prijs",
+  "perilex-fase",
+  "laadpaal-prijs",
+  "laadpaal-vve",
+  "over-voltfix",
+  "foto-hoe",
+];
 
 export function leesKennisbank(md: string, goedgekeurd: readonly string[] = GOEDGEKEURD): Kennis[] {
   return md.split(/^## /m).flatMap((deel) => {
