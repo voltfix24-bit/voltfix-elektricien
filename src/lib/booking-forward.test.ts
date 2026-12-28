@@ -1,4 +1,5 @@
 import fixture from './sparky/sparky-v1.fixture.json'
+import { start } from './sparky/kast'
 import { alsAanvraag } from './sparky/aanvraag'
 import { buildSparkyFields, bookingForwardDigest, type SparkyForwardInput } from './booking-forward.server'
 import { createHash, createHmac } from 'node:crypto'
@@ -360,13 +361,20 @@ function proef(): SparkyForwardInput {
     voorkeur: { soort: 'datum', datum: '2027-03-29', blok: '10-12' },
     getoond: { route: 'fotobeoordeling', prijs: null }, extras: [], eigenWoorden: '', check: null,
     antwoorden: { fasen: { soort: 'keuze', code: 'drie' } },
-    groepenkastV1: { versie: 1, route: 'hulp', groepen: null, existing: [], now: [], later: [],
+    groepenkastV1: { versie: 1, route: 'zelf', plan: start(),
       opmerking: 'de kast hangt achter een deur.' },
   } }, klant, 1)
   return { hostname: 'voltfix.nl', isTest: false, quoteRequestId: '00000000-0000-4000-8000-000000000001',
     idempotencyKey: 'sparky-proef-0001', name: klant.naam, phone: klant.telefoon, email: klant.email,
     postalCode: klant.postcode, sparky: opslag, address, photoCount: 1 }
 }
+
+it('geeft alleen antwoorden niet door als kastontwerp', () => {
+  const i = proef()
+  i.sparky.werkbon.groepenkastV1 = { versie: 1, route: 'hulp', groepen: 8,
+    existing: [], now: [], later: [], opmerking: '' }
+  expect(buildSparkyFields(i)).toMatchObject({ fields: { hasBoxDesign: 'false' } })
+})
 
 it('Sparky v1 komt exact overeen met Booking', async () => {
   const r = buildSparkyFields(proef())

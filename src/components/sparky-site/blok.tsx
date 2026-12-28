@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { KASTEN } from "@/components/sparky/kasten";
 import { Lamp } from "@/components/sparky/lamp";
+import { business, telHref } from "@/lib/business";
 import { usePathname } from "@/lib/i18n";
 import type { Taal } from "@/lib/sparky/contract";
 import { knopOpPad } from "@/lib/sparky/plek";
@@ -12,12 +14,14 @@ import {
   vraagSparky,
   type Oproep,
 } from "./oproep";
-import { BLOKKEN, BOVEN, LAADT, MISLUKT, NIEUW, VERDER } from "./teksten";
+import { BEL, BLOKKEN, BOVEN, LAADT, MISLUKT, NIEUW, OPNIEUW, VERDER, ZEKER } from "./teksten";
 import "./sparky-site.css";
 
 /** De knop die de chat opent. Loopt er al een gesprek, dan gaat hij daarmee verder. */
 function Knoppen({ taal, knop, oproep }: { taal: Taal; knop: string; oproep: Oproep }) {
   const { loopt, laadt, mislukt } = useSparkyStand();
+  /** Een nieuw gesprek wist het oude. Dat vragen we eerst. */
+  const [zeker, zetZeker] = useState(false);
   return (
     <>
       <button
@@ -27,20 +31,38 @@ function Knoppen({ taal, knop, oproep }: { taal: Taal; knop: string; oproep: Opr
         aria-busy={laadt}
         onClick={() => vraagSparky(oproep)}
       >
-        {laadt ? LAADT[taal] : loopt ? VERDER[taal] : knop}
+        {laadt ? LAADT[taal] : mislukt ? OPNIEUW[taal] : loopt ? VERDER[taal] : knop}
       </button>
-      {loopt ? (
-        <button
-          type="button"
-          className="vf-link"
-          onClick={() => vraagSparky({ ...oproep, nieuw: true })}
-        >
+      {loopt && zeker ? (
+        <span className="vf-zeker" role="group" aria-label={ZEKER.vraag[taal]}>
+          <span>{ZEKER.vraag[taal]}</span>
+          <button
+            type="button"
+            className="vf-link"
+            onClick={() => {
+              zetZeker(false);
+              vraagSparky({ ...oproep, nieuw: true });
+            }}
+          >
+            {ZEKER.ja[taal]}
+          </button>
+          <button type="button" className="vf-link" autoFocus onClick={() => zetZeker(false)}>
+            {ZEKER.nee[taal]}
+          </button>
+        </span>
+      ) : loopt ? (
+        <button type="button" className="vf-link" onClick={() => zetZeker(true)}>
           {NIEUW[taal]}
         </button>
       ) : null}
       <p className="vf-fout" role="status">
         {mislukt ? MISLUKT[taal] : ""}
       </p>
+      {mislukt ? (
+        <a className="vf-bel" href={telHref}>
+          {BEL[taal]} {business.phoneDisplay}
+        </a>
+      ) : null}
     </>
   );
 }
@@ -114,23 +136,28 @@ export function SparkyBoven({ taal }: { taal: Taal }) {
 
 /**
  * De derde knop in de balk onderaan een telefoon. Bellen blijft de grootste. Hij staat alleen op
- * pagina's waar Sparky aanstaat, ook als er al een gesprek loopt.
+ * pagina's waar Sparky aanstaat, ook als er al een gesprek loopt. Heeft een pagina een eigen balk,
+ * dan staat hij daar alleen om een lopend gesprek weer te openen.
  */
-export function SparkyBalkKnop({ taal }: { taal: Taal }) {
+export function SparkyBalkKnop({ taal, alleenVerder }: { taal: Taal; alleenVerder?: boolean }) {
   const { loopt } = useSparkyStand();
   const pad = usePathname();
-  if (!knopOpPad(pad, useSparkyPlekken())) return null;
+  if (!knopOpPad(pad, useSparkyPlekken()) || (alleenVerder && !loopt)) return null;
   return (
     <button
       type="button"
-      className="vf-balkknop"
+      className={`vf-balkknop${alleenVerder ? " los" : ""}`}
       aria-haspopup="dialog"
       onClick={() => vraagSparky({ start: leesPaginaStart() })}
     >
       {loopt
         ? taal === "nl"
-          ? "Verder"
-          : "Continue"
+          ? alleenVerder
+            ? "Verder met Sparky"
+            : "Verder"
+          : alleenVerder
+            ? "Continue with Sparky"
+            : "Continue"
         : taal === "nl"
           ? "Vraag Sparky"
           : "Ask Sparky"}

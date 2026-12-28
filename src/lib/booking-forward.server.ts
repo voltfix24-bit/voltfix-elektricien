@@ -193,6 +193,7 @@ export type SparkyForwardInput = Pick<BookingForwardInput,
   sparky: SparkyOpslag
   address: SparkyAdres
   photoCount: number
+  savedText?: ReturnType<typeof sparkyForwardText>
 }
 
 function beperkt(tekst: string) {
@@ -200,13 +201,9 @@ function beperkt(tekst: string) {
   return tekst.length <= 2000 ? tekst : tekst.slice(0, 2000 - einde.length).replace(/[\uD800-\uDBFF]$/, '') + einde
 }
 
-export function buildSparkyFields(input: SparkyForwardInput): BookingForwardFields {
-  if (!isProductionHost(input.hostname)) return { ok: false, reason: 'not_production_host' }
-  if (input.isTest) return { ok: false, reason: 'test_request' }
-  if (!bookingMirror.shape.postalCode.safeParse(input.postalCode).success || input.photoCount > 20)
-    return { ok: false, reason: 'contract_mismatch' }
-  const { werkbon: w, spoed } = input.sparky
-  const { voorkeur: v, getoond: { prijs, route }, groepenkastV1: kast } = w
+// Vries ook de vraaglabels in: die kunnen bij een latere poging gewijzigd zijn.
+export function sparkyForwardText({ werkbon: w }: SparkyOpslag, photoCount: number) {
+  const { getoond: { route }, groepenkastV1: kast } = w
   const def = DIENSTEN[w.dienst]
   const regels = ['Aanvraag via Sparky', 'Dienst: ' + (w.dienst === 'storing' ? 'Storing' : def.naam.nl)]
   const notities: string[] = []
@@ -232,7 +229,7 @@ export function buildSparkyFields(input: SparkyForwardInput): BookingForwardFiel
   }
   for (const optie of def.extras?.opties ?? [])
     if (w.extras.includes(optie.code)) regels.push('Extra: ' + optie.naam.nl)
-  regels.push("Foto's en tekeningen: " + (input.photoCount || 'Geen'), 'Vervolg: ' + ROUTE[route])
+  regels.push("Foto's en tekeningen: " + (photoCount || 'Geen'), 'Vervolg: ' + ROUTE[route])
   note('Eigen woorden', w.eigenWoorden)
   note('Opmerking', kast?.opmerking)
   if (kast) {
@@ -244,6 +241,17 @@ export function buildSparkyFields(input: SparkyForwardInput): BookingForwardFiel
       note('Laden', d.charge)
     }
   }
+  return { summary: beperkt(regels.join('\n')), customerNote: beperkt(notities.join('\n')) }
+}
+
+export function buildSparkyFields(input: SparkyForwardInput): BookingForwardFields {
+  if (!isProductionHost(input.hostname)) return { ok: false, reason: 'not_production_host' }
+  if (input.isTest) return { ok: false, reason: 'test_request' }
+  if (!bookingMirror.shape.postalCode.safeParse(input.postalCode).success || input.photoCount > 20)
+    return { ok: false, reason: 'contract_mismatch' }
+  const { werkbon: w, spoed } = input.sparky
+  const { voorkeur: v, getoond: { prijs, route }, groepenkastV1: kast } = w
+  const text = input.savedText ?? sparkyForwardText(input.sparky, input.photoCount)
   return { ok: true, fields: {
     contract: 'sparky-v1', quoteRequestId: input.quoteRequestId, idempotencyKey: input.idempotencyKey,
     locale: w.taal, sparkyService: w.dienst, shownRoute: route,
@@ -253,8 +261,8 @@ export function buildSparkyFields(input: SparkyForwardInput): BookingForwardFiel
     confirmVia: w.whatsapp ? (input.email ? 'whatsapp_email' : 'whatsapp') : (input.email ? 'email' : 'phone'),
     name: input.name, phone: input.phone, email: input.email ?? '', postalCode: input.postalCode,
     houseNumber: input.address.huisnummer, street: input.address.straat, city: input.address.plaats,
-    summary: beperkt(regels.join('\n')), customerNote: beperkt(notities.join('\n')),
-    photoCount: String(input.photoCount), hasBoxDesign: String(Boolean(kast)),
+    summary: text.summary, customerNote: text.customerNote,
+    photoCount: String(input.photoCount), hasBoxDesign: String(kast?.route === 'zelf' && Boolean(kast.plan)),
   } }
 }
 

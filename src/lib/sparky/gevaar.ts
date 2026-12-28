@@ -1,4 +1,5 @@
-import type { GevaarSoort } from "./contract";
+import gevaarBlokken from "../../../docs/sparky/GEVAAR.md?raw";
+import type { GevaarSoort, Taal } from "./contract";
 
 /**
  * Vaste gevaarregel, zonder netwerk en zonder AI. Bij twijfel is het gevaar:
@@ -74,3 +75,18 @@ export const GEVAAR_ID: Partial<Record<GevaarSoort, string>> = {
   schok: "gevaar-tinteling",
   water: "gevaar-water",
 };
+
+// Alleen deze vijf blokken gaan mee naar de browser.
+export { gevaarBlokken };
+const teksten = new Map(
+  gevaarBlokken
+    .split(/^### /m)
+    .slice(1)
+    .map((blok) => {
+      const id = /^`([a-z0-9-]+)`/.exec(blok)?.[1];
+      const nl = /^- \*\*NL:\*\* (.+)$/m.exec(blok)?.[1];
+      const en = /^- \*\*EN:\*\* (.+)$/m.exec(blok)?.[1];
+      return [id, { nl, en }] as const;
+    }),
+);
+export const gevaarTekst = (id: string, taal: Taal) => teksten.get(id)?.[taal] ?? null;

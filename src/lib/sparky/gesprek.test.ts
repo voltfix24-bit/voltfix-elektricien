@@ -142,14 +142,14 @@ describe("gesprek", () => {
     expect(g.antwoorden["fasen"]).toEqual({ soort: "keuze", code: "drie" });
     expect(huidigeVraag(g)?.code).toBe("plek");
   });
-  it("begint na gevaar opnieuw", () => {
+  it("houdt na een waarschuwing wat de klant al invulde", () => {
     expect(
       speel(
         { type: "dienst", dienst: "laadpaal" },
-        { type: "naar", stap: "gevaar" },
+        { type: "naar", stap: "gevaar", gevaar: "gas" },
         { type: "terug" },
       ),
-    ).toEqual(nieuwGesprek());
+    ).toEqual(speel({ type: "dienst", dienst: "laadpaal" }));
   });
 });
 

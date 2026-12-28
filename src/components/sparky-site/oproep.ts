@@ -15,8 +15,15 @@ export type Oproep = {
   /** Begin opnieuw, ook als er al een gesprek loopt. */
   nieuw?: boolean;
 };
-type Stand = { oproep: Oproep | null; loopt: boolean; laadt: boolean; mislukt: boolean };
-const LEEG: Stand = { oproep: null, loopt: false, laadt: false, mislukt: false };
+type Stand = {
+  oproep: Oproep | null;
+  loopt: boolean;
+  laadt: boolean;
+  mislukt: boolean;
+  /** Telt op bij elke nieuwe poging om de chat te laden. */
+  poging: number;
+};
+const LEEG: Stand = { oproep: null, loopt: false, laadt: false, mislukt: false, poging: 0 };
 let stand = LEEG;
 const luisteraars = new Set<() => void>();
 export const zetSparky = (n: Partial<Stand>) => {
@@ -32,16 +39,21 @@ export const useSparkyStand = () =>
     () => stand,
     () => LEEG,
   );
-/** Laadde de chat eerder niet, dan helpt nog een tik niet. De melding blijft dan staan. */
-export const vraagSparky = (oproep: Oproep) => {
-  if (!stand.mislukt) zetSparky({ oproep, laadt: true });
-};
+/** Laadde de chat eerder niet, dan probeert een nieuwe tik het opnieuw. */
+export const vraagSparky = (oproep: Oproep) =>
+  zetSparky({
+    oproep,
+    laadt: true,
+    mislukt: false,
+    poging: stand.poging + (stand.mislukt ? 1 : 0),
+  });
 
 /** Staat er nog een gesprek in dit tabblad? Zonder de chat te laden. */
 export function gesprekLoopt(): boolean {
   try {
     const b = JSON.parse(sessionStorage.getItem("sparky:gesprek") ?? "null");
-    return Array.isArray(b?.gesprek?.pad) && b.gesprek.pad.length > 0;
+    // Een foto vóór het eerste bericht telt ook: een nieuw gesprek zou hem wissen.
+    return b?.gesprek?.pad?.length > 0 || b?.fotos?.length > 0;
   } catch {
     return false;
   }

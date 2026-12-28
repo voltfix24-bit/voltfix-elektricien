@@ -7,10 +7,28 @@ export const telefoonProef =
 export const losseProef = import.meta.env.MODE === "sparky-los";
 /** De groepenkast samenstellen. Zonder de schakelaar van de server staat Sparky zelf nergens. */
 export const kastAan: boolean = true;
-export function ontwerpZin(plan: Plan) {
+export function ontwerpZin(plan: Plan, taal: Taal = "nl") {
   const p = calculate(plan);
   if (p.error) throw Error("Controleer de indeling");
   const { group, cook, power, bell, rcbo, rcd, spare } = p.all;
+  if (taal === "en") {
+    const n = (aantal: number, naam: string) =>
+      aantal && `${aantal} ${naam}${aantal === 1 ? "" : "s"}`;
+    return [
+      plan.phase === 1 ? "1 phase" : "3 phases",
+      n(group, "standard circuit"),
+      cook && `${n(cook, "cooker circuit")} (${cook * 2} circuits)`,
+      n(power, "three-phase circuit"),
+      n(bell, "bell transformer"),
+      n(rcbo, "RCBO"),
+      n(rcd, "RCD"),
+      spare && `${spare} reserved`,
+      p.ext && `extension on the ${plan.side === "left" ? "left" : "right"}`,
+      `${p.used} of ${p.total} slots`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
   return [
     plan.phase === 1 ? "1 fase" : "3 fasen",
     group + " gewone groepen",
@@ -45,7 +63,7 @@ export function kastRegels(i: Invoer, taal: Taal = "nl", klant = false): [string
   const t = (x: string) => kastTekst(x, taal);
   const regels: [string, string][] =
     i.route === "zelf"
-      ? [["Indeling", ontwerpZin(i.plan)]]
+      ? [["Indeling", ontwerpZin(i.plan, taal)]]
       : [["Groepen", String(i.groepen ?? "Weet ik niet")]];
   if (klant && i.route !== "zelf" && i.groepen === null) regels.length = 0;
   for (const k of ["existing", "now", "later"] as const) {

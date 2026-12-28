@@ -1,3 +1,4 @@
+import { gevaarTekst } from "./gevaar";
 import { losseProef, telefoonProef } from "./kast-route";
 import { plaatsInGebied } from "./adres";
 import {
@@ -114,7 +115,7 @@ export function maakProefdienst() {
       zegt(
         stand.kennis.find((k) => k.id === id),
         taal,
-      ),
+      ) || gevaarTekst(id, taal),
     async vraag({ vraagId, tekst, taal, kenmerk }) {
       await wacht(500);
       nieuweVraag(vraagId, tekst, taal, kenmerk);
@@ -126,8 +127,9 @@ export function maakProefdienst() {
       return () => luisteraars.delete(l);
     },
     async sluit() {},
-    async verstuur({ werkbon, contact, fotos, idempotencyKey, voorPost }) {
+    async verstuur({ werkbon, contact, fotos, idempotencyKey, voorPost, fotoVoortgang }) {
       await wacht(900);
+      fotos.forEach((_, i) => fotoVoortgang?.(i + 1, fotos.length));
       const mis = mislukt;
       mislukt = null;
       if (mis === "fout") return { ok: false, code: "proef" };

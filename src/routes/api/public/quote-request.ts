@@ -257,11 +257,12 @@ async function recoverFollowUp(
   quoteRequestId: string,
   email?: string | null,
   isTest = false,
+  imagePaths?: string[],
 ) {
   try {
     const { ensureNotifications, runNotificationsForRequest } = await import('@/lib/notifications.server')
     await ensureNotifications(supabase, quoteRequestId, [
-      { kind: 'internal_lead' },
+      { kind: 'internal_lead', ...(imagePaths ? { payload: { imagePaths } } : {}) },
       ...(isTest ? [] : [{ kind: 'owner_email' as const }]),
       ...(email && !isTest ? [{ kind: 'customer_email' as const }] : []),
     ])
@@ -384,6 +385,13 @@ export const Route = createFileRoute('/api/public/quote-request')({
           const { alsAanvraag, keurAanvraag, leesAanvraag } = await import('@/lib/sparky/aanvraag')
           const gelezen = leesAanvraag(sparkyRaw)
           if (!gelezen.ok) return sparkyError(gelezen.code === 'gevaar' ? 422 : 400, gelezen.code)
+          const { contactSchema } = await import('@/lib/sparky/adres')
+          const contact = z.object({
+            name: contactSchema.naam, phone: contactSchema.telefoon,
+            email: contactSchema.email, postalCode: contactSchema.postcode,
+          }).safeParse(raw)
+          if (!contact.success) return sparkyError(400, 'ongeldig')
+          Object.assign(raw, contact.data)
           sparky = gelezen.aanvraag
           // Prijs en moment veranderen met de tijd. Een herhaalde poging van een aanvraag die al
           // is opgeslagen mag daar niet op stranden, dus de weigering volgt pas verderop.
@@ -634,6 +642,8 @@ export const Route = createFileRoute('/api/public/quote-request')({
           null
         const ipHash = ipHeader ? await sha256Hex(ipHeader) : null
 
+        const idempotencyKeyRaw = String(form.get('idempotencyKey') ?? '').trim().slice(0, 100)
+        const idempotencyKey = /^[A-Za-z0-9_-]{8,100}$/.test(idempotencyKeyRaw) ? idempotencyKeyRaw : null
         // Spamfilter: Zuidoost-Aziatische nummers, SEO/backlink/review-spam en
         // links in het bericht worden geweigerd. Toegestaan: NL, UK, EU, VS, CA.
         const spam = checkSpam({
@@ -651,6 +661,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
           console.warn('Quote request blocked by spam filter', spam.reason)
           // Stil opslaan met status 'blocked_spam': geen Telegram-dispatch en
           // geen e-mails, maar wel een succesantwoord richting de afzender.
+          if (sparky && !idempotencyKey) return sparkyError(400, 'ongeldig')
           const storedSpam = await storeBlockedSpamLead(
             {
               name: data.name,
@@ -663,8 +674,10 @@ export const Route = createFileRoute('/api/public/quote-request')({
               sourcePath: data.sourcePath ?? null,
             },
             spam.reason,
+            sparky ? idempotencyKey ?? undefined : undefined,
           )
           if (!storedSpam) return jsonError(503, 'Request could not be stored')
+          if (sparky) return Response.json({ success: true, stored: true })
           return Response.json({ success: true })
         }
 
@@ -717,13 +730,11 @@ export const Route = createFileRoute('/api/public/quote-request')({
         // Een herhaalde poging van een al opgeslagen aanvraag (zelfde
         // herhaalsleutel) telt niet als piek: die krijgt verderop gewoon
         // dezelfde aanvraag terug in plaats van een controledossier.
-        const idempotencyKeyRaw = String(form.get('idempotencyKey') ?? '').trim().slice(0, 100)
-        const idempotencyKey = /^[A-Za-z0-9_-]{8,100}$/.test(idempotencyKeyRaw) ? idempotencyKeyRaw : null
         const reviewError = () => jsonError(503, data.locale === 'en'
           ? 'We could not save your request. Please try again.'
           : 'We konden je aanvraag niet opslaan. Probeer het opnieuw.')
         const lookup = (key: string) => supabase.from('quote_requests')
-          .select('id, request_hash, service_answers, name, phone, email, postal_code, street, house_number, city, job_type, message, locale, source_path')
+          .select('id, request_hash, is_test, attachment_paths, service_answers, name, phone, email, postal_code, street, house_number, city, job_type, message, locale, source_path')
           .eq('idempotency_key', key).maybeSingle()
         if (sparky && !idempotencyKey) return sparkyError(400, 'ongeldig')
         const found = idempotencyKey ? await lookup(idempotencyKey) : null
@@ -731,6 +742,11 @@ export const Route = createFileRoute('/api/public/quote-request')({
         const existing = found?.data ?? null
         const isKnownRetry = Boolean(existing)
         let reviewReason: string | null = null
+        if (sparkyIssue === 'price_changed' && sparky && !isKnownRetry) {
+          const { nieuwePrijs } = await import('@/lib/sparky/aanvraag')
+          return Response.json({ success: false, code: sparkyIssue, error: 'Sparky request rejected',
+            nieuwePrijs: nieuwePrijs(sparky.werkbon) }, { status: 409 })
+        }
         if (sparkyIssue && !isKnownRetry) return sparkyError(sparkyIssue === 'ongeldig' ? 400 : 409, sparkyIssue)
         if (!isKnownRetry) {
           const windowStart = burstWindowStart()
@@ -798,7 +814,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
         const attachmentError = () => jsonError(503, data.locale === 'en'
           ? 'We could not attach your files. Please try sending again.'
           : 'We konden je bestanden niet koppelen. Probeer het opnieuw te versturen.')
-        if (selection === undefined || (!perilexSnapshot && !sparky && (attachmentDraftId || selection !== null))) {
+        if (selection === undefined || (sparky && attachmentDraftId && selection === null) || (!perilexSnapshot && !sparky && (attachmentDraftId || selection !== null))) {
           return invalidFiles()
         }
         // Bij Sparky telt wat de klant stuurde, niet de tekst die de server ervan maakt: die kan na
@@ -849,16 +865,22 @@ export const Route = createFileRoute('/api/public/quote-request')({
           ...(formTest ? [] : [{ kind: "owner_email" as const }]),
           ...(data.email && !formTest ? [{ kind: "customer_email" as const }] : []),
         ];
+        type SparkyFollowUp = {
+          images: string[]
+          text?: { summary: string; customerNote: string }
+        }
+        let sparkyFollowUp: SparkyFollowUp | undefined
         const forwardToBooking = async (quoteRequestId: string, imagePaths: string[]) => {
           if (!sparkyStored && !perilexSnapshot) return;
           try {
             const { queueBookingForward } = await import("@/lib/booking-forward.server");
-            if (sparky && sparkyStored && idempotencyKey && !reviewReason && draft.ok) {
+            if (sparky && sparkyStored && idempotencyKey && sparkyFollowUp?.text && draft.ok) {
               return await queueBookingForward(supabase, {
                 hostname: new URL(request.url).hostname, isTest: Boolean(formTest),
                 quoteRequestId, idempotencyKey, name: data.name, phone: data.phone,
                 email: data.email ?? null, postalCode: data.postalCode ?? '',
                 address: sparky.adres, sparky: sparkyStored, photoCount: draft.files.length,
+                savedText: sparkyFollowUp.text,
               }, process.env, { imagePaths, emails })
             }
             if (!perilexSnapshot || !perilexAnswers) return;
@@ -891,7 +913,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
         }
 
         type Saved = NonNullable<typeof existing>
-        const finishReview = async (quote: Saved, reason: string) => {
+        const finishReview = async (quote: Omit<Saved, 'is_test' | 'attachment_paths'>, reason: string) => {
           const stored = await storeBurstReviewLead({
             name: quote.name,
             phone: quote.phone,
@@ -910,6 +932,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
         // Ook na een unieke-sleutelconflict beslist uitsluitend de opgeslagen rij.
         const retry = async (quote: Saved) => {
           if (quote.request_hash && quote.request_hash !== requestHash) return conflict()
+          if (sparky && (!quote.request_hash || Boolean(quote.is_test) !== Boolean(formTest))) return conflict()
           if (!await linkFiles(quote.id)) return attachmentError()
           const answers = quote.service_answers
           if (answers && typeof answers === 'object' && 'sparky_review' in answers) {
@@ -920,7 +943,32 @@ export const Route = createFileRoute('/api/public/quote-request')({
             const { bindFormTestLink } = await import('@/lib/form-test-link.server')
             await bindFormTestLink(supabase as any, formTest.linkId, quote.id)
           }
-          await recoverFollowUp(supabase, quote.id, formTest ? null : data.email, Boolean(formTest))
+          if (sparky && idempotencyKey) {
+            const { leesOpslag } = await import('@/lib/sparky/aanvraag')
+            const saved = leesOpslag(answers)
+            if (!saved) return conflict()
+            const meta = answers as { sparky_follow_up?: SparkyFollowUp }
+            const follow = meta.sparky_follow_up
+            const images = follow?.images ?? []
+            const test = Boolean(quote.is_test)
+            // Alleen een bij ontvangst toegestane koppeling herstellen. Een oude rij
+            // bewijst niet op welke host de aanvraag is gedaan of welke kopieën lukten.
+            if (follow?.text && !test && quote.street && quote.house_number && quote.city && quote.postal_code) {
+              const { queueBookingForward } = await import('@/lib/booking-forward.server')
+              await queueBookingForward(supabase, {
+                hostname: new URL(request.url).hostname, isTest: test,
+                quoteRequestId: quote.id, idempotencyKey, name: quote.name, phone: quote.phone,
+                email: quote.email, postalCode: quote.postal_code, sparky: saved,
+                address: { straat: quote.street, huisnummer: quote.house_number, plaats: quote.city },
+                photoCount: quote.attachment_paths.length, savedText: follow.text,
+              }, process.env, { imagePaths: images, emails: [
+                { kind: 'owner_email' }, ...(quote.email ? [{ kind: 'customer_email' as const }] : []),
+              ] })
+            }
+            await recoverFollowUp(supabase, quote.id, quote.email, test, images)
+          } else {
+            await recoverFollowUp(supabase, quote.id, formTest ? null : data.email, Boolean(formTest))
+          }
           return Response.json({ success: true, id: quote.id, duplicate: true })
         }
         if (existing) return retry(existing)
@@ -1020,6 +1068,20 @@ export const Route = createFileRoute('/api/public/quote-request')({
         await recordFormConsent(data)
         const adVisitorHash = await visitorHashFrom(data.adVisitorToken ?? null)
         const adConsent = await consentForStorage(supabase, adVisitorHash)
+        if (sparkyStored && !reviewReason) {
+          sparkyFollowUp = { images: leadImagePaths }
+          try {
+            const { bookingForwardConfig, sparkyForwardText } = await import('@/lib/booking-forward.server')
+            const { isProductionHost } = await import('@/lib/turnstile-policy')
+            if (!formTest && isProductionHost(new URL(request.url).hostname) &&
+                bookingForwardConfig(process.env, 'sparky').enabled) {
+              sparkyFollowUp.text = sparkyForwardText(sparkyStored, uploadedPaths.length)
+            }
+          } catch {
+            // Een fout in de koppeling mag de gewone opslag en opvolging nooit blokkeren.
+            console.error('Sparky Booking preparation skipped')
+          }
+        }
         const quoteRow = {
             name: data.name,
             phone: data.phone,
@@ -1055,6 +1117,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
               // hieruit, zodat de monteur geen lap tekst krijgt.
               ...(groupFields ? { groepenkast: groupFields } : {}),
               ...(reviewReason ? { sparky_review: reviewReason } : {}),
+              ...(sparkyFollowUp ? { sparky_follow_up: sparkyFollowUp } : {}),
               ...(sparkyStored ? { sparky: sparkyStored } : {}),
               ...(perilexSnapshot
                 ? {

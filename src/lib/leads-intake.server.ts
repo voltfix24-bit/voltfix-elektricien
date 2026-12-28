@@ -158,8 +158,8 @@ async function storeHeldLead(
 }
 
 /** Zekere spam blijft buiten de werklijst en veroorzaakt geen meldingen. */
-export async function storeBlockedSpamLead(input: Partial<LeadIntake>, reason: string): Promise<boolean> {
-  return storeHeldLead(input, reason, 'blocked_spam')
+export async function storeBlockedSpamLead(input: Partial<LeadIntake>, reason: string, sparkyKey?: string): Promise<boolean> {
+  return storeHeldLead(input, reason, 'blocked_spam', sparkyKey ? 'sparky-spam:' + sparkyKey : undefined)
 }
 
 /** Een verkeerspiek is geen bewijs van spam: bewaar hem zichtbaar voor kantoorcontrole. */

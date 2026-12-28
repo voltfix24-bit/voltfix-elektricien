@@ -15,8 +15,8 @@ import {
   isPostcode,
   keurContact,
   keurVeld,
+  maakAdresZoeker,
   plaatsInGebied,
-  schoonPostcode,
   VELDEN,
   type Veld,
 } from "@/lib/sparky/adres";
@@ -31,6 +31,7 @@ import {
   type KantoorVraag,
   type Optie,
   type Prijs,
+  type SparkyDienst,
   type Taal,
   type Tekst,
   type Uitkomst,
@@ -65,6 +66,7 @@ import {
   vanIso,
   WERKDAGEN_VOORUIT,
 } from "@/lib/sparky/moment";
+import type { Plan } from "@/lib/sparky/kast";
 import { prijsMetExtras } from "@/lib/sparky/prijs";
 import { bedrag } from "@/lib/sparky/tarief";
 import { TARIEVEN } from "@/lib/sparky/tarieven";
@@ -96,6 +98,11 @@ export type Omgeving = {
   /** Een foto als begin van een nieuwe groepenkast. */
   kastFoto: (fase?: Fase) => void;
   haalWeg: (id: string) => void;
+  /** Deze foto kwam bij het versturen niet aan. */
+  fotoMis: string | null;
+  /** De half ingedeelde groepenkast, zodat verversen niets kost. */
+  plan: React.RefObject<Plan | undefined>;
+  bewaarPlan: () => void;
   /** Terug naar het antwoord hierop, of niets als dat niet kan. */
   wijzig: (wat: Parameters<typeof beurtVan>[1]) => (() => void) | undefined;
   /** Een vaste tekst die kantoor heeft goedgekeurd, of niets. */
@@ -302,7 +309,7 @@ export function VraagScherm({ o, v }: { o: Omgeving; v: Vraag }) {
 const WEET_NIET = T("Weet ik niet", "I don't know");
 const VERDER = T("Verder", "Continue");
 /** Elk vrij tekstveld gaat eerst langs de vaste gevaarregel. */
-const veilig = (o: Omgeving, tekst: string, verder: () => void) => {
+export const veilig = (o: Omgeving, tekst: string, verder: () => void) => {
   const gevaar = vindGevaar(tekst);
   if (gevaar) o.doe({ type: "naar", stap: "gevaar", gevaar });
   else verder();
@@ -572,7 +579,7 @@ function FotoRij({ fotos, o }: { fotos: Foto[]; o: Omgeving }) {
   return (
     <ul className="fotos">
       {fotos.map((f) => (
-        <li key={f.id}>
+        <li key={f.id} className={f.id === o.fotoMis ? "mis" : undefined}>
           {f.pdf ? (
             <span>{f.naam}</span>
           ) : (
@@ -1124,29 +1131,7 @@ export function UitkomstScherm({ o }: { o: Omgeving }) {
           <Lijst regels={erin} />
         </details>
       ) : null}
-      {def.extras ? (
-        <details>
-          <summary>
-            {def.extras.titel[taal]}
-            {g.extras.length ? ` (${g.extras.length})` : ""}
-          </summary>
-          <div className="keuze vink">
-            {def.extras.opties.map((x) => (
-              <button
-                key={x.code}
-                aria-pressed={g.extras.includes(x.code)}
-                onClick={() => o.doe({ type: "extra", code: x.code })}
-              >
-                <i>
-                  <Vink />
-                </i>
-                <span>{x.naam[taal]}</span>
-                {x.prijs ? <b>+ {euro(x.prijs)}</b> : null}
-              </button>
-            ))}
-          </div>
-        </details>
-      ) : null}
+      <ExtraKeuze o={o} />
       <div className="kn">
         <button className="ja" onClick={() => o.doe({ type: "verder" })}>
           {nl ? "Kies een moment" : "Pick a moment"}
@@ -1511,7 +1496,6 @@ function overzicht(o: Omgeving, contact: Contact, naarVeld: (v: Veld) => void): 
   const { g, taal } = o;
   const nl = taal === "nl";
   const vragen = g.dienst ? DIENSTEN[g.dienst].vragen : [];
-  const extras = g.dienst ? DIENSTEN[g.dienst].extras : undefined;
   return [
     [nl ? "Klus" : "Job", klusNaam(g, taal), o.wijzig("dienst")],
     ...(g.eigenWoorden && !g.kast
@@ -1527,21 +1511,20 @@ function overzicht(o: Omgeving, contact: Contact, naarVeld: (v: Veld) => void): 
     ...vragen.flatMap((v): Regel[] => {
       const a = g.antwoorden[v.code];
       if (!a || !g.klaar.includes(v.code)) return [];
-      // De foto's staan hieronder samen. Is er geen, dan kan de klant er hier nog een geven.
-      if (a.soort === "foto" && !a.overgeslagen) return [];
-      return [[naamVan(v)[taal], leesAntwoord(v, a, taal), o.wijzig({ vraag: v.code })]];
+      const wijzig = o.wijzig({ vraag: v.code });
+      if (a.soort === "foto" && !a.overgeslagen) {
+        const n = o.fotos.filter((f) => v.fotos?.includes(f.categorie)).length;
+        const tekst = nl
+          ? n === 1
+            ? "1 foto"
+            : `${n} foto's`
+          : n === 1
+            ? "1 photo"
+            : `${n} photos`;
+        return [[naamVan(v)[taal], tekst, wijzig]];
+      }
+      return [[naamVan(v)[taal], leesAntwoord(v, a, taal), wijzig]];
     }),
-    ...(g.extras.length && extras
-      ? [
-          [
-            nl ? "Erbij" : "Extras",
-            g.extras
-              .map((x) => extras.opties.find((y) => y.code === x)?.naam[taal] ?? x)
-              .join(", "),
-          ] as Regel,
-        ]
-      : []),
-    ...(o.fotos.length ? [[nl ? "Foto's" : "Photos", String(o.fotos.length)] as Regel] : []),
     [
       nl ? "Adres" : "Address",
       `${contact.straat} ${contact.huisnummer}, ${contact.postcode.toUpperCase()} ${contact.plaats}`,
@@ -1555,6 +1538,107 @@ function overzicht(o: Omgeving, contact: Contact, naarVeld: (v: Veld) => void): 
     [nl ? "Bevestiging via" : "We confirm by", bevestigVia(contact)[taal], () => naarVeld("email")],
   ];
 }
+/** De vraag waar deze foto bij hoort. Daar kan de klant hem wijzigen. */
+const vraagBij = (g: Gesprek, f: Foto): Vraag | undefined =>
+  g.dienst
+    ? DIENSTEN[g.dienst].vragen.find((v) => {
+        const a = g.antwoorden[v.code];
+        return (
+          a?.soort === "foto" &&
+          !a.overgeslagen &&
+          g.klaar.includes(v.code) &&
+          v.fotos?.includes(f.categorie)
+        );
+      })
+    : undefined;
+
+/** De extra's, ook nog aan te passen bij het overzicht. De prijs hierboven gaat meteen mee. */
+function ExtraKeuze({ o, vast = false }: { o: Omgeving; vast?: boolean }) {
+  const { g, taal } = o;
+  const extras = g.dienst && !g.kast ? DIENSTEN[g.dienst].extras : undefined;
+  if (!extras) return null;
+  return (
+    <details>
+      <summary>
+        {extras.titel[taal]}
+        {g.extras.length ? ` (${g.extras.length})` : ""}
+      </summary>
+      <div className="keuze vink">
+        {extras.opties.map((x) => (
+          <button
+            key={x.code}
+            type="button"
+            disabled={vast}
+            aria-pressed={g.extras.includes(x.code)}
+            onClick={() => o.doe({ type: "extra", code: x.code })}
+          >
+            <i>
+              <Vink />
+            </i>
+            <span>{x.naam[taal]}</span>
+            {x.prijs ? <b>+ {bedrag(x.prijs * 100, taal)}</b> : null}
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+/** Foto's die niet bij een vraag horen, en een foto die niet aankwam. */
+function FotosBijOverzicht({
+  o,
+  mist,
+  zonderFoto,
+}: {
+  o: Omgeving;
+  mist: number;
+  zonderFoto: () => void;
+}) {
+  const nl = o.taal === "nl";
+  const los = o.fotos.filter((f) => !vraagBij(o.g, f));
+  const mis = o.fotos.find((f) => f.id === o.fotoMis);
+  const vraagMis = mis && vraagBij(o.g, mis);
+  const wijzig = vraagMis && o.wijzig({ vraag: vraagMis.code });
+  return (
+    <>
+      {mist > 0 ? (
+        <div className="tip">
+          <p role="alert">
+            {nl
+              ? "Een foto is niet bewaard. Voeg hem opnieuw toe of ga zonder die foto verder."
+              : "A photo wasn't kept. Add it again or continue without it."}
+          </p>
+          <button type="button" className="link" onClick={zonderFoto}>
+            {nl ? "Zonder die foto verder" : "Continue without it"}
+          </button>
+        </div>
+      ) : null}
+      {mis ? (
+        <div className="tip">
+          <p>
+            {nl
+              ? `Deze foto kwam niet aan: ${mis.naam}`
+              : `This photo didn't come through: ${mis.naam}`}
+          </p>
+          <button type="button" className="link" onClick={wijzig ?? (() => o.haalWeg(mis.id))}>
+            {wijzig
+              ? nl
+                ? "Foto wijzigen"
+                : "Change photo"
+              : nl
+                ? "Foto weghalen"
+                : "Remove photo"}
+          </button>
+        </div>
+      ) : null}
+      {los.length ? <FotoRij fotos={los} o={o} /> : null}
+      <button type="button" className="link" onClick={() => o.kiesFoto()}>
+        {nl ? "Foto toevoegen" : "Add a photo"}
+      </button>
+    </>
+  );
+}
+
 export function Adres({
   o,
   contact,
@@ -1565,11 +1649,15 @@ export function Adres({
   zetControle,
   onbekend,
   bezig,
+  waarom,
+  fotoStand,
+  mist,
+  zonderFoto,
 }: {
   o: Omgeving;
   contact: Contact;
   zet: (c: Partial<Contact>) => void;
-  zoek: (pc: string, nr: string) => Promise<{ straat: string; plaats: string } | null>;
+  zoek: SparkyDienst["zoekAdres"];
   verstuur: () => Promise<Verzonden>;
   /** De klant staat bij het overzicht. */
   controle: boolean;
@@ -1578,6 +1666,13 @@ export function Adres({
   onbekend: boolean;
   /** De aanvraag is onderweg. Dan valt er niets te wijzigen. */
   bezig: boolean;
+  /** Waarom versturen niet lukte, of leeg als dat niet bekend is. */
+  waarom: string;
+  /** Hoeveel foto's er al weg zijn. */
+  fotoStand: [klaar: number, totaal: number] | null;
+  /** Zoveel foto's raakten kwijt. */
+  mist: number;
+  zonderFoto: () => void;
 }) {
   const nl = o.taal === "nl";
   const [open, zetOpen] = useState(Boolean(contact.straat && !plaatsInGebied(contact.postcode)));
@@ -1585,7 +1680,8 @@ export function Adres({
   const [mis, zetMis] = useState<Partial<Record<Veld, Tekst>>>({});
   const [fout, zetFout] = useState("");
   const formulier = useRef<HTMLFormElement>(null);
-  const beurt = useRef(0);
+  const [zoeker] = useState(() => maakAdresZoeker(zoek));
+  useEffect(() => zoeker.stop, [zoeker]);
   /** Het adres wordt nog opgezocht. */
   const zoekt = useRef<Promise<void> | null>(null);
   const goed = isPostcode(contact.postcode);
@@ -1597,20 +1693,23 @@ export function Adres({
     const c = { ...contact, [veld]: waarde };
     if (mis[veld] && !keurVeld(veld, c)) meld(veld, null);
     if (veld !== "postcode" && veld !== "huisnummer") return zet({ [veld]: waarde });
-    const ik = ++beurt.current;
     zet({ [veld]: waarde, straat: "", plaats: "" });
     zetOpen(false);
     zoekt.current = null;
-    if (keurVeld("postcode", c) || keurVeld("huisnummer", c)) return;
-    zoekt.current = zoek(schoonPostcode(c.postcode), c.huisnummer)
-      .catch(() => null)
-      .then((r) => {
-        if (ik !== beurt.current) return;
+    if (keurVeld("postcode", c) || keurVeld("huisnummer", c)) return zoeker.stop();
+    // Eerder gevonden, dan is het antwoord er meteen.
+    let klaar = false;
+    const wacht = new Promise<void>((gevonden) =>
+      zoeker.zoek(c.postcode, c.huisnummer, (r) => {
+        klaar = true;
         zoekt.current = null;
         if (r) zet(r);
         // Soms is alleen de plaats bekend. Dan vult de klant de straat zelf in.
         if (!r?.straat) zetOpen(true);
-      });
+        gevonden();
+      }),
+    );
+    if (!klaar) zoekt.current = wacht;
   };
   const verlaat = (veld: Veld) => {
     // Even wachten: tikte de klant op de knop, dan mag die niet onder de vinger wegschuiven.
@@ -1686,6 +1785,14 @@ export function Adres({
       </>
     );
   };
+  const onderweg =
+    fotoStand && fotoStand[0] < fotoStand[1]
+      ? nl
+        ? `Foto ${fotoStand[0] + 1} van ${fotoStand[1]} versturen…`
+        : `Sending photo ${fotoStand[0] + 1} of ${fotoStand[1]}…`
+      : nl
+        ? "Versturen…"
+        : "Sending…";
   if (onbekend)
     return (
       <Kaart
@@ -1732,17 +1839,22 @@ export function Adres({
         }
       >
         <Bon regels={overzicht(o, contact, naarVeld)} taal={o.taal} vast={bezig} />
+        <ExtraKeuze o={o} vast={bezig} />
+        {/* Onzichtbaar tijdens het versturen, zodat de knop niet verspringt. */}
+        <div className="fotodeel" style={bezig ? { visibility: "hidden" } : undefined}>
+          <FotosBijOverzicht o={o} mist={mist} zonderFoto={zonderFoto} />
+        </div>
         <p className="alleen-voorlezen" role="status">
-          {bezig ? (nl ? "Versturen…" : "Sending…") : ""}
+          {bezig ? onderweg : ""}
         </p>
-        {fout ? (
+        {fout && !bezig ? (
           <p className="fout" role="alert">
-            {fout}
+            {waarom || fout}
           </p>
         ) : null}
         <div className="kn">
-          <button className="ja" aria-disabled={bezig} onClick={() => void verzend()}>
-            {bezig ? (nl ? "Versturen…" : "Sending…") : nl ? "Aanvraag versturen" : "Send request"}
+          <button className="ja" data-doel aria-disabled={bezig} onClick={() => void verzend()}>
+            {bezig ? onderweg : nl ? "Aanvraag versturen" : "Send request"}
           </button>
         </div>
         <NaarKantoor o={o} />
@@ -2003,7 +2115,7 @@ export function Gevaar({ o }: { o: Omgeving }) {
           : [belOns, bel112];
     return (
       <>
-        <p className="bij" role="alert">
+        <p className="bij" role="alert" tabIndex={-1} data-gevaar>
           {nl ? "Dit kan gevaarlijk zijn" : "This may be dangerous"}
         </p>
         <section className="kaart">
@@ -2019,7 +2131,7 @@ export function Gevaar({ o }: { o: Omgeving }) {
   }
   return (
     <>
-      <p className="bij" role="alert">
+      <p className="bij" role="alert" tabIndex={-1} data-gevaar>
         {nl ? "Blijf eraf en hou afstand" : "Don't touch it. Keep away."}
       </p>
       <section className="kaart">
