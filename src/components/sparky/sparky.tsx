@@ -122,6 +122,8 @@ type Props = {
   extra?: ReactNode;
   /** Meldt elke nieuwe stap één keer per gesprek, zonder antwoorden of gegevens. */
   opStap?: (m: Meting) => void;
+  /** Het gesprek is gewist; wat hierna komt, hoort bij een nieuw gesprek. */
+  opOpnieuw?: () => void;
   ref?: Ref<SparkyHandvat>;
 };
 const MAX_FOTOS = 8;
@@ -270,6 +272,7 @@ export function Sparky({
   toon: opPagina = "alles",
   opBel,
   opStap,
+  opOpnieuw,
   opKlaar,
   opLoopt,
   terugPlek,
@@ -361,6 +364,7 @@ export function Sparky({
     zetControle(false);
     zetZeker(false);
     gemeld.current = new Set();
+    opOpnieuw?.();
     kastConcept.current = undefined;
     zetDenkt(null);
     zetVerstuurd(null);

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Sparky, type SparkyHandvat } from "@/components/sparky/sparky";
 import { useTurnstileToken } from "@/lib/booking/use-turnstile-token";
 import { trackSparky } from "@/lib/booking/analytics";
+import { maakSparkyMeting } from "@/lib/stappen/meting";
 import type { Taal } from "@/lib/sparky/contract";
 import { maakEchteDienst } from "@/lib/sparky/echte-dienst";
 import { useSparkyStand, zetSparky } from "./oproep";
@@ -14,6 +15,9 @@ export default function Chat({ taal: paginaTaal }: { taal: Taal }) {
   const chat = useRef<SparkyHandvat>(null);
   const plek = useRef<HTMLDivElement>(null);
   const controle = useTurnstileToken(plek);
+  const taalNu = useRef(taal);
+  taalNu.current = taal;
+  const [stappen] = useState(() => maakSparkyMeting(() => taalNu.current));
   const nu = useRef(controle);
   nu.current = controle;
   const [dienst] = useState(() => maakEchteDienst({ controle: () => nu.current() }));
@@ -41,7 +45,11 @@ export default function Chat({ taal: paginaTaal }: { taal: Taal }) {
       taal={taal}
       opTaal={zetTaal}
       dienst={dienst}
-      opStap={trackSparky}
+      opStap={(m) => {
+        trackSparky(m);
+        stappen.meld(m);
+      }}
+      opOpnieuw={stappen.opnieuw}
       opLoopt={(loopt) => zetSparky({ loopt })}
       opKlaar={() => zetKlaar(true)}
       terugPlek={() => document.querySelector<HTMLElement>("main .vf-knop, .vf-balkknop")}

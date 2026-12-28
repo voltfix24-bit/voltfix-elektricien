@@ -4,11 +4,13 @@ import { isLikelyBot } from "../analytics";
 import { readConsent } from "../consent";
 import { detectDevice } from "../conversion-context";
 import { isFormTestSession } from "../form-test-link";
+import type { Meting } from "../sparky/meting";
 import type { Formulier, Soort } from "./contract";
 import { MAX_EVENTS, STAP_VOLGORDE } from "./stappen";
 
 const url = "/api/public/track/stap";
-export function maakMeting(formulier: Formulier, taal: "nl" | "en") {
+type Taal = "nl" | "en";
+export function maakMeting(formulier: Formulier, taal: Taal | (() => Taal)) {
   let poging = "",
     stap = "",
     volgnummer = 0,
@@ -28,7 +30,7 @@ export function maakMeting(formulier: Formulier, taal: "nl" | "en") {
         poging,
         volgnummer: ++volgnummer,
         formulier,
-        taal,
+        taal: typeof taal === "function" ? taal() : taal,
         versie: "huidig-1",
         pad: location.pathname,
         soort,
@@ -94,19 +96,34 @@ export function useStappenmeting(
   return meting;
 }
 
-// Sparky meldt unieke schermen. Daaruit is geen geslaagde Verder-klik af te leiden.
-export function maakSparkyMeting(taal: "nl" | "en") {
-  const m = maakMeting("sparky", taal);
-  return ({
-    soort,
-    stap,
-  }: {
-    soort: "geopend" | "gestart" | "stap" | "verzonden" | "doorverwezen" | "fout";
-    stap: string;
-  }) => {
-    if (soort === "geopend") {
-      if (stap !== "verder") m.start("begin");
-    } else if (soort === "gestart" || soort === "stap") m.getoond(stap);
-    else m[soort]();
+// Sparky meldt elke stap één keer per gesprek, ook als de klant teruggaat. Een nieuwe stap
+// betekent dus dat de vorige is beantwoord. Elk gesprek is een eigen poging.
+export function maakSparkyMeting(taal: () => Taal) {
+  let m: ReturnType<typeof maakMeting> | null = null;
+  const toon = (stap: string) => {
+    if (m) m.voltooid();
+    else {
+      m = maakMeting("sparky", taal);
+      m.start("begin");
+      if (stap === "begin") return;
+      m.voltooid();
+    }
+    m.getoond(stap);
+  };
+  return {
+    opnieuw() {
+      m = null;
+      toon("begin");
+    },
+    meld({ soort, stap }: Pick<Meting, "soort" | "stap">) {
+      if (soort === "geopend") {
+        if (!m && stap === "nieuw") toon("begin");
+      } else if (soort === "stap") toon(stap);
+      else if (soort === "verzonden") {
+        toon("klaar");
+        m?.verzonden();
+        m = null;
+      } else if (soort !== "gestart") m?.[soort]();
+    },
   };
 }
