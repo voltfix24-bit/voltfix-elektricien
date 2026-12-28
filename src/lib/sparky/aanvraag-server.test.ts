@@ -206,6 +206,13 @@ beforeEach(() => {
           if (naam === "quote_requests") botsingen++;
           return Response.json({ code: "23505" }, { status: 409 });
         }
+        if (naam === "notification_outbox") {
+          for (const r of nieuw) {
+            if (!rijen.some((x) => x.kind === r.kind && x.quote_request_id === r.quote_request_id))
+              rijen.push(r);
+          }
+          return Response.json([], { status: 201 });
+        }
         for (const r of nieuw) rijen.push({ id: `rij-${rijen.length + 1}`, ...r });
         const enkel = new Headers(init?.headers).get("accept")?.includes("object");
         return Response.json(enkel ? rijen.at(-1) : rijen, { status: 201 });
@@ -251,6 +258,34 @@ it("zet alleen de gecontroleerde werkbon klaar bij ingeschakelde koppeling", asy
 });
 
 describe("opslaan via de echte route", () => {
+  it("bewaart spam één keer zonder opvolging of filterdetails", async () => {
+    metBooking();
+    const w = werkbon("storing");
+    w.eigenWoorden = "backlink";
+    for (let i = 0; i < 2; i++)
+      expect(await (await stuur(w)).json()).toEqual({ success: true, stored: true });
+    expect(tabellen.leads).toMatchObject([{ status: "blocked_spam" }]);
+    expect(tabellen.notification_outbox ?? []).toHaveLength(0);
+    expect(mails).toBe(0);
+  });
+  it.each<Record<string, string>>([
+    { name: "x".repeat(81) },
+    { phone: "123456789" },
+    { postalCode: "1234" },
+    { email: "a..b@test.nl" },
+    { phone: "1".repeat(21) },
+  ])("weigert ongeldige contactgegevens %o", async (velden) => {
+    expect((await stuur(werkbon("storing"), velden)).status).toBe(400);
+    expect(tabellen.quote_requests ?? []).toHaveLength(0);
+  });
+  it("geeft alleen de actuele getoonde prijs terug", async () => {
+    const w = werkbon("storing");
+    const { vorm, totaalCenten } = w.getoond.prijs!;
+    w.getoond.prijs!.totaalCenten++;
+    const r = await stuur(w);
+    expect(r.status).toBe(409);
+    expect((await r.json()).nieuwePrijs).toEqual({ vorm, totaalCenten });
+  });
   it("bewaart de aanvraag één keer, ook na twee keer versturen", async () => {
     const w = werkbon("storing");
     const een = await stuur(w);
@@ -269,7 +304,9 @@ describe("opslaan via de echte route", () => {
       price_total_cents: w.getoond.prijs!.totaalCenten,
       service_answers: { sparky: { versie: 1, spoed: true, werkbon: { dienst: "storing" } } },
     });
-    expect(tabellen.notification_outbox.find(r => r.kind === "internal_lead")?.payload).not.toHaveProperty("bookingFields");
+    expect(
+      tabellen.notification_outbox.find((r) => r.kind === "internal_lead")?.payload,
+    ).not.toHaveProperty("bookingFields");
     expect(tabellen.notification_outbox.map((r) => r.kind)).toContain("internal_lead");
     expect(tabellen.notification_outbox.map((r) => r.kind)).not.toContain("booking_forward");
   });
@@ -304,6 +341,51 @@ describe("opslaan via de echte route", () => {
     expect(tabellen.quote_requests ?? []).toHaveLength(0);
     expect(mails).toBe(0);
   });
+  it.each([true, false])(
+    "herstelt de oorspronkelijke taak inclusief fotokoppeling (Booking %s)",
+    async (booking) => {
+      if (booking) metBooking();
+      const attachment_id = "01234567-abcd-4123-a456-000000000001";
+      tabellen.quote_request_attachments = [
+        {
+          attachment_id,
+          category: "other",
+          quote_request_id: null,
+          size_bytes: 123,
+          mime_type: "image/jpeg",
+        },
+      ];
+      const foto = {
+        attachmentDraftId: "01234567-abcd-4123-a456-000000000002",
+        attachmentSelection: JSON.stringify([{ id: attachment_id, category: "other" }]),
+      };
+      const w = werkbon("storing");
+      await stuur(w, foto);
+      const taken = structuredClone(tabellen.notification_outbox);
+      if (booking)
+        expect(taken.find((t) => t.kind === "internal_lead")?.payload).toMatchObject({
+          bookingFields: { idempotencyKey: SLEUTEL, photoCount: "1", name: "Test Klant" },
+        });
+      expect(taken.find((t) => t.kind === "internal_lead")?.payload).toMatchObject({
+        imagePaths: [expect.stringContaining(attachment_id)],
+      });
+      tabellen.notification_outbox = [];
+      if (!booking) metBooking();
+      tabellen.quote_request_attachments[0].quote_request_id = null;
+      expect((await stuur(w, { ...foto, name: "Andere naam" })).status).toBe(409);
+      expect(tabellen.notification_outbox).toHaveLength(0);
+      const origineel = DIENSTEN.storing.vragen[0];
+      try {
+        DIENSTEN.storing.vragen[0] = { ...origineel, code: "gewijzigd" };
+        for (let i = 0; i < 2; i++) expect((await stuur(w, foto)).status).toBe(200);
+      } finally {
+        DIENSTEN.storing.vragen[0] = origineel;
+      }
+      expect(tabellen.notification_outbox).toEqual(taken);
+      expect(tabellen.quote_request_attachments[0].quote_request_id).toBe("rij-1");
+      expect(tabellen.quote_requests).toHaveLength(1);
+    },
+  );
   it("koppelt foto's en geeft ze door aan monteur en kantoor", async () => {
     const id = (n: number) => `01234567-abcd-4123-a456-${String(n).padStart(12, "0")}`;
     const rij = (n: number, mime: string) => ({

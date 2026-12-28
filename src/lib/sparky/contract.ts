@@ -269,19 +269,23 @@ export type SparkyDienst = {
     fotos: Foto[];
     idempotencyKey: string;
     selectie?: import("@/lib/booking/attachments").AttachmentChoice[];
+    fotoVoortgang?: (klaar: number, totaal: number) => void;
     /** Synchroon vlak voor de aanvraag. Een verlopen voorbereiding mag niet meer posten. */
     voorPost?: (selectie: import("@/lib/booking/attachments").AttachmentChoice[]) => boolean;
   }): Promise<
     /** `bewaard`: opgeslagen voor kantoor, maar nog zonder nummer. */
-    { ok: true; aanvraagId: string | null; bewaard?: boolean } | { ok: false; code: string }
+    | { ok: true; aanvraagId: string | null; bewaard?: boolean }
+    | { ok: false; code: string; fotoId?: string; nieuwePrijs?: NieuwePrijs }
   >;
   /** Hoelang de chat wacht op `verstuur`. Zonder waarde 30 seconden. Foto's sturen duurt langer. */
   geduld?: number;
   zoekAdres(
     postcode: string,
     huisnummer: string,
+    signal?: AbortSignal,
   ): Promise<{ straat: string; plaats: string } | null>;
 };
+export type NieuwePrijs = Pick<Prijs, "vorm" | "totaalCenten">;
 export type Foto = {
   id: string;
   url: string;

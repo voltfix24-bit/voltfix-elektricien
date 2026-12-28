@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { arrivalByPhoneSentenceEn, arrivalByPhoneSentenceNl } from "@/lib/business";
+import { maakEchteDienst } from "./echte-dienst";
 import { GEVAAR_ID, vindGevaar } from "./gevaar";
 import { GOEDGEKEURD, KENNISBANK, vraagtNaarWet, vulIn, zegt, zoek } from "./kennisbank";
 import { maakProefdienst } from "./proefdienst";
@@ -85,6 +86,22 @@ describe("spoed", () => {
 });
 
 describe("gevaar", () => {
+  it("geeft zonder verbinding alle vaste teksten in beide talen", () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(Error("offline")));
+    try {
+      const echt = maakEchteDienst({ controle: async () => "test" });
+      const proef = proefMet(false).dienst;
+      for (const id of new Set(Object.values(GEVAAR_ID))) {
+        const k = KENNISBANK.find((k) => k.id === id)!;
+        for (const taal of talen) {
+          expect(echt.vast!(id, taal)).toBe(k[taal]);
+          expect(proef.vast!(id, taal)).toBe(k[taal]);
+        }
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it.each(gevaar)("$vraag", ({ id, vraag }) => {
     expect(GEVAAR_ID[vindGevaar(vraag)!]).toBe(id);
   });
@@ -92,8 +109,8 @@ describe("gevaar", () => {
     "geen gevaar: %s",
     (q) => expect(vindGevaar(q)).toBeNull(),
   );
-  it("heeft de vaste tekst pas na akkoord", () => {
-    expect(proefMet(false).dienst.vast!("gevaar-gas", "nl")).toBeNull();
+  it("heeft de vaste tekst ook zonder akkoord", () => {
+    expect(proefMet(false).dienst.vast!("gevaar-gas", "nl")).toContain("0800 9009");
     expect(proefMet(true).dienst.vast!("gevaar-gas", "nl")).toContain("0800 9009");
   });
 });
