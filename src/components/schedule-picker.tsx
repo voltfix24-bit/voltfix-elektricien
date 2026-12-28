@@ -1,3 +1,4 @@
+import { fullPostcode } from "@/lib/contact-address";
 import { appendFormTest } from "@/lib/form-test-link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarClock, CalendarPlus, CheckCircle2, Phone, Sparkles, Zap } from "lucide-react";
@@ -82,6 +83,8 @@ const COPY = {
     consent: "Ik ga akkoord dat VoltFix mijn gegevens gebruikt om contact op te nemen over deze afspraak.",
     consentRequired: "Bevestig eerst de toestemming om verder te gaan.",
     phoneRegionError: "Dit telefoonnummer wordt niet geaccepteerd.",
+    postcodeError: "Vul je volledige postcode in, bijvoorbeeld 1012 AB.",
+    addressError: "Vul je straat en huisnummer in, bijvoorbeeld Damrak 12.",
     reserve: "Verstuur voorkeur",
     reserving: "Bezig met versturen…",
     reserveNote: "Geen betaling nodig · we bevestigen zsm per WhatsApp of telefoon",
@@ -158,6 +161,8 @@ const COPY = {
     consent: "I agree that VoltFix may use my details to contact me about this appointment.",
     consentRequired: "Please confirm consent to continue.",
     phoneRegionError: "This phone number is not accepted.",
+    postcodeError: "Please enter your full postcode, for example 1012 AB.",
+    addressError: "Please enter your street and house number, for example Damrak 12.",
 
     reserve: "Send preference",
     reserving: "Sending…",
@@ -462,6 +467,15 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
       setError(t.phoneRegionError);
       return;
     }
+    if (!fullPostcode.test(form.postcode.trim())) {
+      setError(t.postcodeError);
+      return;
+    }
+    // Een straat zonder nummer is geen adres; de server zoekt met postcode en huisnummer.
+    if (!/\p{L}{2}\D*[1-9]/u.test(form.address)) {
+      setError(t.addressError);
+      return;
+    }
     // Tekstuele spamcontrole gebeurt bewust alleen server-side (stille blokkade),
     // zodat spammers niet kunnen zien welke woorden geweigerd worden.
 
@@ -489,6 +503,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
       // Alleen een echt e-mailadres meesturen — nooit een placeholder.
       fd.append("email", form.email.trim());
       fd.append("postalCode", form.postcode);
+      fd.append("addressLine", form.address);
       fd.append("jobType", `Afspraak · ${location}`);
 
       const messageBody = [
