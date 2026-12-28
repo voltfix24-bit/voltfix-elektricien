@@ -62,6 +62,6 @@ export function zoek(lijst: readonly Kennis[], vraag: string): Kennis | undefine
 }
 /** Of iets wettelijk moet, zegt Sparky nooit zelf. */
 export const vraagtNaarWet = (q: string) =>
-  /verplicht|wettelijk|\bde wet\b|\bwetgeving\b|\bmoet (het|dat|dit) van\b|mandatory|compulsory|obligat|\blegal|\billegal|required by|\bthe law\b|regulation/i.test(
+  /verplicht|wettelijk|\bde wet\b|\bwetgeving\b|\bmoet (het|dat|dit) van\b|mandatory|compulsory|obligat|\blegal|\billegal|\brequire|building code|bouwbesluit|\bnorm(en)?\b|\bthe law\b|regulation/i.test(
     q,
   );

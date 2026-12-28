@@ -44,6 +44,13 @@ describe("gewone klantvragen krijgen het juiste antwoord", () => {
     "Wat kost het aansluiten van zonnepanelen?",
     "How much do you charge for fitting a ceiling fan?",
     "Can you install an AEG oven?",
+    "Wat kost een groepenkast verplaatsen?",
+    "Kan mijn meterkast geschilderd worden?",
+    "Can you install a Siemens extractor hood?",
+    "Plaatsen jullie een ABB rookmelder?",
+    "Wat rekenen jullie voor zonnepanelen aansluiten om 18 uur?",
+    "Wat kost een monteur voor een lamp?",
+    "Does building code require you to install Hager?",
     "Kunnen jullie een Siemens kookplaat plaatsen?",
     "Is it a legal requirement to install Hager?",
     "Is Hager wettelijk verplicht?",
@@ -55,9 +62,12 @@ describe("gewone klantvragen krijgen het juiste antwoord", () => {
     "wat is het weer vandaag",
   ])("weet Sparky niet, dus een collega helpt: %s", (q) => expect(zegt(q)).toBeNull());
 
-  it.each(["wat is het tarief per uur", "wat kost het als er een monteur langskomt"])(
-    "toont de uurtarieven: %s",
-    (q) => expect(antwoordOp(KENNISBANK, q, "nl")).toMatchObject({ blok: { soort: "tijden" } }),
+  it.each([
+    "wat is het tarief per uur",
+    "wat kost het als er een monteur langskomt",
+    "Wat rekenen jullie per uur?",
+  ])("toont de uurtarieven: %s", (q) =>
+    expect(antwoordOp(KENNISBANK, q, "nl")).toMatchObject({ blok: { soort: "tijden" } }),
   );
 
   it("elke voorbeeldvraag hoort bij precies één antwoord", () => {
