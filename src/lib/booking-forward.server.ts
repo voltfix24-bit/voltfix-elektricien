@@ -1,3 +1,4 @@
+import type { GroupBooking, GroupBookingFields } from "./groepenkast";
 import type { SparkyAdres, SparkyOpslag } from './sparky/aanvraag'
 import { DIENSTEN } from './sparky/diensten'
 import { leesAntwoord, naamVan, ROUTE } from './sparky/werkbon'
@@ -46,16 +47,21 @@ export type BookingForwardConfig =
  *   contractpad eindigt, zonder inloggegevens, zoekdeel of anker
  * - de backoffice-testmodus staat uit
  */
-export function bookingForwardConfig(env: Record<string, string | undefined>, service: 'sparky' | 'perilex' = 'perilex'): BookingForwardConfig {
+export function bookingForwardConfig(
+  env: Record<string, string | undefined>,
+  service: "groepenkast" | "sparky" | "perilex" = "perilex",
+): BookingForwardConfig {
   const prefix = 'BOOKING_' + service.toUpperCase() + '_FORWARD_'
-  const path = service === 'sparky' ? '/api/public/web-intake/sparky' : INTAKE_PATH
+  const path = service !== "perilex" ? "/api/public/web-intake/sparky" : INTAKE_PATH;
   if (env[prefix + 'ENABLED'] !== 'true') return { enabled: false, reason: 'switch_off' }
   if (env['VOLTFIX_TEST_MODE'] === 'true') return { enabled: false, reason: 'test_mode' }
   const secret = env['WEB_INTAKE_SECRET'] ?? ''
   if (secret.length < 32) return { enabled: false, reason: 'secret_missing' }
   let url: URL
   try {
-    url = new URL(env[prefix + 'URL'] ?? '')
+    url = new URL(
+      env[service === "groepenkast" ? "BOOKING_SPARKY_FORWARD_URL" : prefix + "URL"] ?? "",
+    );
   } catch {
     return { enabled: false, reason: 'url_invalid' }
   }
@@ -194,6 +200,98 @@ export type SparkyForwardInput = Pick<BookingForwardInput,
   address: SparkyAdres
   photoCount: number
   savedText?: ReturnType<typeof sparkyForwardText>
+}
+
+type GroupInput = Omit<SparkyForwardInput, "sparky" | "address" | "savedText" | "postalCode"> & {
+  group: Pick<
+    GroupBooking,
+    | "photoReview"
+    | "planning"
+    | "street"
+    | "houseNumber"
+    | "city"
+    | "postalCode"
+    | "extraGroups"
+    | "customerNote"
+  >;
+  choices: Pick<GroupBookingFields, "packageName" | "options" | "totalPriceCents">;
+  locale: "nl" | "en";
+};
+
+const groupRoute = (route: unknown) =>
+  route === "survey" ? "schouw" : route === "photo" || route === "later" ? "fotobeoordeling" : null;
+
+export function buildGroupFields(input: GroupInput): BookingForwardFields {
+  if (!isProductionHost(input.hostname)) return { ok: false, reason: "not_production_host" };
+  if (input.isTest) return { ok: false, reason: "test_request" };
+  const {
+    group: g,
+    choices,
+    photoCount,
+    quoteRequestId,
+    idempotencyKey,
+    locale,
+    name,
+    phone,
+  } = input;
+  const email = input.email ?? "";
+  const shownRoute = groupRoute(g.photoReview);
+  const { planning, postalCode, houseNumber, street, city } = g;
+  const date = planning.kind === "specific_date" ? planning.date : "";
+  const cents = choices.totalPriceCents;
+  if (
+    !shownRoute ||
+    date === null ||
+    photoCount > 20 ||
+    !z.string().uuid().safeParse(quoteRequestId).success ||
+    !formMirror
+      .pick({ name: true, phone: true, email: true, idempotencyKey: true })
+      .safeParse({ name, phone, email, idempotencyKey }).success
+  )
+    return { ok: false, reason: "contract_mismatch" };
+  const summary = [
+    "Aanvraag via het groepenkastformulier",
+    "Pakket: " + (choices.packageName ?? "nog te bepalen"),
+    "Extra groepen: " + g.extraGroups,
+    "Opties: " + (choices.options.map((o) => o.label).join(", ") || "geen"),
+    "Richtprijs: " +
+      (cents === null ? "nog te bepalen" : "€ " + (cents / 100).toFixed(2).replace(".", ",")),
+    "Foto’s: " + photoCount,
+    g.photoReview === "later" && "Foto volgt later",
+    date && planning.daypart === "morning" && "Voorkeur: ochtend",
+    date && planning.daypart === "afternoon" && "Voorkeur: middag",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const fields = {
+    contract: "sparky-v1",
+    quoteRequestId,
+    idempotencyKey,
+    locale,
+    sparkyService: "groepenkast",
+    shownRoute,
+    shownPriceKind: cents === null ? "" : "richtprijs",
+    shownPriceInclVatCents: String(cents ?? ""),
+    urgent: "false",
+    preferenceKind: date ? "datum" : planning.kind === "asap" ? "zsm" : "later",
+    preferenceDate: date,
+    preferenceBlock: date ? "overdag" : "",
+    confirmVia: email ? "email" : "phone",
+    name,
+    phone,
+    email,
+    postalCode,
+    houseNumber,
+    street,
+    city,
+    summary: beperkt(summary),
+    customerNote: beperkt(g.customerNote),
+    photoCount: String(photoCount),
+    hasBoxDesign: "false",
+  };
+  if (Object.values(fields).some((v) => v.includes("\0")))
+    return { ok: false, reason: "contract_mismatch" };
+  return { ok: true, fields };
 }
 
 function beperkt(tekst: string) {
@@ -361,13 +459,24 @@ export async function deliverBookingForward(
  */
 export async function queueBookingForward(
   supabase: SupabaseClient<Database>,
-  input: BookingForwardInput | SparkyForwardInput,
+  input: BookingForwardInput | SparkyForwardInput | GroupInput,
   env: Record<string, string | undefined> = process.env,
   followUp?: { imagePaths: string[]; emails: Array<{ kind: "owner_email" | "customer_email" }> },
 ): Promise<'queued' | 'skipped'> {
   try {
-    if (!bookingForwardConfig(env, 'sparky' in input ? 'sparky' : 'perilex').enabled) return 'skipped'
-    const built = 'sparky' in input ? buildSparkyFields(input) : buildBookingForwardFields(input)
+    if (
+      !bookingForwardConfig(
+        env,
+        "group" in input ? "groepenkast" : "sparky" in input ? "sparky" : "perilex",
+      ).enabled
+    )
+      return "skipped";
+    const built =
+      "group" in input
+        ? buildGroupFields(input)
+        : "sparky" in input
+          ? buildSparkyFields(input)
+          : buildBookingForwardFields(input);
     if (!built.ok) {
       if (built.reason === 'contract_mismatch') console.warn('Booking forward skipped: contract mismatch', input.quoteRequestId)
       return 'skipped'
@@ -410,12 +519,34 @@ export async function runBookingForward(
   const fields = rawFields as Record<string, string>
   const answers = quote.service_answers as Record<string, unknown> | null
   const sparky = fields.contract === 'sparky-v1'
-  if (sparky ? (!answers?.sparky || answers.sparky_review || quote.notification_status === 'spam_review' ||
-      fields.quoteRequestId !== quote.id || fields.shownRoute !== quote.booking_route)
-    : (fields.contract !== undefined || quote.booking_service !== 'perilex' || quote.booking_route !== BOOKING_FORWARD_ROUTE)) {
+  const group = sparky && !!answers?.groepenkast;
+  if (sparky) {
+    const eligible = group
+      ? !answers?.sparky &&
+        quote.booking_service === "groepenkast" &&
+        fields.sparkyService === "groepenkast" &&
+        fields.shownRoute === groupRoute(quote.booking_route) &&
+        fields.urgent === "false" &&
+        fields.summary?.startsWith("Aanvraag via het groepenkastformulier\n")
+      : answers?.sparky && fields.shownRoute === quote.booking_route;
+    if (
+      !eligible ||
+      answers?.sparky_review ||
+      quote.notification_status === "spam_review" ||
+      fields.quoteRequestId !== quote.id
+    )
+      throw new BookingForwardTerminalError("not eligible");
+  } else if (
+    fields.contract !== undefined ||
+    quote.booking_service !== "perilex" ||
+    quote.booking_route !== BOOKING_FORWARD_ROUTE
+  ) {
     throw new BookingForwardTerminalError('not eligible')
   }
-  const config = bookingForwardConfig(process.env, sparky ? 'sparky' : 'perilex')
+  const config = bookingForwardConfig(
+    process.env,
+    group ? "groepenkast" : sparky ? "sparky" : "perilex",
+  );
   if (!config.enabled) throw new BookingForwardTerminalError(`forward disabled: ${config.reason}`)
   // Schrijf vóór de POST onder de actieve lease. Ook na een crash moet de
   // volgende worker uitgaan van mogelijke opslag. Alleen een bevestigde
