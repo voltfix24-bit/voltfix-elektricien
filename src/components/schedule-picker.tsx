@@ -489,6 +489,7 @@ export function SchedulePicker({ location = "perilex", lang = "nl" }: Props) {
       // Alleen een echt e-mailadres meesturen — nooit een placeholder.
       fd.append("email", form.email.trim());
       fd.append("postalCode", form.postcode);
+      fd.append("addressLine", form.address);
       fd.append("jobType", `Afspraak · ${location}`);
 
       const messageBody = [

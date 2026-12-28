@@ -401,6 +401,7 @@ export function ContactForm() {
     fd.set("email", values.email ?? "");
     fd.set("postalCode", values.postcode ?? "");
     fd.set("jobType", values.klus);
+    fd.set("houseNumber", values.huisnummer ?? "");
     const typed = `${values.postcode}|${values.huisnummer ?? ""}`;
     const addressLine =
       sentAddressRef.current?.typed === typed

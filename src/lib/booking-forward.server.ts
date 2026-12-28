@@ -1,3 +1,9 @@
+import {
+  headings,
+  perilexFormRoutes,
+  resolveAddress,
+  type PreparedForm,
+} from "./forms-forward.server";
 import type { GroupBooking, GroupBookingFields } from "./groepenkast";
 import type { SparkyAdres, SparkyOpslag } from './sparky/aanvraag'
 import { DIENSTEN } from './sparky/diensten'
@@ -14,8 +20,7 @@ import { isProductionHost } from '@/lib/turnstile-policy'
  *
  * Contract: docs/RELEASE.md van het Booking-project ("Website handoff").
  * - Alleen server-naar-server, nooit vanuit de browser.
- * - Bij Perilex alleen de route `fixed_existing_standard`; elke andere route blijft
- *   uitsluitend in het bestaande kantoorproces.
+ * - Standaard Perilex gebruikt de eigen route. De overige formulieren gebruiken sparky-v1.
  * - Standaard UIT: zonder expliciete schakelaar, geldig adres en gedeeld
  *   geheim wordt er niets klaargezet en niets verstuurd.
  * - Alleen tekstvelden uit het contract; nooit bestanden, foto's, klik-id's,
@@ -49,7 +54,7 @@ export type BookingForwardConfig =
  */
 export function bookingForwardConfig(
   env: Record<string, string | undefined>,
-  service: "groepenkast" | "sparky" | "perilex" = "perilex",
+  service: "forms" | "groepenkast" | "sparky" | "perilex" = "perilex",
 ): BookingForwardConfig {
   const prefix = 'BOOKING_' + service.toUpperCase() + '_FORWARD_'
   const path = service !== "perilex" ? "/api/public/web-intake/sparky" : INTAKE_PATH;
@@ -60,7 +65,7 @@ export function bookingForwardConfig(
   let url: URL
   try {
     url = new URL(
-      env[service === "groepenkast" ? "BOOKING_SPARKY_FORWARD_URL" : prefix + "URL"] ?? "",
+      env[service !== "perilex" ? "BOOKING_SPARKY_FORWARD_URL" : prefix + "URL"] ?? "",
     );
   } catch {
     return { enabled: false, reason: 'url_invalid' }
@@ -294,6 +299,57 @@ export function buildGroupFields(input: GroupInput): BookingForwardFields {
   return { ok: true, fields };
 }
 
+type FormInput = Omit<GroupInput, "group" | "choices"> & { form: PreparedForm };
+
+export async function buildFormFields(input: FormInput): Promise<BookingForwardFields> {
+  const {
+    hostname,
+    isTest,
+    form,
+    name,
+    phone,
+    locale,
+    idempotencyKey,
+    quoteRequestId,
+    photoCount,
+  } = input;
+  if (!isProductionHost(hostname)) return { ok: false, reason: "not_production_host" };
+  if (isTest) return { ok: false, reason: "test_request" };
+  const email = input.email ?? "";
+  const mismatch = { ok: false, reason: "contract_mismatch" } as const;
+  if (
+    photoCount > 20 ||
+    !z.string().uuid().safeParse(quoteRequestId).success ||
+    !formMirror
+      .pick({ name: true, phone: true, email: true, idempotencyKey: true })
+      .safeParse({ name, phone, email, idempotencyKey }).success
+  )
+    return mismatch;
+  const { postalCode, houseNumber, source, detail } = form;
+  const location = form.location ?? (await resolveAddress(postalCode, houseNumber));
+  if (!location) return mismatch;
+  const fields = {
+    ...form.fields,
+    contract: "sparky-v1",
+    quoteRequestId,
+    idempotencyKey,
+    locale,
+    name,
+    phone,
+    email,
+    confirmVia: email ? "email" : "phone",
+    postalCode,
+    houseNumber,
+    street: location.street,
+    city: location.city,
+    summary: [headings[source], "Klus: " + detail, "Foto’s: " + photoCount].join("\n"),
+    customerNote: beperkt(form.fields.customerNote),
+    photoCount: String(photoCount),
+    hasBoxDesign: "false",
+  };
+  return Object.values(fields).some((v) => v.includes("\0")) ? mismatch : { ok: true, fields };
+}
+
 function beperkt(tekst: string) {
   const einde = '\n(Ingekort, het volledige dossier staat op de website.)'
   return tekst.length <= 2000 ? tekst : tekst.slice(0, 2000 - einde.length).replace(/[\uD800-\uDBFF]$/, '') + einde
@@ -459,7 +515,7 @@ export async function deliverBookingForward(
  */
 export async function queueBookingForward(
   supabase: SupabaseClient<Database>,
-  input: BookingForwardInput | SparkyForwardInput | GroupInput,
+  input: BookingForwardInput | SparkyForwardInput | GroupInput | FormInput,
   env: Record<string, string | undefined> = process.env,
   followUp?: { imagePaths: string[]; emails: Array<{ kind: "owner_email" | "customer_email" }> },
 ): Promise<'queued' | 'skipped'> {
@@ -467,16 +523,30 @@ export async function queueBookingForward(
     if (
       !bookingForwardConfig(
         env,
-        "group" in input ? "groepenkast" : "sparky" in input ? "sparky" : "perilex",
+        "form" in input
+          ? "forms"
+          : "group" in input
+            ? "groepenkast"
+            : "sparky" in input
+              ? "sparky"
+              : "perilex",
       ).enabled
     )
       return "skipped";
+    if (
+      "form" in input &&
+      input.form.fields.urgent === "true" &&
+      env.BOOKING_FORMS_FORWARD_URGENT_ENABLED !== "true"
+    )
+      return "skipped";
     const built =
-      "group" in input
-        ? buildGroupFields(input)
-        : "sparky" in input
-          ? buildSparkyFields(input)
-          : buildBookingForwardFields(input);
+      "form" in input
+        ? await buildFormFields(input)
+        : "group" in input
+          ? buildGroupFields(input)
+          : "sparky" in input
+            ? buildSparkyFields(input)
+            : buildBookingForwardFields(input);
     if (!built.ok) {
       if (built.reason === 'contract_mismatch') console.warn('Booking forward skipped: contract mismatch', input.quoteRequestId)
       return 'skipped'
@@ -511,6 +581,8 @@ export async function runBookingForward(
   if (typeof payload['bookingReference'] === 'string') return
   if (typeof payload.fallbackReason === "string")
     throw new BookingForwardTerminalError(payload.fallbackReason);
+  if (quote.notification_status === "spam_review")
+    throw new BookingForwardTerminalError("not eligible");
   if (quote.is_test) throw new BookingForwardTerminalError('test request')
   const rawFields = payload['fields']
   if (!rawFields || typeof rawFields !== 'object' || Object.values(rawFields).some((v) => typeof v !== 'string')) {
@@ -520,32 +592,52 @@ export async function runBookingForward(
   const answers = quote.service_answers as Record<string, unknown> | null
   const sparky = fields.contract === 'sparky-v1'
   const group = sparky && !!answers?.groepenkast;
+  const source = answers?.website_form;
+  const form =
+    source === "contact" || source === "schedule" || source === "perilex" ? source : null;
   if (sparky) {
-    const eligible = group
-      ? !answers?.sparky &&
-        quote.booking_service === "groepenkast" &&
-        fields.sparkyService === "groepenkast" &&
-        fields.shownRoute === groupRoute(quote.booking_route) &&
-        fields.urgent === "false" &&
-        fields.summary?.startsWith("Aanvraag via het groepenkastformulier\n")
-      : answers?.sparky && fields.shownRoute === quote.booking_route;
-    if (
-      !eligible ||
-      answers?.sparky_review ||
-      quote.notification_status === "spam_review" ||
-      fields.quoteRequestId !== quote.id
-    )
+    const perilexRoute = quote.booking_route as keyof typeof perilexFormRoutes;
+    const eligible = form
+      ? !group &&
+        !answers?.sparky &&
+        fields.summary?.split("\n", 1)[0] === headings[form] &&
+        (form === "perilex"
+          ? quote.booking_service === "perilex" &&
+            fields.sparkyService === "perilex" &&
+            Object.hasOwn(perilexFormRoutes, perilexRoute) &&
+            perilexFormRoutes[perilexRoute][0] === fields.shownRoute
+          : !quote.booking_service &&
+            !quote.booking_route &&
+            (form === "schedule"
+              ? fields.shownRoute === "monteur" && fields.sparkyService === "overig"
+              : fields.shownRoute === "offerte_op_afstand")) &&
+        (fields.urgent === "false" || fields.urgent === "true")
+      : group
+        ? !answers?.sparky &&
+          quote.booking_service === "groepenkast" &&
+          fields.sparkyService === "groepenkast" &&
+          fields.shownRoute === groupRoute(quote.booking_route) &&
+          fields.urgent === "false" &&
+          fields.summary?.startsWith("Aanvraag via het groepenkastformulier\n")
+        : answers?.sparky && fields.shownRoute === quote.booking_route;
+    if (!eligible || answers?.sparky_review || fields.quoteRequestId !== quote.id)
       throw new BookingForwardTerminalError("not eligible");
   } else if (
     fields.contract !== undefined ||
     quote.booking_service !== "perilex" ||
     quote.booking_route !== BOOKING_FORWARD_ROUTE
   ) {
-    throw new BookingForwardTerminalError('not eligible')
+    throw new BookingForwardTerminalError("not eligible");
   }
+  if (
+    form &&
+    fields.urgent === "true" &&
+    process.env.BOOKING_FORMS_FORWARD_URGENT_ENABLED !== "true"
+  )
+    throw new BookingForwardTerminalError("forward disabled: urgent");
   const config = bookingForwardConfig(
     process.env,
-    group ? "groepenkast" : sparky ? "sparky" : "perilex",
+    form ? "forms" : group ? "groepenkast" : sparky ? "sparky" : "perilex",
   );
   if (!config.enabled) throw new BookingForwardTerminalError(`forward disabled: ${config.reason}`)
   // Schrijf vóór de POST onder de actieve lease. Ook na een crash moet de
