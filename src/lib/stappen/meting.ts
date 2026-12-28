@@ -9,7 +9,8 @@ import type { Formulier, Soort } from "./contract";
 import { MAX_EVENTS, STAP_VOLGORDE } from "./stappen";
 
 const url = "/api/public/track/stap";
-export function maakMeting(formulier: Formulier, taal: "nl" | "en") {
+type Taal = "nl" | "en";
+export function maakMeting(formulier: Formulier, taal: Taal | (() => Taal)) {
   let poging = "",
     stap = "",
     volgnummer = 0,
@@ -29,7 +30,7 @@ export function maakMeting(formulier: Formulier, taal: "nl" | "en") {
         poging,
         volgnummer: ++volgnummer,
         formulier,
-        taal,
+        taal: typeof taal === "function" ? taal() : taal,
         versie: "huidig-1",
         pad: location.pathname,
         soort,
@@ -96,13 +97,13 @@ export function useStappenmeting(
 }
 
 // Sparky meldt elke stap één keer per gesprek, ook als de klant teruggaat. Een nieuwe stap
-// betekent dus dat de vorige is beantwoord. Elk gesprek is een eigen poging in de taal van dat moment.
-export function maakSparkyMeting(taal: () => "nl" | "en") {
+// betekent dus dat de vorige is beantwoord. Elk gesprek is een eigen poging.
+export function maakSparkyMeting(taal: () => Taal) {
   let m: ReturnType<typeof maakMeting> | null = null;
   const toon = (stap: string) => {
     if (m) m.voltooid();
     else {
-      m = maakMeting("sparky", taal());
+      m = maakMeting("sparky", taal);
       m.start("begin");
       if (stap === "begin") return;
       m.voltooid();
@@ -112,6 +113,7 @@ export function maakSparkyMeting(taal: () => "nl" | "en") {
   return {
     opnieuw() {
       m = null;
+      toon("begin");
     },
     meld({ soort, stap }: Pick<Meting, "soort" | "stap">) {
       if (soort === "geopend") {

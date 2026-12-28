@@ -131,8 +131,9 @@ it("slaat testsessies over en stuurt geen Sparky-inhoud", () => {
   meet({ soort: "stap", stap: "kast_route" });
   meet({ soort: "geopend", stap: "verder" });
   meet({ soort: "doorverwezen", stap: "112" });
-  taal = "en";
   opnieuw();
+  meet({ soort: "geopend", stap: "nieuw" });
+  taal = "en";
   meet({ soort: "stap", stap: "adres" });
   meet({ soort: "verzonden", stap: "klaar" });
   expect(events.map((e) => [e.soort, e.stap, e.taal])).toEqual([
@@ -140,7 +141,7 @@ it("slaat testsessies over en stuurt geen Sparky-inhoud", () => {
     ["voltooid", "begin", "nl"],
     ["getoond", "kast_route", "nl"],
     ["doorverwezen", "kast_route", "nl"],
-    ["getoond", "begin", "en"],
+    ["getoond", "begin", "nl"],
     ["voltooid", "begin", "en"],
     ["getoond", "adres", "en"],
     ["voltooid", "adres", "en"],
