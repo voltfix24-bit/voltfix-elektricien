@@ -39,7 +39,7 @@ export function GroepenkastOptionsStep({ lang, options, toggle, extraGroups, set
       <div className="flex min-w-0 items-center justify-between gap-3">
         <span className="min-w-0">
           <span className="block font-bold">{en ? 'Extra circuits' : 'Extra groepen'}</span>
-          <span className="block text-sm text-muted-foreground">{en ? `${groupMoney(groupExtraGroupPrice, lang)} per extra circuit, all-in` : `${groupMoney(groupExtraGroupPrice, lang)} per extra groep, all-in`}</span>
+          <span className="block text-sm text-muted-foreground">{en ? `From ${groupMoney(groupExtraGroupPrice, lang)} per extra circuit, all-in. Depends on the type of circuit.` : `Vanaf ${groupMoney(groupExtraGroupPrice, lang)} per extra groep, all-in. Hangt af van het type groep.`}</span>
         </span>
         <span className="flex shrink-0 items-center gap-2">
           <button type="button" onClick={() => setExtraGroups(clamp(extraGroups - 1))} disabled={extraGroups <= 0} aria-label={en ? 'Remove one extra circuit' : 'Eén extra groep minder'} className="flex size-11 items-center justify-center rounded-md border border-input text-foreground disabled:opacity-40"><Minus className="size-4" /></button>
@@ -47,7 +47,7 @@ export function GroepenkastOptionsStep({ lang, options, toggle, extraGroups, set
           <button type="button" onClick={() => setExtraGroups(clamp(extraGroups + 1))} disabled={extraGroups >= groupExtraGroupsMax} aria-label={en ? 'Add one extra circuit' : 'Eén extra groep meer'} className="flex size-11 items-center justify-center rounded-md border border-primary text-primary disabled:opacity-40"><Plus className="size-4" /></button>
         </span>
       </div>
-      {extraGroups > 0 && <p className="mt-2 text-sm font-bold text-primary tabular-nums">+{groupMoney(extraGroups * groupExtraGroupPrice, lang)}</p>}
+      {extraGroups > 0 && <p className="mt-2 text-sm font-bold text-primary tabular-nums">{en ? 'from' : 'vanaf'} +{groupMoney(extraGroups * groupExtraGroupPrice, lang)}</p>}
     </div>
     <p className="text-sm text-muted-foreground">{en ? 'Optional additions, including materials, installation and 21% VAT.' : 'Optionele uitbreidingen, inclusief materiaal, montage en 21% btw.'}</p>
     <div className="grid gap-3 sm:grid-cols-2">{groupOptions.map(o => <label key={o.id} className={choiceClass}>

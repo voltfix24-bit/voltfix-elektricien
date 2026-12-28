@@ -193,7 +193,9 @@ function KastInfo({ kast, taal }: { kast: Tekening; taal: Taal }) {
       <dl>
         <div>
           <dt>{t(T("Extra groep, per stuk", "Extra circuit, each"))}</dt>
-          <dd>+ {geld(groupExtraGroupPrice)}</dd>
+          <dd>
+            {t(T("vanaf", "from"))} {geld(groupExtraGroupPrice)}
+          </dd>
         </div>
         {groupOptions.map((x) => (
           <div key={x.id}>
