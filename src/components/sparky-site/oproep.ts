@@ -52,7 +52,8 @@ export const vraagSparky = (oproep: Oproep) =>
 export function gesprekLoopt(): boolean {
   try {
     const b = JSON.parse(sessionStorage.getItem("sparky:gesprek") ?? "null");
-    return Array.isArray(b?.gesprek?.pad) && b.gesprek.pad.length > 0;
+    // Een foto vóór het eerste bericht telt ook: een nieuw gesprek zou hem wissen.
+    return b?.gesprek?.pad?.length > 0 || b?.fotos?.length > 0;
   } catch {
     return false;
   }

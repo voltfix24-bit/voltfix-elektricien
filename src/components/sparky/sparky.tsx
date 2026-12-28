@@ -362,6 +362,10 @@ export function Sparky({
     ontbrekend.current = n;
     zetMist(n);
   };
+  /** De foto's van vóór de wijziging. Die gaan pas echt weg als de wijziging klaar is. */
+  const fotosToen = useRef<{ fotos: Foto[]; mist: number } | null>(null);
+  /** De prijs die in het overzicht stond. 's Avonds geldt een ander tarief dan een minuut eerder. */
+  const prijsGezien = useRef<Prijs | null>(null);
   const kastConcept = useRef<import("@/lib/sparky/kast").Plan | undefined>(undefined);
   const t = (x: Tekst) => x[taal];
   useToetsenbord(vak);
@@ -409,6 +413,8 @@ export function Sparky({
   };
   // De waarschuwing zelf is geen gesprek, wat ervoor kwam wel.
   const heeftChat = g.pad.length > (g.stap === "gevaar" ? 1 : 0);
+  /** Ook een losse foto is iets om te bewaren. */
+  const heeftIets = heeftChat || fotos.length > 0;
   const toon = () => {
     const d = venster.current;
     if (d && !d.open) {
@@ -462,7 +468,7 @@ export function Sparky({
     }
   };
   const sluit = () => venster.current?.close();
-  useImperativeHandle(ref, () => ({ open: doeOpen, loopt: () => heeftChat }));
+  useImperativeHandle(ref, () => ({ open: doeOpen, loopt: () => heeftIets }));
 
   /* ---------- De terugknop van de telefoon sluit de chat, niet de site ---------- */
   const loopt = useRef(false);
@@ -482,7 +488,8 @@ export function Sparky({
     // Na verversen blijft de chat dicht. De plek die hij in de geschiedenis had, ruimen we op.
     if (inGesprek() && !venster.current?.open && !loopt.current) {
       loopt.current = true;
-      history.back();
+      // Was de kast open, dan staat die plek nog boven op die van de chat.
+      history.go((history.state as { kast?: unknown }).kast ? -2 : -1);
     }
     return () => window.removeEventListener("popstate", terug);
   }, []);
@@ -499,9 +506,8 @@ export function Sparky({
       if (!b) return;
       const lokaal = b.fotos.length ? await leesFotos(b.id) : [];
       const terug = lokaal.filter((f) => b.fotos.includes(f.id));
-      for (const f of lokaal) if (!terug.includes(f)) URL.revokeObjectURL(f.url);
       if (weg || (begonnen.current && !b.poging?.onbekend))
-        return terug.forEach((f) => URL.revokeObjectURL(f.url));
+        return lokaal.forEach((f) => URL.revokeObjectURL(f.url));
       code.current = b.id;
       zetPoging(b.poging);
       zetControle(b.controle);
@@ -530,6 +536,15 @@ export function Sparky({
       }
       if (b.taal !== taal) opTaal(b.taal);
       stuur({ type: "herstel", gesprek });
+      if (bewerkt) {
+        const oud = lokaal.filter((f) => b.toen?.fotos.includes(f.id));
+        const kwijt = (b.toen?.fotos.length ?? 0) - oud.length;
+        fotosToen.current = b.toen
+          ? { fotos: oud, mist: b.toen.mist + kwijt }
+          : { fotos: terug, mist: ontbrekend.current };
+      }
+      for (const f of lokaal)
+        if (!terug.includes(f) && !fotosToen.current?.fotos.includes(f)) URL.revokeObjectURL(f.url);
       zetBewerk(bewerkt);
       zetContact(b.contact);
       zetFotos(terug);
@@ -544,10 +559,17 @@ export function Sparky({
     // Eén keer, bij het laden van de pagina.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (bewerk || !fotosToen.current) return;
+    for (const f of fotosToen.current.fotos) if (!fotos.includes(f)) URL.revokeObjectURL(f.url);
+    fotosToen.current = null;
+    // Alleen als een wijziging klaar is.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bewerk]);
   const bewaarNu = () => {
     if (!teruggehaald) return;
     // Een foto vóór het eerste bericht telt ook als begin.
-    if (verstuurd || (!heeftChat && !fotos.length)) return wis();
+    if (verstuurd || !heeftIets) return wis();
     const nu = g.stap === "gevaar" ? doe(g, { type: "terug" }) : g;
     code.current ||= crypto.randomUUID();
     return bewaar({
@@ -563,6 +585,10 @@ export function Sparky({
       gelezen,
       fotos: fotos.map((f) => f.id),
       ontbrekend: ontbrekend.current,
+      toen:
+        bewerk && fotosToen.current
+          ? { ...fotosToen.current, fotos: fotosToen.current.fotos.map((f) => f.id) }
+          : undefined,
     });
   };
   useEffect(
@@ -571,13 +597,28 @@ export function Sparky({
     },
     // Alleen bewaren als er echt iets verandert.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [teruggehaald, verstuurd, g, controle, poging, taal, bewerk, contact, mijn, gelezen, fotos],
+    [
+      teruggehaald,
+      verstuurd,
+      g,
+      controle,
+      poging,
+      taal,
+      bewerk,
+      contact,
+      mijn,
+      gelezen,
+      fotos,
+      mist,
+    ],
   );
   useEffect(() => {
     if (!teruggehaald) return;
     if (fotos.length) code.current ||= crypto.randomUUID();
-    if (code.current) void bewaarFotos(code.current, verstuurd ? [] : fotos);
-  }, [teruggehaald, verstuurd, fotos]);
+    const toen = bewerk ? (fotosToen.current?.fotos ?? []) : [];
+    const alle = [...fotos, ...toen.filter((f) => !fotos.includes(f))];
+    if (code.current) void bewaarFotos(code.current, verstuurd ? [] : alle);
+  }, [teruggehaald, verstuurd, fotos, bewerk]);
   useEffect(() => () => void (document.documentElement.style.overflow = ""), []);
 
   const klaarMelder = useRef(opKlaar);
@@ -588,8 +629,8 @@ export function Sparky({
   const looptMelder = useRef(opLoopt);
   looptMelder.current = opLoopt;
   useEffect(() => {
-    if (teruggehaald) looptMelder.current?.(heeftChat);
-  }, [teruggehaald, heeftChat]);
+    if (teruggehaald) looptMelder.current?.(heeftIets);
+  }, [teruggehaald, heeftIets]);
 
   /* ---------- Het nieuwste bericht komt bovenaan, de rest staat erboven ---------- */
   const vraag = huidigeVraag(g);
@@ -720,7 +761,7 @@ export function Sparky({
   const haalWeg = (id: string) => {
     if (bezigMetSturen.current) return;
     const f = fotos.find((x) => x.id === id);
-    if (f) URL.revokeObjectURL(f.url);
+    if (f && !fotosToen.current?.fotos.includes(f)) URL.revokeObjectURL(f.url);
     zetFotos(fotos.filter((x) => x.id !== id));
     if (fotoMis === id) zetFotoMis(null);
   };
@@ -754,12 +795,26 @@ export function Sparky({
     if (bezigMetSturen.current) return;
     const s = i === g.pad.length ? g : g.pad[i];
     const terug = terugNaar(g, i);
+    fotosToen.current = { fotos, mist: ontbrekend.current };
     zetBewerk({ oud: g, beurt: i, code: terug.stap === "vraag" ? terug.vraag : null });
     stuur({ type: "herstel", gesprek: terug });
     if (s.getypt) {
       zetTekst(s.zin);
       veld.current?.focus();
     }
+  };
+  /** "Laat zoals het was": ook de foto's zijn dan weer die van daarvoor. */
+  const laatZo = () => {
+    if (!bewerk || bezigMetSturen.current) return;
+    const toen = fotosToen.current;
+    if (toen) {
+      for (const f of fotos) if (!toen.fotos.includes(f)) URL.revokeObjectURL(f.url);
+      zetFotos(toen.fotos);
+      mistFotos(toen.mist);
+    }
+    stuur({ type: "herstel", gesprek: bewerk.oud });
+    zetBewerk(null);
+    zetTekst("");
   };
   const zeg = async (ruw: string, vers = false) => {
     const q = ruw.trim().slice(0, 400);
@@ -931,10 +986,22 @@ export function Sparky({
     zetMijn((m) => [...m, vraagId]);
     beurtKlaar({ type: "naar", stap: "nagevraagd", tekst: vraagId }, q, false);
   };
+  useEffect(() => {
+    if (controle)
+      prijsGezien.current = maakWerkbon(g, taal, contact.whatsapp)?.getoond.prijs ?? null;
+    // Alleen als het overzicht opnieuw wordt opgebouwd.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [controle, g]);
   const verstuur = async (): Promise<Verzonden> => {
     const bon = maakWerkbon(g, taal, contact.whatsapp);
     // Twee keer tikken levert maar één aanvraag op.
     if (!bon || bezigMetSturen.current) return "mislukt";
+    const [toen, nu] = [prijsGezien.current, bon.getoond.prijs];
+    if (!poging?.onbekend && toen && nu && toen.totaalCenten !== nu.totaalCenten) {
+      prijsGezien.current = nu;
+      zetWaarom(nieuwBedrag(toen, nu, taal, true));
+      return "mislukt";
+    }
     const p = pogingVoor(
       poging,
       bon,
@@ -1499,14 +1566,7 @@ export function Sparky({
                           )}
                           {nu && s ? <Bijschrift g={s} taal={taal} /> : null}
                           {nu && bewerk && !bezig && !verstuurt ? (
-                            <button
-                              className="link"
-                              onClick={() => {
-                                stuur({ type: "herstel", gesprek: bewerk.oud });
-                                zetBewerk(null);
-                                zetTekst("");
-                              }}
-                            >
+                            <button className="link" onClick={laatZo}>
                               {t(T("Laat zoals het was", "Leave it as it was"))}
                             </button>
                           ) : null}

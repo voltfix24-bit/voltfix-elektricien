@@ -24,7 +24,8 @@ export function openKast({plan=start(),rol='klant',vanaf={},onBevestig,onTerug=(
  screen.innerHTML=shell
  root.append(styles,screen)
  // Vertalen gebeurt op het scherm zelf, vóór het tekenen. Zo houdt kantoor altijd Nederlandse gegevens.
- const stopTaal=taal==='en'?vertaalMee(root):()=>{}
+ let eigenWoorden=()=>[]
+ const stopTaal=taal==='en'?vertaalMee(root,()=>eigenWoorden()):()=>{}
  const controller=new AbortController()
  const estimateText=state=>{
    const value=vanaf[state.phase]
@@ -33,6 +34,7 @@ export function openKast({plan=start(),rol='klant',vanaf={},onBevestig,onTerug=(
  }
  const $=q=>root.querySelector(q), modal=$('#modal'), content=$('#dialogContent')
  let s=structuredClone(plan),p=calculate(s),mode='manual',seq=Math.max(0,...s.devices.map(d=>d.id))+1,timer,draft=null,stack=[]
+ eigenWoorden=()=>(draft?[...s.devices,draft]:s.devices).flatMap(d=>[d.name===devices[d.type]?.[0]?'':d.name,d.model]).filter(Boolean).map(x=>x.trim())
  const focus=document.activeElement
  const historyKey='sparky-kast-'+Date.now()
  let closed=false

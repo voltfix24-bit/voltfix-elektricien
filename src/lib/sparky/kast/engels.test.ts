@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 // @ts-expect-error de kastmodule is gewoon JavaScript
-import { vertaal } from "./ontwerp/engels.js";
+import { vertaal, vertaalMee } from "./ontwerp/engels.js";
 // @ts-expect-error de kastmodule is gewoon JavaScript
 import { devices } from "./apparaten.js";
 // @ts-expect-error de kastmodule is gewoon JavaScript
@@ -39,6 +39,21 @@ describe("het indeelscherm in het Engels", () => {
     expect(vertaal("Aardlek\u00adschakelaar")).toBe("RCD");
     expect(vertaal("Mijn draaibank")).toBe("Mijn draaibank");
     expect(vertaal("Your fuse box")).toBe("Your fuse box");
+  });
+  it("laat een eigen naam staan, ook als het een bekend woord is", () => {
+    vi.stubGlobal(
+      "MutationObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const stop = vertaalMee({ nodeType: 9, childNodes: [] }, () => ["Wasdroger"]);
+    expect(vertaal("Wasdroger")).toBe("Wasdroger");
+    expect(vertaal("Wijzig Wasdroger")).toBe("Change Wasdroger");
+    stop();
+    vi.unstubAllGlobals();
+    expect(vertaal("Wasdroger")).not.toBe("Wasdroger");
   });
   it("zegt de indeling ook in het Engels", () => {
     expect(ontwerpZin(start(), "en")).toMatch(/^3 phases · 9 standard circuits · 3 RCDs/);

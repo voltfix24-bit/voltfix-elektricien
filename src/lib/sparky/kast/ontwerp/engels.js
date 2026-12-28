@@ -390,10 +390,13 @@ const REGELS = [
   [/^(Hoofdkast|Uitbreiding), (boven|onder)$/, (_, a, b) => stuk(a) + ", " + stuk(b)],
   [/^(.+), (\d+) gekozen$/, (_, a, b) => stuk(a) + ", " + b + " chosen"],
 ];
+/** Wat de klant zelf typte, ook als het toevallig een bekend woord is. */
+let eigen = () => [];
 /** Onbekende tekst, zoals wat de klant zelf typte, blijft zoals hij is. */
 export function vertaal(ruw) {
   const x = ruw.replaceAll("\u00ad", "").trim();
   if (!x || /^[\d\s.,·–×+−%()/-]*$/.test(x)) return ruw;
+  if (eigen().includes(x)) return ruw;
   const om = (nieuw) => ruw.match(/^\s*/)[0] + nieuw + ruw.match(/\s*$/)[0];
   const vast = kaart.get(x);
   if (vast !== undefined) return om(vast);
@@ -425,7 +428,8 @@ function loop(knoop) {
   for (const kind of knoop.childNodes) loop(kind);
 }
 /** Vertaalt wat er staat en alles wat er later bij komt, steeds voordat de browser het tekent. */
-export function vertaalMee(wortel) {
+export function vertaalMee(wortel, eigenWoorden = () => []) {
+  eigen = eigenWoorden;
   loop(wortel);
   const kijk = new MutationObserver((lijst) => {
     for (const m of lijst) {
@@ -440,7 +444,10 @@ export function vertaalMee(wortel) {
     attributes: true,
     attributeFilter: NAMEN,
   });
-  return () => kijk.disconnect();
+  return () => {
+    kijk.disconnect();
+    eigen = () => [];
+  };
 }
 /** De tekening als los bestand. */
 export function vertaalSvg(svg) {

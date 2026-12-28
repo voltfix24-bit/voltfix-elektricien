@@ -69,6 +69,8 @@ export type Bewaard = {
   gelezen: string[];
   fotos: string[];
   ontbrekend?: number;
+  /** Tijdens een wijziging: de foto's van daarvoor, zodat "Laat zoals het was" ze terugzet. */
+  toen?: { fotos: string[]; mist: number };
   /** De half ingedeelde groepenkast. */
   plan?: Plan;
 };
