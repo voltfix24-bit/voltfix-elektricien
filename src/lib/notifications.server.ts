@@ -152,7 +152,9 @@ async function runOne(
         city: quote.city ?? null,
         jobType: quote.job_type,
         description: fields
-          ? fields.customerNote
+          ? payload.bookingFields
+            ? ["Kanaal bij ontvangst: Booking", fields.customerNote].filter(Boolean).join("\n")
+            : fields.customerNote
           : [
               payload.bookingFields ? "Kanaal bij ontvangst: Booking" : null,
               perilex?.description ?? quote.message,
