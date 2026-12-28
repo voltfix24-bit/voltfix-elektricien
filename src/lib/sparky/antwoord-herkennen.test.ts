@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { antwoordOp } from "./antwoord";
+import { KENNISBANK, precies, vulIn } from "./kennisbank";
+
+const tekstVan = (id: string, taal: "nl" | "en") =>
+  vulIn(KENNISBANK.find((k) => k.id === id)![taal], taal).tekst;
+const zegt = (q: string, taal: "nl" | "en" = "nl") => {
+  const r = antwoordOp(KENNISBANK, q, taal);
+  return r?.soort === "antwoord" ? r.tekst : null;
+};
+
+describe("gewone klantvragen krijgen het juiste antwoord", () => {
+  it.each([
+    ["wat kost een groepenkast", "gk-prijs"],
+    ["wat kost een extra groep", "gk-prijs"],
+    ["hoeveel kost hager", "gk-merk"],
+    ["plaatsen jullie ook schneider", "gk-merk"],
+    ["kan ik een eaton kast krijgen", "gk-merk"],
+    ["welk merk groepenkast", "gk-merk"],
+    ["heb ik 10 jaar garantie", "garantie"],
+    ["hoe lang garantie op abb", "garantie"],
+    ["komen jullie in almere", "werkgebied"],
+    ["werken jullie in amstelveen", "werkgebied"],
+    ["wat kost voorrijden", "prijs-voorrijden"],
+    ["kan ik pinnen", "betalen"],
+    ["mijn stroom is uitgevallen", "storing-geen-stroom"],
+    ["aardlek springt eruit", "storing-aardlek"],
+    ["wat kost een kookplaat aansluiten", "perilex-prijs"],
+    ["wat kost een laadpaal", "laadpaal-prijs"],
+    ["wat kost een elektricien", "prijs-uur"],
+    ["ben je een robot", "wie-is-sparky"],
+  ])("%s", (q, id) => expect(zegt(q)).toBe(tekstVan(id, "nl")));
+
+  it.each([
+    ["what does a new fuse box cost", "gk-prijs"],
+    ["is a fuse box from hager possible", "gk-merk"],
+    ["which brands do you use", "gk-merk"],
+    ["can i pay by card", "betalen"],
+    ["do you work in haarlem", "werkgebied"],
+  ])("%s", (q, id) => expect(zegt(q, "en")).toBe(tekstVan(id, "en")));
+
+  it.each([
+    "wat kost zonnepanelen aansluiten",
+    "ik wil mijn afspraak verzetten",
+    "ik wil een klacht indienen",
+    "waar blijft de monteur",
+    "is het verplicht om aardlek te hebben",
+    "mag ik betalen in termijnen",
+    "wat is het weer vandaag",
+  ])("weet Sparky niet, dus een collega helpt: %s", (q) => expect(zegt(q)).toBeNull());
+
+  it("elke voorbeeldvraag hoort bij precies één antwoord", () => {
+    for (const k of KENNISBANK)
+      if (!k.id.startsWith("gevaar-"))
+        for (const v of k.vragen) expect([v, precies(KENNISBANK, v)?.id]).toEqual([v, k.id]);
+  });
+});

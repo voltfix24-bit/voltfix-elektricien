@@ -71,7 +71,8 @@ const KAARTEN: Record<string, Kaartje> = {
     { soort: "gebied", plaatsen: ["Amsterdam", "Amstelveen", "Diemen", "Ouder-Amstel", "Zaandam"] },
   ],
   "prijs-uur": [
-    /kost|prijs|tarief|cost|price|rate|how much/i,
+    // Alleen een vraag over de komst zelf. Een ander bedrag zou voor die klus verkeerd zijn.
+    /(?=.*(kost|prijs|tarief|cost|price|rate|how much))(?=.*(\buur|tarief|elektricien|monteur|langs|storing|hour|rate|electrician|call-?out|\b(dit|het|jullie|this|it|you)\b))/i,
     (t) =>
       t === "nl"
         ? "Dit is het eerste uur, met voorrijden en btw. Je hoort de prijs altijd vooraf."
@@ -79,6 +80,14 @@ const KAARTEN: Record<string, Kaartje> = {
     { soort: "tijden", overdag: prices.emergencyFirstHour, daarbuiten: prices.offHoursFirstHour },
   ],
 };
+/** Een vraag met een merknaam gaat over de merkkeuze, behalve bij garantie. */
+const MERKNAAM = /\b(hager|eaton|abb|aeg|schneider|siemens|gewiss|emat|attema)\b/i;
+const OVER_MERK =
+  /kost|prijs|krijg|plaats|lever|gebruik|liever|kiez|possible|install|\buse\b|cost|price|prefer/i;
+const merkVraag = (kennis: readonly Kennis[], q: string) =>
+  MERKNAAM.test(q) && OVER_MERK.test(q) && !/garantie|warranty|guarantee/i.test(q)
+    ? kennis.find((k) => k.id === "gk-merk")
+    : undefined;
 const RECLAME =
   /\bseo\b|backlink|marketingbureau|leads kopen|webdesign|samenwerking|guest ?post|promot/i;
 /** De pagina op de site waar een antwoord staat. Een bron die geen pagina is, laten we weg. */
@@ -96,7 +105,7 @@ export function antwoordOp(
 ): BerichtAntwoord | null {
   if (RECLAME.test(tekst)) return { soort: "reclame" };
   if (!vraagtNaarWet(tekst)) {
-    const k = zoek(kennis, tekst);
+    const k = zoek(kennis, tekst) ?? merkVraag(kennis, tekst);
     const goed = zegt(k, taal);
     const kaart = k && Object.hasOwn(KAARTEN, k.id) ? KAARTEN[k.id] : undefined;
     if (goed)
