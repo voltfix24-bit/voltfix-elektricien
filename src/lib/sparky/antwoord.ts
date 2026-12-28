@@ -71,8 +71,8 @@ const KAARTEN: Record<string, Kaartje> = {
     { soort: "gebied", plaatsen: ["Amsterdam", "Amstelveen", "Diemen", "Ouder-Amstel", "Zaandam"] },
   ],
   "prijs-uur": [
-    // Alleen een vraag over de komst zelf. Een ander bedrag zou voor die klus verkeerd zijn.
-    /(?=.*(kost|prijs|tarief|cost|price|rate|how much))(?=.*(\buur|tarief|elektricien|monteur|langs|storing|hour|rate|electrician|call-?out|\b(dit|het|jullie|this|it|you)\b))/i,
+    // Alleen het uurtarief of de komst zelf. Gaat het om een klus, dan zou dit bedrag verkeerd zijn.
+    /uurtarief|uurloon|(kost|prijs|tarief|reken)[^.!?]*\b(per uur|uur|elektricien|monteur|langskom\w*|storing)\b|hourly|call-?out|(cost|price|rate|charge)[^.!?]*\b(per hour|an hour|electrician)\b/i,
     (t) =>
       t === "nl"
         ? "Dit is het eerste uur, met voorrijden en btw. Je hoort de prijs altijd vooraf."
@@ -84,8 +84,11 @@ const KAARTEN: Record<string, Kaartje> = {
 const MERKNAAM = /\b(hager|eaton|abb|aeg|schneider|siemens|gewiss|emat|attema)\b/i;
 const OVER_MERK =
   /kost|prijs|krijg|plaats|lever|gebruik|liever|kiez|possible|install|\buse\b|cost|price|prefer/i;
+/** Garantie heeft een eigen antwoord en van deze merken bestaan ook andere apparaten. */
+const NIET_DE_KAST =
+  /garantie|warranty|guarantee|oven|kook|fornuis|inductie|wasmachine|vaatwas|droger|koelkast|vriezer|magnetron|laadpaal|omvormer|boiler|warmtepomp|airco|stopcontact|schakelaar|\bhob\b|cooker|stove|induction|washing|dishwasher|dryer|fridge|freezer|microwave|charger|inverter|heat pump|air ?con|socket|switch/i;
 const merkVraag = (kennis: readonly Kennis[], q: string) =>
-  MERKNAAM.test(q) && OVER_MERK.test(q) && !/garantie|warranty|guarantee/i.test(q)
+  MERKNAAM.test(q) && OVER_MERK.test(q) && !NIET_DE_KAST.test(q)
     ? kennis.find((k) => k.id === "gk-merk")
     : undefined;
 const RECLAME =
