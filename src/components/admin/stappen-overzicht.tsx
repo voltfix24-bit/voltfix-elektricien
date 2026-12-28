@@ -120,7 +120,10 @@ function PerDag({ dagen }: { dagen: FormulierCijfers["perDag"] }) {
   if (!eerste || !laatste) return null;
   return (
     <Card className="p-4 md:p-5">
-      <h2 className="text-lg font-semibold">Per dag</h2>
+      <h2 className="text-lg font-semibold">Per startdag</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Een aanvraag telt op de dag dat iemand begon, ook als die later is verzonden.
+      </p>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <span className="flex items-center gap-1.5">
           <span className="size-3 rounded-sm bg-primary" aria-hidden /> Verzonden

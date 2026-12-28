@@ -51,7 +51,7 @@ WITH pogingen AS (
      AND min(ontvangen_op) < (_tot+1)::timestamp AT TIME ZONE 'Europe/Amsterdam'
 ), stappen AS (
   SELECT poging, formulier, versie, stap,
-    bool_or(soort='getoond') AS gezien, bool_or(soort='voltooid') AS af,
+    bool_or(soort='getoond') AS gezien, bool_or(soort IN ('voltooid','verzonden')) AS af,
     sum(greatest(0, seconden - vorige)) FILTER (
       WHERE vorig_soort='getoond' AND soort IN ('voltooid','verzonden')
     ) AS duur
