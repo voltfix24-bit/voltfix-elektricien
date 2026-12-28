@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { bevestigVia } from "./adres";
+import { bevestigVia, contactSchema } from "./adres";
 import {
   diensten,
   kamers,
@@ -92,9 +92,9 @@ const werkbonVorm = z.strictObject({
 const pakket = z.strictObject({
   werkbon: werkbonVorm,
   adres: z.strictObject({
-    straat: z.string().trim().min(1).max(120),
-    huisnummer: z.string().trim().min(1).max(18),
-    plaats: z.string().trim().min(1).max(80),
+    straat: contactSchema.straat,
+    huisnummer: contactSchema.huisnummer,
+    plaats: contactSchema.plaats,
   }),
 });
 export type SparkyAdres = z.infer<typeof pakket>["adres"];
@@ -182,10 +182,22 @@ function momentKan(w: Werkbon, nu: Date): boolean {
 }
 const plat = (p: Prijs | null) =>
   p && [p.vorm, p.totaalCenten, ...p.regels.map((r) => [r.sleutel, r.aantal, r.centen])].join("|");
-function prijsKlopt(w: Werkbon, nu: Date): boolean {
+function actueel(w: Werkbon, nu: Date) {
   const u = opMoment(DIENSTEN[w.dienst].uitkomst(w.antwoorden, nu), w.voorkeur);
   const prijs = w.groepenkastV1 ? null : prijsMetExtras(w, u);
-  return u.route === w.getoond.route && plat(prijs) === plat(w.getoond.prijs);
+  return { route: u.route, prijs };
+}
+export function nieuwePrijs(
+  w: Werkbon,
+  nu = new Date(),
+): import("./contract").NieuwePrijs | undefined {
+  const { route, prijs } = actueel(w, nu);
+  if (route !== w.getoond.route || !prijs) return;
+  return { vorm: prijs.vorm, totaalCenten: prijs.totaalCenten };
+}
+function prijsKlopt(w: Werkbon, nu: Date): boolean {
+  const { route, prijs } = actueel(w, nu);
+  return route === w.getoond.route && plat(prijs) === plat(w.getoond.prijs);
 }
 /** Klopt de aanvraag met de vragen, de prijzen en de agenda van nu? Null betekent ja. */
 export function keurAanvraag(w: Werkbon, nu = new Date()): Weigering | null {

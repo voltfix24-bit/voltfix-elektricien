@@ -63,8 +63,15 @@ export const BOVEN = {
 };
 export const VERDER = T("Verder met je gesprek", "Continue your chat");
 export const NIEUW = T("Nieuw gesprek", "New chat");
+export const ZEKER = {
+  vraag: T("Je vorige gesprek wissen?", "Clear your previous chat?"),
+  ja: T("Ja, begin opnieuw", "Yes, start over"),
+  nee: T("Nee", "No"),
+};
+export const OPNIEUW = T("Probeer opnieuw", "Try again");
+export const BEL = T("Bel", "Call");
 export const LAADT = T("Sparky komt eraan…", "Sparky is on the way…");
 export const MISLUKT = T(
-  "De chat laadt nu niet. Bel of app ons gerust.",
-  "The chat won't load right now. Please call or message us.",
+  "De chat laadt nu niet. Probeer het opnieuw of bel ons.",
+  "The chat won't load right now. Try again or call us.",
 );

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 
-const rustig = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const rustig = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Zoveel mag er onder de rand vallen voordat we het melden. */
 const RAND = 28;
 
@@ -22,10 +22,11 @@ export function useScrollen(
     if (!open || !vak || !spel) return;
     const kijk = () => {
       // In een formulier gaat het om de knop: is die in beeld, dan hoeft de klant niet verder.
-      const el =
-        laatste.current?.querySelector("form.formulier .kn .ja") ??
-        laatste.current?.querySelector(".beurt:last-of-type") ??
-        laatste.current;
+      const doel = laatste.current?.querySelector("form.formulier .kn .ja, [data-doel]");
+      // Komt de knop in beeld, dan gaat de pijl weg. Die mag er nooit overheen staan.
+      if (doel)
+        return zetMeer(doel.getBoundingClientRect().top > vak.getBoundingClientRect().bottom - 4);
+      const el = laatste.current?.querySelector(".beurt:last-of-type") ?? laatste.current;
       if (!el) return zetMeer(false);
       zetMeer(el.getBoundingClientRect().bottom - vak.getBoundingClientRect().bottom > RAND);
     };
@@ -78,20 +79,4 @@ export function useScrollen(
     }, 500);
   };
   return { meer, verder, naTik };
-}
-
-/** In de chat zoomt niets in: niet met twee vingers en niet met dubbeltikken. */
-export function useGeenZoom(vak: RefObject<HTMLDivElement | null>) {
-  useEffect(() => {
-    const el = vak.current;
-    if (!el) return;
-    const stop = (e: Event) => e.preventDefault();
-    // Alleen Safari kent deze twee. Andere browsers luisteren naar touch-action in de stijl.
-    el.addEventListener("gesturestart", stop);
-    el.addEventListener("gesturechange", stop);
-    return () => {
-      el.removeEventListener("gesturestart", stop);
-      el.removeEventListener("gesturechange", stop);
-    };
-  }, [vak]);
 }

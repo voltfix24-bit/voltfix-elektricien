@@ -1,5 +1,6 @@
 import {enableDrag,moveMenu} from './slepen.js'
 import {css,shell} from './weergave.js'
+import {vertaalMee,vertaalSvg} from './engels.js'
 import {move,pins} from '../plaatsen.js'
 import {devices,multi,phases} from '../apparaten.js'
 import {leesPlan} from '../invoer.js'
@@ -7,7 +8,7 @@ import {catalog,calculate,unit,phaseName,start,availableTypes,modeTitle,widthOf,
 import {ic,esc,boardSvg,miniature,appliance,detailSvg} from './svg.js'
 
 // Eenmalig openen vanuit een gebruikersactie. Sluiten verstuurt nooit een lead.
-export function openKast({plan=start(),rol='klant',vanaf={},onBevestig,onTerug=()=>{},nonce}={}){
+export function openKast({plan=start(),rol='klant',vanaf={},onBevestig,onTerug=()=>{},onWijzig=()=>{},taal='nl',nonce}={}){
  if(typeof onBevestig!=='function')throw new Error('Geef onBevestig mee.')
  plan=leesPlan(plan)
  const forWork=rol==='monteur'
@@ -18,10 +19,13 @@ export function openKast({plan=start(),rol='klant',vanaf={},onBevestig,onTerug=(
  styles.textContent=css
  const screen=document.createElement('dialog')
  screen.id='screen'
- screen.lang='nl'
+ screen.lang=taal
  screen.setAttribute('aria-label','Groepenkast indelen')
  screen.innerHTML=shell
  root.append(styles,screen)
+ // Vertalen gebeurt op het scherm zelf, vóór het tekenen. Zo houdt kantoor altijd Nederlandse gegevens.
+ let eigenWoorden=()=>[]
+ const stopTaal=taal==='en'?vertaalMee(root,()=>eigenWoorden()):()=>{}
  const controller=new AbortController()
  const estimateText=state=>{
    const value=vanaf[state.phase]
@@ -30,12 +34,14 @@ export function openKast({plan=start(),rol='klant',vanaf={},onBevestig,onTerug=(
  }
  const $=q=>root.querySelector(q), modal=$('#modal'), content=$('#dialogContent')
  let s=structuredClone(plan),p=calculate(s),mode='manual',seq=Math.max(0,...s.devices.map(d=>d.id))+1,timer,draft=null,stack=[]
+ eigenWoorden=()=>(draft?[...s.devices,draft]:s.devices).flatMap(d=>[d.name===devices[d.type]?.[0]?'':d.name,d.model]).filter(Boolean).map(x=>x.trim())
  const focus=document.activeElement
  const historyKey='sparky-kast-'+Date.now()
  let closed=false
  function afsluiten(actie){
    if(closed)return
    closed=true
+   stopTaal()
    controller.abort()
    clearTimeout(timer)
    if(modal.open)modal.close()
@@ -87,6 +93,7 @@ function apply(next,message=''){
  else if(p.minRcd!==last.minRcd&&!message)note=p.minRcd>last.minRcd?'Er komt automatisch een aardlekschakelaar bij.':'Er is een aardlekschakelaar minder nodig.'
  if(res.reflow)note='Onvoldoende ruimte naast elkaar. Opnieuw verdeeld. Je kunt dit ongedaan maken.'
  render(highlight)
+ onWijzig(structuredClone(s))
  if(note)msg(note);else $('#toast').classList.remove('shown')
  return true
 }
@@ -387,7 +394,7 @@ function dispatch(a,v){
  const num=Number(v)
  switch(a){
   case 'close':close();break
-  case 'undo':if(stack.length){s=stack.pop();p=calculate(s);render();msg('Laatste wijziging ongedaan gemaakt.')}break
+  case 'undo':if(stack.length){s=stack.pop();p=calculate(s);render();onWijzig(structuredClone(s));msg('Laatste wijziging ongedaan gemaakt.')}break
   case 'reset':reset();break
   case 'new':{let next=start();if(num===1){next.phase=1;next.counts.group=6}mode='manual';apply(next,'Nieuwe voorbeeldkast met '+next.counts.group+' groepen.');screen.scrollTo({top:0});break}
   case 'phase':switchPhase(num);break
@@ -428,7 +435,7 @@ function dispatch(a,v){
   case 'copy':copySummary();break
   case 'svg':{
     const svg=boardSvg(p,s,[],false,true).replace(/width="(247|158)" height="254"/,'width="'+(p.ext?1482:948)+'" height="1524"')
-    const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}))
+    const url=URL.createObjectURL(new Blob([taal==='en'?vertaalSvg(svg):svg],{type:'image/svg+xml;charset=utf-8'}))
     const link=document.createElement('a')
     link.href=url;link.download='VoltFix-groepenkast-'+s.phase+'f-'+p.used+'m.svg'
     screen.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),12000);break

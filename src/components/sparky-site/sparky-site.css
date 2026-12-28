@@ -86,6 +86,31 @@
 .vf-fout:not(:empty) {
   margin-top: 10px;
 }
+.vf-bel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #34008d;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.vf-zeker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+  font-weight: 600;
+}
+.vf-zeker .vf-link {
+  margin-top: 0;
+}
+.vf-knop:active,
+.vf-link:active,
+.vf-bel:active,
+.vf-vragen button:active,
+.vf-balkknop:active {
+  opacity: 0.6;
+}
 .vf-vragen {
   display: flex;
   flex-wrap: wrap;
@@ -123,6 +148,14 @@
   font-size: 14px;
   white-space: nowrap;
   cursor: pointer;
+}
+/* In een balk met één eigen knop staat hij ernaast, even hoog. */
+.vf-balkknop.los {
+  padding: 8px 12px;
+  border-radius: 12px;
+  white-space: normal;
+  max-width: 7.5rem;
+  line-height: 1.2;
 }
 /* Op de smalste telefoons houdt de belknop zo zijn eigen ruimte. */
 @media (max-width: 359px) {

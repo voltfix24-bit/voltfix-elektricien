@@ -1,3 +1,4 @@
+import { gevaarBlokken } from "./gevaar";
 import bestand from "../../../docs/sparky/KENNISBANK.md?raw";
 import { ratingLine } from "@/data/reviews";
 import { perilexConsumerAmount } from "@/lib/perilex-content";
@@ -6,7 +7,7 @@ import type { Taal } from "./contract";
 import { bedrag } from "./tarief";
 
 /**
- * De antwoorden van Sparky. De tekst staat alleen in docs/sparky/KENNISBANK.md, de bedragen
+ * De antwoorden van Sparky. De tekst staat in KENNISBANK.md en GEVAAR.md, de bedragen
  * alleen in de prijsbestanden. Hier komt dat samen.
  */
 export * from "./kennis-zoek";
@@ -43,7 +44,9 @@ export function leesKennisbank(md: string, goedgekeurd: readonly string[] = GOED
       });
   });
 }
-export const KENNISBANK = leesKennisbank(bestand);
+export const KENNISBANK = leesKennisbank(
+  bestand.replace(/^## Gevaar en storing$/m, (kop) => kop + "\n\n" + gevaarBlokken),
+);
 
 /* ---------- Prijzen invullen ---------- */
 const heeft = <O extends object>(o: O, k: string): k is Extract<keyof O, string> =>

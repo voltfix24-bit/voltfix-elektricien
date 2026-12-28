@@ -599,18 +599,35 @@
     color: inherit;
   }
 
-  /* scrollen: alleen de chat, alleen omhoog en omlaag. Alleen de kalender veeg je opzij. */
+  /* scrollen: alleen de chat, alleen omhoog en omlaag. Alleen de kalender veeg je opzij. Inzoomen met twee vingers kan altijd. */
   .sp {
     overflow: clip;
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
   }
   .podium {
     overflow-x: hidden;
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
   }
   .strook,
   .spoor {
-    touch-action: pan-x pan-y;
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+  /* Een tik is meteen te zien. */
+  button:active:not(:disabled):not([aria-disabled="true"]),
+  a:active,
+  summary:active {
+    opacity: 0.6;
+  }
+  [data-gevaar]:focus {
+    outline: none;
+  }
+  .fotodeel {
+    display: grid;
+    gap: 10px;
+  }
+  .fotos .mis {
+    outline: 3px solid #a80044;
+    outline-offset: -3px;
   }
   /* Even laag als de rand van de chat, anders piept de lijst eronderuit. */
   .podium .vast {
@@ -700,8 +717,8 @@
     gap: 6px;
   }
   .kast-step-ctrl button {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border: 1.5px solid #d5cde8;
     border-radius: 50%;
     background: #fff;
@@ -716,7 +733,7 @@
   }
   .kast-step-ctrl input {
     width: 52px;
-    height: 40px;
+    height: 44px;
     border: 1.5px solid #d5cde8;
     border-radius: 12px;
     background: #fff;
