@@ -7,6 +7,8 @@ import { getBookingActive, getBookingActiveServer, setBookingActive, subscribeBo
 import { getPerilexSticky, getPerilexStickyServer, requestPerilexBooking, subscribePerilexSticky } from "@/lib/perilex-sticky";
 
 import { SparkyBalkKnop } from "@/components/sparky-site/blok";
+import { useSparkyPlekken } from "@/components/sparky-site/oproep";
+import { knopOpPad } from "@/lib/sparky/plek";
 import { business, telHref, whatsappHref } from "@/lib/business";
 import { whatsappMessageFor } from "@/lib/whatsapp-messages";
 import { useLocale, useT } from "@/lib/i18n";
@@ -24,6 +26,8 @@ export function MobileCtaBar() {
   const waMessage = whatsappMessageFor(pathname, locale);
   const bookingActive = useSyncExternalStore(subscribeBookingActive, getBookingActive, getBookingActiveServer);
   const barRef = useMobileBarHeight();
+  // Met de Sparky-knop ernaast staat het nummer onder de tekst, anders is er geen ruimte omheen.
+  const metSparky = knopOpPad(pathname, useSparkyPlekken());
   const perilexSticky = useSyncExternalStore(subscribePerilexSticky, getPerilexSticky, getPerilexStickyServer);
   const normalizedPath = pathname.replace(/\/+$/, "");
   const isEmergencyPage = ["/spoed-elektricien-amsterdam", "/en-gb/spoed-elektricien-amsterdam"].includes(normalizedPath);
@@ -53,15 +57,21 @@ export function MobileCtaBar() {
     <div ref={barRef} className="fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t border-border bg-white shadow-[0_-6px_20px_-10px_rgba(0,0,0,0.25)] lg:hidden">
       <a
         href={telHref}
-        className="gtm-cta-call flex flex-1 items-center justify-center gap-2 bg-destructive pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 text-sm font-bold text-destructive-foreground"
+        className={`gtm-cta-call flex flex-1 items-center justify-center gap-2 bg-destructive text-sm font-bold text-destructive-foreground ${metSparky ? "px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2" : "pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"}`}
         data-gtm="cta-call"
         data-gtm-location="mobile-bar"
         onClick={() => track("call", "mobile-bar")}
       >
         <Phone className="h-5 w-5" />
-        <span>
-          {t.callDirect} · <span className="whitespace-nowrap">{business.phoneDisplay}</span>
-        </span>
+        {metSparky ? (
+          <span className="leading-tight">
+            {t.callDirect} <span className="block whitespace-nowrap">{business.phoneDisplay}</span>
+          </span>
+        ) : (
+          <span>
+            {t.callDirect} · <span className="whitespace-nowrap">{business.phoneDisplay}</span>
+          </span>
+        )}
       </a>
       <SparkyBalkKnop taal={locale} />
       <a
