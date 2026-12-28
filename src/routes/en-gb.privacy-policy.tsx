@@ -33,7 +33,7 @@ export const Route = createFileRoute("/en-gb/privacy-policy")({
             description:
               "How VoltFix handles your personal data: what we process, why, how long we keep it and your rights under the GDPR.",
             locale: "en",
-            dateModified: "2026-07-27",
+            dateModified: "2026-12-28",
           }),
         ),
       },
@@ -347,7 +347,10 @@ function PrivacyPage() {
           </p>
 
           <h2 id="cookies">8. Cookies, Google Ads and analytics</h2>
-          <p>The following cookies and scripts are currently loaded on this website:</p>
+          <p>
+            This website uses the following cookies and storage. We only place analytics and marketing
+            cookies with your consent.
+          </p>
           <div className="not-prose overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <thead>
@@ -385,12 +388,13 @@ function PrivacyPage() {
             </table>
           </div>
           <p>
-            <strong>Honest about the current status:</strong> Google Analytics and Google Tag
-            Manager are currently loaded as soon as you open the website. We are working on a
-            consent banner (Consent Mode v2) that will let you choose upfront between{" "}
-            <em>accept all</em>, <em>essential only</em> and <em>manage preferences</em>, and
-            withdraw your choice later. Until then, you can refuse cookies via your browser
-            settings; this does not affect how the website or the form works.
+            <strong>Your choice:</strong> on your first visit we ask which cookies you allow. You
+            choose <em>Accept all</em>, <em>Only necessary</em> or set it per type under{" "}
+            <em>Settings</em>. Google's scripts are always loaded. Without your consent they
+            place no analytics or marketing cookies, but they may still send limited technical
+            measurement data to Google. You can change or withdraw your choice at any time via{" "}
+            <em>Cookie settings</em> at the bottom of every page. Refusing does not affect how the
+            website or the form works.
           </p>
 
           <p>

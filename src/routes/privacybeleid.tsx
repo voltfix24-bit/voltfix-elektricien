@@ -30,7 +30,7 @@ export const Route = createFileRoute("/privacybeleid")({
             description:
               "Zo gaat VoltFix om met je persoonsgegevens: welke gegevens we verwerken, waarom, hoe lang en welke rechten je hebt onder de AVG.",
             locale: "nl",
-            dateModified: "2026-07-27",
+            dateModified: "2026-12-28",
           }),
         ),
       },
@@ -352,7 +352,8 @@ function PrivacyPage() {
 
           <h2 id="cookies">8. Cookies, Google Ads en analyse</h2>
           <p>
-            Op deze website worden op dit moment de volgende cookies en scripts geladen:
+            Op deze website gebruiken we de volgende cookies en opslag. De cookies voor analyse en
+            marketing plaatsen we alleen met jouw toestemming.
           </p>
           <div className="not-prose overflow-x-auto">
             <table className="w-full border-collapse text-sm">
@@ -391,12 +392,12 @@ function PrivacyPage() {
             </table>
           </div>
           <p>
-            <strong>Eerlijk over de huidige status:</strong> op dit moment worden Google
-            Analytics en Google Tag Manager al bij het openen van de website geladen. We werken
-            aan een toestemmingsbanner (Consent Mode v2) waarmee je vooraf een keuze kunt maken
-            tussen <em>alles accepteren</em>, <em>alleen noodzakelijk</em> en{" "}
-            <em>voorkeuren instellen</em>, en waarmee je je keuze later kunt intrekken. Tot die
-            tijd kun je cookies weigeren via de instellingen van je browser; dat heeft geen
+            <strong>Jouw keuze:</strong> bij je eerste bezoek vragen we welke cookies je toestaat. Je
+            kiest <em>Alles accepteren</em>, <em>Alleen noodzakelijk</em> of stelt het per soort in
+            bij <em>Instellingen</em>. De scripts van Google worden wel altijd geladen. Zonder
+            jouw toestemming plaatsen ze geen analyse- of marketingcookies, maar kunnen ze wel
+            beperkte technische meetgegevens naar Google sturen. Je keuze aanpassen of intrekken kan
+            altijd via <em>Cookie-instellingen</em> onderaan iedere pagina. Weigeren heeft geen
             invloed op de werking van de website of het formulier.
           </p>
 
