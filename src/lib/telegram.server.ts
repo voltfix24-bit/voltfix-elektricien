@@ -165,6 +165,17 @@ async function routeTelegram(body: Record<string, unknown>, routing: TelegramRou
   return body
 }
 
+export class TelegramRefusal extends Error {
+  constructor(
+    message: string,
+    readonly unchanged: boolean,
+  ) {
+    super(message);
+  }
+}
+
+export const claimsEnabled = () => process.env["TELEGRAM_CLAIM_ENABLED"] !== "false";
+
 async function call<T = any>(method: string, body: Record<string, unknown>, routing: TelegramRouting): Promise<T> {
   const routedBody = await routeTelegram(body, routing)
   const res = await fetch(`${API}/bot${token()}/${method}`, {
@@ -178,6 +189,12 @@ async function call<T = any>(method: string, body: Record<string, unknown>, rout
     json = JSON.parse(text)
   } catch {
     throw new Error(`Telegram ${method} failed [${res.status}]: ${text}`)
+  }
+  if (json?.ok === false && json.error_code >= 400 && json.error_code < 500) {
+    throw new TelegramRefusal(
+      `Telegram ${method} failed [${res.status}]: ${text}`,
+      typeof json.description === "string" && json.description.includes("message is not modified"),
+    );
   }
   if (!res.ok || json?.ok === false) {
     throw new Error(`Telegram ${method} failed [${res.status}]: ${text}`)
@@ -651,6 +668,7 @@ export function groupTeaser(lead: LeadRow): string {
 
 
 export function leadKeyboard(leadId: string, _priceCents: number) {
+  if (!claimsEnabled()) return [];
   // "Afwijzen" haalt de klus niet uit de groep: hij blijft voor de anderen
   // staan. Het is een signaal aan kantoor, geen statuswijziging.
   return [
