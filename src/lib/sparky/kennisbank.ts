@@ -36,11 +36,13 @@ export const GOEDGEKEURD: readonly string[] = [
   "garantie",
   "werkgebied",
   "keuring",
+  "gk-prijs",
   "gk-duurder",
   "gk-duur",
   "gk-verouderd",
   "gk-uitbreiden",
   "gk-past",
+  "gk-merk",
   "gk-schakelt-uit",
   "gk-huur-vve",
   "aarding-ontbreekt",
@@ -59,8 +61,10 @@ export const GOEDGEKEURD: readonly string[] = [
   "perilex-fase",
   "laadpaal-prijs",
   "laadpaal-vve",
+  "wie-is-sparky",
   "over-voltfix",
   "foto-hoe",
+  "weet-ik-niet",
 ];
 
 export function leesKennisbank(md: string, goedgekeurd: readonly string[] = GOEDGEKEURD): Kennis[] {
