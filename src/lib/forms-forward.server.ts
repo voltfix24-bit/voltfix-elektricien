@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { isAddressAnswer } from "./contact-address";
 import { isUrgentLead } from "./lead-urgency";
+import { amsterdamToday } from "./booking/planning";
+import { isEmergencyLead } from "./lead-overdue";
 import type { PerilexPriceSnapshot } from "./booking/perilex-routing";
 import { storedPerilexGross } from "./booking/perilex-snapshot";
 
@@ -113,7 +115,14 @@ export function prepareForm(
   raw: unknown,
   allowUrgent: boolean,
 ) {
-  const urgent = isUrgentLead(data.jobType, data.message);
+  const date = /\((\d{4}-\d{2}-\d{2})\)$/.exec(data.appointmentDate ?? "")?.[1];
+  // Ruimer dan de lead zelf: wat dringend kan zijn, mag niet ongemerkt bij kantoor wachten.
+  const urgent =
+    isUrgentLead(data.jobType, data.message) ||
+    isEmergencyLead({ job_type: data.jobType }) ||
+    /power outage|no power|short circuit|geen stroom|kortsluiting/i.test(data.message ?? "") ||
+    ["fixed_existing_priority", "fault_review", "safety_call"].includes(snapshot?.route ?? "") ||
+    (!!date && date <= amsterdamToday());
   if (urgent && !allowUrgent) return null;
   const postalCode = data.postalCode?.replace(/\s/g, "").toUpperCase() ?? "";
   if (!address.shape.postalCode.safeParse(postalCode).success) return null;
@@ -167,7 +176,6 @@ export function prepareForm(
   }
   if (data.jobType.startsWith("Afspraak · ")) {
     const houseNumber = scheduleNumber(form.get("addressLine"));
-    const date = /\((\d{4}-\d{2}-\d{2})\)$/.exec(data.appointmentDate ?? "")?.[1];
     const slot = /^(0[89]|1\d):00 – (\d\d):00$/.exec(data.appointmentSlot ?? "");
     if (
       !houseNumber ||

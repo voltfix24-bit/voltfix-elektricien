@@ -166,7 +166,10 @@ it("houdt standaard Perilex apart en geeft alleen vaste consumentenprijzen mee",
     [{ intent: "fault_or_issue", issueType: "connection_hot" }, "monteur", ""],
   ] as const) {
     const priceSnapshot = recalculatePerilexPrice({ ...emptyPerilexAnswers, ...answers });
-    expect(prepareForm(data, form, priceSnapshot, raw, false)?.fields).toMatchObject({
+    const urgent = route !== "fotobeoordeling";
+    expect(!prepareForm(data, form, priceSnapshot, raw, false)).toBe(urgent);
+    expect(prepareForm(data, form, priceSnapshot, raw, true)?.fields).toMatchObject({
+      urgent: String(urgent),
       shownRoute: route,
       shownPriceInclVatCents: price,
       sparkyService: "perilex",
@@ -186,4 +189,34 @@ it("houdt standaard Perilex apart en geeft alleen vaste consumentenprijzen mee",
       true,
     ),
   ).toBeNull();
+});
+
+it("houdt alles wat dringend kan zijn bij de spoedschakelaar", () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2028-04-03T22:30:00Z") });
+  try {
+    const slot = { jobType: "Afspraak · Teststad", appointmentSlot: "09:00 – 10:00" };
+    for (const urgent of [
+      { jobType: "Power outage or short circuit" },
+      { jobType: "Stroomstoring of kortsluiting" },
+      { jobType: "Emergency / fault" },
+      { message: "We have no power" },
+      { ...slot, appointmentDate: "Vandaag (2028-04-04)" },
+    ]) {
+      expect(prepareForm({ ...data, ...urgent }, form, null, null, false)).toBeNull();
+      expect(prepareForm({ ...data, ...urgent }, form, null, null, true)?.fields.urgent).toBe(
+        "true",
+      );
+    }
+    expect(
+      prepareForm(
+        { ...data, ...slot, appointmentDate: "Morgen (2028-04-05)" },
+        form,
+        null,
+        null,
+        false,
+      )?.fields.urgent,
+    ).toBe("false");
+  } finally {
+    vi.useRealTimers();
+  }
 });
