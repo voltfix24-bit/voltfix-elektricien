@@ -108,7 +108,7 @@ export function EmergencyLandingPage({ path, image, imageAlt, faqs, children, ti
       <section className="relative overflow-hidden bg-primary text-primary-foreground">
         <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)] lg:py-14">
           <div className="min-w-0">
-            <span className="inline-flex max-w-full items-center gap-2 break-words rounded-full border border-white/30 bg-white/15 px-3 py-1 t-meta font-bold text-white">
+            <span className="inline-flex max-w-full items-center gap-2 break-words rounded-full border border-white/30 bg-white/15 px-3 py-1 t-meta font-bold text-white dark:border-butter/60 dark:text-butter">
               {!arrivalByPhone && (
                 <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/70" />
@@ -275,7 +275,7 @@ function EmergencyAssurance({ en, arrivalByPhone }: { en: boolean; arrivalByPhon
           <ul className="grid grid-cols-3 gap-3">
             {certificationBadges.map((badge) => (
               <li key={badge.key} className="flex max-w-32 flex-col items-center text-center">
-                <span className="flex aspect-square w-16 items-center justify-center rounded-md border border-border bg-card p-1.5"><img src={badge.image.url} alt="" aria-hidden width={80} height={80} className="h-full w-full object-contain" loading="lazy" /></span>
+                <span className="flex aspect-square w-16 items-center justify-center cert-plaat rounded-md border border-border bg-card p-1.5"><img src={badge.image.url} alt="" aria-hidden width={80} height={80} className="cert-beeld h-full w-full object-contain" loading="lazy" /></span>
                 <span className="mt-2 text-xs font-semibold text-foreground">{en ? badge.en : badge.nl}</span>
               </li>
             ))}

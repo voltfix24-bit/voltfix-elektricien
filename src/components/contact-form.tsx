@@ -520,7 +520,7 @@ export function ContactForm() {
               </div>
               <div className="my-1 flex justify-center gap-0.5" aria-hidden="true">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-2.5 w-2.5 fill-accent text-accent" />
+                  <Star key={i} className="h-2.5 w-2.5 fill-current text-accent" />
                 ))}
               </div>
               <div className="t-meta uppercase tracking-wider opacity-80">

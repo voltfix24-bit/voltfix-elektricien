@@ -84,7 +84,7 @@ export function CertificationStrip() {
                   height={224}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-contain"
+                  className="cert-beeld h-full w-full object-contain"
                 />
               </div>
               <p className="min-w-0 text-base font-semibold leading-tight text-foreground min-[480px]:text-sm">
@@ -135,7 +135,7 @@ export function CertificationCards() {
                     height={280}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-contain"
+                    className="cert-beeld h-full w-full object-contain"
                   />
                 </div>
                 <span
@@ -172,7 +172,7 @@ export function CertificationFooterMark() {
         <ul aria-label="Certificeringen" className="flex items-center gap-4 sm:gap-6">
           {certs.map((c) => (
             <li key={c.key} className="flex items-center gap-2">
-              <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white/95 p-1">
+              <span className="flex h-10 w-10 items-center justify-center cert-plaat rounded-md bg-white/95 p-1">
                 <img
                   src={c.src}
                   alt=""
@@ -181,7 +181,7 @@ export function CertificationFooterMark() {
                   height={80}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-contain"
+                  className="cert-beeld h-full w-full object-contain"
                 />
               </span>
               <span className="text-white/80 sm:inline">

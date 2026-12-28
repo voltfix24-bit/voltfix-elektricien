@@ -255,7 +255,7 @@ function Home() {
       >
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 right-1/3 h-[520px] w-[520px] rounded-full bg-primary/10 blur-3xl" />
-          <div className="absolute -bottom-40 -left-32 h-[520px] w-[520px] rounded-full bg-butter/50 blur-3xl" />
+          <div className="absolute -bottom-40 -left-32 h-[520px] w-[520px] rounded-full bg-butter/50 blur-3xl dark:bg-primary/25" />
         </div>
 
         <div className="relative z-10 mx-auto grid max-w-7xl gap-8 px-4 pb-10 pt-6 sm:pt-10 lg:grid-cols-[55fr_45fr] lg:items-center lg:pt-16">

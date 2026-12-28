@@ -2,7 +2,18 @@
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+/* Donker: via het toestel, of via een handmatige keuze op <html data-theme="dark">.
+   Een keuze voor "light" wint altijd van het toestel. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+}
 
 /* Zelf-gehoste lettertypen: geen externe render-blokkerende Google Fonts-call.
    Archivo (koppen op de spoedpagina's) gebruikt font-display: optional, zodat
@@ -65,6 +76,7 @@
   --cta: #FFB000;
   --cta-hover: #F28A00;
   --cta-foreground: #111827;
+  --primary-ink: #4B16C9;
 }
 .groepenkast-page, .groepenkast-flow { font-family: var(--font-sans); }
 .groepenkast-page h1, .groepenkast-page h2, .groepenkast-page h3,
@@ -119,6 +131,10 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  /* Paars als tekst of rand is een andere rol dan paars als vlak. In licht zijn ze gelijk. */
+  --text-color-primary: var(--primary-ink);
+  --border-color-primary: var(--primary-ink);
+  --text-color-accent: var(--accent-ink);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -169,6 +185,8 @@
 }
 
 :root {
+  /* Zegt Safari dat we zelf een donkere versie hebben, zodat "Adaptive Dark Mode" afblijft. */
+  color-scheme: light dark;
   --radius: 0.7rem;
 
   /* Fresh light base */
@@ -185,6 +203,7 @@
   --primary-foreground: oklch(0.99 0.005 250);
   --primary-hover: oklch(0.28 0.22 285);
   --iris-deep: oklch(0.25 0.2 285);
+  --primary-ink: var(--primary);
 
   --secondary: oklch(0.965 0.02 285);
   --secondary-foreground: oklch(0.27 0.08 285);
@@ -192,6 +211,7 @@
   --muted-foreground: oklch(0.5 0.03 285);
   --accent: oklch(0.96 0.03 285);
   --accent-foreground: oklch(0.32 0.22 285);
+  --accent-ink: var(--accent);
 
   /* Butter Yellow accent (#FFF275) — high-attention highlights */
   --butter: oklch(0.955 0.15 100);
@@ -361,5 +381,193 @@
   padding-block: 4.5rem;
   @media (min-width: 640px) {
     padding-block: 7rem;
+  }
+}
+
+/*
+ * Donkere weergave
+ * ----------------
+ * Vier lagen, elke laag iets lichter dan de vorige. Hoogte komt van tint, niet van schaduw.
+ * Geen zwart en geen wit op grote vlakken. Contrast staat vast in styles.donker.test.ts.
+ */
+:root[data-theme="light"] {
+  color-scheme: only light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root {
+  @variant dark {
+    --background: #14121c;
+    --surface: #1b1826;
+    --surface-muted: #181521;
+    --card: #221f30;
+    --popover: #2b273c;
+    --muted: #2b273c;
+    --secondary: #2f2a45;
+    --accent: #332c52;
+
+    --foreground: #eceaf4;
+    --card-foreground: #eceaf4;
+    --popover-foreground: #eceaf4;
+    --surface-foreground: #eceaf4;
+    --accent-ink: #e0d9ff;
+    --muted-foreground: #b5b0c8;
+    --secondary-foreground: #e0d9ff;
+    --accent-foreground: #e0d9ff;
+
+    /* Merkpaars: als vlak rustiger, als tekst lichter. --brand-panel is voor de grote banen. */
+    --primary: #5440b5;
+    --primary-hover: #6450c8;
+    --primary-foreground: #ffffff;
+    --primary-ink: #c3b6ff;
+    --iris-deep: #c3b6ff;
+    --brand-panel: #2e2366;
+    --brand-deep: #1c1633;
+    --ring: #c3b6ff;
+
+    /* Bellen en WhatsApp: licht vlak met donkere tekst. Het enige felle in beeld. */
+    --destructive: #ff6679;
+    --destructive-foreground: #140205;
+    --destructive-ink: #ff9db0;
+    --whatsapp: #34c073;
+    --whatsapp-foreground: #04170c;
+    --success: #4cc48a;
+    --success-foreground: #04170c;
+    --warning: #f2bc57;
+    --warning-foreground: #1a1408;
+    --cta: #f5b540;
+    --cta-hover: #ffc863;
+    --cta-foreground: #1a1408;
+    --butter: #f1e48c;
+    --butter-foreground: #241a4d;
+
+    --border: #37324a;
+    --input: #8a83a6;
+
+    --shadow-gold: none;
+    --shadow-elegant: none;
+
+    /* Losse Tailwind-tinten (meldingen "binnen gebied", "let op", "spoed") omgedraaid. */
+    --color-green-50: #15291f;
+    --color-green-100: #1c3a2b;
+    --color-green-200: #2c5a42;
+    --color-green-700: #5dd39a;
+    --color-green-800: #a5e8c6;
+    --color-emerald-50: #15291f;
+    --color-emerald-100: #1c3a2b;
+    --color-emerald-200: #2c5a42;
+    --color-emerald-800: #a5e8c6;
+    --color-amber-50: #2c2313;
+    --color-amber-200: #5c4a22;
+    --color-amber-600: #f2bc57;
+    --color-amber-700: #f2bc57;
+    --color-amber-800: #f7d694;
+    --color-amber-950: #fbe9c4;
+    --color-red-50: #331a24;
+    --color-red-100: #41202d;
+    --color-red-300: #7a3a4c;
+    --color-red-400: #a34e64;
+    --color-red-700: #ff9db0;
+    --color-red-800: #ffc2cd;
+    --color-red-900: #ffdbe2;
+  }
+}
+/* De groepenkastpagina en het aanvraagformulier hebben eigen lichte kleuren. In donker
+   krijgen ze precies hetzelfde palet als de rest, dus één verhaal. */
+.groepenkast-page,
+.groepenkast-flow {
+  @variant dark {
+    --background: #14121c;
+    --card: #221f30;
+    --popover: #2b273c;
+    --muted: #2b273c;
+    --secondary: #2f2a45;
+    --accent: #332c52;
+    --foreground: #eceaf4;
+    --card-foreground: #eceaf4;
+    --popover-foreground: #eceaf4;
+    --muted-foreground: #b5b0c8;
+    --secondary-foreground: #e0d9ff;
+    --accent-foreground: #e0d9ff;
+    --primary: #5440b5;
+    --primary-hover: #6450c8;
+    --primary-foreground: #ffffff;
+    --primary-ink: #c3b6ff;
+    --ring: #c3b6ff;
+    --destructive: #ff6679;
+    --destructive-foreground: #140205;
+    --destructive-ink: #ff9db0;
+    --whatsapp: #34c073;
+    --whatsapp-foreground: #04170c;
+    --success: #4cc48a;
+    --cta: #f5b540;
+    --cta-hover: #ffc863;
+    --cta-foreground: #1a1408;
+    --border: #37324a;
+    --input: #8a83a6;
+  }
+}
+
+@layer utilities {
+  /* Grote merkbanen worden diep paars. Knoppen in hetzelfde paars houden --primary. */
+  :where(header, section, footer, div):not([class*="rounded"]).bg-primary {
+    @variant dark {
+      background-color: var(--brand-panel);
+    }
+  }
+  footer.bg-primary-hover {
+    @variant dark {
+      background-color: var(--brand-deep);
+    }
+  }
+  /* Een kaart ligt hoger dan de pagina, dus is hij lichter. Velden blijven juist dieper. */
+  :where([class*="rounded"]):not(input, select, textarea).bg-background {
+    @variant dark {
+      background-color: var(--card);
+    }
+  }
+  /* Op een licht vlak hoort donkere merktekst te blijven. */
+  .bg-white,
+  .bg-butter,
+  [class~="hover:bg-white"]:hover {
+    @variant dark {
+      --primary-ink: #3a0ca3;
+      --primary-hover: #3a0ca3;
+      --foreground: #221b3a;
+    }
+  }
+  /* Witte vlakken iets gedempt, zodat ze niet schijnen. */
+  .bg-white {
+    @variant dark {
+      background-color: #e9e6f2;
+    }
+  }
+  /* De certificaatplaatjes hebben zelf een witte rand. In donker snijden we die eraf. */
+  img.cert-beeld {
+    @variant dark {
+      clip-path: inset(7.5% round 9%);
+      filter: brightness(0.92);
+    }
+  }
+  /* Dubbel, zodat hij wint van de losse vlak- en ruimteklassen. */
+  .cert-plaat.cert-plaat {
+    @variant dark {
+      padding: 0;
+      border-color: transparent;
+      background-color: transparent;
+    }
+  }
+  /* De kaart van Google is altijd wit. Omkeren maakt hem donker, met leesbare straatnamen. */
+  iframe[src*="google.com/maps"] {
+    @variant dark {
+      filter: invert(0.9) hue-rotate(180deg) brightness(0.95);
+    }
+  }
+  /* Foto's iets rustiger. Logo's en tekeningen (svg) blijven zoals ze zijn. */
+  main img:not([src*=".svg"], .cert-beeld) {
+    @variant dark {
+      filter: brightness(0.88);
+    }
   }
 }
