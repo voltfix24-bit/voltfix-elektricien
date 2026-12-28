@@ -72,7 +72,20 @@ const overzicht: StappenOverzicht = {
       bezig: 0,
       doorverwezen: 0,
       metFout: 0,
-      stappen: [{ code: "situatie", bereikt: 4, voltooid: 1, gestopt: 3, mediaanSeconden: null }],
+      stappen: [
+        { code: "situatie", bereikt: 4, voltooid: 2, gestopt: 2, mediaanSeconden: 25 },
+        { code: "foto", bereikt: 2, voltooid: 1, gestopt: 1, mediaanSeconden: 40 },
+        { code: "moment", bereikt: 1, voltooid: 1, gestopt: 0, mediaanSeconden: 30 },
+        { code: "gegevens", bereikt: 1, voltooid: 1, gestopt: 0, mediaanSeconden: 45 },
+        { code: "overzicht", bereikt: 1, voltooid: 1, gestopt: 0, mediaanSeconden: 15 },
+      ],
+      perDag: perDag.map((d, i) => ({
+        dag: d.dag,
+        gestart: i > 25 ? 1 : 0,
+        verzonden: i === 27 ? 1 : 0,
+      })),
+      herkomst: [{ herkomst: null, gestart: 4, verzonden: 1 }],
+      apparaat: [{ apparaat: null, gestart: 4, verzonden: 1 }],
     },
   ],
 };

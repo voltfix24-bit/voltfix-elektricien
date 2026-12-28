@@ -17,6 +17,7 @@ vi.mock("../consent", () => ({ readConsent: consent }));
 vi.mock("../ad-visit-tracker", () => ({ bezoekHerkomst: () => "ads" }));
 vi.mock("../analytics", () => ({ isLikelyBot: () => false }));
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.resetAllMocks();
@@ -154,10 +155,11 @@ it("gebruikt Amsterdamse kalenderdagen rond beide klokwissels", () => {
 });
 it("houdt eerdere cijfers zichtbaar als opslaan uit staat", async () => {
   vi.stubEnv("STAPPENMETING_ENABLED", "false");
+  vi.useFakeTimers({ now: new Date("2026-12-28T12:00Z") });
   rpc
     .mockResolvedValueOnce({
       data: {
-        eersteMeting: "2026-12-01",
+        eersteMeting: "2026-12-26T23:30:00Z",
         formulieren: [{ formulier: "perilex", gestart: 4, stappen: [], perDag: [] }],
       },
     })
@@ -165,7 +167,7 @@ it("houdt eerdere cijfers zichtbaar als opslaan uit staat", async () => {
     .mockResolvedValueOnce({ error: { code: "57014" } });
   const eerder = await overzicht(7);
   expect(eerder).toMatchObject({ actief: false, formulieren: [{ gestart: 4 }] });
-  expect(eerder.formulieren[0].perDag).toHaveLength(7);
+  expect(eerder.formulieren[0].perDag.map((d) => d.dag)).toEqual(["2026-12-27", "2026-12-28"]);
   expect(await overzicht(7)).toMatchObject({ actief: false, formulieren: [] });
   await expect(overzicht(7)).rejects.toThrow();
 });

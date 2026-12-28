@@ -37,6 +37,7 @@ export type StapCijfers = {
   code: string;
   /** Unieke pogingen die deze stap zagen. */
   bereikt: number;
+  /** Verder gegaan; bij de laatste stap: verzonden. */
   voltooid: number;
   /** Laatst geziene stap van een poging die is afgehaakt. */
   gestopt: number;
@@ -58,6 +59,7 @@ export type FormulierCijfers = {
   mediaanSeconden: number | null;
   /** In de volgorde van het formulier. */
   stappen: StapCijfers[];
+  /** Op de dag van de start, vanaf de eerste meting; `verzonden` kan later gebeurd zijn. */
   perDag: { dag: string; gestart: number; verzonden: number }[];
   /** Alleen pogingen met toestemming; `null` = onbekend. */
   herkomst: { herkomst: Herkomst | null; gestart: number; verzonden: number }[];

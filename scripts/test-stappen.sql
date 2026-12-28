@@ -41,7 +41,7 @@ BEGIN
   DELETE FROM public.stap_gebeurtenissen WHERE versie='nieuw-2';
   f := public.stappen_overzicht(current_date-5,current_date+1)->'formulieren'->0;
   ASSERT f @> '{"gestart":3,"verzonden":1,"metFout":1,"afgehaakt":1,"bezig":1,"mediaanSeconden":60,
-    "stappen":[{"code":"foto","gestopt":1,"bereikt":2},{"code":"situatie","voltooid":1,"mediaanSeconden":10}],
+    "stappen":[{"code":"foto","gestopt":1,"bereikt":2},{"code":"situatie","voltooid":1,"mediaanSeconden":10},{"code":"overzicht","voltooid":1}],
     "herkomst":[{"herkomst":null,"gestart":3}],"apparaat":[{"apparaat":null,"verzonden":1}]}', f::text;
   UPDATE public.stap_gebeurtenissen SET ontvangen_op = CASE WHEN volgnummer=1
     THEN timestamptz '2026-03-28 23:00Z' ELSE timestamptz '2026-03-29 22:00Z' END WHERE poging=b;
