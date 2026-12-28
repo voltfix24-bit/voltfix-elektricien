@@ -6,7 +6,7 @@ import type { GevaarSoort, Taal } from "./contract";
  * een keer te vaak waarschuwen is beter dan een keer te weinig.
  */
 const ELEKTRA =
-  "(meterkast|groepenkast|stoppenkast|stopcontact(?:en)?|stekkers?|stekkerdoos|kabels?|snoer|schakelaar|bedrading|leiding|laadpaal|lamp|elektra|perilex|outlets?|sockets?|plugs?|fuse ?box|wiring|wires?|switch|charger|electric\\w*)";
+  "(meterkast|groepenkast|stoppenkast|stopcontact(?:en)?|stekkers?|stekkerdoos|kabels?|snoer|schakelaar|bedrading|leiding|laadpaal|lamp|smelt(?:zekering(?:en)?|patro(?:on|nen)|veiligheid)|elektra|perilex|outlets?|sockets?|plugs?|fuse ?box|wiring|wires?|switch|charger|electric\\w*)";
 const bij = (woorden: string) =>
   new RegExp(`${ELEKTRA}[^.!?]{0,60}(?:${woorden})|(?:${woorden})[^.!?]{0,60}${ELEKTRA}`);
 

@@ -90,12 +90,24 @@ it("houdt de vraag leesbaar en haalt adressen weg", () => {
     "Lamp ophangen aan het Testrak 5b",
     "lamp ophangen testlaan 7",
     "Lamp ophangen 1234 ab",
+    "Testrak 5, Amsterdam",
+    "ik woon aan testrak 5",
+    "Please visit 42 Mock Drive tomorrow",
+    "Please visit 42 Mock Close",
   ])
-    expect(schoon(q), q).not.toMatch(/teststraat|testrak|testlaan|\bab\b|\d/i);
+    expect(schoon(q), q).not.toMatch(/teststraat|testrak|testlaan|mock|\bab\b|\d/i);
+  expect(schoon("Kookplaat 2 fase aansluiten")).toBe("Kookplaat fase aansluiten");
+  expect(schoon("koken op inductie 3 fase")).toBe("koken op inductie fase");
+  expect(schoon("2 lights on the drive")).toBe("lights on the drive");
+  const start = performance.now();
+  for (const q of ["Aa ", "a-", "1 Aa ", "woon aan "]) schoon(q.repeat(200).slice(0, 400));
+  expect(performance.now() - start).toBeLessThan(500);
 });
 it("ziet smeltzekeringen niet als gevaar, smeltend plastic wel", () => {
   expect(vindGevaar("Van smeltzekeringen naar automaten")).toBeFalsy();
   expect(vindGevaar("De kabel smelt")).toBeTruthy();
+  expect(vindGevaar("Mijn smeltzekering wordt gloeiend heet")).toBeTruthy();
+  expect(vindGevaar("De smeltpatroon is oververhit")).toBeTruthy();
   expect(vindGevaar("De smeltzekering ruikt naar brand")).toBeTruthy();
 });
 it.each([400, 401, 403, 429, 500, 503])("HTTP %i zonder retry", async (status) => {

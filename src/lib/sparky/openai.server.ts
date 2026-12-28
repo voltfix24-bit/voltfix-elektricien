@@ -26,8 +26,19 @@ export function schoon(tekst: string) {
         /[\p{L}.'’-]*(?:straat|laan|weg|plein|gracht|kade|steeg|pad|hof|dijk|singel|dreef|plantsoen|park|markt|street|avenue|lane|road)[,\s]+\d+(?:\s*[-/]\s*[\da-z]+|\s?[a-z])?\b/giu,
         " ",
       )
+      .replace(
+        /\b\d+[a-z]?(?:[-/]\d+)?[,\s]+(?:\p{Lu}[\p{L}.'’-]+\s+){1,3}(?:Drive|Dr|Way|Court|Close|Square|Place|Park)\b/gu,
+        " ",
+      )
+      // Zonder hoofdletter alleen na een adresaanwijzing.
+      .replace(
+        /\b(woon|wonen|adres|live|address)(\s+(?:is|op|aan|in|de|het|at|on|the))*[:\s]+[\p{L}'’-]{3,}\s+\d{1,4}\s?(?:[a-z]|-\s?\d+)?(?=[\s,.!?]|$)/giu,
+        "$1",
+      )
       // Straten zonder herkenbaar einde, zoals een gracht of plein met een eigen naam.
       .replace(/(?<=\p{L}[,\s]+)\p{Lu}[\p{L}'’-]+\s+\d+(?:\s*[-/]\s*[\da-z]+|[a-z])?\b/gu, " ")
+      // Aan het begin heeft elk woord een hoofdletter; dan telt alleen "Naam 5," of "Naam 5b".
+      .replace(/^\s*\p{Lu}[\p{L}'’-]+\s+\d+(?:[a-z]\b|(?=\s*(?:,|$)))/u, " ")
       .replace(/[\p{N}+()./-]+/gu, " ")
       .replace(/\s+/g, " ")
       .trim()
