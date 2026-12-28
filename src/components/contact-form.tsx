@@ -32,6 +32,8 @@ import {
   contactAddressLine,
   type FoundAddress,
   isAddressAnswer,
+  fullPostcode,
+  houseNumberPattern,
 } from "@/lib/contact-address";
 import { cn } from "@/lib/utils";
 
@@ -142,7 +144,7 @@ const LOCAL_NL: LocalStrings = {
   reviewsLabel: "reviews",
   availableNow: "Nu beschikbaar voor klussen in Amsterdam",
   locationGroup: "Locatie",
-  locationHint: "Vul uw postcode in zodat we een monteur in de buurt kunnen inplannen.",
+  locationHint: "Vul uw postcode en huisnummer in zodat we een monteur in de buurt kunnen inplannen.",
   emailLabel: "E-mail (optioneel)",
   successBodyNoEmail:
     "Bedankt! Een van onze gecertificeerde monteurs neemt zo snel mogelijk contact met u op.",
@@ -182,7 +184,7 @@ const LOCAL_EN: LocalStrings = {
   reviewsLabel: "reviews",
   availableNow: "Available now for jobs in Amsterdam",
   locationGroup: "Location",
-  locationHint: "Add your postcode so we can schedule an electrician nearby.",
+  locationHint: "Add your postcode and house number so we can schedule an electrician nearby.",
   emailLabel: "Email (optional)",
   successBodyNoEmail:
     "Thank you! One of our certified electricians will contact you as soon as possible.",
@@ -251,13 +253,12 @@ export function ContactForm() {
           .trim()
           .min(4, f.errPostcodeFormat)
           .max(10)
-          .refine((v) => /^[0-9]{4}\s?[A-Za-z]{0,2}$/.test(v), f.errPostcodeFormat),
+          .refine((v) => fullPostcode.test(v), f.errPostcodeFormat),
         huisnummer: z
           .string()
           .trim()
-          .max(10)
-          .optional()
-          .refine((v) => !v || /^[0-9]+[a-zA-Z0-9\s-]*$/.test(v), l.errHouseNumber),
+          .max(18, l.errHouseNumber)
+          .refine((v) => houseNumberPattern.test(v), l.errHouseNumber),
         klus: z.string().min(1, f.errJob),
         bericht: z.string().trim().min(5, l.errMessageRequired).max(1000),
         hp: z.string().max(0).optional(),
@@ -401,6 +402,7 @@ export function ContactForm() {
     fd.set("email", values.email ?? "");
     fd.set("postalCode", values.postcode ?? "");
     fd.set("jobType", values.klus);
+    fd.set("houseNumber", values.huisnummer ?? "");
     const typed = `${values.postcode}|${values.huisnummer ?? ""}`;
     const addressLine =
       sentAddressRef.current?.typed === typed

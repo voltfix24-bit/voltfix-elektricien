@@ -136,6 +136,7 @@ const post = (
 type Rij = Record<string, unknown>;
 let tabellen: Record<string, Rij[]>;
 let mails: number;
+let pdok: number;
 let piek: boolean;
 let foutTabel: string;
 let botsingen: number;
@@ -166,6 +167,8 @@ function stuur(w: Werkbon | null, extra: Record<string, string> = {}, sleutel = 
 beforeEach(() => {
   tabellen = {};
   mails = 0;
+  pdok = 0;
+  vi.stubEnv("BOOKING_FORMS_FORWARD_ENABLED", "");
   piek = false;
   foutTabel = "";
   botsingen = 0;
@@ -181,6 +184,21 @@ beforeEach(() => {
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = new URL(input instanceof Request ? input.url : String(input));
       if (url.host === "challenges.cloudflare.com") return Response.json({ success: true });
+      if (url.host === "api.pdok.nl") {
+        pdok++;
+        return Response.json({
+          response: {
+            docs: [
+              {
+                postcode: "1012JS",
+                huisnummer: 12,
+                straatnaam: "Teststraat",
+                woonplaatsnaam: "Teststad",
+              },
+            ],
+          },
+        });
+      }
       if (url.host !== "localhost:54321") {
         mails++;
         throw new Error(`Geen netwerk in deze test: ${url.host}`);
@@ -213,7 +231,14 @@ beforeEach(() => {
           }
           return Response.json([], { status: 201 });
         }
-        for (const r of nieuw) rijen.push({ id: `rij-${rijen.length + 1}`, ...r });
+        for (const r of nieuw)
+          rijen.push({
+            id:
+              r.job_type === "Anders"
+                ? "00000000-0000-4000-8000-000000000022"
+                : `rij-${rijen.length + 1}`,
+            ...r,
+          });
         const enkel = new Headers(init?.headers).get("accept")?.includes("object");
         return Response.json(enkel ? rijen.at(-1) : rijen, { status: 201 });
       }
@@ -520,3 +545,36 @@ describe("piekcontrole zonder formuliertestlink", () => {
     expect(tabellen.leads[0]).not.toHaveProperty("external_ref");
   });
 });
+
+it.each([
+  ["", "", "Lamp", false],
+  ["true", "", "Spoed", false],
+  ["true", "true", "Spoed", true],
+  ["true", "", "Lamp", true],
+] as const)(
+  "bevriest één kanaal bij herhaling (%s, %s, %s)",
+  async (aan, spoed, message, booking) => {
+    metBooking();
+    vi.stubEnv("BOOKING_FORMS_FORWARD_ENABLED", aan);
+    vi.stubEnv("BOOKING_FORMS_FORWARD_URGENT_ENABLED", spoed);
+    const fields = { jobType: "Anders", message, email: "test@example.com" };
+    expect((await stuur(null, { ...fields, houseNumber: "12B" })).status).toBe(200);
+    vi.stubEnv("BOOKING_FORMS_FORWARD_ENABLED", aan ? "" : "true");
+    expect(await (await stuur(null, fields)).json()).toMatchObject({ duplicate: true });
+    expect(pdok).toBe(booking ? 1 : 0);
+    expect(tabellen.notification_outbox.map((r) => r.kind).sort()).toEqual([
+      "customer_email",
+      "internal_lead",
+      "owner_email",
+    ]);
+    const task = tabellen.notification_outbox.find((r) => r.kind === "internal_lead")!;
+    if (booking)
+      expect(task.payload).toMatchObject({
+        bookingFields: {
+          urgent: String(message === "Spoed"),
+          sparkyService: "overig",
+        },
+      });
+    else expect(task.payload).not.toHaveProperty("bookingFields");
+  },
+);

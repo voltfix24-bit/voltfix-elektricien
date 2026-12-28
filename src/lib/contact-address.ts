@@ -8,6 +8,12 @@ export type FoundAddress = { key: string; street: string; city: string };
 
 const compact = (postcode?: string) => (postcode ?? "").replace(/\s+/g, "").toUpperCase();
 
+/** Volledige postcode: vier cijfers en twee letters. */
+export const fullPostcode = /^[1-9][0-9]{3}\s?[A-Za-z]{2}$/;
+/** Huisnummer met een gewone toevoeging: 12B, 12-3, 12 hs, 12 II, 12A-2. */
+export const houseNumberPattern =
+  /^[1-9]\d{0,4}(?:(?:\s?[a-z]|\s?[-/]\s?[a-z0-9]|\s[a-z0-9])[a-z0-9]{0,5}){0,2}$/i;
+
 /** Herkenning van het adres dat nu is ingevuld; `null` zolang het niet compleet is. */
 export function contactAddressKey(postcode?: string, houseNumber?: string): string | null {
   const pc = compact(postcode);
