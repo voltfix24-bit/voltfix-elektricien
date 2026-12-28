@@ -151,8 +151,8 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 ### `gk-prijs`
 
 - **Vragen:** Wat kost een nieuwe groepenkast?
-- **NL:** Een 1-fase kast met 6 tot 8 groepen kost vanaf {groepenkast1Phase}. Een 3-fase kast kost vanaf {groepenkast3Phase}, of vanaf {groepenkast3PhaseExtended} met 10 tot 12 groepen. Dat is met materiaal, montage en btw. De vaste prijs krijg je nadat we je foto hebben bekeken.
-- **EN:** A single-phase box with 6 to 8 circuits costs from {groepenkast1Phase}. A three-phase box costs from {groepenkast3Phase}, or from {groepenkast3PhaseExtended} with 10 to 12 circuits. That includes materials, fitting and VAT. You get the fixed price after we have checked your photo.
+- **NL:** Een 1-fase kast met 6 tot 8 groepen kost vanaf {groepenkast1Phase}. Een 3-fase kast met 9 groepen kost vanaf {groepenkast3Phase}. Extra groepen komen daarbij, vanaf {groepenkastExtraGroup} per groep. De prijs hangt af van het type. Dat is met materiaal, montage en btw. De vaste prijs krijg je nadat we je foto hebben bekeken.
+- **EN:** A single-phase box with 6 to 8 circuits costs from {groepenkast1Phase}. A three-phase box with 9 circuits costs from {groepenkast3Phase}. Extra circuits are added on top, from {groepenkastExtraGroup} each. The price depends on the type. That includes materials, fitting and VAT. You get the fixed price after we have checked your photo.
 - **Daarna:** Heb je 1 of 3 fasen? Wat wil je aansluiten? Foto van de open meterkast.
 - **Bron:** `/groepenkast-amsterdam`
 
@@ -198,8 +198,8 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 ### `gk-merk`
 
 - **Vragen:** Welk merk gebruiken jullie?
-- **NL:** We gebruiken alleen ABB, Hager, Eaton en AEG.
-- **EN:** We only use ABB, Hager, Eaton and AEG.
+- **NL:** We plaatsen standaard ABB of AEG. Heb je liever Eaton of Hager? Dat kan ook. Eaton kost {groepenkastMerkEaton} extra en Hager {groepenkastMerkHager}.
+- **EN:** We fit ABB or AEG as standard. Prefer Eaton or Hager? That's possible too. Eaton costs {groepenkastMerkEaton} extra and Hager {groepenkastMerkHager}.
 - **Daarna:** Heb je voorkeur voor een merk?
 - **Bron:** `/oude-groepenkast-vervangen-of-uitbreiden`
 
@@ -359,7 +359,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 ### `wie-is-sparky`
 
 - **Vragen:** Ben je een mens? · Praat ik met een robot?
-- **NL:** Ik ben Sparky, de chatbot van VoltFix. Ik verzamel je gegevens en geef antwoord op veelgestelde vragen. Weet ik iets niet zeker, dan vraag ik het na bij een collega.
+- **NL:** Ik ben Sparky, de chatbot van VoltFix. Ik verzamel je gegevens en geef antwoord op veelgestelde vragen. Weet ik iets niet zeker, dan helpt een collega je via WhatsApp of mail.
 - **EN:** I'm Sparky, the VoltFix chatbot. I collect the details and answer common questions. If I'm not sure about something, I ask a colleague.
 - **Bron:** vaste tekst
 
@@ -380,7 +380,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 ### `weet-ik-niet`
 
 - **Vragen:** (Sparky heeft geen goedgekeurd antwoord)
-- **NL:** Dat weet ik niet zeker, dus ik vraag het na. Een collega antwoordt hier in de chat.
-- **EN:** I'm not sure about that, so I'll ask. A colleague will reply here in the chat.
+- **NL:** Dat weet ik niet zeker. Een collega helpt je verder via WhatsApp of mail. Je kiest zelf, en we zetten klaar wat je al hebt ingevuld.
+- **EN:** I'm not sure about that. A colleague can help you by WhatsApp or email. You choose, and we'll include what you've already filled in.
 - **Daarna:** Leg de vraag vast als kennisgat, zodat er een goedgekeurd antwoord kan komen.
 - **Bron:** vaste tekst
