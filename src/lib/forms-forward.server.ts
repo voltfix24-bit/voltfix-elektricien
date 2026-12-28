@@ -40,12 +40,17 @@ export const perilexFormRoutes = {
   safety_call: ["monteur", "Veiligheidsadvies en bellen"],
 } as const;
 
+const dangerWords =
+  /power (outage|cut)|(no|lost|without) (power|electricity)|short circuit|burning|smoke|sparks|electric shock|geen (stroom|elektra)|zonder stroom|stroom(uitval|loos)|stroom.{0,25}(uitgevallen|valt|weg)|kortsluiting|brandlucht|verbrand|\brook\b|vonk|\bschok/i;
+
+/**
+ * Huisnummer uit "straat + nummer". Een reeks zoals 12-14 blijft staan zoals getypt; PDOK
+ * controleert het eerste nummer. Begint een straat met een rangnummer (1e, 2de), dan telt dat niet mee.
+ */
 export function scheduleNumber(line: unknown) {
   if (typeof line !== "string" || line.length > 160) return null;
-  const match = /^[\p{L}.'’ -]+\s+(\d.*)$/u.exec(line.trim());
-  if (!match || !/\p{L}/u.test(line.split(/\d/, 1)[0]) || !number.test(match[1])) return null;
-  // Twee volledige nummers kunnen ook een reeks zijn.
-  return /^\d+\s*[-/]\s*\d{2,}$|\s(en|and|tot)\s/i.test(match[1]) ? null : match[1];
+  const match = /^(?:\d{1,2}(?:e|de|ste)\s)?[^\d]*\p{L}[^\d]*(\d.*)$/iu.exec(line.trim());
+  return match && number.test(match[1]) ? match[1] : null;
 }
 
 const address = z.object({
@@ -119,9 +124,7 @@ export function prepareForm(
   const urgent =
     isUrgentLead(data.jobType, data.message) ||
     isEmergencyLead({ job_type: data.jobType }) ||
-    /power (outage|cut)|no (power|electricity)|short circuit|burning smell|sparks|geen (stroom|elektra)|stroom(uitval|loos)|kortsluiting|brandlucht|vonk/i.test(
-      data.message ?? "",
-    ) ||
+    dangerWords.test(data.message ?? "") ||
     ["fixed_existing_priority", "fault_review", "safety_call"].includes(snapshot?.route ?? "") ||
     (!!date && date <= amsterdamToday());
   if (urgent && !allowUrgent) return null;

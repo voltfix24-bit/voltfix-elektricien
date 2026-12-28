@@ -112,14 +112,12 @@ it("houdt klanttekst apart en kapt af", async () => {
   });
 });
 it("weigert onvolledige of dubbelzinnige adressen en een ontbrekend PDOK-resultaat", async () => {
-  for (const line of [
-    "Teststraat",
-    "Teststraat 1 en 2",
-    "Teststraat 12-14",
-    "Teststraat 1, 2",
-    "12B",
-  ])
+  for (const line of ["Teststraat", "1e Teststraat", "Teststraat 1, 2", "12B"])
     expect(scheduleNumber(line)).toBeNull();
+  expect(scheduleNumber("1e Teststraat 12")).toBe("12");
+  expect(scheduleNumber("2de Teststraat 12 hs")).toBe("12 hs");
+  expect(scheduleNumber("Teststraat12")).toBe("12");
+  expect(scheduleNumber("Teststraat 12-14")).toBe("12-14");
   expect(scheduleNumber("Teststraat 12-A")).toBe("12-A");
   for (const number of ["12 hs", "12 II", "12-3", "12 2", "12A-2", "12b"])
     expect(scheduleNumber("Teststraat " + number)).toBe(number);
@@ -203,6 +201,8 @@ it("houdt alles wat dringend kan zijn bij de spoedschakelaar", () => {
       { jobType: "Emergency / fault" },
       { message: "We have no power" },
       { message: "Wij hebben stroomuitval" },
+      { message: "De stroom is uitgevallen" },
+      { message: "I smell burning" },
       { message: "Er komt een brandlucht uit de meterkast" },
       { ...slot, appointmentDate: "Vandaag (2028-04-04)" },
     ]) {
