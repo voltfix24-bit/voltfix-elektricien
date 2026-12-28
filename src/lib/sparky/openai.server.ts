@@ -2,24 +2,36 @@ import { z } from "zod";
 import { classifyRequest } from "../bot-filter.server";
 import type { Vraag } from "./bericht.server";
 import { diensten, type BerichtAntwoord, type Taal } from "./contract";
+import { antwoordMetId } from "./antwoord";
+import { DIENSTEN } from "./diensten";
 import { KENNISBANK, zegt, type Kennis } from "./kennisbank";
 
-// Bewust ruim filteren. Ook losse cijfers weglaten als een nummer ongebruikelijk is opgemaakt.
-function schoon(tekst: string) {
-  return tekst
-    .normalize("NFKC")
-    .replace(/\p{Cf}/gu, "")
-    .replace(/\S*@\S*|(?:https?:\/\/|www\.)\S+|\b(?:[\w-]+\.)+[a-z]{2,}\b\S*/gi, " ")
-    .replace(/\b[a-z]{2}-?\d{2}(?:[\s-]*[a-z\d]){11,30}\b/gi, " ")
-    .replace(/\b(?:[a-z]{1,2}\d[\da-z]?\s*\d[a-z]{2}|\d{4}\s*[a-z]{2})\b/gi, " ")
-    .replace(
-      /\b\d+[a-z]?(?:[-/]\d+)?[,\s]+(?:[\p{L}.'’-]+\s+){1,6}(?:street|st|avenue|ave|lane|ln|road|rd|drive|dr|way|court|close|square|place|boulevard|blvd|terrace|park|crescent)\b/giu,
-      " ",
-    )
-    .replace(/(?:[\p{L}.'’-]+\s+){0,4}[\p{L}.'’-]+[,\s]*\d+(?:\s*[-/]\s*[\da-z]+|[a-z])?\b/giu, " ")
-    .replace(/[\p{N}+()./-]+/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+/**
+ * Haalt persoonsgegevens uit de vraag. Alle cijfers gaan weg; bij een straat met huisnummer ook de
+ * straatnaam. De rest van de zin blijft staan, anders is "koken op 3 fasen" niet meer te begrijpen.
+ */
+export function schoon(tekst: string) {
+  return (
+    tekst
+      .normalize("NFKC")
+      .replace(/\p{Cf}/gu, "")
+      .replace(/\S*@\S*|(?:https?:\/\/|www\.)\S+|\b(?:[\w-]+\.)+[a-z]{2,}\b\S*/gi, " ")
+      .replace(/\b[a-z]{2}-?\d{2}(?:[\s-]*[a-z\d]){11,30}\b/gi, " ")
+      .replace(/\b(?:[a-z]{1,2}\d[\da-z]?\s*\d[a-z]{2}|[1-9]\d{3}\s?[a-z]{2})\b/gi, " ")
+      .replace(
+        /\b\d+[a-z]?(?:[-/]\d+)?[,\s]+(?:[\p{L}.'’-]+\s+){1,3}(?:street|st|avenue|ave|lane|ln|road|rd|boulevard|blvd|terrace|crescent)\b/giu,
+        " ",
+      )
+      .replace(
+        /[\p{L}.'’-]*(?:straat|laan|weg|plein|gracht|kade|steeg|pad|hof|dijk|singel|dreef|plantsoen|park|markt|street|avenue|lane|road)[,\s]+\d+(?:\s*[-/]\s*[\da-z]+|\s?[a-z])?\b/giu,
+        " ",
+      )
+      // Straten zonder herkenbaar einde, zoals een gracht of plein met een eigen naam.
+      .replace(/(?<=\p{L}[,\s]+)\p{Lu}[\p{L}'’-]+\s+\d+(?:\s*[-/]\s*[\da-z]+|[a-z])?\b/gu, " ")
+      .replace(/[\p{N}+()./-]+/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }
 
 export function maakGrens() {
@@ -50,14 +62,7 @@ export function controleer(
     const dienst = diensten.find((d) => d === code);
     return dienst ? { soort, dienst, ingevuld: {} } : null;
   }
-  if (soort === "antwoord") {
-    const tekst = zegt(
-      kennis.find((k) => k.id === code && k.akkoord),
-      taal,
-    );
-    if (tekst) return { soort, tekst };
-  }
-  return null;
+  return soort === "antwoord" ? antwoordMetId(kennis, code, taal) : null;
 }
 
 const uitvoer = z.object({
@@ -106,6 +111,7 @@ export async function kies(
       vraag,
       taal,
       dienst,
+      diensten: Object.fromEntries(diensten.map((d) => [d, DIENSTEN[d].naam[taal]])),
       voorbeelden: kennis.map(({ id, vragen }) => ({ id, vragen })),
     }),
     text: {

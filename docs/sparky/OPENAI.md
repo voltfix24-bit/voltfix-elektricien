@@ -19,11 +19,11 @@ ongeldige uitvoer of tijdsoverschrijding volgt `weet_niet`. Eén poging, vier se
 maximaal 96 uitvoertokens. De enige logmelding is de vaste code `sparky_ai_fout`.
 
 Naast vaste instructies en schema gaan alleen de gefilterde vraag, taal, eventuele
-dienst en goedgekeurde ID's met voorbeeldvragen mee. Geen contactformulier,
+dienst, de vaste namen van de diensten en goedgekeurde ID's met voorbeeldvragen mee. Geen contactformulier,
 foto's, werkbon, browserheaders, IP of bezoekers-ID. Het filter verwijdert
 gebruikelijke telefoonnummers, e-mailadressen, postcodes, links, IBAN's en
 straatadressen met huisnummer. Vrije tekst kan nog namen en afwijkend geschreven
-gegevens bevatten. Het filter kan ook nuttige getallen of woorden verwijderen.
+gegevens bevatten. Een straatnaam zonder huisnummer blijft staan. Alle cijfers gaan weg, ook nuttige.
 Controleer de privacyinformatie voor ingebruikname.
 
 Met `store: false` wordt de response niet bewaard voor later ophalen.

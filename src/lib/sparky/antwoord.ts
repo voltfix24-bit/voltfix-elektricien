@@ -87,6 +87,25 @@ const paginaBij = (id: string, kennis: readonly Kennis[]): { pagina?: string } =
   return /^\/[a-z0-9-]+$/.test(bron) ? { pagina: bron } : {};
 };
 
+/** Een goedgekeurd antwoord met zijn prijskaart en pagina, of null zonder akkoord. */
+export function antwoordMetId(
+  kennis: readonly Kennis[],
+  id: string,
+  taal: Taal,
+): BerichtAntwoord | null {
+  const tekst = zegt(
+    kennis.find((k) => k.id === id),
+    taal,
+  );
+  if (!tekst) return null;
+  return {
+    soort: "antwoord",
+    tekst,
+    ...(Object.hasOwn(KAARTEN, id) ? { blok: KAARTEN[id][2] } : {}),
+    ...paginaBij(id, kennis),
+  };
+}
+
 /** Het antwoord op een vraag, of null als Sparky het niet zeker weet. Dan verzint hij niets. */
 export function antwoordOp(
   kennis: readonly Kennis[],
@@ -97,15 +116,9 @@ export function antwoordOp(
   if (RECLAME.test(tekst)) return { soort: "reclame" };
   if (!vraagtNaarWet(tekst)) {
     const k = zoek(kennis, tekst);
-    const goed = zegt(k, taal);
+    const goed = k && antwoordMetId(kennis, k.id, taal);
+    if (goed) return goed;
     const kaart = k && Object.hasOwn(KAARTEN, k.id) ? KAARTEN[k.id] : undefined;
-    if (goed)
-      return {
-        soort: "antwoord",
-        tekst: goed,
-        ...(kaart ? { blok: kaart[2] } : {}),
-        ...paginaBij(k!.id, kennis),
-      };
     // Een voorstel zonder prijskaart wacht op akkoord. Dan vraagt Sparky het na.
     const over = klus && /kost|cost/i.test(tekst) ? `${tekst} ${DIENSTEN[klus].naam.nl}` : tekst;
     const id = kaart

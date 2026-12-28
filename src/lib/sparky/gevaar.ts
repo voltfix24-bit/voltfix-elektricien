@@ -23,7 +23,7 @@ const REGELS: [GevaarSoort, RegExp][] = [
   ["vonken", /vonk|knetter|steekvlam|\bknal|ontplof|\bspark(s|ed|ing)?\b|crackl|\bbang\b|explo/],
   [
     "brandlucht",
-    /schroei|brandlucht|verbrand|\bruik|\bstink|(smell|stench)|burn(ing|t)|gesmolten|smelt|melt(ed|ing)/,
+    /schroei|brandlucht|verbrand|\bruik|\bstink|(smell|stench)|burn(ing|t)|gesmolten|smelt(?!zekering|patro|veilig)|melt(ed|ing)/,
   ],
   [
     "rook",

@@ -4,7 +4,7 @@ import set from "../../../scripts/sparky-vragen.json";
 import { behandelBericht } from "./bericht.server";
 import { vindGevaar } from "./gevaar";
 import { KENNISBANK } from "./kennisbank";
-import { controleer, maakGrens } from "./openai.server";
+import { controleer, maakGrens, schoon } from "./openai.server";
 
 const nep = vi.fn<typeof fetch>();
 const origin = "https://voorbeeld.invalid";
@@ -74,8 +74,29 @@ it("stuurt uitsluitend de geschoonde invoer en vaste keuzes", async () => {
   expect(body.store).toBe(false);
   expect(body.text.format.schema.properties.soort.enum).not.toContain("antwoord");
   const data = JSON.parse(body.input);
-  expect(data).toEqual({ vraag: expect.stringContaining("Wallbox"), taal: "nl", voorbeelden: [] });
+  expect(data).toEqual({
+    vraag: expect.stringContaining("Wallbox"),
+    taal: "nl",
+    diensten: expect.any(Object),
+    voorbeelden: [],
+  });
   expect(data.vraag).not.toMatch(/\d|test|mock|street|ZZ|SW|AA|voorbeeld|mail|foto/i);
+});
+it("houdt de vraag leesbaar en haalt adressen weg", () => {
+  expect(schoon("Ik wil graag koken op 3 fasen")).toBe("Ik wil graag koken op fasen");
+  expect(schoon("Kunnen jullie 2 lampen ophangen")).toBe("Kunnen jullie lampen ophangen");
+  for (const q of [
+    "Lamp ophangen op de Eerste Teststraat 12-3",
+    "Lamp ophangen aan het Testrak 5b",
+    "lamp ophangen testlaan 7",
+    "Lamp ophangen 1234 ab",
+  ])
+    expect(schoon(q), q).not.toMatch(/teststraat|testrak|testlaan|\bab\b|\d/i);
+});
+it("ziet smeltzekeringen niet als gevaar, smeltend plastic wel", () => {
+  expect(vindGevaar("Van smeltzekeringen naar automaten")).toBeFalsy();
+  expect(vindGevaar("De kabel smelt")).toBeTruthy();
+  expect(vindGevaar("De smeltzekering ruikt naar brand")).toBeTruthy();
 });
 it.each([400, 401, 403, 429, 500, 503])("HTTP %i zonder retry", async (status) => {
   nep.mockResolvedValue(new Response("privé", { status }));
@@ -116,7 +137,11 @@ it("controleert goedkeuring, ID en gevaar", () => {
   const keuze = { soort: "antwoord", code: k.id };
   expect(controleer(keuze, "nl", [{ ...k, akkoord: false }])).toBeNull();
   expect(controleer({ ...keuze, code: "anders" }, "nl", [k])).toBeNull();
-  expect(controleer(keuze, "nl", [k])).toEqual({ soort: "antwoord", tekst: k.nl });
+  expect(controleer(keuze, "nl", [{ ...k, bron: "/voorbeeld" }])).toEqual({
+    soort: "antwoord",
+    tekst: k.nl,
+    pagina: "/voorbeeld",
+  });
   expect(controleer({ soort: "gevaar", code: "" }, "nl", [])).toEqual({
     soort: "gevaar",
     gevaar: "overig",
