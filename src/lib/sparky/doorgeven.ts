@@ -1,13 +1,67 @@
 import type { Contact, Taal } from "./contract";
 import { DIENSTEN } from "./diensten";
 import type { Stand } from "./gesprek";
-import { kastInvoer, kastRegels } from "./kast-route";
-import { vraag as kastVraag } from "./kast";
+import { vindGevaar } from "./gevaar";
+import type { Concept, Invoer } from "./kast";
+import { kastRegels } from "./kast-route";
 import { leesMerk } from "./merk";
 import { leesAntwoord, leesVoorkeur, naamVan } from "./werkbon";
 
 /** Een langere tekst past niet in een link naar WhatsApp of mail. */
 export const MAX_BERICHT = 1500;
+
+/** Ook een kast die nog niet af is: wat nog niet is gevraagd, telt als onbekend. */
+function kastTotNu(k: Concept, taal: Taal): [string, string][] {
+  const basis = { versie: 1 as const, opmerking: k.opmerking ?? "" };
+  const lijsten = {
+    groepen: k.groepen ?? null,
+    existing: k.existing ?? null,
+    now: k.now ?? null,
+    later: k.later ?? null,
+  };
+  const i: Invoer =
+    k.route === "zelf" && k.plan
+      ? { ...basis, route: "zelf", plan: k.plan }
+      : { ...basis, route: "hulp", ...lijsten };
+  try {
+    return kastRegels(i, taal, true);
+  } catch {
+    // Een ontwerp dat nog niet past heeft geen samenvatting. De rest gaat wel mee.
+    return kastRegels({ ...basis, route: "hulp", ...lijsten }, taal, true);
+  }
+}
+
+/**
+ * Alles wat de klant zelf typte gaat vóór het doorgeven nog eens langs de vaste gevaarregel.
+ * Naam en adres niet, net als op de server: Vonk, Brand en Rook zijn gewone achternamen.
+ */
+export function gevaarBijDoorgeven(g: Stand, vraag = "") {
+  const k = g.kast;
+  const apparaten = [
+    ...(k?.plan?.devices ?? []),
+    ...(k?.existing ?? []),
+    ...(k?.now ?? []),
+    ...(k?.later ?? []),
+  ];
+  const teksten = [
+    vraag,
+    g.eigenWoorden,
+    k?.opmerking,
+    ...apparaten.flatMap((d) => [d.name, d.model, d.detail]),
+    ...Object.values(g.antwoorden).flatMap((a) =>
+      a.soort === "tekst" || a.soort === "keuze"
+        ? [a.tekst]
+        : a.soort === "huis"
+          ? a.plekken.map((p) => p.anders)
+          : [],
+    ),
+  ];
+  for (const x of teksten) {
+    const gevaar = x ? vindGevaar(x) : null;
+    if (gevaar) return gevaar;
+  }
+  return null;
+}
 
 /**
  * Wat de klant al invulde, als bericht aan kantoor. De klant ziet het eerst zelf in WhatsApp of
@@ -27,8 +81,8 @@ export function doorgeefBericht(
   if (g.dienst) {
     const def = DIENSTEN[g.dienst];
     regels.push([nl ? "Klus" : "Job", def.naam[taal]]);
-    if (g.kast && kastVraag(g.kast).soort === "overdracht") {
-      regels.push(...kastRegels(kastInvoer(g.kast, ""), taal, true));
+    if (g.kast) {
+      regels.push(...kastTotNu(g.kast, taal));
       if (g.merk) regels.push([nl ? "Merk" : "Brand", leesMerk(g.merk, taal)]);
     }
     for (const v of def.vragen) {
@@ -52,6 +106,7 @@ export function doorgeefBericht(
   if (contact.postcode.trim()) regels.push([nl ? "Adres" : "Address", adres.join(", ")]);
   if (contact.naam.trim()) regels.push([nl ? "Naam" : "Name", contact.naam.trim()]);
   if (contact.telefoon.trim()) regels.push([nl ? "Telefoon" : "Phone", contact.telefoon.trim()]);
+  if (contact.email.trim()) regels.push([nl ? "E-mail" : "Email", contact.email.trim()]);
   if (fotos)
     regels.push([
       nl ? "Foto's" : "Photos",
@@ -64,10 +119,21 @@ export function doorgeefBericht(
       ? "Ik wil graag even overleggen."
       : "I'd like to talk this through.";
   const kop = [begin, "", eigen, ...(regels.length ? [""] : [])];
-  let tekst = kop.join("\n");
-  for (const [k, v] of regels) {
-    const regel = `\n${k}: ${v.replace(/\s*\n\s*/g, ", ")}`;
-    if (tekst.length + regel.length <= MAX_BERICHT) tekst += regel;
+  // Past het niet, dan worden de langste antwoorden korter. Er valt nooit stil een regel weg.
+  const maak = (max: number) => {
+    let ingekort = false;
+    const lijst = regels.map(([k, v]) => {
+      const waarde = v.replace(/\s*\n\s*/g, ", ");
+      if (waarde.length <= max) return `${k}: ${waarde}`;
+      ingekort = true;
+      return `${k}: ${waarde.slice(0, max).replace(/[\uD800-\uDBFF]$/, "")}…`;
+    });
+    const slot = nl ? "(Lange antwoorden zijn ingekort.)" : "(Long answers were shortened.)";
+    return [...kop, ...lijst, ...(ingekort ? ["", slot] : [])].join("\n");
+  };
+  for (const max of [1500, 700, 400, 250, 150, 100]) {
+    const tekst = maak(max);
+    if (tekst.length <= MAX_BERICHT) return tekst;
   }
-  return tekst;
+  return maak(60);
 }

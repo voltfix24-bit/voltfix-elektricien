@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { leesMerk, MERKEN, merkVan } from "@/lib/sparky/merk";
-import { kastAan, kastInvoer, kastRegels } from "@/lib/sparky/kast-route";
+import { kastAan, kastInvoer, kastRegels, meerGroepen } from "@/lib/sparky/kast-route";
 import { prices } from "@/lib/pricing";
 import { REACTIE, SPOED } from "@/lib/sparky/beloften";
 import {
@@ -956,7 +956,8 @@ const VORM: Record<Prijs["vorm"], Tekst> = {
 /** Een laadpaal of warmtepomp vraagt vaak om een grotere kast. */
 const zwareKast = (g: Gesprek) =>
   [...(g.kast?.now ?? []), ...(g.kast?.later ?? [])].some((d) => ["ev", "pump"].includes(d.type)) ||
-  (g.kast?.groepen ?? 0) > 8;
+  (g.kast?.groepen ?? 0) > 8 ||
+  meerGroepen(g.kast);
 const EerstOverleggen = ({ o }: { o: Omgeving }) => (
   <button type="button" className="link" onClick={() => o.geefDoor("whatsapp", "uitkomst")}>
     {o.taal === "nl" ? "Eerst overleggen? App ons" : "Questions first? WhatsApp us"}

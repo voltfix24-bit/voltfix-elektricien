@@ -133,7 +133,7 @@ const MAX_FOTOS = 8;
 import { vraag as kastVraag } from "@/lib/sparky/kast";
 import { kastAan, kastInvoer } from "@/lib/sparky/kast-route";
 import { kastTekst } from "@/lib/sparky/kast-taal";
-import { doorgeefBericht } from "@/lib/sparky/doorgeven";
+import { doorgeefBericht, gevaarBijDoorgeven } from "@/lib/sparky/doorgeven";
 import { KastStap } from "./kast-stap";
 const MAX_MB = 10;
 /** Zo lang na een antwoord telt een tik niet: een dubbele tik mag niet de volgende vraag raken. */
@@ -1211,6 +1211,12 @@ export function Sparky({
    * gegevens van de klant en die horen niet in een klikmeting.
    */
   const geefDoor = (naar: "whatsapp" | "mail", plek: string, vraag?: string) => {
+    const nu =
+      g.kast?.route === "zelf" && !g.kast.plan && kastConcept.current
+        ? { ...g, kast: { ...g.kast, plan: kastConcept.current } }
+        : g;
+    const gevaar = gevaarBijDoorgeven(nu, vraag);
+    if (gevaar) return stuur({ type: "naar", stap: "gevaar", gevaar });
     meet("doorverwezen", naar);
     if (opBel) {
       zetMelding(
@@ -1220,7 +1226,7 @@ export function Sparky({
       );
       return;
     }
-    const tekst = doorgeefBericht(g, taal, contact, fotos.length, klant.bedrijf, vraag);
+    const tekst = doorgeefBericht(nu, taal, contact, fotos.length, klant.bedrijf, vraag);
     if (naar === "whatsapp") {
       window.open(klant.whatsapp(tekst, plek, taal), "_blank", "noopener");
       return;

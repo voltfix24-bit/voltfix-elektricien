@@ -360,7 +360,7 @@ De vijf vaste antwoorden staan in [GEVAAR.md](GEVAAR.md).
 
 - **Vragen:** Ben je een mens? · Praat ik met een robot?
 - **NL:** Ik ben Sparky, de chatbot van VoltFix. Ik verzamel je gegevens en geef antwoord op veelgestelde vragen. Weet ik iets niet zeker, dan helpt een collega je via WhatsApp of mail.
-- **EN:** I'm Sparky, the VoltFix chatbot. I collect the details and answer common questions. If I'm not sure about something, I ask a colleague.
+- **EN:** I'm Sparky, the VoltFix chatbot. I collect the details and answer common questions. If I'm not sure about something, a colleague will help you on WhatsApp or by email.
 - **Bron:** vaste tekst
 
 ### `over-voltfix`

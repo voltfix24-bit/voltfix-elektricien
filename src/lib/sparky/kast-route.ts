@@ -46,6 +46,14 @@ export function ontwerpZin(plan: Plan, taal: Taal = "nl") {
     .filter(Boolean)
     .join(" · ");
 }
+/** Meer groepen in het eigen ontwerp dan er in de startprijs zitten: 8 bij 1 fase, 9 bij 3 fasen. */
+export function meerGroepen(kast: Concept | undefined): boolean {
+  const plan = kast?.route === "zelf" ? kast.plan : undefined;
+  if (!plan) return false;
+  const p = calculate(plan);
+  // Past het niet meer in de kast, dan zijn het er zeker meer.
+  return p.error ? p.error === "capacity" : p.groupCount > (plan.phase === 1 ? 8 : 9);
+}
 /**
  * De aanvraag voor kantoor. Wat de klant zelf typte gaat mee, ook bij de snelle route. Een ander
  * merk staat in de opmerking, zodat kantoor en Booking het zonder nieuw veld lezen.
