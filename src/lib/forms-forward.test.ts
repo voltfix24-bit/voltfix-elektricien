@@ -121,6 +121,8 @@ it("weigert onvolledige of dubbelzinnige adressen en een ontbrekend PDOK-resulta
   ])
     expect(scheduleNumber(line)).toBeNull();
   expect(scheduleNumber("Teststraat 12-A")).toBe("12-A");
+  for (const number of ["12 hs", "12 II", "12-3", "12 2", "12A-2", "12b"])
+    expect(scheduleNumber("Teststraat " + number)).toBe(number);
   expect(prepareForm({ ...data, postalCode: "1010" }, form, null, null, true)).toBeNull();
   vi.stubGlobal(
     "fetch",

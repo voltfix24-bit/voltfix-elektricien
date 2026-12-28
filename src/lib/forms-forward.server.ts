@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isAddressAnswer } from "./contact-address";
+import { houseNumberPattern as number, isAddressAnswer } from "./contact-address";
 import { isUrgentLead } from "./lead-urgency";
 import { amsterdamToday } from "./booking/planning";
 import { isEmergencyLead } from "./lead-overdue";
@@ -40,13 +40,12 @@ export const perilexFormRoutes = {
   safety_call: ["monteur", "Veiligheidsadvies en bellen"],
 } as const;
 
-const number = /^[1-9]\d{0,4}(?:\s?[a-z])?(?:\s?[-/]\s?[a-z0-9]{1,4})?$/i;
 export function scheduleNumber(line: unknown) {
   if (typeof line !== "string" || line.length > 160) return null;
   const match = /^[\p{L}.'’ -]+\s+(\d.*)$/u.exec(line.trim());
   if (!match || !/\p{L}/u.test(line.split(/\d/, 1)[0]) || !number.test(match[1])) return null;
   // Twee volledige nummers kunnen ook een reeks zijn.
-  return /^\d+\s*[-/]\s*\d{2,}$/.test(match[1]) ? null : match[1];
+  return /^\d+\s*[-/]\s*\d{2,}$|\s(en|and|tot)\s/i.test(match[1]) ? null : match[1];
 }
 
 const address = z.object({
