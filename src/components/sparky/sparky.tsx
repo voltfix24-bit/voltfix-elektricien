@@ -504,7 +504,7 @@ export function Sparky({
     void ruimFotosOp();
     const haal = async () => {
       if (!b) return;
-      const lokaal = b.fotos.length ? await leesFotos(b.id) : [];
+      const lokaal = b.fotos.length || b.toen?.fotos.length ? await leesFotos(b.id) : [];
       const terug = lokaal.filter((f) => b.fotos.includes(f.id));
       if (weg || (begonnen.current && !b.poging?.onbekend))
         return lokaal.forEach((f) => URL.revokeObjectURL(f.url));
