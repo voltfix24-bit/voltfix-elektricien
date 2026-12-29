@@ -2878,6 +2878,55 @@ export type Database = {
         }
         Relationships: []
       }
+      stap_gebeurtenissen: {
+        Row: {
+          apparaat: string | null
+          formulier: string
+          herkomst: string | null
+          id: string
+          ontvangen_op: string
+          pad: string
+          poging: string
+          seconden: number
+          soort: string
+          stap: string
+          taal: string
+          versie: string
+          volgnummer: number
+        }
+        ComputedFields: never
+        Insert: {
+          apparaat?: string | null
+          formulier: string
+          herkomst?: string | null
+          id: string
+          ontvangen_op?: string
+          pad: string
+          poging: string
+          seconden: number
+          soort: string
+          stap: string
+          taal: string
+          versie: string
+          volgnummer: number
+        }
+        Update: {
+          apparaat?: string | null
+          formulier?: string
+          herkomst?: string | null
+          id?: string
+          ontvangen_op?: string
+          pad?: string
+          poging?: string
+          seconden?: number
+          soort?: string
+          stap?: string
+          taal?: string
+          versie?: string
+          volgnummer?: number
+        }
+        Relationships: []
+      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -3396,6 +3445,14 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      stappen_opschonen: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      stappen_overzicht: {
+        Args: { _tot: string; _vanaf: string }
+        Returns: Json
       }
       submit_info_request: {
         Args: {
