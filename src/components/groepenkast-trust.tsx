@@ -69,8 +69,8 @@ export function GroepenkastWorkPhotos({ lang }: { lang: GroupLocale }) {
       caption: en ? 'Fuse box replaced in Amsterdam-West' : 'Groepenkast vervangen in Amsterdam-West',
     },
     {
-      src: '/images/work/3-fase-groepenkast-amsterdam-zuid.jpg',
-      caption: en ? 'Three-phase fuse box installed in Amsterdam-Zuid' : '3-fase groepenkast geplaatst in Amsterdam-Zuid',
+      src: '/images/work/groepenkast-1-fase-amsterdam-zuid.jpg',
+      caption: en ? 'Single-phase fuse box installed in Amsterdam-Zuid' : '1-fase groepenkast geplaatst in Amsterdam-Zuid',
     },
   ];
   return (
