@@ -85,6 +85,13 @@
       "when": 1798675200000,
       "tag": "0011_booking_office_balance",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798755003885,
+      "tag": "0012_apply_pending",
+      "breakpoints": true
     }
   ]
 }

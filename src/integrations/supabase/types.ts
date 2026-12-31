@@ -630,6 +630,49 @@ export type Database = {
           },
         ]
       }
+      booking_office_changes: {
+        Row: {
+          account_id: string
+          actor_id: string
+          actor_label: string | null
+          amount_cents: number | null
+          balance_after_cents: number | null
+          change_key: string
+          created_at: string
+          fingerprint: string
+          reason: string | null
+          technician_id: string
+          transaction_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          actor_id: string
+          actor_label?: string | null
+          amount_cents?: number | null
+          balance_after_cents?: number | null
+          change_key: string
+          created_at?: string
+          fingerprint: string
+          reason?: string | null
+          technician_id: string
+          transaction_id?: string | null
+        }
+        Update: {
+          account_id?: string
+          actor_id?: string
+          actor_label?: string | null
+          amount_cents?: number | null
+          balance_after_cents?: number | null
+          change_key?: string
+          created_at?: string
+          fingerprint?: string
+          reason?: string | null
+          technician_id?: string
+          transaction_id?: string | null
+        }
+        Relationships: []
+      }
       catalog_audit: {
         Row: {
           action: string
@@ -3143,6 +3186,7 @@ export type Database = {
         }
         Returns: Json
       }
+      booking_office_balance: { Args: { _request: Json }; Returns: Json }
       booking_reverse: {
         Args: { _key: string; _reference: string }
         Returns: Json
