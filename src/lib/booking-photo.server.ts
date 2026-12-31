@@ -45,8 +45,22 @@ async function lookup(input: z.infer<typeof schema>) {
       .digest("hex") !== input.key
   )
     return null;
+  // Perilex koppelt vooraf opgeslagen foto's apart. Bij Sparky staan ze soms op beide plekken.
+  // Latere informatieverzoeken horen niet bij de oorspronkelijke aanvraag.
+  const linked = await db
+    .from("quote_request_attachments")
+    .select("storage_path")
+    .eq("quote_request_id", id)
+    .eq("status", "stored")
+    .eq("storage_bucket", "quote-attachments")
+    .is("info_request_id", null)
+    .order("created_at")
+    .order("id");
+  if (linked.error || !linked.data) return null;
   return {
-    paths: quote.attachment_paths,
+    paths: [
+      ...new Set([...quote.attachment_paths, ...linked.data.map((item) => item.storage_path)]),
+    ],
     download: async (path: string) => {
       const { data, error } = await db.storage.from("quote-attachments").download(path);
       return error ? null : data;
@@ -86,7 +100,8 @@ export async function handlePhoto(request: Request, find = lookup) {
     )
       return refuse(404);
     const blob = await record.download(path);
-    if (!blob || blob.size > 10 * 1024 * 1024) return refuse(404);
+    if (!blob) return refuse(404);
+    if (blob.size > 10 * 1024 * 1024) return refuse(413);
     const bytes = new Uint8Array(await blob.arrayBuffer());
     const magic = Buffer.from(bytes.subarray(0, 12)).toString("hex");
     const mime = magic.startsWith("ffd8ff")

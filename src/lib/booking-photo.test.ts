@@ -16,6 +16,12 @@ vi.mock("@supabase/supabase-js", () => ({
       eq() {
         return this;
       },
+      is() {
+        return this;
+      },
+      order(key: string) {
+        return key === "id" ? query() : this;
+      },
       maybeSingle: query,
     }),
     storage: { from: () => ({ download }) },
@@ -36,10 +42,11 @@ function request(index: number, quote: string | null = id, key = "test-key", tim
     headers: { "x-vf-time": String(time), "x-vf-signature": sig, "x-vf-photo": raw },
   });
 }
-function receipt(paths = [path]) {
+function receipt(paths = [path], linked: string[] = []) {
   query
     .mockResolvedValueOnce({ data: { quote_request_id: id } })
-    .mockResolvedValueOnce({ data: { attachment_paths: paths, idempotency_key: "test-key" } });
+    .mockResolvedValueOnce({ data: { attachment_paths: paths, idempotency_key: "test-key" } })
+    .mockResolvedValueOnce({ data: linked.map((storage_path) => ({ storage_path })) });
 }
 beforeEach(() => {
   vi.stubEnv("WEB_INTAKE_SECRET", secret);
@@ -50,7 +57,7 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 it.each([null, id])("controleert de ontvangst en verwijdert metadata voor %s", async (quote) => {
-  receipt();
+  receipt(quote ? [path] : [], [path]);
   const bytes = readFileSync(__dirname + "/booking/__fixtures__/exif-gps.jpg");
   download.mockResolvedValue({ data: new Blob([new Uint8Array(bytes)]) });
   const res = await handlePhoto(request(0, quote));
@@ -60,9 +67,12 @@ it.each([null, id])("controleert de ontvangst en verwijdert metadata voor %s", a
   expect(download).toHaveBeenCalledWith(path);
 });
 it("geeft alleen een aantal en laat een ontbrekende bijlage apart opnieuw proberen", async () => {
-  receipt();
+  receipt([path], [path]);
   expect(await (await handlePhoto(request(-1))).json()).toEqual({ count: 1 });
   expect(download).not.toHaveBeenCalled();
+  receipt();
+  download.mockResolvedValueOnce({ data: { size: 11000000 } });
+  expect((await handlePhoto(request(0))).status).toBe(413);
   receipt();
   download.mockResolvedValueOnce({ error: true });
   expect((await handlePhoto(request(0))).status).toBe(404);
