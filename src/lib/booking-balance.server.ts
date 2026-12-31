@@ -52,7 +52,7 @@ const callSchema = z.discriminatedUnion("action", [
         .object({
           key: z.string().uuid(),
           account: z.string().uuid(),
-          before: z.number().int().min(0).max(2147483647),
+          before: z.number().int().min(-2147483648).max(2147483647),
           amount: z
             .number()
             .int()
@@ -133,8 +133,9 @@ export async function handleBookingBalance(
     try {
       const { data, error } = await rpc("booking_office_balance", { _request: call });
       if (!error && data) return reply(200, data as Record<string, unknown>);
+      console.error("Office balance failed", error?.code ?? "empty");
     } catch {
-      /* No request details in logs. */
+      console.error("Office balance failed", "no answer");
     }
     return reply(500, { ok: false, error: "failed" });
   }

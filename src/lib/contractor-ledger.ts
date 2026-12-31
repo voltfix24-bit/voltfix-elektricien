@@ -2,6 +2,7 @@
 export const TRANSACTION_LABEL: Record<string, string> = {
   review_bonus: "Reviewbonus",
   topup: "Opwaardering",
+  credit: "Opwaardering",
   lead_claim: "Lead geclaimd",
   correction: "Correctie",
   booking_claim: "Klus via Booking",
