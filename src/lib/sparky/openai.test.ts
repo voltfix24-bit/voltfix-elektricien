@@ -113,6 +113,17 @@ it("ziet smeltzekeringen niet als gevaar, smeltend plastic wel", () => {
   expect(vindGevaar("De smeltpatroon is oververhit")).toBeTruthy();
   expect(vindGevaar("De smeltzekering ruikt naar brand")).toBeTruthy();
 });
+it.each([
+  "Mijn smeltzekering is zwart geworden",
+  "De smeltzekering is bruin",
+  "Mijn smeltzekeringen zijn zwart",
+  "Het smeltpatroon wordt bruin",
+  "De smeltpatronen worden zwart",
+  "De smeltveiligheid is zwart",
+  "De smeltveiligheden zijn bruin",
+])("herkent verkleuring als hitte bij %s", (vraag) => {
+  expect(vindGevaar(vraag)).toBe("hitte");
+});
 it.each([400, 401, 403, 429, 500, 503])("HTTP %i zonder retry", async (status) => {
   nep.mockResolvedValue(new Response("privé", { status }));
   expect(await post()).toEqual(onbekend);

@@ -6,7 +6,7 @@ import type { GevaarSoort, Taal } from "./contract";
  * een keer te vaak waarschuwen is beter dan een keer te weinig.
  */
 const ELEKTRA =
-  "(meterkast|groepenkast|stoppenkast|stopcontact(?:en)?|stekkers?|stekkerdoos|kabels?|snoer|schakelaar|bedrading|leiding|laadpaal|lamp|smelt(?:zekering(?:en)?|patro(?:on|nen)|veiligheid)|elektra|perilex|outlets?|sockets?|plugs?|fuse ?box|wiring|wires?|switch|charger|electric\\w*)";
+  "(meterkast|groepenkast|stoppenkast|stopcontact(?:en)?|stekkers?|stekkerdoos|kabels?|snoer|schakelaar|bedrading|leiding|laadpaal|lamp|smelt(?:zekering(?:en)?|patro(?:on|nen)|veilighe(?:id|den))|elektra|perilex|outlets?|sockets?|plugs?|fuse ?box|wiring|wires?|switch|charger|electric\\w*)";
 const bij = (woorden: string) =>
   new RegExp(`${ELEKTRA}[^.!?]{0,60}(?:${woorden})|(?:${woorden})[^.!?]{0,60}${ELEKTRA}`);
 
@@ -38,7 +38,7 @@ const REGELS: [GevaarSoort, RegExp][] = [
   // Bruin of zwart geworden. Een zwart stopcontact kopen is geen gevaar.
   [
     "hitte",
-    /(stopcontact(en)?|stekkers?|stekkerdoos|schakelaar|outlets?|sockets?|plugs?)\b[^.!?]{0,20}\b(is|zijn|wordt|worden|werd|ziet|zien|are|has|have|looks?|turned|turning)\b[^.!?]{0,20}\b(bruin|zwart|brown|black)\b/,
+    /(stopcontact(en)?|stekkers?|stekkerdoos|schakelaar|smelt(?:zekering(?:en)?|patro(?:on|nen)|veilighe(?:id|den))|outlets?|sockets?|plugs?)\b[^.!?]{0,20}\b(is|zijn|wordt|worden|werd|ziet|zien|are|has|have|looks?|turned|turning)\b[^.!?]{0,20}\b(bruin|zwart|brown|black)\b/,
   ],
   [
     "overig",
