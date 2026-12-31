@@ -8,6 +8,7 @@ import { useTrackConsent, useTrackConversion, useTrackSocialClick } from "@/lib/
 import { business, instagramHref, linkedinHref, mailHref, telHref } from "@/lib/business";
 import { keepFloatClear } from "@/lib/float-clear";
 import { EN_SLUG_OVERRIDES, useLocale, usePathname, useT } from "@/lib/i18n";
+import { onlineBookingOpen } from "@/lib/online-booking";
 import { locations } from "@/data/locations";
 
 const socialLinks = [
@@ -90,7 +91,7 @@ export function SiteFooter() {
             />
           </div>
           <p className="mt-4 text-sm text-white/75">{t.footerBlurb}</p>
-          {locale === "nl" && import.meta.env.VITE_ONLINE_BOOKING === "true" && (
+          {locale === "nl" && onlineBookingOpen && (
             <Link to="/online-boeken" className="mt-4 inline-block font-semibold underline">
               Online afspraak maken
             </Link>
