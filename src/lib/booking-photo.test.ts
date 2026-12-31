@@ -83,6 +83,7 @@ it("geeft alleen een aantal en laat een ontbrekende bijlage apart opnieuw prober
 it("weigert een verkeerd dossier, pad of nummer", async () => {
   receipt();
   expect((await handlePhoto(request(0, id, "ander"))).status).toBe(404);
+  query.mockReset(); // Bij een verkeerde sleutel wordt de bijlagentabel niet gelezen.
   receipt(["https://example.test/photo"]);
   expect((await handlePhoto(request(0))).status).toBe(404);
   receipt();
