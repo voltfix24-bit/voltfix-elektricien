@@ -42,6 +42,31 @@ function signed(secret: string, headers: Headers, body: string, now: number): bo
 const email = z.string().trim().min(3).max(200);
 const reference = z.string().regex(/^[A-Za-z0-9-]{1,60}$/);
 const callSchema = z.discriminatedUnion("action", [
+  z
+    .object({
+      action: z.literal("office"),
+      email: z.string().email().max(200),
+      technician: z.string().uuid(),
+      actor: z.string().uuid(),
+      actorLabel: z.string().email().max(254).optional(),
+      change: z
+        .object({
+          key: z.string().uuid(),
+          account: z.string().uuid(),
+          before: z.number().int().min(-2147483648).max(2147483647),
+          amount: z
+            .number()
+            .int()
+            .min(-999999999)
+            .max(999999999)
+            .refine((n) => n !== 0),
+          kind: z.enum(["credit", "correction"]),
+          reason: z.string().trim().min(1).max(200),
+        })
+        .strict()
+        .optional(),
+    })
+    .strict(),
   z.object({
     action: z.literal("charge"),
     key: z.string().uuid(),
@@ -95,6 +120,26 @@ export async function handleBookingBalance(
   if (!parsed.success) return reply(400, { ok: false, error: "invalid" });
   const call = parsed.data;
 
+  if (call.action === "office") {
+    if (env["BOOKING_OFFICE_BALANCE_ENABLED"] !== "true")
+      return reply(503, { ok: false, error: "disabled" });
+    const change = call.change;
+    if (
+      change &&
+      ((change.kind === "credit" && change.amount < 0) ||
+        change.before + change.amount < 0 ||
+        change.before + change.amount > 2147483647)
+    )
+      return reply(400, { ok: false, error: "invalid" });
+    try {
+      const { data, error } = await rpc("booking_office_balance", { _request: call });
+      if (!error && data) return reply(200, data as Record<string, unknown>);
+      console.error("Office balance failed", error?.code ?? "empty");
+    } catch {
+      console.error("Office balance failed", "no answer");
+    }
+    return reply(500, { ok: false, error: "failed" });
+  }
   if (call.action === "wallet") {
     try {
       const { data, error } = await rpc("booking_balances", { _emails: [call.email] });

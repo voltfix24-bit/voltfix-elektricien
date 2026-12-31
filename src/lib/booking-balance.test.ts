@@ -180,3 +180,59 @@ it("opwaarderen vereist een uniek actief account en een ondersteund bedrag", asy
   });
   expect(rpc).toHaveBeenCalledWith("booking_balances", { _emails: [charge.email] });
 });
+
+describe("kantoorwijzigingen", () => {
+  const change = {
+    account: KEY,
+    key: KEY,
+    kind: "correction",
+    amount: -500,
+    before: 500,
+    reason: "Voorbeeld",
+  };
+  const action = {
+    action: "office",
+    technician: KEY,
+    actor: KEY,
+    actorLabel: "kantoor@example.test",
+    email: "voorbeeld@example.test",
+    change,
+  };
+  const env = { ...ENV, BOOKING_OFFICE_BALANCE_ENABLED: "true" };
+  it("vereist de afzonderlijke schakelaar en een ondertekende opdracht", async () => {
+    const rpc = rpcOf({ ok: true });
+    expect((await handleBookingBalance(call(action), rpc, ENV, NOW)).status).toBe(503);
+    expect(
+      (await handleBookingBalance(call(action, { secret: "wrong" }), rpc, env, NOW)).status,
+    ).toBe(401);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+  it.each([
+    { amount: -501 },
+    { amount: 0 },
+    { amount: 2.5 },
+    { kind: "credit" },
+    { reason: " " },
+    { account: "" },
+  ])("weigert %j", async (wrong) => {
+    const rpc = rpcOf({ ok: true });
+    expect(
+      (
+        await handleBookingBalance(
+          call({ ...action, change: { ...change, ...wrong } }),
+          rpc,
+          env,
+          NOW,
+        )
+      ).status,
+    ).toBe(400);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+  it("geeft het ondertekende verzoek precies eenmaal door", async () => {
+    const rpc = rpcOf({ ok: true });
+    const result = await handleBookingBalance(call(action), rpc, env, NOW);
+    expect(result.status).toBe(200);
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith("booking_office_balance", { _request: action });
+  });
+});

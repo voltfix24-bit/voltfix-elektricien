@@ -72,6 +72,7 @@ describe.skipIf(!socket)("leadkosten uit Booking op het monteurssaldo", () => {
       await db.unsafe(readFileSync(`supabase/migrations/${file}`, "utf8"));
     }
     await db.unsafe(readFileSync("drizzle/migrations/0009_booking_balance.sql", "utf8"));
+    await db.unsafe(readFileSync("drizzle/migrations/0011_booking_office_balance.sql", "utf8"));
   }, 60_000);
   afterAll(async () => {
     await db?.end();
@@ -79,9 +80,154 @@ describe.skipIf(!socket)("leadkosten uit Booking op het monteurssaldo", () => {
     await admin?.end();
   });
   beforeEach(async () => {
-    await db`truncate contractors, leads, contractor_transactions, booking_charges cascade`;
+    await db`truncate contractors, leads, contractor_transactions, booking_charges, booking_office_changes cascade`;
     await db`insert into contractors (id, name, email, telegram_user_id, balance_cents) values
       (${A}, 'Monteur A', ' A@Example.test ', 1, 5000), (${B}, 'Monteur B', 'b@example.test', 2, 5000)`;
+  });
+
+  const office = {
+    action: "office",
+    email: "a@example.test",
+    actor: randomUUID(),
+    actorLabel: "kantoor@example.test",
+    technician: randomUUID(),
+  };
+  const change = () => ({
+    key: randomUUID(),
+    account: A,
+    before: 5000,
+    amount: 5000,
+    kind: "credit",
+    reason: "Privéreden",
+  });
+  const manage = (delta?: Row, fields: Row = {}) =>
+    one(
+      db`select booking_office_balance(${db.json({ ...office, ...fields, ...(delta && { change: delta }) } as Parameters<Sql["json"]>[0])}) as r`,
+    );
+
+  it("houdt de registratie privé en staat alleen de server de functie toe", async () => {
+    for (const role of ["anon", "authenticated", "service_role"]) {
+      expect(
+        await db`select has_table_privilege(${role}, 'booking_office_changes','SELECT,INSERT,UPDATE,DELETE') as direct,
+        has_function_privilege(${role}, 'booking_office_balance(jsonb)','EXECUTE') as allowed`,
+      ).toMatchObject([{ direct: false, allowed: role === "service_role" }]);
+    }
+    expect(await manage()).toEqual({
+      ok: true,
+      account: A,
+      balance: 5000,
+      replay: false,
+      history: [],
+    });
+  });
+  it("verwerkt gelijktijdige en vertraagde pogingen één keer en geeft het actuele saldo", async () => {
+    const d = change();
+    const results = await Promise.all(Array.from({ length: 10 }, () => manage(d)));
+    expect(results.filter((x) => x["replay"] === false)).toHaveLength(1);
+    expect(results.filter((x) => x["replay"] === true)).toHaveLength(9);
+    expect(await charge(randomUUID())).toMatchObject({ ok: true });
+    expect(await manage(d)).toMatchObject({
+      ok: true,
+      replay: true,
+      balance: 8000,
+      history: [
+        { amount: -2000, after: 8000, reason: null, actor: null },
+        {
+          kind: "credit",
+          amount: 5000,
+          after: 10000,
+          reason: d.reason,
+          actor: office.actorLabel,
+          at: expect.any(String),
+        },
+      ],
+    });
+    expect(
+      await db`select actor_id, technician_id, reason from booking_office_changes`,
+    ).toMatchObject([
+      { actor_id: office.actor, technician_id: office.technician, reason: d.reason },
+    ]);
+    expect(await db`select note from contractor_transactions where kind='credit'`).toMatchObject([
+      { note: "Opwaardering via kantoor" },
+    ]);
+    for (const patch of [
+      { amount: 2000 },
+      { reason: "anders" },
+      { kind: "correction" },
+      { before: 8000 },
+    ])
+      expect(await manage({ ...d, ...patch })).toEqual({ ok: false });
+    for (const fields of [{ actor: randomUUID() }, { technician: randomUUID() }])
+      expect(await manage(d, fields)).toEqual({ ok: false });
+    expect(await ledger()).toHaveLength(2);
+  });
+  it("laat één correctie doorgaan en heropent de andere sleutel ook na herstel niet", async () => {
+    const a = { ...change(), kind: "correction", amount: -5000 };
+    const b = { ...a, key: randomUUID() };
+    const [x, y] = await Promise.all([manage(a), manage(b)]);
+    expect([x["ok"], y["ok"]].sort()).toEqual([false, true]);
+    expect(await balance()).toBe(0);
+    expect(await manage({ ...change(), before: 0 })).toMatchObject({ ok: true });
+    expect(await manage(x["ok"] ? b : a)).toEqual({ ok: false });
+    expect(await balance()).toBe(5000);
+    expect(await ledger()).toHaveLength(2);
+  });
+  it("verliest geen gelijktijdige leadkosten", async () => {
+    const [result, fee] = await Promise.all([manage(change()), charge(randomUUID())]);
+    expect(fee["ok"]).toBe(true);
+    expect(await balance()).toBe(result["ok"] ? 8000 : 3000);
+    expect(await ledger()).toHaveLength(result["ok"] ? 2 : 1);
+  });
+  it("weigert een verkeerd, inactief, test- of dubbel account en een gewijzigde koppeling", async () => {
+    expect(await manage({ ...change(), account: B })).toEqual({ ok: false });
+    await db`update contractors set is_active=false where id=${A}`;
+    expect(await manage(change())).toEqual({ ok: false });
+    await db`update contractors set is_active=true,is_test=true where id=${A}`;
+    expect(await manage(change())).toEqual({ ok: false });
+    await db`update contractors set is_test=false where id=${A}`;
+    await db`update contractors set email='a@example.test' where id=${B}`;
+    expect(await manage(change())).toEqual({ ok: false });
+    await db`update contractors set email='ander@example.test' where id=${A}`;
+    expect(await manage(change())).toEqual({ ok: false });
+    expect(await ledger()).toHaveLength(0);
+    expect(await ledger(B)).toHaveLength(0);
+  });
+  it("controleert bedragen, reden en negatief eindsaldo ook in de database", async () => {
+    for (const patch of [
+      { amount: 0 },
+      { amount: -1 },
+      { amount: -5001, kind: "correction" },
+      { amount: 1000000000 },
+      { reason: "  " },
+      { reason: "x".repeat(201) },
+      { kind: "topup" },
+    ]) {
+      expect(await manage({ ...change(), ...patch })).toEqual({ ok: false });
+    }
+    expect(await balance()).toBe(5000);
+    expect(await ledger()).toHaveLength(0);
+  });
+
+  it("draait ook de sleutel en het saldo terug als de registratie mislukt", async () => {
+    const d = change();
+    await db`alter table contractor_transactions add constraint simulated_failure check (kind <> 'credit')`;
+    try {
+      await expect(manage(d)).rejects.toMatchObject({ code: "23514" });
+      expect(await balance()).toBe(5000);
+      expect(await db`select * from booking_office_changes`).toHaveLength(0);
+    } finally {
+      await db`alter table contractor_transactions drop constraint simulated_failure`;
+    }
+    expect(await manage(d)).toMatchObject({ ok: true, replay: false, balance: 10000 });
+  });
+
+  it("behoudt oude regels en toont maximaal de laatste 50 met de nieuwste bovenaan", async () => {
+    await db`insert into contractor_transactions(contractor_id,kind,amount_cents,balance_after_cents,created_at)
+      select ${A},'topup',100,100*n,now() - (51-n)*interval '1 minute' from generate_series(1,50) n`;
+    const result = await manage(change());
+    expect(result["history"]).toHaveLength(50);
+    expect((result["history"] as Row[])[0]).toMatchObject({ after: 10000, kind: "credit" });
+    expect(await ledger()).toHaveLength(51);
   });
 
   it("schrijft per sleutel één keer af, legt de transactie vast en boekt één keer terug", async () => {
