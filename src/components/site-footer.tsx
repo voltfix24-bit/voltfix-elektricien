@@ -1,3 +1,4 @@
+import { plannerUrl } from "@/lib/planner-url";
 import { Link } from "@tanstack/react-router";
 import { Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import logoInvers from "@/assets/logos/voltfix-logo-invers.svg";
@@ -55,14 +56,20 @@ export function SiteFooter() {
           { to: "/en-gb/perilex-plug", label: "Perilex plug explained" },
           { to: "/en-gb/how-to-assemble-a-fuse-box", label: "How to assemble a fuse box" },
           { to: "/en-gb/replace-or-extend-old-fuse-box", label: "Old fuse box: replace or extend" },
-          { to: "/en-gb/upgrade-power-connection-liander", label: "Upgrading to three-phase power" },
+          {
+            to: "/en-gb/upgrade-power-connection-liander",
+            label: "Upgrading to three-phase power",
+          },
           { to: "/en-gb/faq", label: "Frequently asked questions" },
         ]
       : [
           { to: "/uitgevoerde-klussen", label: "Uitgevoerde klussen" },
           { to: "/perilex-stekker", label: "Perilex stekker uitgelegd" },
           { to: "/groepenkast-samenstellen", label: "Groepenkast samenstellen" },
-          { to: "/oude-groepenkast-vervangen-of-uitbreiden", label: "Oude groepenkast: vervangen of uitbreiden" },
+          {
+            to: "/oude-groepenkast-vervangen-of-uitbreiden",
+            label: "Oude groepenkast: vervangen of uitbreiden",
+          },
           { to: "/aansluiting-verzwaren-liander", label: "Aansluiting verzwaren bij Liander" },
           { to: "/veelgestelde-vragen", label: "Veelgestelde vragen" },
         ];
@@ -90,10 +97,14 @@ export function SiteFooter() {
             />
           </div>
           <p className="mt-4 text-sm text-white/75">{t.footerBlurb}</p>
-          {locale === "nl" && import.meta.env.VITE_ONLINE_BOOKING === "true" && (
-            <Link to="/online-boeken" className="mt-4 inline-block font-semibold underline">
-              Online afspraak maken
-            </Link>
+          {import.meta.env.VITE_ONLINE_BOOKING === "true" && (
+            <a
+              href={plannerUrl(locale)}
+              referrerPolicy="no-referrer"
+              className="mt-4 inline-block font-semibold underline"
+            >
+              {locale === "en" ? "Book an appointment online" : "Online afspraak maken"}
+            </a>
           )}
           <div className="mt-4 flex items-center gap-3">
             {socialLinks.map((s) => (
@@ -221,8 +232,7 @@ export function SiteFooter() {
                   KvK {business.kvk} · BTW {business.btw}
                 </p>
                 <p>
-                  {business.streetAddress}, {business.postalCode} {business.city} (geen
-                  bezoekadres)
+                  {business.streetAddress}, {business.postalCode} {business.city} (geen bezoekadres)
                 </p>
               </>
             )}
