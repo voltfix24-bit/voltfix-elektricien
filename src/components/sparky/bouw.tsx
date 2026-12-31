@@ -179,7 +179,6 @@ function KastInfo({ kast, taal }: { kast: Tekening; taal: Taal }) {
   const t = (x: Tekst) => x[taal];
   const geld = (n: number) => bedrag(n * 100, taal);
   const pakket = groupPackages.find((p) => p.id === (kast === "een_fase" ? "single" : "three"))!;
-  const groot = groupPackages.find((p) => p.id === "extended")!;
   const vast = groupTrust[taal].slice(0, 4);
   return (
     <div className="kastinfo" aria-live="polite">
@@ -192,22 +191,11 @@ function KastInfo({ kast, taal }: { kast: Tekening; taal: Taal }) {
       </ul>
       <h2>{t(T("Dit kan erbij", "You can add"))}</h2>
       <dl>
-        {kast === "drie_fasen" ? (
-          <div>
-            <dt>
-              {t(
-                T(
-                  `Grotere kast, ${groot.circuits} groepen`,
-                  `Larger box, ${groot.circuits} circuits`,
-                ),
-              )}
-            </dt>
-            <dd>+ {geld(groot.price - pakket.price)}</dd>
-          </div>
-        ) : null}
         <div>
           <dt>{t(T("Extra groep, per stuk", "Extra circuit, each"))}</dt>
-          <dd>+ {geld(groupExtraGroupPrice)}</dd>
+          <dd>
+            {t(T("vanaf", "from"))} {geld(groupExtraGroupPrice)}
+          </dd>
         </div>
         {groupOptions.map((x) => (
           <div key={x.id}>

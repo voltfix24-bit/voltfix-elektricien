@@ -68,6 +68,7 @@ async function readFileBytes(file: LeadFile): Promise<ArrayBuffer | null> {
  * met de claimknop (dat bericht wordt later bijgewerkt na claim/spam).
  */
 export async function dispatchLeadToGroup(lead: DispatchableLead, chatOverride?: string | number): Promise<number> {
+  if (!tg.claimsEnabled()) throw new Error("Telegram-claims staan uit");
   const chatId = chatOverride ?? tg.groupChatId(lead)
   const routing = { event: 'lead_group_dispatch', lead }
   const text = tg.groupTeaser(lead)

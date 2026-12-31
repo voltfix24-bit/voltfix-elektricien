@@ -1,3 +1,4 @@
+import { isUrgentLead } from "./lead-urgency";
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import type { Database } from '@/integrations/supabase/types'
@@ -134,9 +135,7 @@ async function runOne(
     const { createAndDispatchLead } = await import("./leads-intake.server");
     // Sparky zegt zelf of het spoed is. In zijn omschrijving staan vaste labels die anders meetellen.
     const sparky = await sparkyOpslag(quote);
-    const isUrgent = sparky
-      ? sparky.spoed
-      : /spoed|storing|urgent|emergency/i.test(`${quote.job_type} ${quote.message ?? ""}`);
+    const isUrgent = sparky ? sparky.spoed : isUrgentLead(quote.job_type, quote.message);
     // Keuzes uit het aanvraagformulier komen als losse velden mee; alleen de
     // toelichting van de klant blijft vrije tekst in de omschrijving.
     const fields = readGroupFields(quote.service_answers);
@@ -152,7 +151,9 @@ async function runOne(
         city: quote.city ?? null,
         jobType: quote.job_type,
         description: fields
-          ? fields.customerNote
+          ? payload.bookingFields
+            ? ["Kanaal bij ontvangst: Booking", fields.customerNote].filter(Boolean).join("\n")
+            : fields.customerNote
           : [
               payload.bookingFields ? "Kanaal bij ontvangst: Booking" : null,
               perilex?.description ?? quote.message,

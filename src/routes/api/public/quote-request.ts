@@ -870,10 +870,55 @@ export const Route = createFileRoute('/api/public/quote-request')({
           text?: { summary: string; customerNote: string }
         }
         let sparkyFollowUp: SparkyFollowUp | undefined
+        let websiteForm: import("@/lib/forms-forward.server").PreparedForm | null = null;
         const forwardToBooking = async (quoteRequestId: string, imagePaths: string[]) => {
-          if (!sparkyStored && !perilexSnapshot) return;
+          if (!websiteForm && !groupBooking && !sparkyStored && !perilexSnapshot) return;
           try {
             const { queueBookingForward } = await import("@/lib/booking-forward.server");
+            if (websiteForm && idempotencyKey) {
+              return await queueBookingForward(
+                supabase,
+                {
+                  hostname: new URL(request.url).hostname,
+                  isTest: Boolean(formTest),
+                  quoteRequestId,
+                  idempotencyKey,
+                  name: data.name,
+                  phone: data.phone,
+                  email: data.email ?? null,
+                  locale: data.locale,
+                  form: websiteForm,
+                  photoCount: uploadedPaths.length + draft.files.length,
+                },
+                process.env,
+                { imagePaths, emails },
+              );
+            }
+            if (
+              groupBooking &&
+              groupFields &&
+              bookingServiceId === "groepenkast" &&
+              idempotencyKey
+            ) {
+              return await queueBookingForward(
+                supabase,
+                {
+                  hostname: new URL(request.url).hostname,
+                  isTest: Boolean(formTest),
+                  quoteRequestId,
+                  idempotencyKey,
+                  name: data.name,
+                  phone: data.phone,
+                  email: data.email ?? null,
+                  locale: data.locale,
+                  group: groupBooking,
+                  choices: groupFields,
+                  photoCount: uploadedPaths.length,
+                },
+                process.env,
+                { imagePaths, emails },
+              );
+            }
             if (sparky && sparkyStored && idempotencyKey && sparkyFollowUp?.text && draft.ok) {
               return await queueBookingForward(supabase, {
                 hostname: new URL(request.url).hostname, isTest: Boolean(formTest),
@@ -1082,6 +1127,37 @@ export const Route = createFileRoute('/api/public/quote-request')({
             console.error('Sparky Booking preparation skipped')
           }
         }
+        // Pas na de duplicaatcontrole. PDOK volgt alleen voor de winnaar van de insert.
+        if (
+          !groupBooking &&
+          !sparky &&
+          !reviewReason &&
+          !formTest &&
+          idempotencyKey &&
+          process.env.BOOKING_FORMS_FORWARD_ENABLED === "true"
+        ) {
+          try {
+            const { bookingForwardConfig, BOOKING_FORWARD_ROUTE } =
+              await import("@/lib/booking-forward.server");
+            const { isProductionHost } = await import("@/lib/turnstile-policy");
+            if (
+              perilexSnapshot?.route !== BOOKING_FORWARD_ROUTE &&
+              isProductionHost(new URL(request.url).hostname) &&
+              bookingForwardConfig(process.env, "forms").enabled
+            ) {
+              const { prepareForm } = await import("@/lib/forms-forward.server");
+              websiteForm = prepareForm(
+                data,
+                form,
+                perilexSnapshot,
+                perilexBookingRaw,
+                process.env.BOOKING_FORMS_FORWARD_URGENT_ENABLED === "true",
+              );
+            }
+          } catch {
+            console.error("Website Booking preparation skipped");
+          }
+        }
         const quoteRow = {
             name: data.name,
             phone: data.phone,
@@ -1113,6 +1189,7 @@ export const Route = createFileRoute('/api/public/quote-request')({
             // Stabiele codes, nooit vertaalde UI-teksten.
             service_answers: {
               ...(perilexAnswers ?? {}),
+              ...(websiteForm ? { website_form: websiteForm.source } : {}),
               // Losse keuzevelden van de groepenkast-aanvraag; de lead leest ze
               // hieruit, zodat de monteur geen lap tekst krijgt.
               ...(groupFields ? { groepenkast: groupFields } : {}),

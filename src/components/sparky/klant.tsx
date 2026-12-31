@@ -20,6 +20,7 @@ export type Klant = {
   /** Kleuren uit sparky.css die anders zijn, zoals { "--lila": "#dfeee6" }. */
   kleuren?: Record<`--${string}`, string>;
   telefoon: { toon: string; link: string };
+  mail: string;
   whatsapp: (bericht: string, plek: string, taal: Taal) => string;
   /** Een pagina op de site, of niets als die in deze taal niet bestaat. */
   pagina: (pad: string, taal: Taal) => string | null;
@@ -48,6 +49,7 @@ export const VOLTFIX: Klant = {
   Logo,
   beeld: "lamp",
   telefoon: { toon: business.phoneDisplay, link: telHref },
+  mail: business.email,
   whatsapp: (bericht, plek, taal) =>
     whatsappHref(bericht, { campaign: "sparky", content: plek, term: taal }),
   pagina: (pad, taal) =>

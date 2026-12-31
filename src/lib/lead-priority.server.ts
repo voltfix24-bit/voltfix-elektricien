@@ -4,6 +4,8 @@
 
 import { dispatchLeadToGroup, type DispatchableLead } from '@/lib/lead-dispatch.server'
 
+import { claimsEnabled, adminChatId, sendMessage } from "./telegram.server";
+
 type PrioritySettings = {
   enabled: boolean
   chatId: string | null
@@ -33,6 +35,31 @@ export async function getPrioritySettings(): Promise<PrioritySettings> {
  */
 export async function dispatchLead(lead: DispatchableLead & { id: string }): Promise<{ priority: boolean }> {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+  if (!claimsEnabled()) {
+    const chat = adminChatId(lead);
+    try {
+      if (!chat) throw new Error("Geen beheerchat");
+      await sendMessage({
+        chat_id: chat,
+        text: "Nieuwe aanvraag in de backoffice. Zet deze nog in Booking.",
+        routing: { event: "booking_manual", lead },
+      });
+    } catch {
+      const reason = chat
+        ? "Beheerchat niet bereikt. Controleer Booking."
+        : "Beheerchat ontbreekt. Controleer Booking.";
+      await supabaseAdmin.from("lead_notification_outbox").insert({
+        lead_id: lead.id,
+        channel: "telegram_routing",
+        payload: { event: "booking_manual" },
+        status: "failed",
+        last_error: reason,
+        retry_count: 0,
+      });
+      throw new Error(reason);
+    }
+    return { priority: false };
+  }
   const settings = await getPrioritySettings()
   const now = new Date().toISOString()
 
@@ -66,6 +93,7 @@ export async function dispatchLead(lead: DispatchableLead & { id: string }): Pro
 
 /** Leads waarvan de voorrangstijd voorbij is, alsnog naar de gewone groep. */
 export async function releasePriorityLeads(): Promise<{ released: number; failed: number }> {
+  if (!claimsEnabled()) return { released: 0, failed: 0 };
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
   const settings = await getPrioritySettings()
   const shortest = Math.min(settings.waitUrgentSeconds, settings.waitPlannedSeconds)

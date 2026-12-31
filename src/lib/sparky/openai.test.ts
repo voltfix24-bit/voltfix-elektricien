@@ -3,7 +3,8 @@ import { Route } from "@/routes/api/public/sparky-bericht";
 import set from "../../../scripts/sparky-vragen.json";
 import { behandelBericht } from "./bericht.server";
 import { vindGevaar } from "./gevaar";
-import { KENNISBANK } from "./kennisbank";
+import { antwoordMetId } from "./antwoord";
+import { KENNISBANK, zegt } from "./kennisbank";
 import { controleer, maakGrens, schoon } from "./openai.server";
 
 const nep = vi.fn<typeof fetch>();
@@ -72,13 +73,15 @@ it("stuurt uitsluitend de geschoonde invoer en vaste keuzes", async () => {
   ).toEqual({ soort: "dienst", dienst: "laadpaal", ingevuld: {} });
   const body = JSON.parse(String(nep.mock.calls[0][1]?.body));
   expect(body.store).toBe(false);
-  expect(body.text.format.schema.properties.soort.enum).not.toContain("antwoord");
+  expect(body.text.format.schema.properties.soort.enum).toContain("antwoord");
   const data = JSON.parse(body.input);
   expect(data).toEqual({
     vraag: expect.stringContaining("Wallbox"),
     taal: "nl",
     diensten: expect.any(Object),
-    voorbeelden: [],
+    voorbeelden: KENNISBANK.filter(
+      (k) => k.akkoord && !k.id.startsWith("gevaar-") && k.vragen.length && zegt(k, "nl"),
+    ).map(({ id, vragen }) => ({ id, vragen })),
   });
   expect(data.vraag).not.toMatch(/\d|test|mock|street|ZZ|SW|AA|voorbeeld|mail|foto/i);
 });
@@ -124,10 +127,20 @@ it.each([
   uit("geen json"),
   uit('{"soort":"dienst","code":"vreemd"}'),
   uit('{"soort":"dienst","code":"keuken","tekst":"vrij"}'),
-  uit('{"soort":"antwoord","code":"gk-prijs"}'),
+  uit('{"soort":"antwoord","code":"gevaar-gas"}'),
+  uit('{"soort":"antwoord","code":"onbekend"}'),
 ])("valt terug bij onbruikbare uitvoer %#", async (response) => {
   nep.mockResolvedValue(response);
   expect(await post()).toEqual(onbekend);
+  expect(nep).toHaveBeenCalledOnce();
+});
+it("gebruikt bij een goedgekeurde keuze de vaste tekst, prijskaart en bron", async () => {
+  const vast = antwoordMetId(KENNISBANK, "gk-prijs", "nl");
+  expect(vast?.soort).toBe("antwoord");
+  nep.mockResolvedValue(uit('{"soort":"antwoord","code":"gk-prijs"}'));
+  expect(await post("Ik zit te denken aan vervanging van mijn verdeelinrichting, budget?")).toEqual(
+    vast,
+  );
   expect(nep).toHaveBeenCalledOnce();
 });
 it("logt geen foutdetails", async () => {

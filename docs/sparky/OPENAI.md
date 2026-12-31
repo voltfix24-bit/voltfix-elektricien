@@ -14,7 +14,7 @@ om een [vaste keuze](https://developers.openai.com/api/docs/guides/structured-ou
 De server controleert soort en code opnieuw. Een dienst begint zonder ingevulde
 velden. Gevaar wordt steeds `overig` met de algemene waarschuwing omdat de keuze
 geen oorzaak bevat. Alleen goedgekeurde voorbeelden kunnen een antwoord opleveren
-via `zegt()` en de prijslijst. Momenteel is die lijst leeg. Bij fouten, weigering,
+via `zegt()` en de prijslijst. De lijst volgt de goedgekeurde kennisbank per taal. Gevaarvragen zijn uitgesloten van de antwoordkeuze. Bij fouten, weigering,
 ongeldige uitvoer of tijdsoverschrijding volgt `weet_niet`. Eén poging, vier seconden,
 maximaal 96 uitvoertokens. De enige logmelding is de vaste code `sparky_ai_fout`.
 
@@ -49,5 +49,4 @@ SPARKY_METING=echte-api SPARKY_AI=aan node scripts/sparky-meting.mjs
 De meting gebruikt 100 fictieve vragen en doorloopt de serverlogica na de
 paginaschakelaar. Per groep is de eerste helft Nederlands en de tweede Engels.
 De score telt een dienst alleen bij de juiste dienstcode. Vaste antwoorden
-en terugval tellen mee, dus dit meet het geheel. Zonder goedgekeurde antwoorden
-zijn er geen positieve voorbeelden voor de soort `antwoord`.
+en terugval tellen mee, dus dit meet het geheel. De lokale tests controleren ook dat de gekozen tekst uit de goedgekeurde kennisbank komt.

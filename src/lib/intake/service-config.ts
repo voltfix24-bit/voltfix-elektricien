@@ -21,8 +21,7 @@ export const SERVICES: ServiceConfig[] = [
         sub: 'Twijfel je? Ga terug en kies "beoordeel mijn foto" — dat is sneller dan gokken.',
         opties: [
           { id: '1fase', naam: '1-fase basis', sub: '6–8 groepen · de meeste appartementen', prijs: prices.groepenkast1Phase },
-          { id: '3fase', naam: '3-fase basis', sub: '6–8 groepen · bij krachtstroom', prijs: prices.groepenkast3Phase },
-          { id: '3fase-plus', naam: '3-fase uitgebreid', sub: '10–12 groepen · zon, laadpaal én inductie', prijs: prices.groepenkast3PhaseExtended },
+          { id: '3fase', naam: '3-fase basis', sub: '9 groepen · bij krachtstroom', prijs: prices.groepenkast3Phase },
         ],
       },
       {

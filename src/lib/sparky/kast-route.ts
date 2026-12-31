@@ -1,6 +1,7 @@
 import type { Taal } from "./contract";
 import { calculate, leesInvoer, snelleNotitie, type Concept, type Invoer, type Plan } from "./kast";
 import { kastTekst } from "./kast-taal";
+import { leesMerk, merkVan, type Merk } from "./merk";
 export const telefoonProef =
   import.meta.env.MODE === "sparky-telefoon" && import.meta.env.VITE_SPARKY_KAST === "1";
 /** De losse preview als één bestand: zonder server, alles blijft op de pagina. */
@@ -45,9 +46,27 @@ export function ontwerpZin(plan: Plan, taal: Taal = "nl") {
     .filter(Boolean)
     .join(" · ");
 }
-/** De aanvraag voor kantoor. Wat de klant zelf typte gaat mee, ook bij de snelle route. */
-export function kastInvoer(kast: Concept, eigenWoorden: string): Invoer {
-  const i = leesInvoer(kast);
+/** Meer groepen in het eigen ontwerp dan er in de startprijs zitten: 8 bij 1 fase, 9 bij 3 fasen. */
+export function meerGroepen(kast: Concept | undefined): boolean {
+  const plan = kast?.route === "zelf" ? kast.plan : undefined;
+  if (!plan) return false;
+  const p = calculate(plan);
+  // Past het niet meer in de kast, dan zijn het er zeker meer.
+  return p.error ? p.error === "capacity" : p.groupCount > (plan.phase === 1 ? 8 : 9);
+}
+/**
+ * De aanvraag voor kantoor. Wat de klant zelf typte gaat mee, ook bij de snelle route. Een ander
+ * merk staat in de opmerking, zodat kantoor en Booking het zonder nieuw veld lezen.
+ */
+export function kastInvoer(kast: Concept, eigenWoorden: string, merk?: Merk): Invoer {
+  const kaal = leesInvoer(kast);
+  const regel = merkVan(merk).meer ? `Merk: ${leesMerk(merk, "nl")}.` : "";
+  const i = regel
+    ? {
+        ...kaal,
+        opmerking: [kaal.opmerking.slice(0, 2900), regel].filter(Boolean).join(" "),
+      }
+    : kaal;
   const woorden = eigenWoorden.trim();
   if (!woorden || i.opmerking.includes(woorden)) return i;
   return {

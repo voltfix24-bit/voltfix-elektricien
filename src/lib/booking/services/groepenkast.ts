@@ -2,7 +2,7 @@ import {
   groupBookingMessage,
   groupMoney,
   groupOptions,
-  groupPackages,
+  groupPackagesShown,
   groupPhotoLater,
   groupStepCta,
   groupTotal,
@@ -38,7 +38,7 @@ export const groepenkastService: ServiceConfig = {
       ? { title: 'Upload a photo of your open fuse box for a fixed-price check.', note: 'Only open the cupboard door. Never unscrew covers or touch wiring.' }
       : { title: 'Upload een foto van je geopende groepenkast voor vaste prijscontrole.', note: 'Open alleen de deur. Schroef nooit beschermkappen los en raak geen bedrading aan.' },
   },
-  packages: groupPackages,
+  packages: groupPackagesShown,
   options: groupOptions,
   price: state => groupTotal(state.packageId as PackageId, state.optionIds as readonly OptionId[], state.extraGroups ?? 0),
   status: (state, lang) => {

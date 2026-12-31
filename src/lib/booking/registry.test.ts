@@ -17,7 +17,7 @@ describe('booking registry', () => {
 
   it('gebruikt de centrale prijsbron voor pakketten, opties en schouw', () => {
     const service = getBookingService('groepenkast');
-    expect(service.packages?.map(p => p.price)).toEqual([prices.groepenkast1Phase, prices.groepenkast3Phase, prices.groepenkast3PhaseExtended]);
+    expect(service.packages?.map(p => p.price)).toEqual([prices.groepenkast1Phase, prices.groepenkast3Phase]);
     expect(service.photo?.surveyFee).toBe(prices.groepenkastSurvey);
     expect(service.price?.({ packageId: 'three', optionIds: ['induction'] }).total)
       .toBe(prices.groepenkast3Phase + prices.groepenkastInduction);

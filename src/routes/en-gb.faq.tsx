@@ -35,7 +35,7 @@ export const faqsEn: Faq[] = [
   },
   {
     q: "What does replacing a fuse box cost?",
-    a: `All-in packages from ${eurEn(prices.groepenkastFrom)} for single-phase basic with 6–8 circuits. Three-phase basic with 6–8 circuits costs ${eurEn(prices.groepenkast3Phase)}; three-phase extended with 10–12 circuits ${eurEn(prices.groepenkast3PhaseExtended)}. Materials, installation and 21% VAT included. We confirm the final fixed price after a photo review or site inspection.`,
+    a: `All-in packages from ${eurEn(prices.groepenkastFrom)} for single-phase basic with 6–8 circuits. Three-phase basic with 9 circuits costs ${eurEn(prices.groepenkast3Phase)}. An extra circuit costs from ${eurEn(prices.groepenkastExtraGroup)} each. Materials, installation and 21% VAT included. We confirm the final fixed price after a photo review or site inspection.`,
   },
   {
     q: "What does connecting a perilex or cooker circuit cost?",
