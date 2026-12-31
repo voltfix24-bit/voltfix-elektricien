@@ -117,6 +117,7 @@ import { Route as AuthenticatedAdminLeadsPlakkenRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminOffertesIdRouteImport } from './routes/_authenticated/admin.offertes_.$id'
 import { Route as ApiPublicBookingBalanceRouteImport } from './routes/api/public/booking/balance'
 import { Route as ApiPublicBookingGroupNoticeRouteImport } from './routes/api/public/booking/group-notice'
+import { Route as ApiPublicBookingPhotoRouteImport } from './routes/api/public/booking/photo'
 import { Route as ApiPublicCompletionSignatureIndexRouteImport } from './routes/api/public/completion-signature/index'
 import { Route as ApiPublicHooksAdsOutboxRouteImport } from './routes/api/public/hooks/ads-outbox'
 import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
@@ -728,6 +729,11 @@ const ApiPublicBookingGroupNoticeRoute =
     path: '/api/public/booking/group-notice',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicBookingPhotoRoute = ApiPublicBookingPhotoRouteImport.update({
+  id: '/api/public/booking/photo',
+  path: '/api/public/booking/photo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCompletionSignatureIndexRoute =
   ApiPublicCompletionSignatureIndexRouteImport.update({
     id: '/api/public/completion-signature/',
@@ -968,6 +974,7 @@ export interface FileRoutesByFullPath {
   '/admin/offertes/$id': typeof AuthenticatedAdminOffertesIdRoute
   '/api/public/booking/balance': typeof ApiPublicBookingBalanceRoute
   '/api/public/booking/group-notice': typeof ApiPublicBookingGroupNoticeRoute
+  '/api/public/booking/photo': typeof ApiPublicBookingPhotoRoute
   '/api/public/hooks/ads-outbox': typeof ApiPublicHooksAdsOutboxRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/lead-digest': typeof ApiPublicHooksLeadDigestRoute
@@ -1099,6 +1106,7 @@ export interface FileRoutesByTo {
   '/admin/offertes/$id': typeof AuthenticatedAdminOffertesIdRoute
   '/api/public/booking/balance': typeof ApiPublicBookingBalanceRoute
   '/api/public/booking/group-notice': typeof ApiPublicBookingGroupNoticeRoute
+  '/api/public/booking/photo': typeof ApiPublicBookingPhotoRoute
   '/api/public/hooks/ads-outbox': typeof ApiPublicHooksAdsOutboxRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/lead-digest': typeof ApiPublicHooksLeadDigestRoute
@@ -1233,6 +1241,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/offertes_/$id': typeof AuthenticatedAdminOffertesIdRoute
   '/api/public/booking/balance': typeof ApiPublicBookingBalanceRoute
   '/api/public/booking/group-notice': typeof ApiPublicBookingGroupNoticeRoute
+  '/api/public/booking/photo': typeof ApiPublicBookingPhotoRoute
   '/api/public/hooks/ads-outbox': typeof ApiPublicHooksAdsOutboxRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/lead-digest': typeof ApiPublicHooksLeadDigestRoute
@@ -1367,6 +1376,7 @@ export interface FileRouteTypes {
     | '/admin/offertes/$id'
     | '/api/public/booking/balance'
     | '/api/public/booking/group-notice'
+    | '/api/public/booking/photo'
     | '/api/public/hooks/ads-outbox'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/lead-digest'
@@ -1498,6 +1508,7 @@ export interface FileRouteTypes {
     | '/admin/offertes/$id'
     | '/api/public/booking/balance'
     | '/api/public/booking/group-notice'
+    | '/api/public/booking/photo'
     | '/api/public/hooks/ads-outbox'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/lead-digest'
@@ -1631,6 +1642,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/offertes_/$id'
     | '/api/public/booking/balance'
     | '/api/public/booking/group-notice'
+    | '/api/public/booking/photo'
     | '/api/public/hooks/ads-outbox'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/lead-digest'
@@ -1719,6 +1731,7 @@ export interface RootRouteChildren {
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicBookingBalanceRoute: typeof ApiPublicBookingBalanceRoute
   ApiPublicBookingGroupNoticeRoute: typeof ApiPublicBookingGroupNoticeRoute
+  ApiPublicBookingPhotoRoute: typeof ApiPublicBookingPhotoRoute
   ApiPublicHooksAdsOutboxRoute: typeof ApiPublicHooksAdsOutboxRoute
   ApiPublicHooksIndexnowRoute: typeof ApiPublicHooksIndexnowRoute
   ApiPublicHooksLeadDigestRoute: typeof ApiPublicHooksLeadDigestRoute
@@ -2502,6 +2515,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBookingGroupNoticeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/booking/photo': {
+      id: '/api/public/booking/photo'
+      path: '/api/public/booking/photo'
+      fullPath: '/api/public/booking/photo'
+      preLoaderRoute: typeof ApiPublicBookingPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/completion-signature/': {
       id: '/api/public/completion-signature/'
       path: '/api/public/completion-signature'
@@ -2845,6 +2865,7 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicBookingBalanceRoute: ApiPublicBookingBalanceRoute,
   ApiPublicBookingGroupNoticeRoute: ApiPublicBookingGroupNoticeRoute,
+  ApiPublicBookingPhotoRoute: ApiPublicBookingPhotoRoute,
   ApiPublicHooksAdsOutboxRoute: ApiPublicHooksAdsOutboxRoute,
   ApiPublicHooksIndexnowRoute: ApiPublicHooksIndexnowRoute,
   ApiPublicHooksLeadDigestRoute: ApiPublicHooksLeadDigestRoute,
