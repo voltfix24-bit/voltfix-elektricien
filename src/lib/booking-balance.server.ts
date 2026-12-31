@@ -48,6 +48,7 @@ const callSchema = z.discriminatedUnion("action", [
       email: z.string().email().max(200),
       technician: z.string().uuid(),
       actor: z.string().uuid(),
+      actorLabel: z.string().email().max(254).optional(),
       change: z
         .object({
           key: z.string().uuid(),

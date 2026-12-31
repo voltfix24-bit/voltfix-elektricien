@@ -194,6 +194,7 @@ describe("kantoorwijzigingen", () => {
     action: "office",
     technician: KEY,
     actor: KEY,
+    actorLabel: "kantoor@example.test",
     email: "voorbeeld@example.test",
     change,
   };
