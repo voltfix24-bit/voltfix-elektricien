@@ -4,6 +4,8 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
+    "test:security": "node scripts/form-test-db/run.mjs --release",
+    "check:release": "bun run test:security && eslint vitest.local.config.ts scripts/form-test-db/*.mjs && bun run build",
     "dev": "vite dev",
     "build": "vite build",
     "build:dev": "vite build --mode development",
