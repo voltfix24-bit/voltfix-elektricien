@@ -1,0 +1,7 @@
+[
+  "klantaanvulling — via de publieke routes (vereist draaiende testomgeving) een linkpreview verbruikt de link niet; opnieuw openen blijft mogelijk",
+  "klantaanvulling — via de publieke routes (vereist draaiende testomgeving) een verlopen token geeft geen toegang en geen schrijfrecht",
+  "klantaanvulling — via de publieke routes (vereist draaiende testomgeving) een ingetrokken link geeft met een bestaande sessie geen schrijfrecht meer",
+  "klantaanvulling — via de publieke routes (vereist draaiende testomgeving) een categorie die niet gevraagd is wordt geweigerd, ook met een geldige sessie",
+  "klantaanvulling — via de publieke routes (vereist draaiende testomgeving) een vreemde origin mag niet schrijven, ook niet met een geldige sessie"
+]
