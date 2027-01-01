@@ -26,6 +26,8 @@ import { SparkyGastheer } from "@/components/sparky-site/gastheer";
 import { getSparkyPlekken } from "@/lib/sparky/schakelaar.functions";
 import { GlobalBookingSection } from "@/components/global-booking-section";
 import { GtmNoScript } from "@/components/gtm-noscript";
+import { ThemaKnop } from "@/components/thema-knop";
+import { altijdLicht, themaScript } from "@/lib/thema";
 import { CookieConsentBanner } from "@/components/cookie-consent-banner";
 import { Toaster } from "@/components/ui/sonner";
 import { localBusinessSchema, ldScript, ogImage } from "@/lib/seo";
@@ -212,7 +214,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: SITE_TITLE },
       { name: "twitter:description", content: SITE_DESCRIPTION },
       { name: "twitter:image", content: ogImage },
-      { name: "theme-color", content: "#3A0CA3" },
+      // Vroeg in de head: zo kleurt Safari de site niet zelf om en is het eerste beeld goed.
+      { name: "color-scheme", content: "light dark" },
+      { name: "theme-color", content: "#3A0CA3", media: "(prefers-color-scheme: light)" },
+      { name: "theme-color", content: "#2E2366", media: "(prefers-color-scheme: dark)" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -252,8 +257,14 @@ function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const lang = pathname === "/en-gb" || pathname.startsWith("/en-gb/") ? "en-GB" : "nl-NL";
   return (
-    <html lang={lang}>
+    // Het script in <head> zet de keuze van de bezoeker al vóór React, vandaar de uitzondering.
+    <html
+      lang={lang}
+      data-theme={altijdLicht(pathname) ? "light" : undefined}
+      suppressHydrationWarning
+    >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themaScript }} />
         <HeadContent />
       </head>
       <body>
@@ -363,6 +374,7 @@ function RootComponent() {
       {!isBackoffice && <WhatsAppFloat />}
       {!isBackoffice && <SparkyGastheer taal={locale} />}
       {!isBackoffice && <CookieConsentBanner />}
+      {!isBackoffice && !altijdLicht(pathname) && <ThemaKnop />}
       <Toaster />
     </QueryClientProvider>
   );

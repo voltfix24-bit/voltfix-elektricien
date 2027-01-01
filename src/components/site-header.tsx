@@ -58,10 +58,9 @@ export function SiteHeader() {
             loading="eager"
             decoding="async"
             alt="VoltFix Elektricien Amsterdam logo"
-            className="h-9 w-auto sm:h-10"
+            className={isLight ? "header-logo h-9 w-auto sm:h-10" : "h-9 w-auto sm:h-10"}
             width={179}
             height={80}
-
           />
         </Link>
 
